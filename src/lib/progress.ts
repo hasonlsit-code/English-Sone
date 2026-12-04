@@ -52,7 +52,11 @@ export const profileQuery = (uid: string) =>
   queryOptions({
     queryKey: ["user", uid, "profile"],
     queryFn: async (): Promise<Profile | null> => {
-      const { data, error } = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", uid)
+        .maybeSingle();
       if (error) throw error;
       return data as Profile | null;
     },
@@ -115,7 +119,25 @@ export const leaderboardQuery = (uid: string) =>
     queryFn: async (): Promise<LeaderRow[]> => {
       const { data, error } = await supabase.rpc("get_leaderboard");
       if (error) throw error;
-      return (data ?? []).map((r) => ({ ...r, words_mastered: Number(r.words_mastered) })) as LeaderRow[];
+      return (data ?? []).map((r) => ({
+        ...r,
+        words_mastered: Number(r.words_mastered),
+      })) as LeaderRow[];
+    },
+  });
+
+/** XP earned today (Vietnam time), for the daily goal ring. */
+export const todayXpQuery = (uid: string, today: string) =>
+  queryOptions({
+    queryKey: ["user", uid, "today-xp", today],
+    queryFn: async (): Promise<number> => {
+      const { data, error } = await supabase
+        .from("study_sessions")
+        .select("xp")
+        .eq("user_id", uid)
+        .gte("created_at", `${today}T00:00:00+07:00`);
+      if (error) throw error;
+      return (data ?? []).reduce((sum, r) => sum + (r.xp ?? 0), 0);
     },
   });
 
@@ -134,6 +156,14 @@ export function useGrammarScores() {
   const { user } = useAuth();
   return useQuery({ ...grammarScoresQuery(user?.id ?? "none"), enabled: !!user });
 }
+
+export function useTodayXp(today: string) {
+  const { user } = useAuth();
+  return useQuery({ ...todayXpQuery(user?.id ?? "none", today), enabled: !!user });
+}
+
+/** Communication lesson results share the `grammar_scores` table (keys prefixed `conv:`). */
+export const useLessonScores = useGrammarScores;
 
 export interface RecordInput {
   mode: string;

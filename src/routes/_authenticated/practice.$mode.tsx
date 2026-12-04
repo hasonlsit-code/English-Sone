@@ -30,9 +30,9 @@ export const Route = createFileRoute("/_authenticated/practice/$mode")({
   },
   head: ({ params }) => ({
     meta: [
-      { title: `${MODES[params.mode] ?? "Luyện tập"} · Game Học Tiếng Anh 3000 Từ` },
+      { title: `${MODES[params.mode] ?? "Luyện tập"} · Sonevo` },
       { name: "description", content: "Luyện tập từ vựng tiếng Anh theo chế độ bạn chọn." },
-      { property: "og:title", content: `${MODES[params.mode] ?? "Luyện tập"} · 3000 Từ` },
+      { property: "og:title", content: `${MODES[params.mode] ?? "Luyện tập"} · Sonevo` },
       { property: "og:description", content: "Luyện từ vựng với lặp lại ngắt quãng." },
     ],
   }),

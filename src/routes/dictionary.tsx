@@ -11,7 +11,7 @@ import { LEVELS, POS_LABELS, batchTitle, foldText, vocabQuery } from "@/lib/voca
 export const Route = createFileRoute("/dictionary")({
   head: () => ({
     meta: [
-      { title: "Từ điển 3000 từ tiếng Anh · Game Học Tiếng Anh 3000 Từ" },
+      { title: "Từ điển 3000 từ tiếng Anh · Sonevo" },
       { name: "description", content: "Tra 3000 từ tiếng Anh thông dụng theo từ hoặc nghĩa tiếng Việt, lọc theo cấp độ và bài, nghe phát âm." },
       { property: "og:title", content: "Từ điển 3000 từ tiếng Anh" },
       { property: "og:description", content: "Nghĩa tiếng Việt, từ loại, câu ví dụ song ngữ và phát âm." },

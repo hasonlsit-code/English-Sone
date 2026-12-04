@@ -22,9 +22,9 @@ export const Route = createFileRoute("/_authenticated/lesson")({
   },
   head: () => ({
     meta: [
-      { title: "Bài học tích hợp · Game Học Tiếng Anh 3000 Từ" },
+      { title: "Bài học tích hợp · Sonevo" },
       { name: "description", content: "Học 10 từ qua 6 bước: thẻ ghi nhớ, trắc nghiệm, gõ từ, nối cặp, sắp xếp câu và ngữ pháp." },
-      { property: "og:title", content: "Bài học tích hợp · 3000 Từ" },
+      { property: "og:title", content: "Bài học tích hợp · Sonevo" },
       { property: "og:description", content: "Một luồng học liền mạch trên cùng một nhóm từ, kết thúc bằng bảng tổng kết." },
     ],
   }),

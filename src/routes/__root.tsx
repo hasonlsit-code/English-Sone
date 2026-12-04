@@ -83,32 +83,38 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Game Học Tiếng Anh 3000 Từ" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { title: "Sonevo – Học tiếng Anh giao tiếp theo lộ trình" },
       {
         name: "description",
-        content: "Học 3000 từ tiếng Anh A1–B2 qua trò chơi, lặp lại ngắt quãng và 12 bài ngữ pháp.",
+        content:
+          "Sonevo: lộ trình tiếng Anh giao tiếp từ cơ bản đến chuyên ngành (ngân hàng, công nghệ, du lịch, công sở), kết hợp 3000 từ vựng và ngữ pháp.",
       },
-      { property: "og:title", content: "Game Học Tiếng Anh 3000 Từ" },
+      { property: "og:title", content: "Sonevo – Learn · Practice · Grow" },
       {
         property: "og:description",
-        content: "Học 3000 từ tiếng Anh A1–B2 qua trò chơi, lặp lại ngắt quãng và 12 bài ngữ pháp.",
+        content:
+          "Học tiếng Anh giao tiếp theo lộ trình: hội thoại thực tế, nhập vai, luyện nói và ôn tập ngắt quãng.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#2f8f7d" },
+      { name: "theme-color", content: "#09132b" },
+      { name: "apple-mobile-web-app-title", content: "Sonevo" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "icon", href: "/brand/icon-192.png", type: "image/png", sizes: "192x192" },
+      { rel: "apple-touch-icon", href: "/brand/icon-180.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
       },
     ],
   }),

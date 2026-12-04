@@ -1,0 +1,39 @@
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
+
+/**
+ * Learner preferences live in Supabase Auth user metadata, so they follow the learner across
+ * devices without a dedicated table.
+ */
+export type GoalId = "daily" | "work" | "travel" | "exam";
+export type SelfLevel = "beginner" | "elementary" | "intermediate";
+
+export interface LearnerPrefs {
+  onboarded?: boolean | undefined;
+  goal?: GoalId | undefined;
+  level?: SelfLevel | undefined;
+  /** Track currently followed on the home screen. */
+  track?: string | undefined;
+  /** Daily XP goal. */
+  dailyXp?: number | undefined;
+}
+
+export const DAILY_GOALS = [
+  { xp: 50, label: "Nhẹ nhàng", minutes: 5 },
+  { xp: 100, label: "Đều đặn", minutes: 10 },
+  { xp: 200, label: "Nghiêm túc", minutes: 20 },
+  { xp: 300, label: "Tăng tốc", minutes: 30 },
+] as const;
+
+export const DEFAULT_DAILY_XP = 100;
+
+export function usePrefs(): LearnerPrefs {
+  const { user } = useAuth();
+  const raw = user?.user_metadata?.["prefs"];
+  return raw && typeof raw === "object" ? (raw as LearnerPrefs) : {};
+}
+
+export async function savePrefs(current: LearnerPrefs, patch: LearnerPrefs) {
+  const { error } = await supabase.auth.updateUser({ data: { prefs: { ...current, ...patch } } });
+  if (error) throw new Error("Không lưu được cài đặt. Vui lòng thử lại.");
+}

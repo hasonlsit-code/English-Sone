@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/practice/")({
   head: () => ({
     meta: [
-      { title: "Luyện tập tự do · Game Học Tiếng Anh 3000 Từ" },
+      { title: "Luyện tập tự do · Sonevo" },
       { name: "description", content: "7 chế độ luyện tập: thẻ ghi nhớ, trắc nghiệm tốc độ, gõ từ, nối cặp, sắp xếp câu, ngữ pháp, từ điển." },
-      { property: "og:title", content: "Luyện tập tự do · 3000 Từ" },
+      { property: "og:title", content: "Luyện tập tự do · Sonevo" },
       { property: "og:description", content: "Chọn nguồn từ và chế độ luyện tập yêu thích." },
     ],
   }),

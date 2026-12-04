@@ -13,11 +13,17 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DictionaryRouteImport } from './routes/dictionary'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedLessonRouteImport } from './routes/_authenticated/lesson'
+import { Route as AuthenticatedReviewRouteImport } from './routes/_authenticated/review'
 import { Route as GrammarIndexRouteImport } from './routes/grammar.index'
 import { Route as GrammarIdRouteImport } from './routes/grammar.$id'
+import { Route as LearnIndexRouteImport } from './routes/learn.index'
+import { Route as LearnTrackIdRouteImport } from './routes/learn.$trackId'
 import { Route as AuthenticatedPracticeIndexRouteImport } from './routes/_authenticated/practice.index'
 import { Route as AuthenticatedPracticeModeRouteImport } from './routes/_authenticated/practice.$mode'
+import { Route as AuthenticatedTalkLessonIdRouteImport } from './routes/_authenticated/talk.$lessonId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -38,9 +44,24 @@ const DictionaryRoute = DictionaryRouteImport.update({
   path: '/dictionary',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedLessonRoute = AuthenticatedLessonRouteImport.update({
   id: '/lesson',
   path: '/lesson',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReviewRoute = AuthenticatedReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const GrammarIndexRoute = GrammarIndexRouteImport.update({
@@ -51,6 +72,16 @@ const GrammarIndexRoute = GrammarIndexRouteImport.update({
 const GrammarIdRoute = GrammarIdRouteImport.update({
   id: '/grammar/$id',
   path: '/grammar/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnIndexRoute = LearnIndexRouteImport.update({
+  id: '/learn/',
+  path: '/learn/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnTrackIdRoute = LearnTrackIdRouteImport.update({
+  id: '/learn/$trackId',
+  path: '/learn/$trackId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedPracticeIndexRoute =
@@ -65,25 +96,43 @@ const AuthenticatedPracticeModeRoute =
     path: '/practice/$mode',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTalkLessonIdRoute =
+  AuthenticatedTalkLessonIdRouteImport.update({
+    id: '/talk/$lessonId',
+    path: '/talk/$lessonId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dictionary': typeof DictionaryRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/account': typeof AuthenticatedAccountRoute
   '/lesson': typeof AuthenticatedLessonRoute
+  '/review': typeof AuthenticatedReviewRoute
   '/grammar/$id': typeof GrammarIdRoute
+  '/learn/$trackId': typeof LearnTrackIdRoute
   '/grammar/': typeof GrammarIndexRoute
+  '/learn/': typeof LearnIndexRoute
   '/practice/$mode': typeof AuthenticatedPracticeModeRoute
+  '/talk/$lessonId': typeof AuthenticatedTalkLessonIdRoute
   '/practice/': typeof AuthenticatedPracticeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dictionary': typeof DictionaryRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/account': typeof AuthenticatedAccountRoute
   '/lesson': typeof AuthenticatedLessonRoute
+  '/review': typeof AuthenticatedReviewRoute
   '/grammar/$id': typeof GrammarIdRoute
+  '/learn/$trackId': typeof LearnTrackIdRoute
   '/grammar': typeof GrammarIndexRoute
+  '/learn': typeof LearnIndexRoute
   '/practice/$mode': typeof AuthenticatedPracticeModeRoute
+  '/talk/$lessonId': typeof AuthenticatedTalkLessonIdRoute
   '/practice': typeof AuthenticatedPracticeIndexRoute
 }
 export interface FileRoutesById {
@@ -92,10 +141,16 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/dictionary': typeof DictionaryRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/lesson': typeof AuthenticatedLessonRoute
+  '/_authenticated/review': typeof AuthenticatedReviewRoute
   '/grammar/$id': typeof GrammarIdRoute
+  '/learn/$trackId': typeof LearnTrackIdRoute
   '/grammar/': typeof GrammarIndexRoute
+  '/learn/': typeof LearnIndexRoute
   '/_authenticated/practice/$mode': typeof AuthenticatedPracticeModeRoute
+  '/_authenticated/talk/$lessonId': typeof AuthenticatedTalkLessonIdRoute
   '/_authenticated/practice/': typeof AuthenticatedPracticeIndexRoute
 }
 export interface FileRouteTypes {
@@ -104,20 +159,32 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/dictionary'
+    | '/reset-password'
+    | '/account'
     | '/lesson'
+    | '/review'
     | '/grammar/$id'
+    | '/learn/$trackId'
     | '/grammar/'
+    | '/learn/'
     | '/practice/$mode'
+    | '/talk/$lessonId'
     | '/practice/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/dictionary'
+    | '/reset-password'
+    | '/account'
     | '/lesson'
+    | '/review'
     | '/grammar/$id'
+    | '/learn/$trackId'
     | '/grammar'
+    | '/learn'
     | '/practice/$mode'
+    | '/talk/$lessonId'
     | '/practice'
   id:
     | '__root__'
@@ -125,10 +192,16 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/dictionary'
+    | '/reset-password'
+    | '/_authenticated/account'
     | '/_authenticated/lesson'
+    | '/_authenticated/review'
     | '/grammar/$id'
+    | '/learn/$trackId'
     | '/grammar/'
+    | '/learn/'
     | '/_authenticated/practice/$mode'
+    | '/_authenticated/talk/$lessonId'
     | '/_authenticated/practice/'
   fileRoutesById: FileRoutesById
 }
@@ -137,8 +210,11 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   DictionaryRoute: typeof DictionaryRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   GrammarIdRoute: typeof GrammarIdRoute
+  LearnTrackIdRoute: typeof LearnTrackIdRoute
   GrammarIndexRoute: typeof GrammarIndexRoute
+  LearnIndexRoute: typeof LearnIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -171,11 +247,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DictionaryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/account': {
+      id: '/_authenticated/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AuthenticatedAccountRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/lesson': {
       id: '/_authenticated/lesson'
       path: '/lesson'
       fullPath: '/lesson'
       preLoaderRoute: typeof AuthenticatedLessonRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/review': {
+      id: '/_authenticated/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof AuthenticatedReviewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/grammar/': {
@@ -192,6 +289,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GrammarIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learn/': {
+      id: '/learn/'
+      path: '/learn'
+      fullPath: '/learn/'
+      preLoaderRoute: typeof LearnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/$trackId': {
+      id: '/learn/$trackId'
+      path: '/learn/$trackId'
+      fullPath: '/learn/$trackId'
+      preLoaderRoute: typeof LearnTrackIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/practice/': {
       id: '/_authenticated/practice/'
       path: '/practice'
@@ -206,18 +317,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPracticeModeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/talk/$lessonId': {
+      id: '/_authenticated/talk/$lessonId'
+      path: '/talk/$lessonId'
+      fullPath: '/talk/$lessonId'
+      preLoaderRoute: typeof AuthenticatedTalkLessonIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedLessonRoute: typeof AuthenticatedLessonRoute
+  AuthenticatedReviewRoute: typeof AuthenticatedReviewRoute
   AuthenticatedPracticeModeRoute: typeof AuthenticatedPracticeModeRoute
+  AuthenticatedTalkLessonIdRoute: typeof AuthenticatedTalkLessonIdRoute
   AuthenticatedPracticeIndexRoute: typeof AuthenticatedPracticeIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedLessonRoute: AuthenticatedLessonRoute,
+  AuthenticatedReviewRoute: AuthenticatedReviewRoute,
   AuthenticatedPracticeModeRoute: AuthenticatedPracticeModeRoute,
+  AuthenticatedTalkLessonIdRoute: AuthenticatedTalkLessonIdRoute,
   AuthenticatedPracticeIndexRoute: AuthenticatedPracticeIndexRoute,
 }
 
@@ -229,8 +353,11 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   DictionaryRoute: DictionaryRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   GrammarIdRoute: GrammarIdRoute,
+  LearnTrackIdRoute: LearnTrackIdRoute,
   GrammarIndexRoute: GrammarIndexRoute,
+  LearnIndexRoute: LearnIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

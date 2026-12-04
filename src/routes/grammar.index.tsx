@@ -6,7 +6,7 @@ import { useGrammarScores } from "@/lib/progress";
 export const Route = createFileRoute("/grammar/")({
   head: () => ({
     meta: [
-      { title: "12 bài ngữ pháp tiếng Anh · Game Học Tiếng Anh 3000 Từ" },
+      { title: "12 bài ngữ pháp tiếng Anh · Sonevo" },
       { name: "description", content: "12 bài ngữ pháp cốt lõi với công thức, giải thích tiếng Việt, ví dụ song ngữ, lỗi thường gặp và bài tập." },
       { property: "og:title", content: "12 bài ngữ pháp tiếng Anh" },
       { property: "og:description", content: "Thì, so sánh, câu điều kiện, bị động, mệnh đề quan hệ, câu tường thuật, in/on/at." },

@@ -1,51 +1,100 @@
 import type { ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, GraduationCap, Dumbbell, BookOpenText, Search, LogOut, LogIn } from "lucide-react";
+import {
+  BookOpenText,
+  Dumbbell,
+  Home,
+  Layers,
+  LogIn,
+  LogOut,
+  Map,
+  Search,
+  UserRound,
+} from "lucide-react";
 
+import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAuth, useSignOut } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
-const NAV = [
-  { to: "/", label: "Trang chủ", icon: Home },
-  { to: "/lesson", label: "Bài học", icon: GraduationCap },
-  { to: "/practice", label: "Luyện tập", icon: Dumbbell },
-  { to: "/grammar", label: "Ngữ pháp", icon: BookOpenText },
-  { to: "/dictionary", label: "Từ điển", icon: Search },
+const DESKTOP_NAV = [
+  { to: "/", label: "Trang chủ" },
+  { to: "/learn", label: "Lộ trình" },
+  { to: "/lesson", label: "Từ vựng" },
+  { to: "/practice", label: "Luyện tập" },
+  { to: "/grammar", label: "Ngữ pháp" },
+  { to: "/dictionary", label: "Từ điển" },
 ] as const;
+
+const MOBILE_NAV = [
+  { to: "/", label: "Trang chủ", icon: Home },
+  { to: "/learn", label: "Lộ trình", icon: Map },
+  { to: "/lesson", label: "Từ vựng", icon: Layers },
+  { to: "/grammar", label: "Ngữ pháp", icon: BookOpenText },
+  { to: "/account", label: "Tài khoản", icon: UserRound },
+] as const;
+
+/** Routes that use the full-width layout (dashboards, path maps). */
+const WIDE = ["/", "/learn"];
+/** Routes without navigation: auth screens and the focused lesson player. */
+const BARE = ["/auth", "/reset-password", "/talk", "/review"];
 
 function isActive(path: string, to: string) {
   return to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`);
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/);
+  return (
+    ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")).toUpperCase() ||
+    "S"
+  );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
   const signOut = useSignOut();
-  const hideNav = path === "/auth";
+  const bare = BARE.some((p) => isActive(path, p));
+  const focused = isActive(path, "/talk") || isActive(path, "/review");
+  const wide = WIDE.some((p) => (p === "/" ? path === "/" : isActive(path, p)));
+  const name =
+    (user?.user_metadata?.["display_name"] as string | undefined) ??
+    user?.email?.split("@")[0] ??
+    "";
+
+  if (focused) {
+    return (
+      <main className="mx-auto min-h-screen w-full max-w-2xl px-4 pb-10 pt-4">{children}</main>
+    );
+  }
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
-          <Link to="/" className="flex min-w-0 items-center gap-2">
-            <span className="bg-hero inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-sm font-black text-primary-foreground shadow-pop">
-              3K
-            </span>
-            <span className="min-w-0 leading-tight">
-              <span className="block truncate text-sm font-extrabold text-foreground">Học Tiếng Anh 3000 Từ</span>
-              <span className="block truncate text-[11px] text-muted-foreground">Game từ vựng A1 – B2</span>
-            </span>
+      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+          <Link to="/" className="flex min-w-0 items-center" aria-label="Sonevo – Trang chủ">
+            <Logo />
           </Link>
-          {!hideNav && (
-            <nav className="ml-auto hidden items-center gap-1 md:flex">
-              {NAV.map((n) => (
+          {!bare && (
+            <nav className="ml-6 hidden items-center gap-1 lg:flex" aria-label="Điều hướng chính">
+              {DESKTOP_NAV.map((n) => (
                 <Link
                   key={n.to}
                   to={n.to}
                   className={cn(
-                    "rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
-                    isActive(path, n.to) ? "bg-primary-soft text-primary" : "text-muted-foreground hover:text-foreground",
+                    "rounded-full px-3.5 py-2 text-sm font-semibold transition-colors",
+                    isActive(path, n.to)
+                      ? "bg-navy text-white"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >
                   {n.label}
@@ -53,30 +102,80 @@ export function AppShell({ children }: { children: ReactNode }) {
               ))}
             </nav>
           )}
-          <div className={cn("flex items-center", hideNav ? "ml-auto" : "ml-auto md:ml-2")}>
+          <div className="ml-auto flex items-center gap-2">
             {user ? (
-              <Button variant="ghost" size="sm" onClick={() => void signOut()} aria-label="Đăng xuất">
-                <LogOut /> <span className="hidden sm:inline">Đăng xuất</span>
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-2 rounded-full border bg-card py-1 pl-1 pr-3 text-sm font-semibold shadow-press hover:bg-muted"
+                    aria-label="Mở menu tài khoản"
+                  >
+                    <span className="bg-brand inline-flex size-8 items-center justify-center rounded-full text-xs font-extrabold text-white">
+                      {initials(name)}
+                    </span>
+                    <span className="hidden max-w-32 truncate sm:inline">{name}</span>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to="/account">
+                      <UserRound /> Tài khoản & mục tiêu
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/practice">
+                      <Dumbbell /> Luyện tập tự do
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/dictionary">
+                      <Search /> Từ điển
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => void signOut()}>
+                    <LogOut /> Đăng xuất
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
-              !hideNav && (
-                <Button size="sm" asChild>
-                  <Link to="/auth">
-                    <LogIn /> Đăng nhập
-                  </Link>
-                </Button>
+              !bare && (
+                <>
+                  <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
+                    <Link to="/auth">Đăng nhập</Link>
+                  </Button>
+                  <Button size="sm" asChild>
+                    <Link to="/auth" search={{ mode: "signup" }}>
+                      <LogIn /> Học miễn phí
+                    </Link>
+                  </Button>
+                </>
               )
             )}
           </div>
         </div>
       </header>
 
-      <main className={cn("mx-auto w-full max-w-3xl px-4 pt-5", hideNav ? "pb-10" : "pb-28 md:pb-12")}>{children}</main>
+      <main
+        className={cn(
+          "mx-auto w-full px-4 pt-6",
+          wide ? "max-w-6xl" : "max-w-3xl",
+          bare ? "pb-12" : "pb-28 lg:pb-14",
+        )}
+      >
+        {children}
+      </main>
 
-      {!hideNav && (
-        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur md:hidden" aria-label="Điều hướng chính">
+      {!bare && user && (
+        <nav
+          className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur lg:hidden"
+          aria-label="Điều hướng nhanh"
+        >
           <div className="mx-auto grid max-w-md grid-cols-5">
-            {NAV.map((n) => {
+            {MOBILE_NAV.map((n) => {
               const active = isActive(path, n.to);
               const Icon = n.icon;
               return (

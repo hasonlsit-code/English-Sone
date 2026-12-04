@@ -30,3 +30,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Deploy outputs & local env
+.vercel
+.env
+.env.*
+!.env.example

@@ -1,0 +1,95 @@
+# Deploy & cơ sở dữ liệu – Sonevo
+
+Tài liệu này trả lời: **dữ liệu người học được lưu ở đâu, đăng nhập/đăng ký hoạt động thế nào, và deploy ra sao** để tiến độ không bị mất.
+
+## 1. Kiến trúc
+
+```
+Trình duyệt (React + TanStack Start)
+   │  supabase-js (publishable key, phiên đăng nhập trong localStorage)
+   ▼
+Supabase  ─ Auth  : email + mật khẩu, xác nhận email, quên mật khẩu
+          ─ Postgres: profiles · word_progress · grammar_scores · study_sessions
+          ─ RPC   : record_session · save_grammar_score · get_leaderboard
+             (SECURITY DEFINER, tính XP/streak/Leitner phía server, RLS bật)
+   ▲
+Hosting SSR (Nitro): Lovable/Cloudflare Workers  hoặc  Vercel  hoặc  Netlify
+```
+
+- **Mọi dữ liệu học tập nằm trong Postgres**, không nằm trong trình duyệt → đổi máy, xóa cache vẫn còn.
+- Hosting chỉ chạy giao diện; thay đổi nơi hosting **không** làm mất dữ liệu, miễn là trỏ đúng Supabase.
+- Lộ trình giao tiếp mới **không cần bảng mới**: kết quả bài lưu ở `grammar_scores` với khóa `conv:<lessonId>`,
+  mẫu câu đi qua hộp Leitner ở `word_progress` với khóa `ph:<lessonId>:<i>`, tùy chọn người học (mục tiêu, lộ trình chính)
+  lưu trong `auth.users.raw_user_meta_data.prefs`.
+
+## 2. Đăng nhập / đăng ký (đã thay đổi)
+
+| Trước | Sau |
+| --- | --- |
+| Tên hiển thị + PIN 4 số (email giả `@hocta3000.app`), không khôi phục được | **Email + mật khẩu** (≥ 8 ký tự, có chữ và số) |
+| Không có quên mật khẩu | **Quên mật khẩu** qua email → `/reset-password` |
+| — | Xác nhận email (nếu bật trong Supabase), báo lỗi tiếng Việt rõ ràng |
+| — | Tài khoản cũ vẫn đăng nhập được ở “Tài khoản cũ (tên + PIN)” và **nâng cấp sang email** trong trang Tài khoản, giữ nguyên tiến độ |
+
+## 3. Chọn phương án deploy
+
+### Phương án A – Tiếp tục với Lovable (đơn giản nhất)
+
+Dự án đã kết nối Lovable Cloud (Supabase do Lovable quản lý) nên **dữ liệu đã được lưu bền vững**. Chỉ cần:
+
+1. Mở dự án trong Lovable → **Publish**. Dùng URL `*.lovable.app` hoặc gắn tên miền riêng.
+2. Lovable Cloud → **Users / Auth settings**:
+   - Bật đăng nhập **Email**; chọn bật/tắt **Confirm email** (bật = an toàn hơn, app đã xử lý cả hai trường hợp).
+   - **Site URL** = tên miền chính thức; thêm vào **Redirect URLs**: `https://<tên-miền>/reset-password` và `https://<tên-miền>/account`.
+3. Xong. Không cần biến môi trường – Lovable tự cấp.
+
+> Lưu ý: nếu bạn deploy bản build ở nơi khác (Vercel, GitHub Pages…) mà **không** đặt biến môi trường Supabase,
+> app sẽ không kết nối được DB – đây là nguyên nhân thường gặp khiến “không lưu được dữ liệu”.
+
+### Phương án B – Tự chủ hoàn toàn: Vercel + Supabase của bạn (khuyến nghị khi rời Lovable)
+
+**Bước 1 – Tạo database**
+
+1. Tạo project tại <https://supabase.com> (Region: Singapore cho người dùng Việt Nam).
+2. **SQL Editor → New query**, dán toàn bộ [`database/supabase-setup.sql`](../database/supabase-setup.sql) → **Run**.
+3. **Authentication → Providers → Email**: bật. Tùy chọn bật *Confirm email*.
+4. **Authentication → URL Configuration**:
+   - Site URL: `https://<tên-miền>`
+   - Redirect URLs: `https://<tên-miền>/reset-password`, `https://<tên-miền>/account`, và `http://localhost:5173/**` khi dev.
+5. **Project Settings → API**: chép *Project URL* và *Publishable key* (hoặc *anon key*).
+   **Không** dùng `service_role`/secret key ở frontend.
+
+**Bước 2 – Deploy lên Vercel**
+
+1. Vercel → **Add New Project** → Import repo GitHub này.
+2. Framework preset: *Other* (hoặc để Vercel tự nhận). Build command: `npm run build`. Output: để trống
+   (Nitro tự nhận môi trường Vercel và xuất `.vercel/output`).
+3. **Environment Variables**:
+   - `VITE_SUPABASE_URL` = Project URL
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` = Publishable/anon key
+4. Deploy. Gắn tên miền ở *Settings → Domains*, rồi cập nhật lại Site URL ở Supabase.
+
+Netlify tương tự (Nitro tự nhận preset). Muốn ép preset: đặt biến `NITRO_PRESET=vercel` / `netlify` / `cloudflare-module`.
+
+**Bước 3 – Chuyển dữ liệu cũ (nếu có người học trên Lovable Cloud)**
+
+- Xuất bảng `profiles`, `word_progress`, `grammar_scores`, `study_sessions` (CSV) từ Lovable Cloud và import vào Supabase mới.
+- Tài khoản (`auth.users`) cần được di chuyển bằng công cụ của Supabase (pg_dump schema `auth`) hoặc yêu cầu người học đăng ký lại;
+  với số người dùng nhỏ, cách đơn giản là đăng ký lại.
+
+### Chạy local
+
+```bash
+cp .env.example .env.local   # điền URL + publishable key
+bun install                  # hoặc npm install
+npx vite dev --port 5173
+```
+
+## 4. Bảo mật & vận hành
+
+- RLS bật cho mọi bảng; người học chỉ đọc được dữ liệu của mình. Ghi dữ liệu **chỉ** qua RPC kiểm tra `auth.uid()` và giới hạn giá trị.
+- XP, streak, hộp Leitner được tính trên server (không tin client).
+- Mật khẩu do Supabase Auth băm (bcrypt). Bật *Leaked password protection* trong Supabase để chặn mật khẩu đã lộ.
+- Sao lưu: Supabase Pro có Point-in-Time Recovery; gói Free nên `pg_dump` định kỳ.
+- Thay đổi schema khi còn dùng Lovable: **nhờ Lovable tạo migration** (không sửa tay `drizzle/` hay `supabase/migrations/`).
+  Đề xuất schema v2 ở [PRODUCT-DESIGN.md](./PRODUCT-DESIGN.md#7-mô-hình-dữ-liệu).

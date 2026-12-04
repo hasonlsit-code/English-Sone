@@ -1,29 +1,37 @@
-# Welcome to your Lovable project
+# Sonevo – Learn · Practice · Grow
 
-This project was built with [Lovable](https://lovable.dev).
+Nền tảng học tiếng Anh giao tiếp theo lộ trình cho người Việt: **giao tiếp cơ bản trước, chuyên ngành sau**
+(ngân hàng, công nghệ, du lịch, công sở), kèm 3000 từ vựng A1–B2, 12 chủ điểm ngữ pháp và ôn tập ngắt quãng.
 
-## Build with Lovable
+- 📘 Thiết kế sản phẩm & lộ trình: [docs/PRODUCT-DESIGN.md](docs/PRODUCT-DESIGN.md)
+- 🚀 Deploy, đăng nhập & cơ sở dữ liệu: [docs/DEPLOY.md](docs/DEPLOY.md)
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+## Công nghệ
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+TanStack Start (React 19, SSR qua Nitro) · Tailwind CSS v4 · Supabase (Auth + Postgres) · Vitest.
+Dự án kết nối [Lovable](https://lovable.dev); có thể deploy độc lập lên Vercel/Netlify với Supabase riêng.
 
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Chạy local
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+cp .env.example .env.local   # điền Supabase URL + publishable key
+npm install
+npx vite dev --port 5173
 ```
 
-## Built with
+## Cấu trúc chính
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `src/data/curriculum/` | Nội dung lộ trình (track → unit → lesson) |
+| `src/lib/curriculum.ts` | Sinh bài tập, chấm điểm, tiến độ lộ trình |
+| `src/components/talk/` | Trình phát bài học giao tiếp (mẫu câu, hội thoại, luyện tập, nói) |
+| `src/routes/` | Trang: `/`, `/learn`, `/learn/$trackId`, `/talk/$lessonId`, `/review`, `/account`, `/auth`… |
+| `database/supabase-setup.sql` | SQL khởi tạo khi dùng Supabase riêng |
+| `public/brand/` | Logo Sonevo |
+
+## Kiểm thử
+
+```sh
+npm test
+```
