@@ -67,7 +67,7 @@ export function TrackIcon({
 }: {
   track: Track;
   className?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
 }) {
   const Icon = ICONS[track.icon];
   const tone = toneOf(track.id);
@@ -76,13 +76,24 @@ export function TrackIcon({
       className={cn(
         "inline-flex shrink-0 items-center justify-center text-white",
         track.status === "soon" ? "bg-muted-foreground/40" : tone.bg,
+        size === "xs" && "size-6 rounded-lg",
         size === "sm" && "size-9 rounded-xl",
         size === "md" && "size-12 rounded-2xl",
         size === "lg" && "size-16 rounded-3xl",
         className,
       )}
     >
-      <Icon className={cn(size === "sm" ? "size-4" : size === "md" ? "size-6" : "size-8")} />
+      <Icon
+        className={cn(
+          size === "xs"
+            ? "size-3.5"
+            : size === "sm"
+              ? "size-4"
+              : size === "md"
+                ? "size-6"
+                : "size-8",
+        )}
+      />
     </span>
   );
 }

@@ -163,11 +163,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         className={cn(
           "mx-auto w-full px-4 pt-6",
           wide ? "max-w-6xl" : "max-w-3xl",
-          bare ? "pb-12" : "pb-28 lg:pb-14",
+          bare ? "pb-12" : "pb-16",
         )}
       >
         {children}
       </main>
+
+      {!bare && <SiteFooter loggedIn={!!user} />}
 
       {!bare && user && (
         <nav
@@ -198,5 +200,60 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       )}
     </div>
+  );
+}
+
+function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
+  const cols = [
+    {
+      title: "Học",
+      links: [
+        { to: "/learn", label: "Lộ trình giao tiếp" },
+        { to: "/lesson", label: "3000 từ vựng" },
+        { to: "/grammar", label: "Ngữ pháp" },
+      ],
+    },
+    {
+      title: "Công cụ",
+      links: [
+        { to: "/practice", label: "Luyện tập" },
+        { to: "/dictionary", label: "Từ điển Anh – Việt" },
+        { to: loggedIn ? "/account" : "/auth", label: loggedIn ? "Tài khoản" : "Đăng nhập" },
+      ],
+    },
+  ] as const;
+  return (
+    <footer className={cn("border-t bg-card/60", loggedIn && "pb-20 lg:pb-0")}>
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-[1.5fr_1fr_1fr]">
+        <div>
+          <Logo />
+          <p className="mt-3 max-w-xs text-sm text-muted-foreground">
+            Học tiếng Anh giao tiếp theo lộ trình: mỗi ngày 10 phút, tự tin nói trong công việc và
+            cuộc sống.
+          </p>
+        </div>
+        {cols.map((c) => (
+          <div key={c.title}>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+              {c.title}
+            </p>
+            <ul className="mt-3 space-y-2 text-sm font-semibold">
+              {c.links.map((l) => (
+                <li key={l.label}>
+                  <Link to={l.to} className="hover:text-primary">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="border-t">
+        <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-muted-foreground">
+          © {new Date().getFullYear()} Sonevo · Learn · Practice · Grow
+        </p>
+      </div>
+    </footer>
   );
 }

@@ -11,6 +11,18 @@ Tài liệu này trả lời: **dữ liệu người học được lưu ở đ�
 | Biến môi trường Vercel | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (production, preview, development) |
 | Supabase Auth | Site URL `https://sonevo.vercel.app`; redirect: `sonevo.vercel.app/**`, preview `*-hasonlsit-codes-projects.vercel.app/**`, `localhost:5173/**`; mật khẩu tối thiểu 8 ký tự |
 
+**Trợ lý AI Sona (Gemini):** route server `POST /api/chat` (`src/routes/api.chat.ts`) gọi Google Gemini.
+Thêm biến môi trường trên Vercel (chỉ server, **không** có tiền tố `VITE_`):
+
+| Biến | Giá trị |
+| --- | --- |
+| `GEMINI_API_KEY` | API key tạo tại <https://aistudio.google.com/apikey> |
+| `GEMINI_MODEL` (tùy chọn) | mặc định `gemini-2.5-flash` |
+
+Key chỉ nằm trên server; trình duyệt gửi tin nhắn kèm phiên đăng nhập Supabase, server kiểm tra người dùng,
+giới hạn ~12 tin/phút/người, độ dài tin nhắn và lịch sử, rồi stream câu trả lời về. Chưa có key thì Sona báo
+“Trợ lý AI chưa được bật”, phần còn lại của app vẫn chạy bình thường.
+
 Mỗi lần push lên `main`, Vercel tự build và deploy production; push nhánh khác tạo bản preview.
 
 **Email (SMTP riêng):** để email xác nhận / quên mật khẩu gửi từ hộp thư của bạn, vào
