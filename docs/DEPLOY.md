@@ -13,8 +13,20 @@ Tài liệu này trả lời: **dữ liệu người học được lưu ở đ�
 
 Mỗi lần push lên `main`, Vercel tự build và deploy production; push nhánh khác tạo bản preview.
 
-**Email:** Supabase dùng máy chủ gửi mail mặc định, chỉ để thử nghiệm (giới hạn rất ít email/giờ). Trước khi mở cho người học thật,
-cấu hình SMTP riêng (ví dụ Resend, Brevo) ở *Authentication → Emails → SMTP Settings*, hoặc tạm tắt *Confirm email*.
+**Email (SMTP riêng):** để email xác nhận / quên mật khẩu gửi từ hộp thư của bạn, vào
+*Authentication → Emails → SMTP Settings* (<https://supabase.com/dashboard/project/oozgldubrddhcbhjinav/auth/smtp>), bật *Custom SMTP*:
+
+| Trường | Gmail | Outlook / Hotmail |
+| --- | --- | --- |
+| Host | `smtp.gmail.com` | `smtp-mail.outlook.com` |
+| Port | `465` | `587` |
+| Username | địa chỉ Gmail | địa chỉ Outlook |
+| Password | *App password* 16 ký tự (cần bật xác minh 2 bước, tạo tại <https://myaccount.google.com/apppasswords>) | mật khẩu ứng dụng |
+| Sender email | trùng Username | trùng Username |
+| Sender name | `Sonevo` | `Sonevo` |
+
+Mật khẩu SMTP chỉ nhập trong Supabase Dashboard, **không** lưu vào repo. Sau khi bật SMTP riêng mới sửa được mẫu email
+(gói Free) và nâng giới hạn gửi (*Authentication → Rate Limits*). Gmail cá nhân gửi tối đa ~500 email/ngày.
 
 ## 1. Kiến trúc
 
