@@ -17,7 +17,7 @@ Thêm biến môi trường trên Vercel (chỉ server, **không** có tiền t�
 | Biến | Giá trị |
 | --- | --- |
 | `GEMINI_API_KEY` | API key tạo tại <https://aistudio.google.com/apikey> |
-| `GEMINI_MODEL` (tùy chọn) | mặc định `gemini-2.5-flash` |
+| `GEMINI_MODEL` (tùy chọn) | mặc định `gemini-3.5-flash-lite`, tự chuyển sang `gemini-flash-lite-latest` / `gemini-flash-latest` nếu model bị Google ngừng cấp |
 
 Key chỉ nằm trên server; trình duyệt gửi tin nhắn kèm phiên đăng nhập Supabase, server kiểm tra người dùng,
 giới hạn ~12 tin/phút/người, độ dài tin nhắn và lịch sử, rồi stream câu trả lời về. Chưa có key thì Sona báo

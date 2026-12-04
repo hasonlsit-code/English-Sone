@@ -9,6 +9,13 @@ import { TUTOR_LIMITS, sanitizeTutorRequest, systemPrompt } from "@/lib/tutor";
  * Streams plain text deltas back to the client.
  */
 
+/** Fast, non-thinking models first. Override with GEMINI_MODEL. */
+const FALLBACK_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-flash-lite-latest",
+  "gemini-flash-latest",
+];
+
 const env = (k: string) => (typeof process !== "undefined" ? process.env[k] : undefined);
 
 const recent = new Map<string, number[]>();
@@ -67,23 +74,31 @@ async function handle(request: Request): Promise<Response> {
   const req = sanitizeTutorRequest(body);
   if (typeof req === "string") return fail(400, req);
 
-  const model = env("GEMINI_MODEL") || "gemini-2.5-flash";
-  const upstream = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
-    {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt(req.mode, req.context) }] },
-        contents: req.messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
-        generationConfig: {
-          temperature: req.mode === "roleplay" ? 0.8 : 0.5,
-          maxOutputTokens: 900,
-          ...(model.includes("2.5-flash") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
-        },
-      }),
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: systemPrompt(req.mode, req.context) }] },
+    contents: req.messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+    generationConfig: {
+      temperature: req.mode === "roleplay" ? 0.8 : 0.5,
+      maxOutputTokens: 1200,
     },
-  ).catch(() => null);
+  });
+  // Google retires model versions for new keys; fall back when one is not found.
+  const models = [
+    ...new Set([env("GEMINI_MODEL"), ...FALLBACK_MODELS].filter(Boolean)),
+  ] as string[];
+  let upstream: Response | null = null;
+  for (const model of models) {
+    upstream = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+        body: payload,
+      },
+    ).catch(() => null);
+    if (upstream?.status !== 404) break;
+    console.error("[tutor] model not available:", model);
+  }
 
   if (!upstream || !upstream.ok || !upstream.body) {
     const status = upstream?.status ?? 502;
@@ -104,28 +119,37 @@ async function handle(request: Request): Promise<Response> {
   const reader = upstream.body.getReader();
   const stream = new ReadableStream<Uint8Array>({
     async pull(controller) {
-      const { done, value } = await reader.read();
-      if (done) {
-        controller.close();
-        return;
-      }
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) {
-        if (!line.startsWith("data:")) continue;
-        try {
-          const data = JSON.parse(line.slice(5)) as {
-            candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
-          };
-          const text = (data.candidates?.[0]?.content?.parts ?? [])
-            .filter((p) => !p.thought)
-            .map((p) => p.text ?? "")
-            .join("");
-          if (text) controller.enqueue(encoder.encode(text));
-        } catch {
-          /* partial line – ignore */
+      // Keep reading until something is sent or upstream ends: a pull that enqueues
+      // nothing is not called again, which would leave the response hanging.
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) {
+          controller.close();
+          return;
         }
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        let sent = false;
+        for (const line of lines) {
+          if (!line.startsWith("data:")) continue;
+          try {
+            const data = JSON.parse(line.slice(5)) as {
+              candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+            };
+            const text = (data.candidates?.[0]?.content?.parts ?? [])
+              .filter((p) => !p.thought)
+              .map((p) => p.text ?? "")
+              .join("");
+            if (text) {
+              controller.enqueue(encoder.encode(text));
+              sent = true;
+            }
+          } catch {
+            /* partial line – ignore */
+          }
+        }
+        if (sent) return;
       }
     },
     cancel() {
