@@ -2,6 +2,20 @@
 
 Tài liệu này trả lời: **dữ liệu người học được lưu ở đâu, đăng nhập/đăng ký hoạt động thế nào, và deploy ra sao** để tiến độ không bị mất.
 
+## 0. Hệ thống đang chạy (Phương án B)
+
+| Thành phần | Giá trị |
+| --- | --- |
+| Website | https://sonevo.vercel.app (Vercel project `sonevo`, liên kết repo GitHub, nhánh production: `main`) |
+| Database + Auth | Supabase project `oozgldubrddhcbhjinav` (đã chạy `database/supabase-setup.sql`) |
+| Biến môi trường Vercel | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (production, preview, development) |
+| Supabase Auth | Site URL `https://sonevo.vercel.app`; redirect: `sonevo.vercel.app/**`, preview `*-hasonlsit-codes-projects.vercel.app/**`, `localhost:5173/**`; mật khẩu tối thiểu 8 ký tự |
+
+Mỗi lần push lên `main`, Vercel tự build và deploy production; push nhánh khác tạo bản preview.
+
+**Email:** Supabase dùng máy chủ gửi mail mặc định, chỉ để thử nghiệm (giới hạn rất ít email/giờ). Trước khi mở cho người học thật,
+cấu hình SMTP riêng (ví dụ Resend, Brevo) ở *Authentication → Emails → SMTP Settings*, hoặc tạm tắt *Confirm email*.
+
 ## 1. Kiến trúc
 
 ```
