@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { getGrammarLesson } from "@/lib/grammar";
 import { useRecordSession, type RecordInput } from "@/lib/progress";
 import type { Answer } from "@/lib/srs";
+import { LeaveGuard } from "@/components/app/LeaveGuard";
 
 export const Route = createFileRoute("/grammar/$id")({
   loader: ({ params }) => {
@@ -47,7 +48,13 @@ function GrammarPage() {
     record.mutate(input);
   };
 
-  if (phase === "quiz") return <GrammarQuiz key={run} exercises={lesson.exercises} title={lesson.title} onDone={finish} />;
+  if (phase === "quiz")
+    return (
+      <>
+        <LeaveGuard when description="Bạn đang làm dở bài tập ngữ pháp. Nếu thoát bây giờ, điểm của lượt này sẽ không được lưu." />
+        <GrammarQuiz key={run} exercises={lesson.exercises} title={lesson.title} onDone={finish} />
+      </>
+    );
   if (phase === "done") {
     const correct = result.filter((x) => x.correct).length;
     return (

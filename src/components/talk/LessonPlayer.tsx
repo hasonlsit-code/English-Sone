@@ -24,6 +24,7 @@ import { speak, stopSpeaking } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 import { ExerciseRunner, type TalkAnswer } from "./ExerciseRunner";
 import { TalkSummary } from "./TalkSummary";
+import { LeaveGuard } from "@/components/app/LeaveGuard";
 
 const STAGES = [
   { id: "intro", label: "Mục tiêu", icon: Target },
@@ -91,6 +92,7 @@ export function LessonPlayer({
 
   return (
     <div>
+      <LeaveGuard when={stage !== "intro"} />
       <div className="mb-5 flex items-center gap-3">
         <Link
           to="/learn/$trackId"

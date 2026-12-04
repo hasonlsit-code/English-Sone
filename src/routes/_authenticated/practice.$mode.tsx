@@ -13,6 +13,7 @@ import { useLearner } from "@/hooks/use-learner";
 import { useRecordSession, type RecordInput } from "@/lib/progress";
 import { aggregateAnswers, dueWords, isMastered, type Answer } from "@/lib/srs";
 import { LEVELS, batchLabel, sample, type Level, type Word } from "@/lib/vocab";
+import { LeaveGuard } from "@/components/app/LeaveGuard";
 
 const MODES: Record<string, string> = {
   flashcards: "Thẻ ghi nhớ",
@@ -112,6 +113,7 @@ function PracticeMode() {
   const key = `${run}`;
   return (
     <div>
+      <LeaveGuard when description="Bạn đang luyện dở. Nếu thoát bây giờ, kết quả lượt luyện này sẽ không được lưu." />
       {mode === "flashcards" && <Flashcards key={key} words={words} onDone={finish} />}
       {mode === "quiz" && <ChoiceQuiz key={key} words={words} pool={pool} speed onDone={finish} />}
       {mode === "typing" && <TypingGame key={key} words={words} onDone={finish} />}

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { buildReview, duePhraseKeys } from "@/lib/curriculum";
 import { useRecordSession, useWordProgress, type RecordInput } from "@/lib/progress";
 import { saigonToday } from "@/lib/srs";
+import { LeaveGuard } from "@/components/app/LeaveGuard";
 
 export const Route = createFileRoute("/_authenticated/review")({
   head: () => ({
@@ -61,6 +62,10 @@ function ReviewSession({
 
   return (
     <div>
+      <LeaveGuard
+        when={items.length > 0 && !done}
+        description="Bạn đang ôn dở. Nếu thoát bây giờ, kết quả lượt ôn này sẽ không được lưu."
+      />
       <div className="mb-5 flex items-center gap-3">
         <Link
           to="/"

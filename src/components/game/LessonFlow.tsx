@@ -14,6 +14,7 @@ import { MatchingGame } from "./MatchingGame";
 import { SentenceOrder } from "./SentenceOrder";
 import { GrammarQuiz } from "./GrammarQuiz";
 import { Summary } from "./Summary";
+import { LeaveGuard } from "@/components/app/LeaveGuard";
 
 const STEPS = ["Thẻ ghi nhớ", "Trắc nghiệm", "Gõ từ", "Nối cặp", "Sắp xếp câu", "Ngữ pháp"];
 
@@ -75,6 +76,7 @@ export function LessonFlow({ title, words, pool, grammar, onNext, onRetry }: Pro
 
   return (
     <div>
+      <LeaveGuard when />
       <div className="mb-4 flex items-center gap-2">
         <div className="flex flex-1 gap-1">
           {STEPS.map((s, i) => (
