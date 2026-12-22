@@ -107,7 +107,7 @@ export const sessionsQuery = (uid: string) =>
         .select("id, mode, label, correct, total, xp, newly_mastered, created_at")
         .eq("user_id", uid)
         .order("created_at", { ascending: false })
-        .limit(8);
+        .limit(30);
       if (error) throw error;
       return (data ?? []) as SessionRow[];
     },

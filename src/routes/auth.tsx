@@ -626,7 +626,7 @@ function SignupForm({ onMode }: { onMode: (m: Mode) => void }) {
           id="name"
           label="Tên hiển thị"
           icon={<UserRound className="size-3.5 text-muted-foreground" />}
-          hint="Tên này hiện trên hồ sơ và bảng xếp hạng."
+          hint="Tên hiển thị trong không gian học tập của bạn."
         >
           <Input
             id="name"

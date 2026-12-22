@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -15,20 +15,20 @@ import {
   GraduationCap,
   History,
   Layers,
-  Loader2,
   Mic,
   PenLine,
   Play,
+  RefreshCw,
   Search,
   Settings2,
   Sparkles,
+  Target,
   Theater,
-  Trophy,
+  TrendingUp,
   Volume2,
   Zap,
 } from "lucide-react";
 
-import { Leaderboard } from "@/components/app/Leaderboard";
 import { Onboarding } from "@/components/app/Onboarding";
 import { LogoMark } from "@/components/brand/Logo";
 import { SonaAvatar } from "@/components/chat/SonaAvatar";
@@ -42,7 +42,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TRACKS, allLessons, getTrack, trackLessons, type Track } from "@/data/curriculum";
+import { TRACKS, allLessons, getTrack, trackLessons, type Phrase, type Track } from "@/data/curriculum";
 import { useAuth } from "@/hooks/use-auth";
 import { useLearner } from "@/hooks/use-learner";
 import {
@@ -52,13 +52,14 @@ import {
   trackProgress,
   type ScoreMap,
 } from "@/lib/curriculum";
+import { GRAMMAR_LESSONS } from "@/lib/grammar";
 import { DEFAULT_DAILY_XP, usePrefs } from "@/lib/preferences";
 import {
-  leaderboardQuery,
   sessionsQuery,
   useLessonScores,
   useProfile,
   useTodayXp,
+  type SessionRow,
 } from "@/lib/progress";
 import { speak } from "@/lib/speech";
 import { pickNextBatch, xpForLevel } from "@/lib/srs";
@@ -1130,15 +1131,18 @@ const MODE_LABELS: Record<string, string> = {
   grammar: "Ngữ pháp",
 };
 
+const EMPTY_SCORES: ScoreMap = {};
+const EMPTY_SESSIONS: SessionRow[] = [];
+
 function Dashboard({ uid }: { uid: string }) {
   const profile = useProfile();
   const learner = useLearner();
   const prefs = usePrefs();
-  const scores = (useLessonScores().data ?? {}) as ScoreMap;
+  const scores = (useLessonScores().data as ScoreMap | undefined) ?? EMPTY_SCORES;
   const todayXp = useTodayXp(learner.today).data ?? 0;
-  const board = useQuery(leaderboardQuery(uid));
   const sessions = useQuery(sessionsQuery(uid));
   const [onboardingClosed, setOnboardingClosed] = useState(false);
+  const [phraseOffset, setPhraseOffset] = useState(0);
   const p = profile.data;
 
   const track = getTrack(prefs.track ?? "core") ?? getTrack("core")!;
@@ -1155,6 +1159,19 @@ function Dashboard({ uid }: { uid: string }) {
   const lvPct = p ? Math.min(100, Math.round(((p.xp - lvFrom) / (lvTo - lvFrom)) * 100)) : 0;
   const streakAlive = !!p?.last_study_date && p.last_study_date >= yesterday(learner.today);
   const streak = streakAlive ? (p?.streak ?? 0) : 0;
+  const accuracy =
+    p && p.total_answered > 0 ? Math.round((p.total_correct / p.total_answered) * 100) : null;
+
+  const liveLessons = useMemo(() => allLessons(), []);
+  const totalLessonsDone = useMemo(
+    () => liveLessons.filter((l) => lessonState(l.id, scores).done).length,
+    [liveLessons, scores],
+  );
+  const grammarDone = useMemo(
+    () => GRAMMAR_LESSONS.filter((g) => (scores[g.id]?.attempts ?? 0) > 0).length,
+    [scores],
+  );
+
   const myTracks = TRACKS.filter(
     (t) =>
       t.status !== "soon" &&
@@ -1182,6 +1199,63 @@ function Dashboard({ uid }: { uid: string }) {
     return undefined;
   })();
 
+  // Build 7-day study rhythm (Vietnam date) and detect today's completed steps from real sessions.
+  const sessionList = sessions.data ?? EMPTY_SESSIONS;
+  const weeklyDays = useMemo(
+    () => buildLast7Days(learner.today, sessionList),
+    [learner.today, sessionList],
+  );
+  const activeDays7 = weeklyDays.filter((d) => d.xp > 0).length;
+  const weeklyXp = weeklyDays.reduce((sum, d) => sum + d.xp, 0);
+  const todaySessions = sessionList.filter((s) => saigonDateOf(s.created_at) === learner.today);
+  const doneLessonToday = todaySessions.some((s) => s.mode === "conversation");
+  const doneReviewToday = todaySessions.some(
+    (s) => s.mode === "review" || s.mode === "lesson" || s.mode === "flashcards",
+  );
+
+  // Curate rich phrases (with IPA / Vietlish / Pronunciation tip) from active track for the 30s warmup card.
+  const warmupPool = useMemo(() => {
+    const orderedLessons = [
+      ...(prog.next ? [prog.next] : []),
+      ...trackLessons(track).filter((l) => l.id !== prog.next?.id),
+    ];
+    const items: { phrase: Phrase; lessonTitle: string; level: string; lessonId: string }[] = [];
+    for (const l of orderedLessons) {
+      for (const ph of l.phrases) {
+        if (ph.vietlish || ph.pronunciationTip || ph.ipa) {
+          items.push({ phrase: ph, lessonTitle: l.titleVi, level: l.level, lessonId: l.id });
+        }
+      }
+    }
+    return items;
+  }, [prog.next, track]);
+
+  const daySeed = Number(learner.today.replace(/-/g, "")) || 0;
+  const warmup = warmupPool.length
+    ? warmupPool[(daySeed + phraseOffset) % warmupPool.length]
+    : undefined;
+
+  const launchNextMission = () => {
+    const l = prog.next;
+    if (l?.aiMission) {
+      openTutor({
+        mode: "mission",
+        mission: {
+          lessonTitle: l.titleVi,
+          scenario: l.aiMission.scenario,
+          checklist: l.aiMission.checklist,
+          phrases: l.phrases.map((x) => x.en),
+          openingEn: l.aiMission.openingEn,
+          openingVi: l.aiMission.openingVi,
+        },
+      });
+    } else if (l) {
+      openTutor({ mode: "roleplay", prompt: l.titleVi });
+    } else {
+      openTutor({ mode: "ielts" });
+    }
+  };
+
   return (
     <div className="space-y-7">
       <Onboarding
@@ -1199,17 +1273,26 @@ function Dashboard({ uid }: { uid: string }) {
           <h1 className="mt-1 truncate font-display text-2xl font-extrabold text-foreground sm:text-3xl">
             {p?.display_name ?? "Người học Sonevo"}
           </h1>
-          <div className="mt-2.5 flex max-w-xs items-center gap-2.5 text-xs font-semibold">
-            <span className="rounded-md bg-primary-soft px-2 py-0.5 font-mono text-primary">
-              Lv.{level}
-            </span>
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-all"
-                style={{ width: `${lvPct}%` }}
-              />
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold">
+            <div className="flex w-52 items-center gap-2">
+              <span className="rounded-md bg-primary-soft px-2 py-0.5 font-mono text-primary">
+                Lv.{level}
+              </span>
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full rounded-full bg-primary transition-all"
+                  style={{ width: `${lvPct}%` }}
+                />
+              </div>
+              <span className="font-mono text-muted-foreground">
+                {p ? `${p.xp}/${lvTo}` : ""}
+              </span>
             </div>
-            <span className="font-mono text-muted-foreground">{p ? `${p.xp}/${lvTo}` : ""}</span>
+            {accuracy !== null && (
+              <span className="text-muted-foreground">
+                · Độ chính xác <b className="text-foreground">{accuracy}%</b>
+              </span>
+            )}
           </div>
         </div>
 
@@ -1251,7 +1334,7 @@ function Dashboard({ uid }: { uid: string }) {
       {/* ------------------------------------------------ Primary Focus Bento */}
       <section className="grid gap-5 lg:grid-cols-12">
         {/* Main Active Lesson Studio Card */}
-        <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-card sm:p-7 lg:col-span-8">
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-card sm:p-7 lg:col-span-7">
           <div className={cn("absolute inset-x-0 top-0 h-1", tone.bg)} aria-hidden />
           <div>
             <div className="flex items-center justify-between gap-3">
@@ -1319,50 +1402,215 @@ function Dashboard({ uid }: { uid: string }) {
           </div>
         </div>
 
-        {/* SRS Daily Queue Card */}
-        <Link
-          to="/review"
-          className={cn(
-            "group flex flex-col justify-between rounded-3xl border p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-pop lg:col-span-4",
-            duePhrases > 0
-              ? "border-accent/40 bg-accent-soft/65"
-              : "border-border bg-card hover:border-primary/40",
-          )}
-        >
-          <div className="flex items-center justify-between">
-            <span
+        {/* Personalized Today's 10-Minute Study Plan */}
+        <div className="flex flex-col justify-between rounded-3xl border border-border bg-card p-6 shadow-card lg:col-span-5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+                <Target className="size-3.5" /> Kế hoạch 10 phút hôm nay
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Hoàn thành 3 bước ngắn để giữ phản xạ tự nhiên mỗi ngày
+              </p>
+            </div>
+            <span className="rounded-full bg-secondary px-2.5 py-1 font-mono text-xs font-bold text-foreground">
+              {(doneReviewToday || (duePhrases === 0 && learner.due === 0) ? 1 : 0) +
+                (doneLessonToday ? 1 : 0)}
+              /3
+            </span>
+          </div>
+
+          <div className="mt-4 space-y-2">
+            {/* Step 1: SRS Review or Vocab */}
+            <Link
+              to={duePhrases > 0 ? "/review" : "/lesson"}
               className={cn(
-                "inline-flex size-10 items-center justify-center rounded-xl",
+                "group flex items-center gap-3 rounded-2xl border p-3 transition-all",
                 duePhrases > 0
-                  ? "bg-accent text-accent-foreground"
-                  : "bg-secondary text-foreground",
+                  ? "border-accent/40 bg-accent-soft/65 hover:border-accent"
+                  : doneReviewToday
+                    ? "border-success/30 bg-success-soft/45"
+                    : "border-border bg-background hover:border-primary/40",
               )}
             >
-              <CalendarClock className="size-5" />
-            </span>
-            <ArrowUpRight className="size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
-          </div>
+              <span
+                className={cn(
+                  "inline-flex size-8 shrink-0 items-center justify-center rounded-xl",
+                  duePhrases > 0
+                    ? "bg-accent text-white"
+                    : doneReviewToday
+                      ? "bg-success text-white"
+                      : "bg-primary-soft text-primary",
+                )}
+              >
+                {doneReviewToday && duePhrases === 0 ? (
+                  <Check className="size-4" />
+                ) : (
+                  <CalendarClock className="size-4" />
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-foreground">
+                  {duePhrases > 0
+                    ? `Ôn ${duePhrases} mẫu câu đến hạn SRS`
+                    : learner.due > 0
+                      ? `Ôn ${learner.due} từ vựng chờ nhắc lại`
+                      : "Học 10 từ vựng cốt lõi mới"}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {duePhrases > 0
+                    ? "Khóa trí nhớ dài hạn · ~2 phút"
+                    : nextBatch
+                      ? batchLabel(nextBatch)
+                      : "Củng cố vốn từ theo ngữ cảnh"}
+                </p>
+              </div>
+              <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+            </Link>
 
-          <div className="my-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Ôn tập SRS hôm nay
-            </p>
-            <p className="mt-1 font-display text-4xl font-extrabold text-foreground">
-              {duePhrases}
-            </p>
-            <p className="text-sm text-muted-foreground">mẫu câu đến hạn ôn chủ động</p>
-            {learner.due > 0 && (
-              <p className="mt-1.5 text-xs font-medium text-muted-foreground">
-                + {learner.due} từ vựng chờ ôn
-              </p>
+            {/* Step 2: Next Conversation Lesson */}
+            {prog.next ? (
+              <Link
+                to="/talk/$lessonId"
+                params={{ lessonId: prog.next.id }}
+                className={cn(
+                  "group flex items-center gap-3 rounded-2xl border p-3 transition-all",
+                  doneLessonToday
+                    ? "border-success/30 bg-success-soft/45"
+                    : "border-border bg-background hover:border-primary/40",
+                )}
+              >
+                <span
+                  className={cn(
+                    "inline-flex size-8 shrink-0 items-center justify-center rounded-xl",
+                    doneLessonToday ? "bg-success text-white" : "bg-primary-soft text-primary",
+                  )}
+                >
+                  {doneLessonToday ? (
+                    <Check className="size-4" />
+                  ) : (
+                    <Play className="size-3.5 fill-current" />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-foreground">
+                    {doneLessonToday ? "Đã xong 1 bài hôm nay!" : `Học: ${prog.next.titleVi}`}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    Nghe không chữ → IPA → Đọc đuổi · ~{prog.next.minutes} phút
+                  </p>
+                </div>
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+              </Link>
+            ) : (
+              <Link
+                to="/learn"
+                className="group flex items-center gap-3 rounded-2xl border border-border bg-background p-3 transition-all hover:border-primary/40"
+              >
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <Play className="size-3.5 fill-current" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-foreground">
+                    Chọn lộ trình nâng cao tiếp theo
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    IELTS Speaking, Công sở, IT, Ngân hàng…
+                  </p>
+                </div>
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+              </Link>
             )}
+
+            {/* Step 3: 60s Sona Practice */}
+            <button
+              type="button"
+              onClick={launchNextMission}
+              className="group flex w-full items-center gap-3 rounded-2xl border border-border bg-background p-3 text-left transition-all hover:border-primary/40"
+            >
+              <SonaAvatar className="size-8" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-foreground">
+                  Thực chiến 60 giây cùng AI Sona
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {prog.next ? `Nhập vai: ${prog.next.titleVi}` : "Luyện phản xạ IELTS Speaking 8.0"}
+                </p>
+              </div>
+              <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ 30-Second Audio Warmup & Anti-Vietlish Coach */}
+      {warmup && (
+        <section className="rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
+                <Volume2 className="size-3.5" /> Khởi động 30 giây hôm nay
+              </span>
+              <LevelPill level={warmup.level} />
+              <span className="text-xs text-muted-foreground">Từ bài: {warmup.lessonTitle}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPhraseOffset((n) => n + 1)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <RefreshCw className="size-3" /> Đổi câu khác
+            </button>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-primary">
-            {duePhrases > 0 ? "Vào ôn ngay" : "Mở phòng ôn tập"} <ArrowRight className="size-4" />
-          </span>
-        </Link>
-      </section>
+          <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+            <div>
+              <p className="font-display text-xl font-extrabold leading-snug text-foreground sm:text-2xl">
+                {warmup.phrase.en}
+              </p>
+              {warmup.phrase.ipa && (
+                <p className="mt-1 font-mono text-xs text-primary sm:text-sm">
+                  {warmup.phrase.ipa}
+                </p>
+              )}
+              <p className="mt-1 text-sm text-muted-foreground">{warmup.phrase.vi}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <Button size="sm" onClick={() => speak(warmup.phrase.en, 0.95)}>
+                  <Volume2 className="size-3.5" /> Nghe 1.0x
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => speak(warmup.phrase.en, 0.6)}>
+                  🐢 Nghe chậm 0.6x
+                </Button>
+                <Button size="sm" variant="ghost" asChild>
+                  <Link to="/talk/$lessonId" params={{ lessonId: warmup.lessonId }}>
+                    Vào bài này <ArrowRight className="size-3.5" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              {warmup.phrase.vietlish && (
+                <div className="rounded-2xl border border-destructive/15 bg-destructive-soft/60 p-3.5 text-xs leading-relaxed">
+                  <p className="flex items-center gap-1.5 font-bold text-destructive">
+                    <AlertTriangle className="size-3.5 shrink-0" /> Tránh lỗi Vietlish
+                  </p>
+                  <p className="mt-1 text-foreground">
+                    <span className="line-through opacity-75">{warmup.phrase.vietlish.wrong}</span>{" "}
+                    — {warmup.phrase.vietlish.why}
+                  </p>
+                </div>
+              )}
+              {warmup.phrase.pronunciationTip && (
+                <div className="rounded-2xl border border-border bg-background p-3.5 text-xs leading-relaxed">
+                  <p className="font-bold text-primary">🗣️ Mẹo phát âm bản xứ</p>
+                  <p className="mt-1 text-muted-foreground">{warmup.phrase.pronunciationTip}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ------------------------------------------------ Sona Quick Studio Strip */}
       <section className="bg-mesh relative overflow-hidden rounded-3xl p-5 text-white shadow-card ring-1 ring-white/10 sm:p-6">
@@ -1457,7 +1705,7 @@ function Dashboard({ uid }: { uid: string }) {
             to="/grammar"
             icon={<BookOpenText className="size-4.5" />}
             title="20 Ngữ pháp"
-            sub="Ứng dụng giao tiếp"
+            sub={`${grammarDone}/${GRAMMAR_LESSONS.length} chủ điểm đã học`}
           />
           <LibraryTile
             to="/practice"
@@ -1474,27 +1722,99 @@ function Dashboard({ uid }: { uid: string }) {
         </div>
       </section>
 
-      {/* ------------------------------------------------ Analytics Bottom Split */}
-      <section className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      {/* ------------------------------------------------ Personal Progress & Recent Activity (No Leaderboard) */}
+      <section className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+        {/* Personal 7-Day Rhythm + Mastery Breakdown */}
         <div>
           <h2 className="mb-3 flex items-center gap-2 font-display text-base font-extrabold">
-            <Trophy className="size-4.5 text-amber-500" /> Bảng xếp hạng
+            <TrendingUp className="size-4.5 text-primary" /> Nhịp học 7 ngày &amp; Tiến độ cá nhân
           </h2>
-          {board.isLoading ? (
-            <Loader2 className="size-6 animate-spin text-muted-foreground" />
-          ) : board.error ? (
-            <p className="text-sm text-destructive">Không tải được bảng xếp hạng.</p>
-          ) : (
-            <Leaderboard rows={(board.data ?? []).slice(0, 10)} />
-          )}
+          <div className="space-y-5 rounded-3xl border border-border bg-card p-5 shadow-xs">
+            {/* 7-day consistency bars */}
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-muted-foreground">
+                  Hoạt động <b className="text-foreground">{activeDays7}/7 ngày</b> ·{" "}
+                  <b className="text-primary">+{weeklyXp} XP</b> tuần này
+                </span>
+                {p && p.best_streak > 0 && (
+                  <span className="rounded-full bg-secondary px-2.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">
+                    Kỷ lục chuỗi: {p.best_streak} ngày
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-4 grid grid-cols-7 gap-2">
+                {weeklyDays.map((d) => {
+                  const pct = d.xp > 0 ? Math.max(18, Math.min(100, Math.round((d.xp / goal) * 100))) : 8;
+                  return (
+                    <div key={d.date} className="flex flex-col items-center gap-1.5">
+                      <div className="flex h-20 w-full items-end justify-center rounded-xl bg-secondary/60 p-1.5">
+                        <div
+                          className={cn(
+                            "w-full rounded-lg transition-all",
+                            d.xp >= goal
+                              ? "bg-success"
+                              : d.xp > 0
+                                ? "bg-primary"
+                                : "bg-border/70",
+                          )}
+                          style={{ height: `${pct}%` }}
+                          title={`${d.label}: ${d.xp} XP`}
+                        />
+                      </div>
+                      <span
+                        className={cn(
+                          "font-mono text-[10px] font-semibold",
+                          d.isToday ? "text-primary" : "text-muted-foreground",
+                        )}
+                      >
+                        {d.isToday ? "Nay" : d.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 4-pillar personal mastery summary */}
+            <div className="grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-2">
+              <MasteryRow
+                label="Bài giao tiếp"
+                value={`${totalLessonsDone}/${liveLessons.length}`}
+                pct={liveLessons.length ? Math.round((totalLessonsDone / liveLessons.length) * 100) : 0}
+                barClass="bg-primary"
+              />
+              <MasteryRow
+                label="Ngữ pháp ứng dụng"
+                value={`${grammarDone}/${GRAMMAR_LESSONS.length}`}
+                pct={Math.round((grammarDone / GRAMMAR_LESSONS.length) * 100)}
+                barClass="bg-[#7c3aed]"
+              />
+              <MasteryRow
+                label="Từ vựng 3000"
+                value={`${learner.mastered}/3000`}
+                pct={Math.min(100, Math.round((learner.mastered / 3000) * 100))}
+                barClass="bg-success"
+              />
+              <MasteryRow
+                label="Mẫu câu phản xạ"
+                value={`${phrasesLearned} mẫu câu`}
+                pct={Math.min(100, Math.round((phrasesLearned / 240) * 100))}
+                barClass="bg-accent"
+              />
+            </div>
+          </div>
         </div>
+
+        {/* Recent Study Activity */}
         <div>
           <h2 className="mb-3 flex items-center gap-2 font-display text-base font-extrabold">
             <History className="size-4.5 text-primary" /> Hoạt động gần đây
           </h2>
-          {sessions.data && sessions.data.length > 0 ? (
-            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
-              {sessions.data.map((s) => (
+          {sessionList.length > 0 ? (
+            <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
+              {sessionList.slice(0, 6).map((s) => (
                 <li key={s.id} className="flex items-center gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-foreground">
@@ -1519,14 +1839,73 @@ function Dashboard({ uid }: { uid: string }) {
               ))}
             </ul>
           ) : (
-            <div className="rounded-2xl border border-dashed border-border bg-card/50 p-5 text-sm text-muted-foreground">
-              Chưa có buổi học nào. Bắt đầu bài học đầu tiên ngay bên trên nhé!
+            <div className="rounded-3xl border border-dashed border-border bg-card/50 p-5 text-sm text-muted-foreground">
+              Chưa có buổi học nào. Hãy bấm <b>Nghe 1.0x</b> ở câu khởi động hoặc bắt đầu bài đầu
+              tiên ngay phía trên nhé!
             </div>
           )}
         </div>
       </section>
     </div>
   );
+}
+
+function MasteryRow({
+  label,
+  value,
+  pct,
+  barClass,
+}: {
+  label: string;
+  value: string;
+  pct: number;
+  barClass: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-border/80 bg-background p-3">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-semibold text-muted-foreground">{label}</span>
+        <span className="font-mono font-bold text-foreground">{value}</span>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn("h-full rounded-full transition-all", barClass)}
+          style={{ width: `${Math.max(pct, pct > 0 ? 4 : 0)}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+const WEEKDAY_VI = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] as const;
+
+function saigonDateOf(iso: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(iso));
+}
+
+function buildLast7Days(today: string, sessions: SessionRow[]) {
+  const byDay = new Map<string, number>();
+  for (const s of sessions) {
+    const key = saigonDateOf(s.created_at);
+    byDay.set(key, (byDay.get(key) ?? 0) + (s.xp ?? 0));
+  }
+  const base = new Date(`${today}T00:00:00Z`);
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(base);
+    d.setUTCDate(base.getUTCDate() - (6 - i));
+    const date = d.toISOString().slice(0, 10);
+    return {
+      date,
+      label: WEEKDAY_VI[d.getUTCDay()] ?? "",
+      xp: byDay.get(date) ?? 0,
+      isToday: date === today,
+    };
+  });
 }
 
 function MetricPill({ icon, value, label }: { icon: ReactNode; value: string; label: string }) {
