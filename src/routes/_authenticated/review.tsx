@@ -6,7 +6,7 @@ import { ExerciseRunner, type TalkAnswer } from "@/components/talk/ExerciseRunne
 import { Button } from "@/components/ui/button";
 import { reviewRound } from "@/lib/study";
 import { usePrefs } from "@/lib/preferences";
-import { canListen } from "@/lib/listen";
+import { canSpeakPractice } from "@/lib/speaking-eval";
 import { useRecordSession, useWordProgress, type RecordInput } from "@/lib/progress";
 import { saigonToday } from "@/lib/srs";
 import { LeaveGuard } from "@/components/app/LeaveGuard";
@@ -51,7 +51,7 @@ function ReviewSession({
 }) {
   const prefs = usePrefs();
   const [{ items, extra }] = useState(() =>
-    reviewRound(progress, saigonToday(), prefs.track ?? "core", canListen()),
+    reviewRound(progress, saigonToday(), prefs.track ?? "core", canSpeakPractice()),
   );
   const [start, setStart] = useState(!extra);
   const record = useRecordSession();

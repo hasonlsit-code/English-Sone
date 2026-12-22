@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
+  Award,
   CheckCircle2,
   Flame,
   Loader2,
@@ -10,6 +11,7 @@ import {
   RotateCcw,
   Sparkles,
   Target,
+  Wrench,
   Zap,
 } from "lucide-react";
 
@@ -19,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import type { Lesson, Track } from "@/data/curriculum";
 import { PASS_PCT, starsFor } from "@/lib/curriculum";
 import type { SessionResult } from "@/lib/progress";
+import { VERDICT_META, type DialogueSpeakingReport } from "@/lib/speaking-eval";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -30,6 +33,7 @@ interface Props {
   saving: boolean;
   error: string | null;
   onSaveRetry: () => void;
+  speakingReport?: DialogueSpeakingReport | null | undefined;
   next?: Lesson | undefined;
   onRetry: () => void;
 }
@@ -43,6 +47,7 @@ export function TalkSummary({
   saving,
   error,
   onSaveRetry,
+  speakingReport,
   next,
   onRetry,
 }: Props) {
@@ -144,6 +149,53 @@ export function TalkSummary({
         </Tile>
       </div>
 
+      {/* Optional Dialogue Speaking AI Coach Recap */}
+      {speakingReport && speakingReport.turnsCompleted > 0 && (
+        <div className="rounded-3xl border border-border bg-card p-5 shadow-card">
+          <div className="flex flex-wrap items-center gap-4">
+            <Ring
+              value={speakingReport.overallScore}
+              size={68}
+              stroke={6.5}
+              barClass={VERDICT_META[speakingReport.verdict].ringCls}
+            >
+              <span className="font-display text-lg font-black tabular-nums">
+                {speakingReport.overallScore}
+              </span>
+            </Ring>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="flex items-center gap-1.5 text-xs font-extrabold text-primary">
+                  <Award className="size-4" /> Kết quả luyện nói hội thoại AI
+                </p>
+                <span
+                  className={cn(
+                    "rounded-full px-2 py-0.5 text-[11px] font-extrabold",
+                    VERDICT_META[speakingReport.verdict].toneCls,
+                  )}
+                >
+                  {VERDICT_META[speakingReport.verdict].label}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Phát âm <b>{speakingReport.scores.pronunciation}</b> · Trôi chảy{" "}
+                <b>{speakingReport.scores.fluency}</b> · Chính xác{" "}
+                <b>{speakingReport.scores.accuracy}</b> · Tự nhiên{" "}
+                <b>{speakingReport.scores.naturalness}</b>
+              </p>
+              {speakingReport.topIssues[0] && (
+                <p className="mt-2 flex items-start gap-1.5 rounded-xl bg-accent-soft/80 px-2.5 py-1.5 text-xs text-foreground">
+                  <Wrench className="mt-0.5 size-3.5 shrink-0 text-accent" />
+                  <span>
+                    <b>Ghi nhớ khắc phục:</b> {speakingReport.topIssues[0].fix}
+                  </span>
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Stage 5: Real-world Task-Based AI Mission with Sona */}
       <div className="rounded-3xl border border-primary/30 bg-card p-5 shadow-card">
         <div className="flex items-start gap-3">
@@ -151,9 +203,7 @@ export function TalkSummary({
             <Sparkles className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-primary">
-              Bước thực chiến cùng AI Sona
-            </p>
+            <p className="text-xs font-bold text-primary">Bước thực chiến cùng AI Sona</p>
             <h2 className="mt-0.5 font-display text-base font-extrabold">
               Dùng ngay các mẫu câu vừa học vào tình huống thật
             </h2>

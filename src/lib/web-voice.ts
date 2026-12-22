@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { SpeakingEvaluation, SpeakingPracticeStyle } from "@/lib/speaking-eval";
 
 export interface WebVoiceTurnResult {
   silent: boolean;
@@ -71,7 +72,7 @@ function blobToBase64(blob: Blob): Promise<string> {
 }
 
 export interface WebAudioCapture {
-  stop: () => Promise<{ base64: string; mimeType: string }>;
+  stop: () => Promise<{ base64: string; mimeType: string; audioUrl: string }>;
   cancel: () => void;
 }
 
@@ -82,6 +83,8 @@ export interface CaptureOptions {
   onAutoStop?: () => void;
   /** Read live hands-free flag so user can toggle mid-turn. */
   isHandsFree?: () => boolean;
+  /** Create an object URL for local voice replay (caller must revoke via URL.revokeObjectURL). */
+  createPlaybackUrl?: boolean;
 }
 
 /**
@@ -90,7 +93,9 @@ export interface CaptureOptions {
  */
 export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<WebAudioCapture> {
   if (!canRecordWebAudio()) {
-    throw new Error("Trình duyệt này chưa hỗ trợ ghi âm micro. Hãy dùng Safari hoặc Chrome mới nhất.");
+    throw new Error(
+      "Trình duyệt này chưa hỗ trợ ghi âm micro. Hãy dùng Safari hoặc Chrome mới nhất.",
+    );
   }
 
   let stream: MediaStream;
@@ -105,7 +110,9 @@ export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<W
   } catch (err) {
     const name = err instanceof Error ? err.name : "";
     if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-      throw new Error("Hãy cho phép quyền Micro trong trình duyệt/Cài đặt Safari để nói chuyện cùng Sona.");
+      throw new Error(
+        "Hãy cho phép quyền Micro trong trình duyệt/Cài đặt Safari để nói chuyện cùng Sona.",
+      );
     }
     throw new Error("Không truy cập được micro trên thiết bị này.");
   }
@@ -198,7 +205,7 @@ export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<W
 
   recorder.start(200);
 
-  const stop = (): Promise<{ base64: string; mimeType: string }> =>
+  const stop = (): Promise<{ base64: string; mimeType: string; audioUrl: string }> =>
     new Promise((resolve, reject) => {
       if (recorder.state === "inactive") {
         cleanupHardware();
@@ -216,7 +223,9 @@ export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<W
             return;
           }
           const base64 = await blobToBase64(blob);
-          resolve({ base64, mimeType: cleanMime });
+          const audioUrl =
+            opts.createPlaybackUrl && typeof URL !== "undefined" ? URL.createObjectURL(blob) : "";
+          resolve({ base64, mimeType: cleanMime, audioUrl });
         } catch (err) {
           reject(err instanceof Error ? err : new Error("Không xử lý được âm thanh."));
         }
@@ -296,4 +305,65 @@ export async function sendWebVoiceTurn(params: {
     betterEn: body.betterEn ?? null,
     suggestions: Array.isArray(body.suggestions) ? body.suggestions : [],
   };
+}
+
+export interface EvaluateSpeakingParams {
+  audioBase64?: string | undefined;
+  mimeType?: string | undefined;
+  text?: string | undefined;
+  targetEn: string;
+  targetVi?: string | undefined;
+  ipa?: string | undefined;
+  pronunciationTip?: string | undefined;
+  vietlishWrong?: string | undefined;
+  vietlishWhy?: string | undefined;
+  partnerPromptEn?: string | undefined;
+  context?: string | undefined;
+  level?: string | undefined;
+  practiceStyle?: SpeakingPracticeStyle | undefined;
+  patternTemplate?: string | undefined;
+}
+
+export async function evaluateSpeaking(
+  params: EvaluateSpeakingParams,
+): Promise<SpeakingEvaluation> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) {
+    throw new Error("Bạn cần đăng nhập để sử dụng AI chấm điểm luyện nói.");
+  }
+
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      action: "evaluate_speaking",
+      audioBase64: params.audioBase64,
+      mimeType: params.mimeType ?? "audio/mp4",
+      text: params.text,
+      targetEn: params.targetEn,
+      targetVi: params.targetVi,
+      ipa: params.ipa,
+      pronunciationTip: params.pronunciationTip,
+      vietlishWrong: params.vietlishWrong,
+      vietlishWhy: params.vietlishWhy,
+      partnerPromptEn: params.partnerPromptEn,
+      context: params.context,
+      level: params.level,
+      practiceStyle: params.practiceStyle ?? "shadow",
+      patternTemplate: params.patternTemplate,
+    }),
+  });
+
+  const body = (await res.json().catch(() => ({}))) as Partial<SpeakingEvaluation> & {
+    error?: string;
+  };
+  if (!res.ok) {
+    throw new Error(body.error ?? "AI chưa chấm được lượt nói vừa rồi, thử lại nhé.");
+  }
+
+  return body as SpeakingEvaluation;
 }

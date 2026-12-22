@@ -1,5 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import {
+  buildSpeakingEvalPrompt,
+  sanitizeSpeakingEvalResponse,
+  type SpeakingPracticeStyle,
+} from "@/lib/speaking-eval";
 import { TUTOR_LIMITS, sanitizeTutorRequest, systemPrompt } from "@/lib/tutor";
 
 /**
@@ -30,10 +35,10 @@ const ALLOWED_AUDIO_MIMES = new Set([
 const env = (k: string) => (typeof process !== "undefined" ? process.env[k] : undefined);
 
 const recent = new Map<string, number[]>();
-function rateLimited(uid: string) {
+function rateLimited(uid: string, limit = TUTOR_LIMITS.perMinute) {
   const now = Date.now();
   const hits = (recent.get(uid) ?? []).filter((t) => now - t < 60_000);
-  if (hits.length >= TUTOR_LIMITS.perMinute) return true;
+  if (hits.length >= limit) return true;
   hits.push(now);
   recent.set(uid, hits);
   if (recent.size > 5000) recent.clear();
@@ -91,10 +96,7 @@ async function handleTranscribe(body: Record<string, unknown>, apiKey: string): 
     contents: [
       {
         role: "user",
-        parts: [
-          { text: instruction },
-          { inlineData: { mimeType, data: rawAudio } },
-        ],
+        parts: [{ text: instruction }, { inlineData: { mimeType, data: rawAudio } }],
       },
     ],
     generationConfig: {
@@ -167,8 +169,7 @@ async function handleVoiceTurn(body: Record<string, unknown>, apiKey: string): P
     typeof body["mimeType"] === "string"
       ? (body["mimeType"].split(";")[0] ?? "audio/mp4").toLowerCase().trim()
       : "audio/mp4";
-  const textFallback =
-    typeof body["text"] === "string" ? body["text"].trim().slice(0, 400) : "";
+  const textFallback = typeof body["text"] === "string" ? body["text"].trim().slice(0, 400) : "";
 
   if (!textFallback) {
     if (!rawAudio || rawAudio.length < 100) return fail(400, "Không nhận được dữ liệu âm thanh.");
@@ -287,9 +288,11 @@ Rules:
 
   const userText = typeof parsed.userText === "string" ? parsed.userText.trim() : textFallback;
   const silent = Boolean(parsed.silent) || !userText;
-  const replyEn = typeof parsed.replyEn === "string" ? parsed.replyEn.replace(/\*\*/g, "").trim() : "";
+  const replyEn =
+    typeof parsed.replyEn === "string" ? parsed.replyEn.replace(/\*\*/g, "").trim() : "";
   const replyVi = typeof parsed.replyVi === "string" ? parsed.replyVi.trim() : "";
-  const tipVi = typeof parsed.tipVi === "string" && parsed.tipVi.trim() ? parsed.tipVi.trim() : null;
+  const tipVi =
+    typeof parsed.tipVi === "string" && parsed.tipVi.trim() ? parsed.tipVi.trim() : null;
   const betterEn =
     tipVi && typeof parsed.betterEn === "string" && parsed.betterEn.trim()
       ? parsed.betterEn.replace(/\*\*/g, "").trim()
@@ -317,6 +320,137 @@ Rules:
   });
 }
 
+const VALID_STYLES = new Set<SpeakingPracticeStyle>(["shadow", "recall", "personalize"]);
+
+async function handleEvaluateSpeaking(
+  body: Record<string, unknown>,
+  apiKey: string,
+): Promise<Response> {
+  const rawAudio = typeof body["audioBase64"] === "string" ? body["audioBase64"].trim() : "";
+  const rawMime =
+    typeof body["mimeType"] === "string"
+      ? (body["mimeType"].split(";")[0] ?? "audio/mp4").toLowerCase().trim()
+      : "audio/mp4";
+  const textInput = typeof body["text"] === "string" ? body["text"].trim().slice(0, 400) : "";
+
+  const mode: "audio" | "text" = rawAudio ? "audio" : "text";
+  if (mode === "audio") {
+    if (rawAudio.length < 100) return fail(400, "Không nhận được dữ liệu âm thanh.");
+    if (rawAudio.length > MAX_AUDIO_B64_CHARS) {
+      return fail(413, "Đoạn ghi âm hơi dài, hãy nói ngắn gọn dưới 18 giây nhé.");
+    }
+  } else if (!textInput) {
+    return fail(400, "Hãy ghi âm hoặc nhập câu trả lời trước khi chấm điểm.");
+  }
+
+  const str = (v: unknown, max: number) =>
+    typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined;
+
+  const targetEn = str(body["targetEn"], 320);
+  if (!targetEn) return fail(400, "Thiếu câu mục tiêu để chấm điểm.");
+
+  const rawStyle = typeof body["practiceStyle"] === "string" ? body["practiceStyle"].trim() : "";
+  const practiceStyle: SpeakingPracticeStyle = VALID_STYLES.has(rawStyle as SpeakingPracticeStyle)
+    ? (rawStyle as SpeakingPracticeStyle)
+    : "shadow";
+
+  const mimeType = ALLOWED_AUDIO_MIMES.has(rawMime)
+    ? rawMime === "audio/x-m4a" || rawMime === "audio/m4a"
+      ? "audio/mp4"
+      : rawMime
+    : "audio/mp4";
+
+  const systemText = buildSpeakingEvalPrompt({
+    targetEn,
+    targetVi: str(body["targetVi"], 260),
+    ipa: str(body["ipa"], 160),
+    pronunciationTip: str(body["pronunciationTip"], 260),
+    vietlishWrong: str(body["vietlishWrong"], 200),
+    vietlishWhy: str(body["vietlishWhy"], 240),
+    partnerPromptEn: str(body["partnerPromptEn"], 260),
+    context: str(body["context"], 240),
+    level: str(body["level"], 20),
+    practiceStyle,
+    patternTemplate: str(body["patternTemplate"], 180),
+    mode,
+  });
+
+  const userParts: Record<string, unknown>[] = [
+    {
+      text:
+        mode === "audio"
+          ? "Listen carefully to the learner's recorded English audio below and evaluate it strictly according to the JSON rubric."
+          : `Evaluate the learner's typed spoken response strictly according to the JSON rubric: "${textInput}"`,
+    },
+  ];
+  if (mode === "audio") {
+    userParts.push({ inlineData: { mimeType, data: rawAudio } });
+  }
+
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: systemText }] },
+    contents: [{ role: "user", parts: userParts }],
+    generationConfig: {
+      temperature: 0.25,
+      maxOutputTokens: 900,
+      responseMimeType: "application/json",
+    },
+  });
+
+  let upstream: Response | null = null;
+  for (const model of modelList()) {
+    upstream = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+        body: payload,
+      },
+    ).catch(() => null);
+    if (upstream?.status !== 404) break;
+  }
+
+  if (!upstream || !upstream.ok) {
+    const status = upstream?.status ?? 502;
+    return fail(
+      status === 429 ? 429 : 502,
+      status === 429
+        ? "AI chấm nói đang hơi bận, thử lại sau vài giây nhé."
+        : "Không kết nối được với AI chấm nói, thử lại nhé.",
+    );
+  }
+
+  const data = (await upstream.json().catch(() => ({}))) as {
+    candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+  };
+  const rawText = (data.candidates?.[0]?.content?.parts ?? [])
+    .filter((p) => !p.thought)
+    .map((p) => p.text ?? "")
+    .join("");
+
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(cleanJsonText(rawText));
+  } catch {
+    parsed = null;
+  }
+
+  if (!parsed) {
+    return fail(502, "AI chưa phân tích được lượt nói vừa rồi, bạn thử nói lại rõ hơn nhé.");
+  }
+
+  const result = sanitizeSpeakingEvalResponse(parsed, {
+    fallbackTranscript: textInput,
+    targetEn,
+    mode,
+  });
+
+  return new Response(JSON.stringify(result), {
+    status: 200,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+}
+
 async function handle(request: Request): Promise<Response> {
   const apiKey = env("GEMINI_API_KEY");
   if (!apiKey) {
@@ -330,7 +464,6 @@ async function handle(request: Request): Promise<Response> {
     uid = null;
   }
   if (!uid) return fail(401, "Bạn cần đăng nhập để trò chuyện với Sona.");
-  if (rateLimited(uid)) return fail(429, "Bạn gửi hơi nhanh, đợi một chút rồi thử lại nhé.");
 
   let body: unknown;
   try {
@@ -339,13 +472,23 @@ async function handle(request: Request): Promise<Response> {
     return fail(400, "Yêu cầu không hợp lệ.");
   }
 
+  const action =
+    body && typeof body === "object" ? (body as Record<string, unknown>)["action"] : undefined;
+  const limit =
+    action === "evaluate_speaking" || action === "transcribe" ? 24 : TUTOR_LIMITS.perMinute;
+  if (rateLimited(uid, limit)) {
+    return fail(429, "Bạn gửi hơi nhanh, đợi một chút rồi thử lại nhé.");
+  }
+
   if (body && typeof body === "object") {
-    const action = (body as Record<string, unknown>)["action"];
     if (action === "transcribe") {
       return handleTranscribe(body as Record<string, unknown>, apiKey);
     }
     if (action === "voice_turn") {
       return handleVoiceTurn(body as Record<string, unknown>, apiKey);
+    }
+    if (action === "evaluate_speaking") {
+      return handleEvaluateSpeaking(body as Record<string, unknown>, apiKey);
     }
   }
 

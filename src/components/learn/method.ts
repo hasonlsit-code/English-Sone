@@ -14,8 +14,8 @@ export const METHOD = [
   },
   {
     icon: Mic,
-    title: "Luyện phản xạ & thực chiến AI",
-    text: "Đọc đuổi hội thoại, chấm phát âm từng từ và nhập vai cùng trợ lý Sona.",
+    title: "Thực hành nói & AI chấm điểm",
+    text: "Không chỉ nghe hội thoại mà trực tiếp nhập vai nói, nhận điểm 4 tiêu chí, nhận xét và cách khắc phục từng lỗi.",
   },
   {
     icon: RefreshCcw,

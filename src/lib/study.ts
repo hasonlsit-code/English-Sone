@@ -7,7 +7,7 @@ export const stageLabels = {
   intro: "Mục tiêu",
   gist: "Nghe hiểu",
   phrases: "Mẫu câu",
-  dialogue: "Hội thoại",
+  dialogue: "Hội thoại & Nói",
   practice: "Luyện tập",
   summary: "Kết quả",
 } as const;

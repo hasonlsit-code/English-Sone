@@ -6,6 +6,7 @@ import {
   type Phrase,
   type SubstitutionPattern,
   type Track,
+  type VietlishTrap,
 } from "@/data/curriculum";
 import { shuffle } from "./vocab";
 import { isDue, type ProgressMap } from "./srs";
@@ -150,6 +151,7 @@ export type Exercise =
       vi: string;
       ipa?: string | undefined;
       pronunciationTip?: string | undefined;
+      vietlish?: VietlishTrap | undefined;
       pattern?: SubstitutionPattern | undefined;
     };
 
@@ -439,7 +441,8 @@ function makeVietlishExercise(
 ): Extract<Exercise, { kind: "vietlish" }> | null {
   if (!p.vietlish) return null;
   const extra = enPool(p.en).find(
-    (c) => c.toLowerCase() !== p.vietlish!.wrong.toLowerCase() && c.toLowerCase() !== p.en.toLowerCase(),
+    (c) =>
+      c.toLowerCase() !== p.vietlish!.wrong.toLowerCase() && c.toLowerCase() !== p.en.toLowerCase(),
   );
   if (!extra) return null;
   return {
@@ -643,7 +646,9 @@ export function buildExercises(lesson: Lesson, opts: { speak: boolean }): Exerci
   // 7. Active Speaking: shadow + personalize key phrases when browser supports speech recognition.
   if (opts.speak) {
     const speakPool = [
-      ...shuffle(ph.map((p, i) => ({ p, i })).filter(({ p }) => !!p.pattern || !!p.pronunciationTip)),
+      ...shuffle(
+        ph.map((p, i) => ({ p, i })).filter(({ p }) => !!p.pattern || !!p.pronunciationTip),
+      ),
       ...shuffle(ph.map((p, i) => ({ p, i })).filter(({ p }) => !p.pattern && !p.pronunciationTip)),
     ].slice(0, 2);
     speakPool.forEach(({ p, i }) =>
@@ -654,6 +659,7 @@ export function buildExercises(lesson: Lesson, opts: { speak: boolean }): Exerci
         vi: p.vi,
         ipa: p.ipa,
         pronunciationTip: p.pronunciationTip,
+        vietlish: p.vietlish,
         pattern: p.pattern,
       }),
     );
@@ -716,6 +722,7 @@ export function buildReview(
           vi: p.vi,
           ipa: p.ipa,
           pronunciationTip: p.pronunciationTip,
+          vietlish: p.vietlish,
           pattern: p.pattern,
         };
       }
