@@ -17,6 +17,9 @@ export interface LearnerPrefs {
   dailyXp?: number;
   level?: string;
   onboarded?: boolean;
+  voiceRate?: number;
+  voiceGender?: "female" | "male";
+  handsFree?: boolean;
 }
 
 export interface Profile {

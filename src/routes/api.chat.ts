@@ -141,6 +141,178 @@ async function handleTranscribe(body: Record<string, unknown>, apiKey: string): 
   });
 }
 
+interface VoiceTurnResponse {
+  silent: boolean;
+  userText: string;
+  replyEn: string;
+  replyVi: string;
+  tipVi: string | null;
+  betterEn: string | null;
+  suggestions: string[];
+}
+
+function cleanJsonText(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+}
+
+async function handleVoiceTurn(body: Record<string, unknown>, apiKey: string): Promise<Response> {
+  const rawAudio = typeof body["audioBase64"] === "string" ? body["audioBase64"].trim() : "";
+  const rawMime =
+    typeof body["mimeType"] === "string" ? body["mimeType"].toLowerCase().trim() : "audio/mp4";
+  const textFallback =
+    typeof body["text"] === "string" ? body["text"].trim().slice(0, 400) : "";
+
+  if (!textFallback) {
+    if (!rawAudio || rawAudio.length < 100) return fail(400, "Không nhận được dữ liệu âm thanh.");
+    if (rawAudio.length > MAX_AUDIO_B64_CHARS) {
+      return fail(413, "Lượt nói hơi dài, hãy nói ngắn gọn dưới 18 giây nhé.");
+    }
+  }
+
+  const mimeType = ALLOWED_AUDIO_MIMES.has(rawMime)
+    ? rawMime === "audio/x-m4a" || rawMime === "audio/m4a"
+      ? "audio/mp4"
+      : rawMime
+    : "audio/mp4";
+
+  const str = (v: unknown, max: number) =>
+    typeof v === "string" && v.trim() ? v.trim().slice(0, max) : "";
+
+  const scenario = str(body["scenario"], 220) || "Free friendly English conversation";
+  const role = str(body["role"], 120) || "Friendly native English speaking partner";
+  const level = str(body["level"], 40) || "A2-B1";
+  const name = str(body["name"], 60);
+  const rawHistory = Array.isArray(body["history"]) ? body["history"].slice(-10) : [];
+  const historyLines = rawHistory
+    .filter((m): m is { role?: unknown; text?: unknown } => Boolean(m && typeof m === "object"))
+    .map((m) => {
+      const who = m.role === "user" ? "Learner" : "Sona";
+      const txt = typeof m.text === "string" ? m.text.trim().slice(0, 300) : "";
+      return txt ? `${who}: ${txt}` : "";
+    })
+    .filter(Boolean)
+    .join("\n");
+
+  const systemText = `You are Sona, a warm, natural native English speaking partner having a real-time spoken voice call with a Vietnamese learner.
+Scenario: ${scenario}
+Your role: ${role}
+Learner level: ${level}${name ? ` | Learner name: ${name}` : ""}
+
+Return ONLY valid JSON matching this exact shape:
+{
+  "silent": false,
+  "userText": "exact verbatim transcript of what the learner said (do not silently fix grammar)",
+  "replyEn": "your natural spoken English reply: 1-2 short conversational sentences (max 30 words), warm and realistic, ending with a natural follow-up question. Plain text only, no markdown or asterisks.",
+  "replyVi": "natural Vietnamese translation of replyEn",
+  "tipVi": "at most 1 short Vietnamese coaching tip (max 18 words) if the learner made a noticeable Vietlish/grammar mistake or spoke Vietnamese; otherwise null",
+  "betterEn": "a short natural native way to say what the learner meant (only if tipVi is non-null, otherwise null)",
+  "suggestions": ["short natural English reply option 1 for learner's next turn", "slightly richer English reply option 2"]
+}
+
+Rules:
+- If the audio contains no intelligible speech (silence, noise, coughing), return {"silent":true,"userText":"","replyEn":"","replyVi":"","tipVi":null,"betterEn":null,"suggestions":[]}.
+- If the learner speaks Vietnamese, transcribe it in userText, gently give the English phrase in betterEn + tipVi, and still reply naturally in English in replyEn so the conversation continues.
+- Never mention being an AI or break character. Keep replyEn concise for snappy live speech.`;
+
+  const promptPart = historyLines
+    ? `Conversation so far:\n${historyLines}\n\nNow respond to the learner's latest spoken turn below.`
+    : "Respond to the learner's latest spoken turn below.";
+
+  const userParts: Record<string, unknown>[] = [{ text: promptPart }];
+  if (textFallback) {
+    userParts.push({ text: `Learner said: "${textFallback}"` });
+  } else {
+    userParts.push({ inlineData: { mimeType, data: rawAudio } });
+  }
+
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: systemText }] },
+    contents: [{ role: "user", parts: userParts }],
+    generationConfig: {
+      temperature: 0.65,
+      maxOutputTokens: 500,
+      responseMimeType: "application/json",
+    },
+  });
+
+  let upstream: Response | null = null;
+  for (const model of modelList()) {
+    upstream = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+        body: payload,
+      },
+    ).catch(() => null);
+    if (upstream?.status !== 404) break;
+  }
+
+  if (!upstream || !upstream.ok) {
+    const status = upstream?.status ?? 502;
+    return fail(
+      status === 429 ? 429 : 502,
+      status === 429
+        ? "Sona đang hơi bận, thử nói lại sau vài giây nhé."
+        : "Kết nối hội thoại bị gián đoạn, thử nói lại nhé.",
+    );
+  }
+
+  const data = (await upstream.json().catch(() => ({}))) as {
+    candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+  };
+  const rawText = (data.candidates?.[0]?.content?.parts ?? [])
+    .filter((p) => !p.thought)
+    .map((p) => p.text ?? "")
+    .join("");
+
+  let parsed: Partial<VoiceTurnResponse> | null = null;
+  try {
+    parsed = JSON.parse(cleanJsonText(rawText)) as Partial<VoiceTurnResponse>;
+  } catch {
+    parsed = null;
+  }
+
+  if (!parsed) {
+    return fail(502, "Sona chưa nghe rõ lượt vừa rồi, bạn thử nói lại nhé.");
+  }
+
+  const userText = typeof parsed.userText === "string" ? parsed.userText.trim() : textFallback;
+  const silent = Boolean(parsed.silent) || !userText;
+  const replyEn = typeof parsed.replyEn === "string" ? parsed.replyEn.replace(/\*\*/g, "").trim() : "";
+  const replyVi = typeof parsed.replyVi === "string" ? parsed.replyVi.trim() : "";
+  const tipVi = typeof parsed.tipVi === "string" && parsed.tipVi.trim() ? parsed.tipVi.trim() : null;
+  const betterEn =
+    tipVi && typeof parsed.betterEn === "string" && parsed.betterEn.trim()
+      ? parsed.betterEn.replace(/\*\*/g, "").trim()
+      : null;
+  const suggestions = Array.isArray(parsed.suggestions)
+    ? parsed.suggestions
+        .filter((s): s is string => typeof s === "string" && s.trim().length > 1)
+        .slice(0, 2)
+        .map((s) => s.replace(/\*\*/g, "").trim())
+    : [];
+
+  const result: VoiceTurnResponse = {
+    silent,
+    userText,
+    replyEn,
+    replyVi,
+    tipVi,
+    betterEn,
+    suggestions,
+  };
+
+  return new Response(JSON.stringify(result), {
+    status: 200,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+}
+
 async function handle(request: Request): Promise<Response> {
   const apiKey = env("GEMINI_API_KEY");
   if (!apiKey) {
@@ -163,8 +335,14 @@ async function handle(request: Request): Promise<Response> {
     return fail(400, "Yêu cầu không hợp lệ.");
   }
 
-  if (body && typeof body === "object" && (body as Record<string, unknown>)["action"] === "transcribe") {
-    return handleTranscribe(body as Record<string, unknown>, apiKey);
+  if (body && typeof body === "object") {
+    const action = (body as Record<string, unknown>)["action"];
+    if (action === "transcribe") {
+      return handleTranscribe(body as Record<string, unknown>, apiKey);
+    }
+    if (action === "voice_turn") {
+      return handleVoiceTurn(body as Record<string, unknown>, apiKey);
+    }
   }
 
   const req = sanitizeTutorRequest(body);

@@ -1,4 +1,5 @@
-import { useColorScheme } from "react-native";
+import { useColorScheme, type ViewStyle } from "react-native";
+import type { Ionicons } from "@expo/vector-icons";
 
 export interface AppTheme {
   dark: boolean;
@@ -12,66 +13,116 @@ export interface AppTheme {
   primarySoft: string;
   accent: string;
   accentSoft: string;
+  spark: string;
+  sparkSoft: string;
+  sparkText: string;
+  amber: string;
+  amberSoft: string;
   success: string;
   successSoft: string;
   destructive: string;
   destructiveSoft: string;
   obsidian: string;
+  navyHero: string;
+  navyCard: string;
   streak: string;
+  cardShadow: ViewStyle;
 }
 
 export const LIGHT_THEME: AppTheme = {
   dark: false,
-  bg: "#FAFAF9",
+  bg: "#F4F6FB",
   card: "#FFFFFF",
-  secondary: "#F3F3F1",
-  text: "#111116",
-  muted: "#62626E",
-  border: "#E7E5E4",
-  primary: "#4338CA",
-  primarySoft: "#EEF2FF",
+  secondary: "#EBF0F9",
+  text: "#0B1226",
+  muted: "#5B657E",
+  border: "rgba(9, 18, 45, 0.08)",
+  primary: "#1D63F4",
+  primarySoft: "#E8F0FF",
   accent: "#FF5A36",
-  accentSoft: "#FFF2ED",
-  success: "#059669",
-  successSoft: "#ECFDF5",
-  destructive: "#DC2626",
-  destructiveSoft: "#FEF2F2",
-  obsidian: "#111116",
-  streak: "#F97316",
+  accentSoft: "#FFF1EC",
+  spark: "#A3E635",
+  sparkSoft: "#ECFCCB",
+  sparkText: "#3F6212",
+  amber: "#F59E0B",
+  amberSoft: "#FEF3C7",
+  success: "#10B981",
+  successSoft: "#DCFCE7",
+  destructive: "#EF4444",
+  destructiveSoft: "#FEE2E2",
+  obsidian: "#09122D",
+  navyHero: "#09122D",
+  navyCard: "#122048",
+  streak: "#F59E0B",
+  cardShadow: {
+    shadowColor: "#09122D",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    elevation: 3,
+  },
 };
 
 export const DARK_THEME: AppTheme = {
   dark: true,
-  bg: "#0B0B0F",
-  card: "#13131A",
-  secondary: "#1B1B24",
-  text: "#F4F4F6",
-  muted: "#9B9BA9",
-  border: "rgba(255,255,255,0.10)",
-  primary: "#6366F1",
-  primarySoft: "rgba(99,102,241,0.18)",
-  accent: "#FF6B3D",
-  accentSoft: "rgba(255,107,61,0.16)",
+  bg: "#070B16",
+  card: "#101729",
+  secondary: "#18233C",
+  text: "#F4F7FF",
+  muted: "#95A2BE",
+  border: "rgba(255, 255, 255, 0.09)",
+  primary: "#3B82F6",
+  primarySoft: "rgba(59, 130, 246, 0.18)",
+  accent: "#FF6B47",
+  accentSoft: "rgba(255, 107, 71, 0.16)",
+  spark: "#A3E635",
+  sparkSoft: "rgba(163, 230, 53, 0.16)",
+  sparkText: "#BEF264",
+  amber: "#FBBF24",
+  amberSoft: "rgba(251, 191, 36, 0.16)",
   success: "#34D399",
-  successSoft: "rgba(52,211,153,0.16)",
+  successSoft: "rgba(52, 211, 153, 0.16)",
   destructive: "#F87171",
-  destructiveSoft: "rgba(248,113,113,0.16)",
-  obsidian: "#161622",
-  streak: "#FB923C",
+  destructiveSoft: "rgba(248, 113, 113, 0.16)",
+  obsidian: "#09122D",
+  navyHero: "#0F1A3D",
+  navyCard: "#162654",
+  streak: "#FBBF24",
+  cardShadow: {
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.32,
+    shadowRadius: 16,
+    elevation: 4,
+  },
 };
 
 export const TRACK_COLORS: Record<string, string> = {
-  pronunciation: "#FF5A36",
-  core: "#4338CA",
+  pronunciation: "#F97316",
+  core: "#1D63F4",
   ielts: "#7C3AED",
-  banking: "#059669",
+  banking: "#10B981",
   tech: "#0284C7",
   travel: "#D97706",
-  office: "#334155",
+  office: "#475569",
+};
+
+export const TRACK_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
+  pronunciation: "pulse",
+  core: "chatbubbles",
+  ielts: "school",
+  banking: "card",
+  tech: "code-slash",
+  travel: "airplane",
+  office: "briefcase",
 };
 
 export function trackColor(trackId: string): string {
-  return TRACK_COLORS[trackId] ?? "#4338CA";
+  return TRACK_COLORS[trackId] ?? "#1D63F4";
+}
+
+export function trackIcon(trackId: string): keyof typeof Ionicons.glyphMap {
+  return TRACK_ICONS[trackId] ?? "layers";
 }
 
 export function useTheme(): AppTheme {

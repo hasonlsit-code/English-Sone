@@ -56,6 +56,10 @@ function AuthGate() {
       >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="auth" options={{ animation: "fade" }} />
+        <Stack.Screen
+          name="voice-call"
+          options={{ presentation: "fullScreenModal", gestureEnabled: false }}
+        />
         <Stack.Screen name="track/[trackId]" />
         <Stack.Screen name="talk/[lessonId]" options={{ gestureEnabled: false }} />
         <Stack.Screen name="review" options={{ gestureEnabled: false }} />

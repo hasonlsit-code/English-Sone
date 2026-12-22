@@ -919,6 +919,26 @@ export default function LessonPlayerScreen() {
                     ✓ {item}
                   </Text>
                 ))}
+                <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
+                  <Pressable
+                    onPress={() =>
+                      router.replace({
+                        pathname: "/voice-call",
+                        params: {
+                          title: lesson.titleVi,
+                          scenario: lesson.aiMission!.scenario,
+                          openingEn: lesson.aiMission!.openingEn,
+                          openingVi: lesson.aiMission!.openingVi,
+                          level: lesson.level,
+                        },
+                      })
+                    }
+                    style={[styles.primaryBtn, { backgroundColor: t.primary, flex: 1, marginTop: 0 }]}
+                  >
+                    <Ionicons name="call" size={16} color="#FFFFFF" />
+                    <Text style={styles.primaryBtnText}>Gọi thoại thực chiến</Text>
+                  </Pressable>
+                </View>
                 <Pressable
                   onPress={() =>
                     router.replace({
@@ -931,10 +951,12 @@ export default function LessonPlayerScreen() {
                       },
                     })
                   }
-                  style={[styles.primaryBtn, { backgroundColor: t.accent, marginTop: 14 }]}
+                  style={[styles.secondaryBtn, { borderColor: t.border, marginTop: 8 }]}
                 >
-                  <Ionicons name="sparkles" size={16} color="#FFFFFF" />
-                  <Text style={styles.primaryBtnText}>Thực chiến ngay với Sona</Text>
+                  <Ionicons name="chatbubbles-outline" size={16} color={t.text} />
+                  <Text style={{ color: t.text, fontSize: 14, fontWeight: "700" }}>
+                    Hoặc nhắn tin thực chiến
+                  </Text>
                 </Pressable>
               </View>
             )}
