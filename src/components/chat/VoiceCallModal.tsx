@@ -2,24 +2,30 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
-  CheckCircle2,
+  Briefcase,
+  Building2,
   ChevronDown,
   ChevronUp,
+  Coffee,
   EyeOff,
+  GraduationCap,
   Hand,
+  Landmark,
   Lightbulb,
   Loader2,
+  MessageCircle,
   MessageSquareText,
   Mic,
   Phone,
   PhoneOff,
+  Plane,
   Radio,
   Send,
-  Sparkles,
   Square,
   Type,
   Volume2,
   X,
+  type LucideIcon,
 } from "lucide-react";
 
 import {
@@ -39,6 +45,8 @@ import {
   type WebAudioCapture,
 } from "@/lib/web-voice";
 
+import { AcousticWaveCanvas } from "./AcousticWaveCanvas";
+import { SonaBotMascot } from "./SonaBotMascot";
 import { onOpenVoiceCall, type VoiceCallDetail } from "./tutor-store";
 
 type ViewState = "picker" | "call" | "summary";
@@ -55,7 +63,16 @@ interface CallTurn {
 }
 
 const RATES = [0.8, 0.95, 1.08] as const;
-const EQ_WEIGHTS = [0.55, 0.88, 1.0, 0.82, 0.5] as const;
+
+const SCENARIO_ICONS: Record<string, LucideIcon> = {
+  "free-talk": MessageCircle,
+  "coffee-shop": Coffee,
+  "job-interview": Briefcase,
+  "airport-travel": Plane,
+  "office-standup": Building2,
+  "banking-service": Landmark,
+  "ielts-mock": GraduationCap,
+};
 
 function formatTimer(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -87,6 +104,7 @@ export function VoiceCallModal() {
   const [savedXp, setSavedXp] = useState<number | null>(null);
 
   const captureRef = useRef<WebAudioCapture | null>(null);
+  const logEndRef = useRef<HTMLDivElement | null>(null);
   const phaseRef = useRef<CallPhase>("idle");
   const viewRef = useRef<ViewState>("picker");
   const openRef = useRef(false);
@@ -119,6 +137,7 @@ export function VoiceCallModal() {
   }, [altVoice]);
   useEffect(() => {
     turnsRef.current = turns;
+    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [turns]);
   useEffect(() => {
     scenarioRef.current = scenario;
@@ -140,20 +159,27 @@ export function VoiceCallModal() {
     setLevel(0);
   }, [clearAutoTimer]);
 
-  // Lock body scroll while modal is open
+  // Lock body scroll & Escape to close picker/summary
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && viewRef.current !== "call") {
+        stopHardware();
+        setOpen(false);
+        openRef.current = false;
+      }
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, stopHardware]);
 
-  // Clean unmount
   useEffect(() => () => stopHardware(), [stopHardware]);
 
-  // Live timer during active call
   useEffect(() => {
     if (!open || view !== "call") return;
     const id = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
@@ -225,7 +251,7 @@ export function VoiceCallModal() {
         if (!openRef.current || viewRef.current !== "call") return;
 
         if (res.silent || !res.replyEn) {
-          setNotice("Chưa nghe rõ giọng bạn — hãy chạm Micro và nói gần hơn chút nhé.");
+          setNotice("Chưa nghe rõ giọng bạn — hãy chạm Micro hoặc vào Sona rồi nói gần hơn nhé.");
           setPhase("idle");
           phaseRef.current = "idle";
           return;
@@ -316,7 +342,6 @@ export function VoiceCallModal() {
     beginListeningRef.current = beginListening;
   }, [beginListening]);
 
-  /** Start a specific scenario right inside a user click gesture (unlocks iOS Safari TTS!). */
   const startScenario = useCallback(
     (sc: WebVoiceScenario) => {
       stopHardware();
@@ -347,7 +372,6 @@ export function VoiceCallModal() {
     [speakSona, stopHardware],
   );
 
-  // Global event listener from anywhere in the web app
   useEffect(() => {
     return onOpenVoiceCall((detail: VoiceCallDetail) => {
       stopHardware();
@@ -453,28 +477,45 @@ export function VoiceCallModal() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Gọi thoại trực tiếp cùng AI Sona"
-      className="fixed inset-0 z-50 flex flex-col bg-[#09122D] text-white"
+      aria-label="Phòng hội thoại trực tiếp cùng AI Sona"
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#070E24] text-white"
     >
+      {/* Atmospheric Studio Backdrop */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 48% at 50% 10%, rgba(29, 99, 244, 0.28), transparent 72%), radial-gradient(ellipse 45% 40% at 85% 85%, rgba(163, 230, 53, 0.10), transparent 70%), linear-gradient(180deg, #09122D 0%, #060B1D 100%)",
+        }}
+      />
+      <div className="bg-dots pointer-events-none absolute inset-0 opacity-20" aria-hidden />
+
       {/* ===================================================================== */}
-      {/* VIEW 1: SCENARIO PICKER HUB                                           */}
+      {/* VIEW 1: WIDESCREEN SCENARIO STUDIO PICKER                             */}
       {/* ===================================================================== */}
       {view === "picker" && (
-        <div className="mx-auto flex h-full w-full max-w-2xl flex-col">
-          <header className="flex items-center justify-between px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
-            <div>
-              <h2 className="font-display text-xl font-extrabold tracking-tight text-white">
-                Gọi thoại trực tiếp cùng Sona
-              </h2>
-              <p className="text-xs text-slate-400">
-                Bật mic nói chuyện hai chiều · hoạt động ngay trên Safari iPhone &amp; máy tính
-              </p>
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-5xl flex-col">
+          <header className="flex items-center justify-between px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 lg:pt-6">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-[#1D63F4]/25 ring-1 ring-[#60A5FA]/35">
+                <Radio className="size-5 text-[#A3E635]" />
+              </span>
+              <div>
+                <h2 className="font-display text-lg font-extrabold tracking-tight text-white sm:text-xl">
+                  Phòng Hội Thoại Trực Tiếp · Sona AI
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Giao tiếp bằng giọng nói hai chiều theo thời gian thực · nhận diện sóng âm trực
+                  tiếp
+                </p>
+              </div>
             </div>
             <button
               type="button"
               onClick={handleClose}
               aria-label="Đóng"
-              className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+              className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.07] text-white/80 transition-colors hover:bg-white/15 hover:text-white"
             >
               <X className="size-5" />
             </button>
@@ -482,106 +523,141 @@ export function VoiceCallModal() {
 
           {!user ? (
             <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-              <div className="flex size-20 items-center justify-center rounded-full bg-[#1D63F4]/25 ring-2 ring-[#A3E635]/40">
-                <Mic className="size-9 text-[#A3E635]" />
+              <SonaBotMascot mood="idle" size="lg" />
+              <div className="mt-2 w-full max-w-md">
+                <AcousticWaveCanvas mood="idle" height={64} />
               </div>
-              <h3 className="mt-5 font-display text-2xl font-extrabold">
-                Luyện nói trực tiếp với AI Sona
+              <h3 className="mt-4 font-display text-2xl font-extrabold">
+                Trò chuyện trực tiếp cùng Sona
               </h3>
               <p className="mt-2 max-w-sm text-sm text-slate-300">
-                Đăng nhập miễn phí để bật micro trò chuyện hai chiều, nhận sửa lỗi Vietlish tinh tế
-                và tích lũy XP mỗi ngày.
+                Đăng nhập miễn phí để bật micro giao tiếp hai chiều với Sona, nhận sửa lỗi tự nhiên
+                và lưu tiến độ XP mỗi ngày.
               </p>
               <Link
                 to="/auth"
                 search={{ mode: "signup" }}
                 onClick={handleClose}
-                className="mt-6 inline-flex h-12 items-center gap-2 rounded-2xl bg-[#1D63F4] px-6 text-sm font-extrabold text-white shadow-lg transition-transform hover:scale-[1.01]"
+                className="mt-6 inline-flex h-12 items-center gap-2 rounded-2xl bg-[#1D63F4] px-6 text-sm font-extrabold text-white shadow-lg shadow-[#1D63F4]/35 transition-transform hover:scale-[1.02]"
               >
                 Tạo tài khoản miễn phí <ArrowRight className="size-4" />
               </Link>
             </div>
           ) : (
-            <div className="flex-1 overflow-y-auto px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 sm:px-6">
-              {/* Quick Free-Talk Hero */}
-              <div className="rounded-3xl border border-white/12 bg-gradient-to-br from-[#13224F] to-[#0D183B] p-5 shadow-xl">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-[#A3E635]/15 px-3 py-1 text-xs font-bold text-[#D9F99D]">
-                    <span className="size-2 rounded-full bg-[#A3E635]" />
-                    Hội thoại trực tiếp hai chiều
-                  </span>
+            <div className="studio-scroll flex-1 overflow-y-auto px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 sm:px-6">
+              {/* Studio Hero Showcase: Copy Left + Cute Animated Sona Robot & Live Wave Right */}
+              <div className="relative overflow-hidden rounded-[28px] border border-white/12 bg-gradient-to-br from-[#122252]/95 via-[#0D1A40]/95 to-[#09122D]/95 p-5 shadow-2xl sm:p-7">
+                <div className="grid items-center gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+                  {/* Left: Controls & Hero CTA */}
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-2 rounded-full border border-[#A3E635]/30 bg-[#A3E635]/12 px-3 py-1 text-xs font-bold text-[#D9F99D]">
+                        <span className="size-2 animate-pulse rounded-full bg-[#A3E635]" />
+                        Sona đang trực tuyến
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setAltVoice((v) => !v)}
+                        className="rounded-full border border-white/12 bg-white/[0.08] px-3 py-1 text-xs font-bold text-slate-200 transition-colors hover:bg-white/15"
+                      >
+                        {altVoice ? "🎙️ Giọng Nam" : "🎙️ Giọng Nữ"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHandsFree((v) => !v)}
+                        className={cn(
+                          "rounded-full px-3 py-1 text-xs font-bold transition-colors",
+                          handsFree
+                            ? "bg-[#A3E635] text-[#09122D]"
+                            : "border border-white/12 bg-white/[0.08] text-slate-200",
+                        )}
+                      >
+                        {handsFree ? "Rảnh tay: BẬT" : "Chế độ: Thủ công"}
+                      </button>
+                    </div>
 
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setAltVoice((v) => !v)}
-                      className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:bg-white/15"
-                    >
-                      {altVoice ? "Giọng Nam" : "Giọng Nữ"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHandsFree((v) => !v)}
-                      className={cn(
-                        "rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors",
-                        handsFree ? "bg-[#A3E635] text-[#09122D]" : "bg-white/10 text-slate-200",
-                      )}
-                    >
-                      {handsFree ? "Rảnh tay: BẬT" : "Thủ công"}
-                    </button>
+                    <div>
+                      <h3 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                        {freeTalk.title}
+                      </h3>
+                      <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-300">
+                        Mở micro và trò chuyện tự nhiên bằng tiếng Anh như gọi điện với người bản
+                        xứ. Sona lắng nghe theo sóng âm thực tế, đáp lại ngay và gợi ý câu khi bạn
+                        bí ý.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => startScenario(freeTalk)}
+                        className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-[#1D63F4] px-6 text-sm font-extrabold text-white shadow-lg shadow-[#1D63F4]/40 transition-all hover:bg-[#2563EB] active:scale-[0.98] sm:w-auto"
+                      >
+                        <Mic className="size-4 text-[#A3E635]" />
+                        Bắt đầu gọi ngay
+                        <ArrowRight className="size-4" />
+                      </button>
+                      <span className="text-xs text-slate-400">
+                        Chạm vào Sona hoặc chọn tình huống bên dưới
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Right: Cute Floating Sona Robot + Continuous Live Wave Stage */}
+                  <div className="relative flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#070E24]/75 px-4 pb-3 pt-4">
+                    <SonaBotMascot
+                      mood="idle"
+                      size="md"
+                      onClick={() => startScenario(freeTalk)}
+                    />
+                    <div className="-mt-3 w-full">
+                      <AcousticWaveCanvas mood="idle" height={68} />
+                    </div>
+                    <p className="mt-0.5 text-[11px] font-semibold tracking-wide text-blue-200/80">
+                      Chạm vào Sona để bắt đầu trò chuyện ngay
+                    </p>
                   </div>
                 </div>
-
-                <h3 className="mt-3 font-display text-2xl font-extrabold">{freeTalk.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
-                  Nói tiếng Anh tự nhiên như gọi điện thoại. Sona nghe trực tiếp, đáp lại ngay bằng
-                  giọng bản xứ và gợi ý câu trả lời khi bạn bí ý.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => startScenario(freeTalk)}
-                  className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1D63F4] px-5 text-sm font-extrabold text-white shadow-lg shadow-[#1D63F4]/30 transition-all hover:bg-[#1D63F4]/90 active:scale-[0.98]"
-                >
-                  <Mic className="size-4 text-[#A3E635]" />
-                  Bắt đầu gọi ngay
-                  <ArrowRight className="size-4" />
-                </button>
               </div>
 
-              {/* 6 Curated Scenarios */}
+              {/* 6 Real-Life Scenarios Grid */}
               <div className="mt-6">
-                <p className="mb-3 text-sm font-extrabold text-slate-200">
-                  Chọn tình huống thực tế
-                </p>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {scenarioGrid.map((sc) => (
-                    <button
-                      key={sc.id}
-                      type="button"
-                      onClick={() => startScenario(sc)}
-                      className="group flex flex-col items-start rounded-2xl border border-white/10 bg-white/[0.06] p-4 text-left transition-all hover:border-[#1D63F4]/60 hover:bg-white/[0.1] active:scale-[0.98]"
-                    >
-                      <div className="flex w-full items-center justify-between gap-2">
-                        <span
-                          className="inline-flex size-10 items-center justify-center rounded-xl text-xl"
-                          style={{ backgroundColor: `${sc.accent}28` }}
-                        >
-                          {sc.emoji}
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="text-sm font-extrabold text-slate-200">Chọn tình huống thực tế</p>
+                  <span className="text-xs text-slate-400">6 bối cảnh giao tiếp phổ biến</span>
+                </div>
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                  {scenarioGrid.map((sc) => {
+                    const Icon = SCENARIO_ICONS[sc.id] ?? MessageCircle;
+                    return (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        onClick={() => startScenario(sc)}
+                        className="group relative flex flex-col items-start overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] p-4 text-left backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#38BDF8]/50 hover:bg-white/[0.085] active:scale-[0.98]"
+                      >
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <span
+                            className="inline-flex size-10 items-center justify-center rounded-xl ring-1 ring-white/10"
+                            style={{ backgroundColor: `${sc.accent}24`, color: sc.accent }}
+                          >
+                            <Icon className="size-5" />
+                          </span>
+                          <span className="rounded-full border border-white/10 bg-white/[0.07] px-2.5 py-0.5 text-[10px] font-extrabold text-slate-300">
+                            {sc.level}
+                          </span>
+                        </div>
+                        <p className="mt-3.5 text-sm font-extrabold text-white">{sc.title}</p>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400">
+                          {sc.subtitle}
+                        </p>
+                        <span className="mt-3.5 inline-flex items-center gap-1 text-xs font-extrabold text-[#60A5FA] transition-colors group-hover:text-[#A3E635]">
+                          Gọi ngay{" "}
+                          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                         </span>
-                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold text-slate-300">
-                          {sc.level}
-                        </span>
-                      </div>
-                      <p className="mt-3 text-sm font-extrabold text-white">{sc.title}</p>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400">
-                        {sc.subtitle}
-                      </p>
-                      <span className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-[#60A5FA] group-hover:text-[#A3E635]">
-                        Gọi ngay <ArrowRight className="size-3" />
-                      </span>
-                    </button>
-                  ))}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -590,21 +666,21 @@ export function VoiceCallModal() {
       )}
 
       {/* ===================================================================== */}
-      {/* VIEW 2: ACTIVE LIVE VOICE CALL STUDIO                                 */}
+      {/* VIEW 2: ACTIVE LIVE VOICE CALL STUDIO (WIDESCREEN SPLIT ON DESKTOP)   */}
       {/* ===================================================================== */}
       {view === "call" && (
-        <div className="mx-auto flex h-full w-full max-w-xl flex-col">
-          {/* Top Call Bar */}
-          <header className="flex items-center justify-between gap-2 px-4 pt-[max(0.85rem,env(safe-area-inset-top))]">
-            <div className="flex min-w-0 items-center gap-2 rounded-full bg-white/[0.09] px-3 py-1.5">
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col">
+          {/* Top Studio Header */}
+          <header className="flex items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3 pt-[max(0.85rem,env(safe-area-inset-top))] sm:px-6">
+            <div className="flex min-w-0 items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5">
               <span
                 className={cn(
                   "size-2 shrink-0 rounded-full",
                   phase === "listening" ? "animate-pulse bg-[#A3E635]" : "bg-[#38BDF8]",
                 )}
               />
-              <span className="truncate text-xs font-bold text-white">{scenario.title}</span>
-              <span className="font-mono text-[11px] font-bold tabular-nums text-slate-400">
+              <span className="truncate text-xs font-extrabold text-white">{scenario.title}</span>
+              <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-slate-300">
                 {formatTimer(elapsedSec)}
               </span>
             </div>
@@ -612,8 +688,15 @@ export function VoiceCallModal() {
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
+                onClick={() => setAltVoice((v) => !v)}
+                className="hidden rounded-full border border-white/10 bg-white/[0.08] px-3 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-white/15 sm:inline-flex"
+              >
+                {altVoice ? "Giọng Nam" : "Giọng Nữ"}
+              </button>
+              <button
+                type="button"
                 onClick={cycleRate}
-                className="rounded-full bg-white/10 px-2.5 py-1.5 font-mono text-[11px] font-bold tabular-nums text-slate-200 hover:bg-white/15"
+                className="rounded-full border border-white/10 bg-white/[0.08] px-2.5 py-1.5 font-mono text-[11px] font-bold tabular-nums text-slate-200 hover:bg-white/15"
                 title="Đổi tốc độ nói"
               >
                 {rate}x
@@ -623,7 +706,9 @@ export function VoiceCallModal() {
                 onClick={() => setHandsFree((v) => !v)}
                 className={cn(
                   "inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition-colors",
-                  handsFree ? "bg-[#A3E635] text-[#09122D]" : "bg-white/10 text-slate-200",
+                  handsFree
+                    ? "bg-[#A3E635] text-[#09122D]"
+                    : "border border-white/10 bg-white/[0.08] text-slate-200",
                 )}
               >
                 {handsFree ? <Radio className="size-3" /> : <Hand className="size-3" />}
@@ -632,211 +717,366 @@ export function VoiceCallModal() {
             </div>
           </header>
 
-          {/* Center Reactive Orb + Captions + Hints */}
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-4 py-3">
-            {/* Reactive Voice Orb */}
-            <div className="relative flex size-48 shrink-0 items-center justify-center">
-              <span
-                aria-hidden
-                className={cn(
-                  "pointer-events-none absolute size-44 rounded-full transition-transform duration-100",
-                  phase === "listening"
-                    ? "bg-[#A3E635]/20"
-                    : phase === "speaking"
-                      ? "animate-pulse bg-[#38BDF8]/25"
-                      : "bg-[#1D63F4]/20",
-                )}
-                style={{
-                  transform:
-                    phase === "listening" ? `scale(${(1.04 + level * 0.44).toFixed(3)})` : undefined,
-                }}
-              />
-              <span
-                aria-hidden
-                className={cn(
-                  "pointer-events-none absolute size-36 rounded-full transition-transform duration-100",
-                  phase === "listening"
-                    ? "bg-[#10B981]/25"
-                    : phase === "speaking"
-                      ? "animate-ping bg-[#1D63F4]/20"
-                      : "bg-[#1D63F4]/15",
-                )}
-                style={{
-                  transform:
-                    phase === "listening" ? `scale(${(1.02 + level * 0.25).toFixed(3)})` : undefined,
-                }}
-              />
-
-              {phase === "thinking" && (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute size-36 animate-spin rounded-full border-2 border-transparent border-t-[#A3E635] border-r-[#60A5FA]"
-                />
-              )}
-
-              <button
-                type="button"
-                onClick={handlePrimaryOrbOrMic}
-                aria-label={phase === "listening" ? "Dừng và gửi lượt nói" : "Bật micro nói"}
-                className={cn(
-                  "relative z-10 flex size-32 items-center justify-center rounded-full border-2 shadow-2xl transition-transform active:scale-95",
-                  phase === "listening"
-                    ? "border-[#A3E635] bg-[#10B981] shadow-[#10B981]/40"
-                    : phase === "speaking"
-                      ? "border-[#60A5FA] bg-[#1D63F4] shadow-[#1D63F4]/40"
-                      : "border-blue-300/35 bg-[#152554] shadow-[#1D63F4]/30",
-                )}
-              >
-                {phase === "listening" ? (
-                  <span className="flex h-12 items-center gap-1.5">
-                    {EQ_WEIGHTS.map((w, i) => (
-                      <span
-                        key={i}
-                        className="w-1.5 rounded-full bg-[#ECFCCB] transition-all duration-75"
-                        style={{ height: `${Math.round(12 + Math.max(0.12, level) * w * 34)}px` }}
-                      />
-                    ))}
-                  </span>
-                ) : phase === "speaking" ? (
-                  <Volume2 className="size-10 text-white" />
-                ) : phase === "thinking" ? (
-                  <Sparkles className="size-9 animate-pulse text-[#A3E635]" />
-                ) : (
-                  <Mic className="size-10 text-white" />
-                )}
-              </button>
-            </div>
-
-            {/* Live Status Line */}
-            <p
-              className={cn(
-                "text-center text-xs font-bold",
-                phase === "listening" ? "text-[#A3E635]" : "text-blue-200",
-              )}
-            >
-              {phase === "listening"
-                ? handsFree
-                  ? "Đang nghe bạn nói… (tự gửi khi bạn ngừng nói)"
-                  : "Đang nghe bạn nói… bấm nút giữa khi xong"
-                : phase === "speaking"
-                  ? "Sona đang nói · chạm quả cầu để ngắt lời"
-                  : phase === "thinking"
-                    ? "Sona đang nghe & chuẩn bị đáp lại…"
-                    : "Chạm nút Micro bên dưới để trả lời"}
-            </p>
-
-            {/* Floating Live Caption Glass Card */}
-            {latestBot && (
-              <div className="w-full rounded-3xl border border-white/12 bg-white/[0.07] p-4 backdrop-blur-md">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-slate-400">
-                    Sona · Lượt {Math.max(1, userTurnCount + 1)}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        unlockWebSpeech();
-                        speakSona(latestBot.textEn, false);
-                      }}
-                      className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-blue-200 hover:bg-white/15"
-                    >
-                      <Volume2 className="size-3" /> Nghe lại
-                    </button>
-                    <button
-                      type="button"
-                      onClick={cycleCaption}
-                      className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:bg-white/15"
-                    >
-                      {captionMode === "hidden" ? (
-                        <EyeOff className="size-3" />
-                      ) : (
-                        <Type className="size-3" />
-                      )}
-                      {captionMode === "both"
-                        ? "Anh + Việt"
-                        : captionMode === "en"
-                          ? "Chỉ Anh"
-                          : "Ẩn chữ"}
-                    </button>
+          {/* Main Studio Grid: Acoustic Robot Stage (Left) + Live Transcript & Hints Rail (Right on Desktop) */}
+          <div className="grid min-h-0 flex-1 lg:grid-cols-[1.25fr_0.85fr]">
+            {/* LEFT ARENA: Cute Sona Robot + Full-Width 60fps Acoustic Waveform + Captions + Controls */}
+            <div className="flex min-h-0 flex-col justify-between px-4 sm:px-6">
+              <div className="studio-scroll flex flex-1 flex-col items-center justify-center gap-3 overflow-y-auto py-3">
+                {/* Sona Robot Mascot + Wide Acoustic Soundwave Visualizer */}
+                <div className="relative flex w-full flex-col items-center">
+                  <SonaBotMascot
+                    mood={phase}
+                    level={level}
+                    size="lg"
+                    onClick={handlePrimaryOrbOrMic}
+                  />
+                  <div className="-mt-4 w-full max-w-xl">
+                    <AcousticWaveCanvas mood={phase} level={level} height={100} />
                   </div>
                 </div>
 
-                {captionMode === "hidden" ? (
-                  <button
-                    type="button"
-                    onClick={() => setCaptionMode("en")}
-                    className="w-full py-2 text-center text-sm text-slate-300"
-                  >
-                    🎧 Đang ẩn phụ đề để luyện nghe thuần — chạm để hiện câu tiếng Anh
-                  </button>
-                ) : (
-                  <>
-                    <p className="text-lg font-bold leading-snug text-white sm:text-xl">
-                      {latestBot.textEn}
-                    </p>
-                    {captionMode === "both" && latestBot.textVi && (
-                      <p className="mt-1.5 text-sm leading-relaxed text-slate-300/80">
-                        {latestBot.textVi}
-                      </p>
+                {/* Live State Badge */}
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-bold",
+                    phase === "listening"
+                      ? "border-[#A3E635]/40 bg-[#A3E635]/12 text-[#D9F99D]"
+                      : phase === "speaking"
+                        ? "border-[#38BDF8]/40 bg-[#38BDF8]/12 text-blue-200"
+                        : "border-white/10 bg-white/[0.06] text-slate-300",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "size-2 rounded-full",
+                      phase === "listening"
+                        ? "animate-pulse bg-[#A3E635]"
+                        : phase === "speaking"
+                          ? "animate-pulse bg-[#38BDF8]"
+                          : "bg-slate-400",
                     )}
-                  </>
+                  />
+                  {phase === "listening"
+                    ? handsFree
+                      ? "Sona đang lắng nghe bạn… (tự gửi khi ngừng nói)"
+                      : "Đang thu âm… bấm nút giữa khi nói xong"
+                    : phase === "speaking"
+                      ? "Sona đang nói · chạm vào Sona để ngắt lời"
+                      : phase === "thinking"
+                        ? "Sona đang nghe & chuẩn bị đáp lại…"
+                        : "Chạm nút Micro bên dưới để trả lời"}
+                </span>
+
+                {/* Live Floating Caption Card */}
+                {latestBot && (
+                  <div className="w-full max-w-xl rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-slate-400">
+                        Sona · Lượt {Math.max(1, userTurnCount + 1)}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            unlockWebSpeech();
+                            speakSona(latestBot.textEn, false);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-blue-200 hover:bg-white/15"
+                        >
+                          <Volume2 className="size-3" /> Nghe lại
+                        </button>
+                        <button
+                          type="button"
+                          onClick={cycleCaption}
+                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:bg-white/15"
+                        >
+                          {captionMode === "hidden" ? (
+                            <EyeOff className="size-3" />
+                          ) : (
+                            <Type className="size-3" />
+                          )}
+                          {captionMode === "both"
+                            ? "Anh + Việt"
+                            : captionMode === "en"
+                              ? "Chỉ Anh"
+                              : "Ẩn chữ"}
+                        </button>
+                      </div>
+                    </div>
+
+                    {captionMode === "hidden" ? (
+                      <button
+                        type="button"
+                        onClick={() => setCaptionMode("en")}
+                        className="w-full py-2 text-center text-sm text-slate-300"
+                      >
+                        🎧 Đang ẩn phụ đề để luyện nghe thuần — chạm để hiện câu tiếng Anh
+                      </button>
+                    ) : (
+                      <>
+                        <p className="text-lg font-bold leading-snug text-white sm:text-xl">
+                          {latestBot.textEn}
+                        </p>
+                        {captionMode === "both" && latestBot.textVi && (
+                          <p className="mt-1.5 text-sm leading-relaxed text-slate-300/80">
+                            {latestBot.textVi}
+                          </p>
+                        )}
+                      </>
+                    )}
+
+                    {latestUser?.tipVi && (
+                      <button
+                        type="button"
+                        onClick={() => setTipExpanded((v) => !v)}
+                        className="mt-3 w-full rounded-2xl border border-[#A3E635]/30 bg-[#A3E635]/10 px-3 py-2 text-left"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate text-xs font-bold text-[#D9F99D]">
+                            💡{" "}
+                            {latestUser.betterEn
+                              ? `Tự nhiên hơn: “${latestUser.betterEn}”`
+                              : latestUser.tipVi}
+                          </span>
+                          {tipExpanded ? (
+                            <ChevronUp className="size-3.5 shrink-0 text-[#BEF264]" />
+                          ) : (
+                            <ChevronDown className="size-3.5 shrink-0 text-[#BEF264]" />
+                          )}
+                        </div>
+                        {tipExpanded && (
+                          <div className="mt-1.5 space-y-1 text-xs text-slate-200">
+                            <p className="text-slate-300">Bạn vừa nói: “{latestUser.textEn}”</p>
+                            <p>{latestUser.tipVi}</p>
+                          </div>
+                        )}
+                      </button>
+                    )}
+                  </div>
                 )}
 
-                {latestUser?.tipVi && (
-                  <button
-                    type="button"
-                    onClick={() => setTipExpanded((v) => !v)}
-                    className="mt-3 w-full rounded-2xl border border-[#A3E635]/30 bg-[#A3E635]/10 px-3 py-2 text-left"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-xs font-bold text-[#D9F99D]">
-                        💡{" "}
-                        {latestUser.betterEn
-                          ? `Tự nhiên hơn: “${latestUser.betterEn}”`
-                          : latestUser.tipVi}
-                      </span>
-                      {tipExpanded ? (
-                        <ChevronUp className="size-3.5 shrink-0 text-[#BEF264]" />
-                      ) : (
-                        <ChevronDown className="size-3.5 shrink-0 text-[#BEF264]" />
-                      )}
-                    </div>
-                    {tipExpanded && (
-                      <div className="mt-1.5 space-y-1 text-xs text-slate-200">
-                        <p className="text-slate-300">Bạn vừa nói: “{latestUser.textEn}”</p>
-                        <p>{latestUser.tipVi}</p>
+                {notice && (
+                  <p className="rounded-xl bg-amber-400/15 px-3.5 py-1.5 text-center text-xs font-semibold text-amber-200">
+                    {notice}
+                  </p>
+                )}
+
+                {/* Mobile-only collapsible Reply Hints (Desktop has permanent right panel!) */}
+                {suggestions.length > 0 && (
+                  <div className="flex w-full max-w-xl flex-col items-center gap-2 lg:hidden">
+                    <button
+                      type="button"
+                      onClick={() => setShowHints((v) => !v)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/12"
+                    >
+                      <Lightbulb className="size-3.5 text-yellow-300" />
+                      {showHints ? "Ẩn gợi ý trả lời" : "Bí ý? Xem 2 gợi ý nói ngay"}
+                    </button>
+
+                    {showHints && (
+                      <div className="w-full space-y-1.5">
+                        {suggestions.map((s) => (
+                          <div
+                            key={s}
+                            className="flex items-center gap-2 rounded-2xl border border-blue-400/30 bg-[#1D63F4]/20 px-3 py-2"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                unlockWebSpeech();
+                                speak(s, 0.88, { alt: altVoice });
+                              }}
+                              className="flex flex-1 items-center gap-2 text-left text-xs font-semibold text-white"
+                            >
+                              <Volume2 className="size-4 shrink-0 text-blue-300" />
+                              <span>{s}</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={phase === "thinking"}
+                              onClick={() => {
+                                unlockWebSpeech();
+                                stopSpeaking();
+                                captureRef.current?.cancel();
+                                captureRef.current = null;
+                                void submitTurn({ text: s });
+                              }}
+                              title="Gửi câu gợi ý này"
+                              className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#A3E635] text-[#09122D] disabled:opacity-40"
+                            >
+                              <Send className="size-3.5" />
+                            </button>
+                          </div>
+                        ))}
                       </div>
                     )}
-                  </button>
+                  </div>
                 )}
               </div>
-            )}
 
-            {notice && (
-              <p className="rounded-xl bg-amber-400/15 px-3 py-1.5 text-center text-xs font-semibold text-amber-200">
-                {notice}
-              </p>
-            )}
-
-            {/* Smart Reply Suggestions */}
-            {suggestions.length > 0 && (
-              <div className="flex w-full flex-col items-center gap-2">
+              {/* Bottom Call Controls */}
+              <footer className="flex items-center justify-center gap-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 sm:gap-12">
                 <button
                   type="button"
-                  onClick={() => setShowHints((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/12"
+                  onClick={() => setTranscriptOpen(true)}
+                  className="flex w-16 flex-col items-center gap-1.5 lg:hidden"
                 >
-                  <Lightbulb className="size-3.5 text-yellow-300" />
-                  {showHints ? "Ẩn gợi ý trả lời" : "Bí ý? Xem 2 gợi ý nói ngay"}
+                  <span className="relative inline-flex size-13 items-center justify-center rounded-full bg-white/12 text-slate-100 hover:bg-white/20">
+                    <MessageSquareText className="size-5" />
+                    {turns.length > 1 && (
+                      <span className="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-[#1D63F4] px-1 text-[10px] font-extrabold text-white">
+                        {turns.length}
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[11px] font-bold text-slate-300">Nhật ký</span>
                 </button>
 
-                {showHints && (
-                  <div className="w-full space-y-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopHardware();
+                    setView("picker");
+                    viewRef.current = "picker";
+                  }}
+                  className="hidden w-20 flex-col items-center gap-1.5 lg:flex"
+                >
+                  <span className="inline-flex size-13 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-slate-200 transition-colors hover:bg-white/15">
+                    <MessageCircle className="size-5" />
+                  </span>
+                  <span className="text-[11px] font-bold text-slate-300">Đổi chủ đề</span>
+                </button>
+
+                <div className="flex flex-col items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={phase === "thinking"}
+                    onClick={handlePrimaryOrbOrMic}
+                    aria-label={phase === "listening" ? "Xong lượt nói" : "Bật micro nói"}
+                    className={cn(
+                      "flex size-[74px] items-center justify-center rounded-full shadow-xl transition-transform active:scale-95",
+                      phase === "listening"
+                        ? "bg-[#A3E635] text-[#09122D] shadow-[#A3E635]/35"
+                        : phase === "thinking"
+                          ? "bg-slate-800 text-[#A3E635]"
+                          : "bg-[#1D63F4] text-white shadow-[#1D63F4]/45 hover:bg-[#2563EB]",
+                    )}
+                  >
+                    {phase === "thinking" ? (
+                      <Loader2 className="size-8 animate-spin" />
+                    ) : phase === "listening" ? (
+                      <Square className="size-7 fill-current" />
+                    ) : (
+                      <Mic className="size-8" />
+                    )}
+                  </button>
+                  <span className="text-[11px] font-bold text-slate-200">
+                    {phase === "listening"
+                      ? "Xong lượt nói"
+                      : phase === "speaking"
+                        ? "Chạm để nói"
+                        : phase === "thinking"
+                          ? "Đang phản hồi"
+                          : "Bật mic nói"}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void handleEndCall()}
+                  className="flex w-16 flex-col items-center gap-1.5 lg:w-20"
+                >
+                  <span className="inline-flex size-13 items-center justify-center rounded-full bg-[#EF4444] text-white shadow-lg shadow-[#EF4444]/30 transition-colors hover:bg-[#DC2626]">
+                    <PhoneOff className="size-5" />
+                  </span>
+                  <span className="text-[11px] font-bold text-slate-300">Kết thúc</span>
+                </button>
+              </footer>
+            </div>
+
+            {/* RIGHT DESKTOP PANEL: Live Transcript & Always-Ready Reply Hints */}
+            <aside className="hidden min-h-0 flex-col border-l border-white/[0.08] bg-[#060C1F]/65 backdrop-blur-md lg:flex">
+              <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
+                <div>
+                  <p className="text-sm font-extrabold text-white">Nhật ký hội thoại trực tiếp</p>
+                  <p className="text-[11px] text-slate-400">
+                    Nghe lại từng câu hoặc xem gợi ý nâng cấp tự nhiên
+                  </p>
+                </div>
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-slate-300">
+                  {turns.length} câu
+                </span>
+              </div>
+
+              <div className="studio-scroll flex-1 space-y-3 overflow-y-auto p-4">
+                {turns.map((turn) => (
+                  <div
+                    key={turn.id}
+                    className={cn(
+                      "max-w-[92%] rounded-2xl p-3.5",
+                      turn.role === "user"
+                        ? "ml-auto border border-[#3B82F6]/30 bg-[#1D63F4]/25"
+                        : "mr-auto border border-white/[0.08] bg-white/[0.05]",
+                    )}
+                  >
+                    <p className="text-[11px] font-extrabold text-blue-300">
+                      {turn.role === "user" ? "Bạn" : "Sona"}
+                    </p>
+                    <p className="mt-1 text-sm font-bold leading-relaxed text-white">
+                      {turn.textEn}
+                    </p>
+                    {turn.textVi && (
+                      <p className="mt-1 text-xs text-slate-300/80">{turn.textVi}</p>
+                    )}
+                    {turn.tipVi && (
+                      <div className="mt-2 border-t border-white/10 pt-2 text-xs">
+                        {turn.betterEn && (
+                          <p className="font-bold text-[#BEF264]">✨ {turn.betterEn}</p>
+                        )}
+                        <p className="mt-0.5 text-slate-200">💡 {turn.tipVi}</p>
+                      </div>
+                    )}
+                    {turn.role === "model" && (
+                      <div className="mt-2 flex gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            unlockWebSpeech();
+                            speak(turn.textEn, 0.95, { alt: altVoice });
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-blue-200 hover:bg-white/15"
+                        >
+                          <Volume2 className="size-3" /> 1.0x
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            unlockWebSpeech();
+                            speak(turn.textEn, 0.7, { alt: altVoice });
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:bg-white/15"
+                        >
+                          🐢 0.7x
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+                <div ref={logEndRef} />
+              </div>
+
+              {/* Desktop Docked Smart Reply Hints */}
+              {suggestions.length > 0 && (
+                <div className="border-t border-white/[0.08] bg-white/[0.03] p-4">
+                  <p className="mb-2 flex items-center gap-1.5 text-xs font-extrabold text-yellow-200">
+                    <Lightbulb className="size-3.5 text-yellow-300" />
+                    Bí ý? Chạm để nghe mẫu hoặc gửi thử:
+                  </p>
+                  <div className="space-y-1.5">
                     {suggestions.map((s) => (
                       <div
                         key={s}
-                        className="flex items-center gap-2 rounded-2xl border border-blue-400/30 bg-[#1D63F4]/20 px-3 py-2"
+                        className="flex items-center gap-2 rounded-xl border border-blue-400/25 bg-[#1D63F4]/15 px-3 py-2"
                       >
                         <button
                           type="button"
@@ -844,9 +1084,9 @@ export function VoiceCallModal() {
                             unlockWebSpeech();
                             speak(s, 0.88, { alt: altVoice });
                           }}
-                          className="flex flex-1 items-center gap-2 text-left text-xs font-semibold text-white"
+                          className="flex flex-1 items-center gap-2 text-left text-xs font-semibold text-white hover:text-blue-200"
                         >
-                          <Volume2 className="size-4 shrink-0 text-blue-300" />
+                          <Volume2 className="size-3.5 shrink-0 text-blue-300" />
                           <span>{s}</span>
                         </button>
                         <button
@@ -860,85 +1100,21 @@ export function VoiceCallModal() {
                             void submitTurn({ text: s });
                           }}
                           title="Gửi câu gợi ý này"
-                          className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#A3E635] text-[#09122D] disabled:opacity-40"
+                          className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#A3E635] text-[#09122D] transition-transform hover:scale-105 disabled:opacity-40"
                         >
                           <Send className="size-3.5" />
                         </button>
                       </div>
                     ))}
                   </div>
-                )}
-              </div>
-            )}
+                </div>
+              )}
+            </aside>
           </div>
 
-          {/* Bottom Call Controls */}
-          <footer className="flex items-center justify-around px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2">
-            <button
-              type="button"
-              onClick={() => setTranscriptOpen(true)}
-              className="flex w-16 flex-col items-center gap-1.5"
-            >
-              <span className="relative inline-flex size-13 items-center justify-center rounded-full bg-white/12 text-slate-100 hover:bg-white/20">
-                <MessageSquareText className="size-5" />
-                {turns.length > 1 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-[#1D63F4] px-1 text-[10px] font-extrabold text-white">
-                    {turns.length}
-                  </span>
-                )}
-              </span>
-              <span className="text-[11px] font-bold text-slate-300">Nhật ký</span>
-            </button>
-
-            <div className="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                disabled={phase === "thinking"}
-                onClick={handlePrimaryOrbOrMic}
-                aria-label={phase === "listening" ? "Xong lượt nói" : "Bật micro nói"}
-                className={cn(
-                  "flex size-[74px] items-center justify-center rounded-full shadow-xl transition-transform active:scale-95",
-                  phase === "listening"
-                    ? "bg-[#A3E635] text-[#09122D] shadow-[#A3E635]/30"
-                    : phase === "thinking"
-                      ? "bg-slate-800 text-[#A3E635]"
-                      : "bg-[#1D63F4] text-white shadow-[#1D63F4]/40",
-                )}
-              >
-                {phase === "thinking" ? (
-                  <Loader2 className="size-8 animate-spin" />
-                ) : phase === "listening" ? (
-                  <Square className="size-7 fill-current" />
-                ) : (
-                  <Mic className="size-8" />
-                )}
-              </button>
-              <span className="text-[11px] font-bold text-slate-200">
-                {phase === "listening"
-                  ? "Xong lượt nói"
-                  : phase === "speaking"
-                    ? "Chạm để nói"
-                    : phase === "thinking"
-                      ? "Đang phản hồi"
-                      : "Bật mic nói"}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => void handleEndCall()}
-              className="flex w-16 flex-col items-center gap-1.5"
-            >
-              <span className="inline-flex size-13 items-center justify-center rounded-full bg-[#EF4444] text-white shadow-lg shadow-[#EF4444]/30 hover:bg-[#DC2626]">
-                <PhoneOff className="size-5" />
-              </span>
-              <span className="text-[11px] font-bold text-slate-300">Kết thúc</span>
-            </button>
-          </footer>
-
-          {/* Slide-up Transcript Sheet */}
+          {/* Mobile Slide-up Transcript Sheet */}
           {transcriptOpen && (
-            <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/60 backdrop-blur-xs">
+            <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/60 backdrop-blur-xs lg:hidden">
               <div className="mx-auto flex max-h-[82vh] w-full max-w-xl flex-col rounded-t-3xl border-t border-white/15 bg-[#0B1535] text-white shadow-2xl">
                 <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
                   <div>
@@ -956,7 +1132,7 @@ export function VoiceCallModal() {
                   </button>
                 </div>
 
-                <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+                <div className="studio-scroll flex-1 space-y-3 overflow-y-auto px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                   {turns.map((turn) => (
                     <div
                       key={turn.id}
@@ -1018,15 +1194,16 @@ export function VoiceCallModal() {
       )}
 
       {/* ===================================================================== */}
-      {/* VIEW 3: CALL SUMMARY                                                  */}
+      {/* VIEW 3: CELEBRATORY CALL SUMMARY                                      */}
       {/* ===================================================================== */}
       {view === "summary" && (
-        <div className="mx-auto flex h-full w-full max-w-lg flex-col overflow-y-auto px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))]">
+        <div className="studio-scroll relative z-10 mx-auto flex h-full w-full max-w-lg flex-col overflow-y-auto px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
           <div className="flex flex-col items-center text-center">
-            <div className="flex size-18 items-center justify-center rounded-full bg-[#A3E635]/15">
-              <CheckCircle2 className="size-10 text-[#A3E635]" />
+            <SonaBotMascot mood="happy" size="md" />
+            <div className="-mt-3 w-full max-w-xs">
+              <AcousticWaveCanvas mood="happy" height={52} />
             </div>
-            <h2 className="mt-4 font-display text-2xl font-extrabold">
+            <h2 className="mt-2 font-display text-2xl font-extrabold">
               {userTurnCount > 0 ? "Cuộc hội thoại tuyệt vời!" : "Đã kết thúc cuộc gọi"}
             </h2>
             <p className="mt-1 text-sm text-slate-400">
@@ -1034,18 +1211,18 @@ export function VoiceCallModal() {
             </p>
           </div>
 
-          <div className="mt-6 grid grid-cols-3 gap-2.5">
-            <div className="rounded-2xl bg-white/[0.07] p-3.5 text-center">
+          <div className="mt-5 grid grid-cols-3 gap-2.5">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 text-center">
               <p className="font-display text-2xl font-extrabold tabular-nums">{userTurnCount}</p>
               <p className="mt-0.5 text-[11px] font-semibold text-slate-400">Lượt bạn nói</p>
             </div>
-            <div className="rounded-2xl bg-white/[0.07] p-3.5 text-center">
+            <div className="rounded-2xl border border-[#A3E635]/25 bg-[#A3E635]/[0.08] p-3.5 text-center">
               <p className="font-display text-2xl font-extrabold tabular-nums text-[#A3E635]">
                 {savedXp !== null ? `+${savedXp}` : userTurnCount > 0 ? "…" : "0"}
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold text-slate-400">XP nhận được</p>
+              <p className="mt-0.5 text-[11px] font-semibold text-slate-300">XP nhận được</p>
             </div>
-            <div className="rounded-2xl bg-white/[0.07] p-3.5 text-center">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 text-center">
               <p className="font-display text-2xl font-extrabold tabular-nums">
                 {formatTimer(elapsedSec)}
               </p>
@@ -1054,7 +1231,7 @@ export function VoiceCallModal() {
           </div>
 
           {coachedItems.length > 0 && (
-            <div className="mt-5 space-y-3 rounded-3xl bg-white/[0.06] p-4">
+            <div className="mt-5 space-y-3 rounded-3xl border border-white/10 bg-white/[0.05] p-4">
               <p className="text-sm font-extrabold text-white">
                 Điểm nâng cấp tự nhiên trong cuộc gọi
               </p>
@@ -1084,14 +1261,14 @@ export function VoiceCallModal() {
             <button
               type="button"
               onClick={() => startScenario(scenario)}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1D63F4] text-sm font-extrabold text-white"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1D63F4] text-sm font-extrabold text-white shadow-lg shadow-[#1D63F4]/35 hover:bg-[#2563EB]"
             >
               <Phone className="size-4" /> Gọi thêm lượt nữa
             </button>
             <button
               type="button"
               onClick={() => setView("picker")}
-              className="flex h-11 w-full items-center justify-center rounded-2xl bg-white/10 text-sm font-bold text-slate-200 hover:bg-white/15"
+              className="flex h-11 w-full items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] text-sm font-bold text-slate-200 hover:bg-white/12"
             >
               Chọn tình huống khác
             </button>
