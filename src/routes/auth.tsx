@@ -26,6 +26,7 @@ import { useAuth } from "@/hooks/use-auth";
 import {
   NAME_MAX,
   OTP_LENGTH,
+  exchangeAuthCode,
   isValidOtpCode,
   isValidPin,
   normalizeOtpCode,
@@ -48,6 +49,8 @@ type AuthSearch = {
   mode?: Mode;
   token_hash?: string;
   type?: EmailOtpType;
+  code?: string;
+  error_description?: string;
 };
 const MODES: Mode[] = ["login", "signup", "forgot", "legacy"];
 const OTP_TYPES: EmailOtpType[] = [
@@ -70,6 +73,9 @@ export const Route = createFileRoute("/auth")({
       out.token_hash = s["token_hash"].trim();
     if (typeof s["type"] === "string" && (OTP_TYPES as string[]).includes(s["type"]))
       out.type = s["type"] as EmailOtpType;
+    if (typeof s["code"] === "string" && s["code"].trim()) out.code = s["code"].trim();
+    if (typeof s["error_description"] === "string" && s["error_description"].trim())
+      out.error_description = s["error_description"].trim();
     return out;
   },
   head: () => ({
@@ -114,12 +120,37 @@ function AuthPage() {
   const navigate = useNavigate();
   const mode: Mode = search.mode ?? "login";
   const hasTokenLink = !!search.token_hash && !!search.type;
+  const hasCodeLink = !!search.code && !hasTokenLink;
+  const [hashError, setHashError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const rawHash = window.location.hash.replace(/^#/, "");
+    if (!rawHash) return;
+    const hp = new URLSearchParams(rawHash);
+    const desc = hp.get("error_description") ?? hp.get("error");
+    if (desc) {
+      setHashError(
+        /expired|invalid/i.test(desc)
+          ? "Liên kết xác nhận đã hết hạn hoặc đã được sử dụng. Hãy đăng nhập hoặc yêu cầu gửi lại mã 6 số mới."
+          : desc,
+      );
+    }
+  }, []);
+
+  const callbackError =
+    hashError ??
+    (search.error_description
+      ? /expired|invalid/i.test(search.error_description)
+        ? "Liên kết xác nhận đã hết hạn hoặc đã được sử dụng. Hãy đăng nhập hoặc yêu cầu gửi lại mã 6 số mới."
+        : search.error_description
+      : null);
 
   useEffect(() => {
     // Let first-party link verification or recovery OTP handle its own target route.
-    if (hasTokenLink || mode === "forgot") return;
+    if (hasTokenLink || hasCodeLink || mode === "forgot") return;
     if (!loading && user) void navigate({ to: safeRedirect(search.redirect), replace: true });
-  }, [user, loading, navigate, search.redirect, hasTokenLink, mode]);
+  }, [user, loading, navigate, search.redirect, hasTokenLink, hasCodeLink, mode]);
 
   const setMode = (m: Mode) =>
     void navigate({
@@ -166,14 +197,25 @@ function AuthPage() {
       {/* Right Crisp Floating Form Card */}
       <section className="mx-auto flex w-full max-w-md flex-col justify-center rounded-[28px] border border-border bg-card p-6 shadow-pop sm:p-8">
         {hasTokenLink ? (
-          <TokenHashVerifier
+          <LinkVerifier
             tokenHash={search.token_hash!}
             type={search.type!}
             redirect={search.redirect}
             onBack={() => setMode(search.type === "recovery" ? "forgot" : "login")}
           />
+        ) : hasCodeLink ? (
+          <LinkVerifier
+            code={search.code!}
+            redirect={search.redirect}
+            onBack={() => setMode("login")}
+          />
         ) : (
           <>
+            {callbackError && (
+              <div className="mb-4">
+                <ErrorBox error={callbackError} />
+              </div>
+            )}
             {(mode === "login" || mode === "signup") && (
               <div
                 role="tablist"
@@ -218,26 +260,35 @@ function AuthPage() {
 
 /* ------------------------------------------------------------------ first-party link verifier */
 
-function TokenHashVerifier({
+function LinkVerifier({
   tokenHash,
   type,
+  code,
   redirect,
   onBack,
 }: {
-  tokenHash: string;
-  type: EmailOtpType;
+  tokenHash?: string;
+  type?: EmailOtpType;
+  code?: string;
   redirect?: string | undefined;
   onBack: () => void;
 }) {
   const navigate = useNavigate();
-  const [status, setStatus] = useState<"verifying" | "error">("verifying");
+  const [status, setStatus] = useState<"verifying" | "success" | "error">("verifying");
   const [error, setError] = useState<string | null>(null);
   const startedRef = useRef(false);
 
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
-    void verifyEmailTokenHash(tokenHash, type)
+    const job =
+      tokenHash && type
+        ? verifyEmailTokenHash(tokenHash, type)
+        : code
+          ? exchangeAuthCode(code)
+          : Promise.reject(new Error("Liên kết xác nhận không hợp lệ."));
+
+    void job
       .then(() => {
         if (type === "recovery") {
           void navigate({ to: "/reset-password", replace: true });
@@ -245,15 +296,19 @@ function TokenHashVerifier({
           toast.success("Đã xác nhận email mới");
           void navigate({ to: "/account", replace: true });
         } else {
-          toast.success("Xác nhận email thành công!");
-          void navigate({ to: safeRedirect(redirect), replace: true });
+          toast.success("Kích hoạt tài khoản thành công!");
+          setStatus("success");
         }
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : "Liên kết xác nhận không hợp lệ hoặc đã hết hạn.");
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Liên kết xác nhận không hợp lệ hoặc đã hết hạn.",
+        );
         setStatus("error");
       });
-  }, [tokenHash, type, redirect, navigate]);
+  }, [tokenHash, type, code, navigate]);
 
   if (status === "verifying") {
     return (
@@ -261,10 +316,32 @@ function TokenHashVerifier({
         <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
           <Loader2 className="size-7 animate-spin" />
         </span>
-        <h1 className="mt-4 font-display text-xl font-extrabold">Đang xác nhận email…</h1>
+        <h1 className="mt-4 font-display text-xl font-extrabold">Đang kích hoạt tài khoản…</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Vui lòng chờ trong giây lát, Sonevo đang kích hoạt phiên của bạn.
+          Vui lòng chờ trong giây lát, Sonevo đang xác nhận email của bạn.
         </p>
+      </div>
+    );
+  }
+
+  if (status === "success") {
+    return (
+      <div className="py-6 text-center">
+        <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-success-soft text-success">
+          <CheckCircle2 className="size-7" />
+        </span>
+        <h1 className="mt-4 font-display text-xl font-extrabold">Kích hoạt thành công!</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Tài khoản Sonevo của bạn đã sẵn sàng. Bạn có thể bấm vào học ngay bên dưới, hoặc quay lại
+          app Sonevo trên màn hình chính iPhone để đăng nhập.
+        </p>
+        <Button
+          className="mt-6 w-full"
+          size="lg"
+          onClick={() => void navigate({ to: safeRedirect(redirect), replace: true })}
+        >
+          Vào học ngay
+        </Button>
       </div>
     );
   }
@@ -274,10 +351,10 @@ function TokenHashVerifier({
       <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-destructive-soft text-destructive">
         <MailCheck className="size-7" />
       </span>
-      <h1 className="mt-4 font-display text-xl font-extrabold">Liên kết đã hết hạn</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{error}</p>
+      <h1 className="mt-4 font-display text-xl font-extrabold">Chưa kích hoạt được bằng liên kết</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{error}</p>
       <Button className="mt-6 w-full" size="lg" onClick={onBack}>
-        {type === "recovery" ? "Yêu cầu gửi lại liên kết" : "Quay lại đăng nhập"}
+        {type === "recovery" ? "Yêu cầu gửi lại mã khôi phục" : "Quay lại đăng nhập"}
       </Button>
     </div>
   );
@@ -488,7 +565,8 @@ function OtpConfirmBox({
       <div className="flex flex-col items-center gap-2 text-center text-xs text-muted-foreground">
         <p>
           Chưa thấy trong Hộp thư chính? Hãy kiểm tra cả mục <b>Quảng cáo</b> hoặc{" "}
-          <b>Thư rác (Spam)</b>.
+          <b>Thư rác (Spam)</b>. Trên app Gmail điện thoại, thư trong mục Spam bị khóa nút bấm — hãy
+          bấm <b>Không phải spam</b> hoặc nhập thẳng <b>mã 6 số</b> vào ô phía trên.
         </p>
         <button
           type="button"

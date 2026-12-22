@@ -61,8 +61,19 @@ function friendlyAuthError(message: string): string {
   return "Có lỗi xảy ra. Vui lòng thử lại.";
 }
 
-function origin() {
-  return typeof window === "undefined" ? "" : window.location.origin;
+const FALLBACK_PUBLIC_ORIGIN = "https://sonevo.vercel.app";
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/i;
+
+/**
+ * Always return a public HTTPS origin for email links so tapping from a phone never
+ * opens a dead `localhost` or local LAN address.
+ */
+export function publicSiteOrigin() {
+  const configured = (import.meta.env["VITE_PUBLIC_SITE_URL"] as string | undefined)?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  if (typeof window === "undefined") return FALLBACK_PUBLIC_ORIGIN;
+  if (LOCAL_HOST.test(window.location.hostname)) return FALLBACK_PUBLIC_ORIGIN;
+  return window.location.origin;
 }
 
 /* ------------------------------------------------------------------ email + password */
@@ -81,7 +92,7 @@ export async function signUpWithEmail(
   const { data, error } = await supabase.auth.signUp({
     email: mail,
     password,
-    options: { data: { display_name: name, username }, emailRedirectTo: `${origin()}/` },
+    options: { data: { display_name: name, username }, emailRedirectTo: `${publicSiteOrigin()}/auth` },
   });
   if (error) throw new Error(friendlyAuthError(error.message));
   // With "confirm email" on, Supabase returns a user without session (and an empty identities
@@ -103,7 +114,7 @@ export async function signInWithEmail(email: string, password: string) {
 
 export async function sendPasswordReset(email: string) {
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-    redirectTo: `${origin()}/reset-password`,
+    redirectTo: `${publicSiteOrigin()}/reset-password`,
   });
   if (error) throw new Error(friendlyAuthError(error.message));
 }
@@ -137,12 +148,25 @@ export async function verifyEmailTokenHash(tokenHash: string, type: EmailOtpType
   if (error) throw new Error(friendlyAuthError(error.message));
 }
 
+/** Exchange a PKCE `?code=...` callback from Supabase email links. */
+export async function exchangeAuthCode(code: string) {
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) {
+    if (/verifier|pkce/i.test(error.message)) {
+      throw new Error(
+        "Liên kết này được tạo trên một thiết bị/trình duyệt khác. Hãy nhập mã 6 chữ số trong email hoặc đăng nhập lại để nhận mã mới.",
+      );
+    }
+    throw new Error(friendlyAuthError(error.message));
+  }
+}
+
 /** Resend signup confirmation email with Supabase rate-limit handling. */
 export async function resendSignupConfirmation(email: string) {
   const { error } = await supabase.auth.resend({
     type: "signup",
     email: email.trim().toLowerCase(),
-    options: { emailRedirectTo: `${origin()}/` },
+    options: { emailRedirectTo: `${publicSiteOrigin()}/auth` },
   });
   if (error) throw new Error(friendlyAuthError(error.message));
 }
@@ -187,7 +211,7 @@ export async function signInLegacy(displayName: string, pin: string) {
 export async function upgradeLegacyAccount(email: string, password: string) {
   const { error } = await supabase.auth.updateUser(
     { email: email.trim().toLowerCase(), password },
-    { emailRedirectTo: `${origin()}/account` },
+    { emailRedirectTo: `${publicSiteOrigin()}/account` },
   );
   if (error) throw new Error(friendlyAuthError(error.message));
 }

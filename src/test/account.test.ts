@@ -4,6 +4,7 @@ import {
   isValidOtpCode,
   isValidPin,
   normalizeOtpCode,
+  publicSiteOrigin,
   usernameSlug,
   validateEmail,
   validateName,
@@ -11,6 +12,10 @@ import {
 } from "@/lib/account";
 
 describe("account helpers & OTP validation", () => {
+  it("never emits localhost in email redirect origin", () => {
+    expect(publicSiteOrigin()).toBe("https://sonevo.vercel.app");
+  });
+
   it("normalizes and validates 6-digit email OTP codes", () => {
     expect(normalizeOtpCode("12 3-456")).toBe("123456");
     expect(normalizeOtpCode("abc987654321")).toBe("987654");

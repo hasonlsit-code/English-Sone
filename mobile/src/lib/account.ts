@@ -1,7 +1,14 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
-import * as Linking from "expo-linking";
 
 import { supabase } from "./supabase";
+
+/**
+ * Always use a real HTTPS URL for email confirmation links so Gmail / Apple Mail
+ * on iPhone never strip or disable custom `exp://` or `sonevo://` links.
+ */
+const PUBLIC_WEB_ORIGIN = (
+  process.env["EXPO_PUBLIC_API_BASE_URL"] ?? "https://sonevo.vercel.app"
+).replace(/\/+$/, "");
 
 export const NAME_MIN = 2;
 export const NAME_MAX = 40;
@@ -69,11 +76,10 @@ export async function signUpWithEmail(
   const name = displayName.trim().replace(/\s+/g, " ");
   const mail = email.trim().toLowerCase();
   const username = `${usernameSlug(name) || "hoc-vien"}-${Math.random().toString(36).slice(2, 7)}`;
-  const redirect = Linking.createURL("auth");
   const { data, error } = await supabase.auth.signUp({
     email: mail,
     password,
-    options: { data: { display_name: name, username }, emailRedirectTo: redirect },
+    options: { data: { display_name: name, username }, emailRedirectTo: `${PUBLIC_WEB_ORIGIN}/auth` },
   });
   if (error) throw new Error(friendlyAuthError(error.message));
   if (data.user && data.user.identities && data.user.identities.length === 0) {
@@ -93,7 +99,7 @@ export async function signInWithEmail(email: string, password: string) {
 
 export async function sendPasswordReset(email: string) {
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-    redirectTo: Linking.createURL("auth"),
+    redirectTo: `${PUBLIC_WEB_ORIGIN}/reset-password`,
   });
   if (error) throw new Error(friendlyAuthError(error.message));
 }
@@ -117,7 +123,7 @@ export async function resendSignupConfirmation(email: string) {
   const { error } = await supabase.auth.resend({
     type: "signup",
     email: email.trim().toLowerCase(),
-    options: { emailRedirectTo: Linking.createURL("auth") },
+    options: { emailRedirectTo: `${PUBLIC_WEB_ORIGIN}/auth` },
   });
   if (error) throw new Error(friendlyAuthError(error.message));
 }
