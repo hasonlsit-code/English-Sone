@@ -27,13 +27,53 @@ describe("sanitizeTutorRequest", () => {
     expect(r.messages.every((m) => m.text.length <= 4000)).toBe(true);
     expect(r.context?.level).toBe("beginner");
   });
+
+  it("accepts mission and ielts modes and sanitizes mission checklist/phrases", () => {
+    const r = sanitizeTutorRequest({
+      mode: "mission",
+      messages: [
+        { role: "model", text: "Hi there!" },
+        { role: "user", text: "Can I get a latte, please?" },
+      ],
+      context: {
+        lessonTitle: "Gọi đồ ở quán cà phê",
+        scenario: "Barista at a café",
+        checklist: ["Order politely", "Choose size"],
+        phrases: ["Can I get a latte, please?"],
+      },
+    });
+    if (typeof r === "string") throw new Error(r);
+    expect(r.mode).toBe("mission");
+    expect(r.messages).toHaveLength(1);
+    expect(r.context?.checklist).toEqual(["Order politely", "Choose size"]);
+    expect(r.context?.phrases).toEqual(["Can I get a latte, please?"]);
+
+    const ielts = sanitizeTutorRequest({
+      mode: "ielts",
+      messages: [{ role: "user", text: "Luyện Part 1: Hobbies" }],
+    });
+    expect(typeof ielts).toBe("object");
+  });
 });
 
 describe("systemPrompt", () => {
-  it("includes level and scenario", () => {
+  it("includes level, scenario, mission checklist, and IELTS coaching instructions", () => {
     const p = systemPrompt("roleplay", { level: "elementary", scenario: "Check-in khách sạn" });
     expect(p).toContain("A2");
     expect(p).toContain("Check-in khách sạn");
+
+    const m = systemPrompt("mission", {
+      lessonTitle: "Gọi đồ ở quán cà phê",
+      checklist: ["Chọn size", "Hỏi giá"],
+      phrases: ["Can I get a latte, please?"],
+    });
+    expect(m).toContain("Gọi đồ ở quán cà phê");
+    expect(m).toContain("1. Chọn size");
+    expect(m).toContain("Can I get a latte, please?");
+
+    const ielts = systemPrompt("ielts", { level: "intermediate" });
+    expect(ielts).toContain("IELTS SPEAKING");
+    expect(ielts).toContain("A.R.E.A");
   });
 });
 

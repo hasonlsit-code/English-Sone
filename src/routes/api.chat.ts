@@ -78,7 +78,7 @@ async function handle(request: Request): Promise<Response> {
     systemInstruction: { parts: [{ text: systemPrompt(req.mode, req.context) }] },
     contents: req.messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
     generationConfig: {
-      temperature: req.mode === "roleplay" ? 0.8 : 0.5,
+      temperature: req.mode === "roleplay" || req.mode === "mission" ? 0.8 : 0.55,
       maxOutputTokens: 1200,
     },
   });

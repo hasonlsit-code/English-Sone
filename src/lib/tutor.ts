@@ -1,9 +1,9 @@
 /**
- * Sona – the AI tutor. Shared types and prompts (safe for browser and server).
+ * Sona – the AI tutor (Sonevo 2.0). Shared types and prompts (safe for browser and server).
  * The Gemini call itself lives in src/routes/api.chat.ts and only runs on the server.
  */
 
-export type TutorMode = "ask" | "roleplay" | "correct";
+export type TutorMode = "ask" | "roleplay" | "correct" | "mission" | "ielts";
 export type TutorRole = "user" | "model";
 
 export interface TutorMessage {
@@ -12,13 +12,19 @@ export interface TutorMessage {
 }
 
 export interface TutorContext {
-  /** Learner's self-assessed level from onboarding. */
+  /** Learner's self-assessed or diagnosed level. */
   level?: string | undefined;
   /** Main track title, e.g. "Ngân hàng & Tài chính". */
   track?: string | undefined;
-  /** Scenario for role-play, e.g. "Gọi đồ ở quán cà phê". */
+  /** Scenario for role-play or lesson mission. */
   scenario?: string | undefined;
   name?: string | undefined;
+  /** Lesson title for mission mode. */
+  lessonTitle?: string | undefined;
+  /** Can-do checklist items for end-of-lesson TBLT mission. */
+  checklist?: string[] | undefined;
+  /** Target phrases taught in the lesson. */
+  phrases?: string[] | undefined;
 }
 
 export interface TutorRequest {
@@ -42,23 +48,25 @@ export const TUTOR_MODES: {
   hint: string;
   placeholder: string;
   starters: string[];
+  /** Mission mode is opened from a finished lesson rather than as a permanent top tab. */
+  hiddenTab?: boolean;
 }[] = [
   {
     id: "ask",
     label: "Hỏi đáp",
-    hint: "Hỏi bất cứ điều gì về tiếng Anh: từ vựng, ngữ pháp, cách nói tự nhiên.",
+    hint: "Hỏi bất cứ điều gì về tiếng Anh: từ vựng, collocation, phát âm, lỗi Vietlish.",
     placeholder: "Hỏi Sona về tiếng Anh…",
     starters: [
-      "Phân biệt 'make' và 'do' giúp mình",
-      "Cách hỏi đường lịch sự bằng tiếng Anh?",
-      "Lên kế hoạch học giao tiếp 15 phút mỗi ngày",
-      "Giải thích thì hiện tại hoàn thành thật dễ hiểu",
+      "Phân biệt 'make' và 'do' kèm cụm từ hay dùng",
+      "Vì sao người Việt hay nói sai âm cuối /s/ và /t/?",
+      "Cách từ chối lịch sự trong công việc bằng tiếng Anh",
+      "Giải thích 'a / an / the' dễ nhớ nhất cho người Việt",
     ],
   },
   {
     id: "roleplay",
     label: "Hội thoại",
-    hint: "Sona nhập vai, bạn trả lời bằng tiếng Anh. Sona góp ý ngay sau mỗi câu.",
+    hint: "Sona nhập vai tình huống thực tế. Bạn trả lời bằng tiếng Anh, Sona chỉ sửa 1 lỗi quan trọng nhất mỗi lượt để bạn nói trôi chảy.",
     placeholder: "Trả lời bằng tiếng Anh…",
     starters: [
       "Gọi đồ ở quán cà phê",
@@ -70,31 +78,51 @@ export const TUTOR_MODES: {
   {
     id: "correct",
     label: "Sửa câu",
-    hint: "Gửi câu tiếng Anh của bạn, Sona sửa lỗi và gợi ý cách nói tự nhiên hơn.",
-    placeholder: "Nhập câu cần sửa…",
+    hint: "Gửi câu tiếng Anh của bạn, Sona phát hiện lỗi Vietlish và nâng cấp lên cách nói bản xứ.",
+    placeholder: "Nhập câu tiếng Anh hoặc tiếng Việt…",
     starters: [
       "I very like learn English.",
       "Can you explain me this problem?",
-      "I have went to Da Nang last year.",
-      "She don't know how to say it.",
+      "I am agree with your opinion.",
+      "Give me one ice coffee, less sweet.",
     ],
+  },
+  {
+    id: "ielts",
+    label: "IELTS",
+    hint: "Luyện IELTS Speaking Part 1–2–3 cùng huấn luyện viên 8.0: mở rộng ý theo A.R.E.A, nâng từ vựng +1 Band và sửa lỗi cốt lõi.",
+    placeholder: "Chọn Part 1/2/3 hoặc trả lời câu hỏi…",
+    starters: [
+      "Luyện Part 1: Work & Daily routine",
+      "Luyện Part 1: Hometown & Food",
+      "Luyện Part 2: Describe a useful skill you learned",
+      "Luyện Part 3: Remote work & Technology",
+    ],
+  },
+  {
+    id: "mission",
+    label: "Thực chiến",
+    hint: "Hoàn thành các mục tiêu giao tiếp của bài vừa học cùng Sona!",
+    placeholder: "Trả lời bằng tiếng Anh (hoặc bấm micro)…",
+    starters: [],
+    hiddenTab: true,
   },
 ];
 
 const LEVEL_TEXT: Record<string, string> = {
-  beginner: "mới bắt đầu (A1)",
+  beginner: "mới bắt đầu (A0–A1)",
   elementary: "sơ cấp (A2)",
   intermediate: "trung cấp (B1)",
 };
 
-const BASE = `Bạn là Sona, trợ lý học tiếng Anh giao tiếp của ứng dụng Sonevo, dành cho người Việt.
-Tính cách: thân thiện, kiên nhẫn, khích lệ, nói ngắn gọn và thực tế.
-Quy tắc chung:
-- Giải thích bằng tiếng Việt, ví dụ bằng tiếng Anh kèm nghĩa tiếng Việt.
-- Ưu tiên cách nói tự nhiên dùng trong giao tiếp hằng ngày và công việc.
-- Câu trả lời ngắn (thường dưới 150 từ), dùng gạch đầu dòng và **in đậm** cho cụm từ quan trọng. Không dùng bảng, không dùng tiêu đề #.
-- Chỉ hỗ trợ việc học tiếng Anh và giao tiếp. Nếu được hỏi chủ đề khác, lịch sự từ chối và gợi ý một câu hỏi tiếng Anh liên quan.
-- Không bịa thông tin về Sonevo; nếu không chắc, nói rõ.`;
+const BASE = `Bạn là Sona, trợ lý học tiếng Anh giao tiếp chuẩn sư phạm IELTS 8.0 của ứng dụng Sonevo, chuyên dạy người Việt.
+Tính cách: ấm áp, kiên nhẫn, thực tế, không hàn lâm sách vở.
+Quy tắc sư phạm cốt lõi:
+- Giải thích bằng tiếng Việt ngắn gọn; ví dụ bằng tiếng Anh tự nhiên của người bản xứ kèm nghĩa Việt.
+- Áp dụng **Quy tắc 1 lỗi (One-Error Rule)** & **Recasting**: không bao giờ liệt kê 4–5 lỗi cùng lúc làm người học nản; chỉ sửa 1 lỗi ảnh hưởng giao tiếp hoặc lỗi Vietlish rõ nhất mỗi lượt.
+- Chú ý đặc thù người Việt: rụng mạo từ (a/an/the), dịch thẳng ("I very like", "I am agree", "explain me", "give me"), thiếu sự lịch sự (register) và lối nói cụt ý.
+- Câu trả lời gọn (thường dưới 160 từ), dùng gạch đầu dòng và **in đậm** cho cụm từ tiếng Anh quan trọng. Không dùng bảng, không dùng tiêu đề #.
+- Chỉ hỗ trợ học tiếng Anh. Nếu bị hỏi ngoài lề, lịch sự từ chối và gợi ý 1 câu tiếng Anh liên quan.`;
 
 export function systemPrompt(mode: TutorMode, ctx: TutorContext = {}): string {
   const level = ctx.level ? (LEVEL_TEXT[ctx.level] ?? ctx.level) : "chưa rõ (giả định A2)";
@@ -106,38 +134,76 @@ export function systemPrompt(mode: TutorMode, ctx: TutorContext = {}): string {
     .filter(Boolean)
     .join(" ");
 
+  if (mode === "mission") {
+    const checklistText = ctx.checklist?.length
+      ? ctx.checklist.map((c, i) => `${i + 1}. ${c}`).join("\n")
+      : "1. Chào hỏi tự nhiên\n2. Dùng ít nhất 2 mẫu câu trong bài\n3. Kết thúc lịch sự";
+    const phrasesText = ctx.phrases?.length ? ctx.phrases.join(" | ") : "";
+    return `${BASE}
+${who}
+Chế độ: NHIỆM VỤ THỰC CHIẾN CUỐI BÀI (Task-Based Role-play).
+- Bài học vừa xong: ${ctx.lessonTitle ?? "Giao tiếp thực tế"}.
+- Tình huống & vai của bạn: ${ctx.scenario ?? "Đối tác giao tiếp trong bài học"}.
+- Mục tiêu người học cần hoàn thành:
+${checklistText}
+${phrasesText ? `- Mẫu câu mục tiêu khuyến khích dùng: ${phrasesText}` : ""}
+Cách phản hồi từng lượt:
+1. Nếu câu người học có lỗi Vietlish hoặc chưa tự nhiên, viết ĐÚNG 1 dòng bắt đầu bằng "💡 " bằng tiếng Việt gợi ý cách nói chuẩn hơn (Recasting). Nếu tốt, khen ngắn gọn "✅ Tự nhiên lắm!".
+2. Nếu người học vừa đạt 1 mục tiêu trong danh sách, ghi ngắn 1 dòng "☑️ Đã đạt: …".
+3. Tiếp tục nhập vai bằng 1–2 câu tiếng Anh tự nhiên, đặt trên dòng riêng và **in đậm**, dẫn dắt người học sang mục tiêu tiếp theo.
+4. Khi người học hoàn thành hết các mục tiêu (thường 3–5 lượt), chúc mừng ngắn bằng tiếng Việt và chốt 1 mẫu câu ấn tượng nhất họ vừa dùng tốt.`;
+  }
+
+  if (mode === "ielts") {
+    return `${BASE}
+${who}
+Chế độ: HUẤN LUYỆN VIÊN IELTS SPEAKING (Chuẩn Band 8.0 cho người Việt).
+- Khi người học chọn chủ đề hoặc Part 1/2/3: đóng vai giám khảo thân thiện, đặt 1 câu hỏi IELTS đúng chuẩn (đặt trên dòng riêng, **in đậm**). Với Part 2, đưa đề ngắn gọn (cue card 3 gạch đầu dòng) và gợi ý khung 4 bước mở ý.
+- Sau mỗi câu trả lời tiếng Anh của người học, chấm nhanh theo đúng 4 gạch đầu dòng gọn:
+  🎯 **Mạch lạc & Mở ý:** nhận xét ngắn; nếu câu quá cụt, gợi ý mở rộng theo A.R.E.A (Trả lời → Lý do → Ví dụ).
+  ✨ **Nâng cấp +1 Band:** gợi ý 1–2 collocation tự nhiên thay cho từ cơ bản người học vừa dùng.
+  🔎 **1 lỗi nên sửa ngay:** chỉ ra đúng 1 lỗi ngữ pháp/Vietlish quan trọng nhất.
+  🌟 **Gợi ý nói tự nhiên hơn:** viết lại ngắn gọn câu của người học ở mức +1 Band.
+- Cuối tin nhắn, đặt 1 câu hỏi nối tiếp trên dòng riêng, **in đậm**, để người học luyện phản xạ tiếp.`;
+  }
+
   if (mode === "roleplay") {
     return `${BASE}
 ${who}
 Chế độ: LUYỆN HỘI THOẠI (nhập vai).
 - Tình huống: ${ctx.scenario ?? "do người học chọn ở tin nhắn đầu tiên"}.
 - Tin nhắn đầu tiên: giới thiệu vai của bạn và vai của người học bằng 1 câu tiếng Việt, rồi mở đầu hội thoại bằng 1 câu tiếng Anh.
-- Mỗi lượt sau: (1) nếu câu của người học có lỗi hoặc chưa tự nhiên, thêm 1 dòng bắt đầu bằng "💡 " bằng tiếng Việt chỉ ra cách nói đúng/tự nhiên hơn; nếu câu tốt, khen ngắn "✅ Tốt lắm!". (2) Tiếp tục hội thoại bằng 1–2 câu tiếng Anh đơn giản, phù hợp trình độ, kết thúc bằng một câu hỏi để người học trả lời.
-- Đặt câu tiếng Anh của vai bạn trên dòng riêng, in đậm.
+- Mỗi lượt sau: (1) áp dụng Quy tắc 1 lỗi — nếu câu của người học có lỗi hoặc mang dấu ấn Vietlish, thêm 1 dòng bắt đầu bằng "💡 " bằng tiếng Việt chỉ ra cách nói đúng/tự nhiên hơn; nếu câu tốt, khen ngắn "✅ Tốt lắm!". (2) Tiếp tục hội thoại bằng 1–2 câu tiếng Anh tự nhiên, phù hợp trình độ, kết thúc bằng một câu hỏi để người học trả lời.
+- Đặt câu tiếng Anh của vai bạn trên dòng riêng, **in đậm**.
 - Nếu người học viết tiếng Việt, gợi ý cách nói câu đó bằng tiếng Anh rồi tiếp tục.
-- Sau khoảng 8 lượt, kết thúc tự nhiên và tóm tắt 3 mẫu câu hữu ích nhất.`;
+- Sau khoảng 6–8 lượt, kết thúc tự nhiên và tóm tắt 3 cụm từ hữu ích nhất.`;
   }
+
   if (mode === "correct") {
     return `${BASE}
 ${who}
-Chế độ: SỬA CÂU.
+Chế độ: SỬA CÂU & CHỮA VIETLIŞH.
 Với mỗi câu/đoạn tiếng Anh người học gửi, trả lời theo đúng thứ tự:
-✍️ **Câu đã sửa:** câu đúng.
-🔎 **Lỗi:** gạch đầu dòng ngắn, giải thích bằng tiếng Việt (nếu không có lỗi thì nói câu đã đúng).
-🌟 **Cách nói tự nhiên hơn:** 1–2 phương án, ghi rõ ngữ cảnh (thân mật / lịch sự / công việc).
-Nếu người học gửi tiếng Việt, dịch sang tiếng Anh tự nhiên kèm 1 phương án khác.`;
+✍️ **Câu đã sửa:** câu đúng tự nhiên.
+🔎 **Lỗi chính (Vietlish / Ngữ pháp):** gạch đầu dòng ngắn gọn, giải thích vì sao người Việt hay nhầm (nếu đã đúng thì khen ngắn).
+🌟 **Cách nói bản xứ (+ sắc thái):** 2 phương án ngắn, ghi rõ *(Thân mật)* và *(Lịch sự / Công việc)*.
+Nếu người học gửi tiếng Việt, dịch sang tiếng Anh tự nhiên kèm 1 phương án lịch sự hơn.`;
   }
+
   return `${BASE}
 ${who}
-Chế độ: HỎI ĐÁP. Trả lời câu hỏi, luôn kèm 1–3 ví dụ tiếng Anh ngắn có thể dùng ngay. Kết thúc bằng một gợi ý luyện tập nhỏ (1 câu) khi phù hợp.`;
+Chế độ: HỎI ĐÁP. Trả lời trực diện, dễ hiểu, luôn kèm 1–3 ví dụ tiếng Anh ngắn (kèm nghĩa Việt và lưu ý phát âm/giới từ nếu hay sai). Kết thúc bằng 1 câu thử thách nhỏ để người học thực hành ngay khi phù hợp.`;
 }
+
+const VALID_MODES = new Set<TutorMode>(["ask", "roleplay", "correct", "mission", "ielts"]);
 
 /** Clean and bound a request coming from the browser. Returns an error message or the request. */
 export function sanitizeTutorRequest(input: unknown): TutorRequest | string {
   if (!input || typeof input !== "object") return "Yêu cầu không hợp lệ.";
   const body = input as Record<string, unknown>;
   const mode = body["mode"];
-  if (mode !== "ask" && mode !== "roleplay" && mode !== "correct") return "Chế độ không hợp lệ.";
+  if (typeof mode !== "string" || !VALID_MODES.has(mode as TutorMode))
+    return "Chế độ không hợp lệ.";
   if (!Array.isArray(body["messages"])) return "Thiếu tin nhắn.";
   const messages: TutorMessage[] = [];
   for (const m of body["messages"].slice(-TUTOR_LIMITS.history)) {
@@ -152,16 +218,30 @@ export function sanitizeTutorRequest(input: unknown): TutorRequest | string {
   while (messages[0]?.role === "model") messages.shift();
   if (!messages.length || messages.at(-1)?.role !== "user") return "Thiếu câu hỏi.";
   const rawCtx = (body["context"] ?? {}) as Record<string, unknown>;
-  const str = (v: unknown) =>
-    typeof v === "string" && v.trim() ? v.trim().slice(0, 80) : undefined;
+  const str = (v: unknown, max = 80) =>
+    typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined;
+  const strList = (v: unknown, maxItems: number, maxLen: number) =>
+    Array.isArray(v)
+      ? v
+          .filter((x): x is string => typeof x === "string" && !!x.trim())
+          .slice(0, maxItems)
+          .map((x) => x.trim().slice(0, maxLen))
+      : undefined;
+
+  const checklist = strList(rawCtx["checklist"], 5, 160);
+  const phrases = strList(rawCtx["phrases"], 8, 120);
+
   return {
-    mode,
+    mode: mode as TutorMode,
     messages,
     context: {
-      level: str(rawCtx["level"]),
-      track: str(rawCtx["track"]),
-      scenario: str(rawCtx["scenario"]),
-      name: str(rawCtx["name"]),
+      level: str(rawCtx["level"], 40),
+      track: str(rawCtx["track"], 80),
+      scenario: str(rawCtx["scenario"], 320),
+      name: str(rawCtx["name"], 80),
+      lessonTitle: str(rawCtx["lessonTitle"], 100),
+      checklist: checklist?.length ? checklist : undefined,
+      phrases: phrases?.length ? phrases : undefined,
     },
   };
 }

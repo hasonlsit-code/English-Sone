@@ -143,7 +143,21 @@ Khi số lộ trình lớn hoặc cần quản trị nội dung qua CMS:
 
 ## 10. Thêm nội dung mới (hướng dẫn cho đội nội dung)
 
-1. Mở `src/data/curriculum/core.ts` hoặc `domains.ts`, sao chép một bài mẫu.
+1. Mở `src/data/curriculum/core.ts`, `pronunciation.ts`, `ielts.ts` hoặc `domains.ts`, sao chép một bài mẫu chuẩn Sonevo 2.0.
 2. Đặt `id` duy nhất, **không đổi id sau khi phát hành** (tiến độ gắn với id).
-3. Viết 6 mẫu câu tự nhiên, có `note` cho câu dễ dùng sai; hội thoại 6–8 câu, `you` là vai người học.
-4. Chạy `npm test` – test kiểm tra id trùng, độ dài khóa, đủ dữ liệu để sinh bài tập.
+3. Viết 6 mẫu câu tự nhiên theo chuẩn Sonevo 2.0: kèm `ipa`, `pronunciationTip`, `register`, `chunks` (ghép lại khớp nguyên văn `en`), `cloze` có chủ đích (collocation/giới từ/ngữ pháp), `vietlish` trap và `pattern` thay thế; hội thoại 6–8 câu kèm `gist` (nghe không chữ), `contextualReplies` (nhiễu cùng ngữ cảnh) và `aiMission` cho trợ lý Sona.
+4. Chạy `npm test` – bộ Content QA tự động kiểm tra id trùng, độ dài khóa DB, tính toàn vẹn `chunks`/`cloze`/`contextualReplies`/`grammarId` và sinh bài tập trên toàn bộ giáo trình.
+
+## 11. Nâng cấp Sonevo 2.0 (Chuẩn sư phạm IELTS 8.0 cho người Việt)
+
+- **Phủ chuẩn Sonevo 2.0 trên 100% giáo trình (60 bài / 7 lộ trình hoạt động):**
+  - Track 0 `pronunciation` (*Gỡ gốc Phát âm & Phản xạ Tai*, 2 Unit / 6 bài A0→A1).
+  - Track `core` mở rộng lên **8 Unit / 24 bài** (thêm Sức khỏe & Nhà ở + Kể chuyện & Nêu ý kiến A2+).
+  - Track `ielts` (*Cầu nối B1+ & IELTS Speaking*, 2 Unit / 6 bài B1→B2).
+  - Toàn bộ 4 lộ trình chuyên ngành (`banking`, `tech`, `travel`, `office`) nâng cấp chuẩn Sonevo 2.0 và mở rộng **2 Unit / 6 bài mỗi ngành** (thêm mảng xử lý sự cố, ngân hàng số, sprint planning, code review, phỏng vấn kỹ thuật, trễ chuyến/thất lạc hành lý, thuyết trình, đàm phán, góp ý 1-on-1).
+- **Trình phát bài học 6 chặng:** Mục tiêu → Nghe hiểu không chữ (Blind Listening + 0.8x/1.0x) → Mẫu câu & Phát âm (IPA, nối âm, bẫy Vietlish, Micro-Grammar 60s) → Hội thoại đọc đuổi (Shadowing Mode + 3 mức phụ đề) → Luyện tập tăng dần độ khó (Targeted Cloze, Tránh Vietlish, Ghép cụm, Nhập vai phản xạ, Chấm nói hiển thị diff từng từ theo LCS + Vòng lặp ôn câu sai) → Thực chiến 60 giây cùng Sona AI Mission.
+- **20 chủ điểm ngữ pháp ứng dụng (`src/data/grammar-applied.ts`):** bổ sung 8 chuyên đề người Việt mất điểm nặng nhất (Mạo từ `a/an/the`, Đếm được/không đếm được, `V-ing / to V`, Câu hỏi gián tiếp, 3 dạng Tương lai, Từ nối `Although/Despite/Because of`, Hedging lịch sự, Phrasal Verbs cốt lõi) kèm mẹo dùng khi nói & IELTS.
+- **Tối ưu kho 3000 từ (`public/data/vocab.json`):** sắp lại thứ tự 50 bài A1 ưu tiên chủ đề giao tiếp cụ thể trước (đẩy từ chức năng xuống cuối), làm giàu 150 từ cốt lõi/dễ nhầm với IPA, collocation và cảnh báo Vietlish ngay trên Flashcard & Từ điển.
+- **Chẩn đoán đầu vào 2 phút (`src/lib/placement.ts`):** Đo song song 2 trục (Nghe hiểu × Ngữ dụng/Vietlish) để phát hiện hồ sơ lệch kỹ năng và phân luồng chuẩn xác.
+- **Ôn tập SRS chủ động (`buildReview`):** Tự động nâng dạng bài tập theo hộp Leitner (Box 0–1 nghe/điền cụm → Box 2 sửa Vietlish/dịch → Box 3 ghép cụm → Box 4–5 luyện nói).
+- **Trợ lý AI Sona 2.0 (`src/lib/tutor.ts`):** Bổ sung chế độ `mission` (thực chiến theo checklist bài vừa học) và `ielts` (chấm phản hồi 4 tiêu chí theo khung A.R.E.A + Quy tắc 1 lỗi).

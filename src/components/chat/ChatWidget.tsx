@@ -2,11 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   ArrowUp,
+  CheckCircle2,
+  GraduationCap,
   Loader2,
   MessageCircleQuestion,
   Mic,
   PenLine,
   RotateCcw,
+  Sparkles,
   Square,
   Theater,
   Volume2,
@@ -25,15 +28,22 @@ import { cn } from "@/lib/utils";
 
 import { Markdown, speakableText } from "./Markdown";
 import { SonaAvatar } from "./SonaAvatar";
-import { onOpenTutor } from "./tutor-store";
+import { onOpenTutor, type MissionPayload } from "./tutor-store";
 
-const STORE = "sona:v1";
-const MODE_ICON = { ask: MessageCircleQuestion, roleplay: Theater, correct: PenLine } as const;
-/** Routes where the launcher stays hidden (focused lesson, auth). */
-const HIDDEN = ["/talk", "/review", "/auth", "/reset-password"];
+const STORE = "sona:v2";
+const MODE_ICON = {
+  ask: MessageCircleQuestion,
+  roleplay: Theater,
+  correct: PenLine,
+  ielts: GraduationCap,
+  mission: Sparkles,
+} as const;
+const TAB_MODES = TUTOR_MODES.filter((m) => !m.hiddenTab);
+/** Routes where the floating launcher button stays hidden (focused lesson, auth). */
+const HIDDEN_LAUNCHER = ["/talk", "/review", "/auth", "/reset-password"];
 
 type Threads = Record<TutorMode, TutorMessage[]>;
-const EMPTY: Threads = { ask: [], roleplay: [], correct: [] };
+const EMPTY: Threads = { ask: [], roleplay: [], correct: [], ielts: [], mission: [] };
 
 function loadThreads(): Threads {
   try {
@@ -52,6 +62,7 @@ export function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<TutorMode>("ask");
   const [threads, setThreads] = useState<Threads>(EMPTY);
+  const [mission, setMission] = useState<MissionPayload | null>(null);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,8 +75,8 @@ export function ChatWidget() {
   const pendingRef = useRef<{ mode: TutorMode; prompt: string } | null>(null);
 
   const messages = threads[mode];
-  const modeInfo = TUTOR_MODES.find((m) => m.id === mode)!;
-  const hidden = HIDDEN.some((p) => path === p || path.startsWith(`${p}/`));
+  const modeInfo = TUTOR_MODES.find((m) => m.id === mode) ?? TUTOR_MODES[0]!;
+  const hideLauncher = HIDDEN_LAUNCHER.some((p) => path === p || path.startsWith(`${p}/`));
 
   useEffect(() => setThreads(loadThreads()), []);
   useEffect(() => {
@@ -105,6 +116,10 @@ export function ChatWidget() {
         const { data } = await supabase.auth.getSession();
         const token = data.session?.access_token;
         const track = getTrack(prefs.track ?? "core");
+        const missionScenario =
+          m === "mission" && mission
+            ? `${mission.scenario} (Câu mở lời đầu tiên của bạn là: "${mission.openingEn}")`
+            : undefined;
         const res = await fetch("/api/chat", {
           method: "POST",
           signal: ctrl.signal,
@@ -118,8 +133,20 @@ export function ChatWidget() {
             context: {
               level: prefs.level,
               track: track?.title,
-              scenario: m === "roleplay" ? history[0]?.text : undefined,
+              scenario:
+                m === "mission"
+                  ? missionScenario
+                  : m === "roleplay"
+                    ? history[0]?.text
+                    : undefined,
               name: (user?.user_metadata?.["display_name"] as string | undefined) ?? undefined,
+              ...(m === "mission" && mission
+                ? {
+                    lessonTitle: mission.lessonTitle,
+                    checklist: mission.checklist,
+                    phrases: mission.phrases,
+                  }
+                : {}),
             },
           }),
         });
@@ -158,14 +185,23 @@ export function ChatWidget() {
         abortRef.current = null;
       }
     },
-    [busy, mode, prefs.level, prefs.track, threads, user],
+    [busy, mission, mode, prefs.level, prefs.track, threads, user],
   );
 
-  // openTutor() from anywhere in the app.
+  // openTutor() from anywhere in the app (including Lesson Summary -> AI Mission).
   useEffect(
     () =>
       onOpenTutor((d) => {
         setOpen(true);
+        if (d.mission) {
+          setMission(d.mission);
+          setMode("mission");
+          setError(null);
+          const opener = `🎯 Nhiệm vụ bài **${d.mission.lessonTitle}** bắt đầu!\n**${d.mission.openingEn}**\n*(${d.mission.openingVi})*`;
+          setThreads((t) => ({ ...t, mission: [{ role: "model", text: opener }] }));
+          if (canSpeak()) speak(d.mission.openingEn, 0.9);
+          return;
+        }
         if (d.mode) setMode(d.mode);
         if (d.prompt) pendingRef.current = { mode: d.mode ?? "ask", prompt: d.prompt };
       }),
@@ -175,13 +211,18 @@ export function ChatWidget() {
     const p = pendingRef.current;
     if (!open || !p || busy || !user || p.mode !== mode) return;
     pendingRef.current = null;
-    // A new role-play scenario starts a fresh thread.
-    void send(p.prompt, p.mode, p.mode === "roleplay" ? [] : undefined);
+    // A new role-play or IELTS topic starts a fresh thread.
+    void send(p.prompt, p.mode, p.mode === "roleplay" || p.mode === "ielts" ? [] : undefined);
   }, [open, mode, busy, user, send]);
 
   const reset = () => {
     abortRef.current?.abort();
-    setThreads((t) => ({ ...t, [mode]: [] }));
+    if (mode === "mission" && mission) {
+      const opener = `🎯 Nhiệm vụ bài **${mission.lessonTitle}** bắt đầu lại!\n**${mission.openingEn}**\n*(${mission.openingVi})*`;
+      setThreads((t) => ({ ...t, mission: [{ role: "model", text: opener }] }));
+    } else {
+      setThreads((t) => ({ ...t, [mode]: [] }));
+    }
     setError(null);
   };
 
@@ -218,31 +259,34 @@ export function ChatWidget() {
     speak(en, 0.9, { onEnd: () => setSpeaking(null) });
   };
 
-  if (hidden) return null;
+  // Hide completely only when on a focused route AND the panel wasn't explicitly opened.
+  if (hideLauncher && !open) return null;
 
   return (
     <>
-      {/* Launcher */}
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-label={open ? "Đóng trợ lý Sona" : "Mở trợ lý AI Sona"}
-        aria-expanded={open}
-        className={cn(
-          "group fixed right-4 z-40 flex items-center gap-2 rounded-full bg-navy py-1.5 pl-1.5 pr-4 text-sm font-bold text-white shadow-[0_18px_40px_-12px_rgb(9_19_43/60%)] ring-1 ring-white/10 transition-all hover:-translate-y-0.5 sm:right-6",
-          user ? "bottom-24 lg:bottom-6" : "bottom-5 sm:bottom-6",
-          open && "max-sm:hidden",
-        )}
-      >
-        {open ? (
-          <span className="flex size-9 items-center justify-center rounded-full bg-white/10">
-            <X className="size-5" />
-          </span>
-        ) : (
-          <SonaAvatar pulse />
-        )}
-        <span>{open ? "Đóng" : "Hỏi Sona"}</span>
-      </button>
+      {/* Launcher (hidden on focused study routes unless panel is open) */}
+      {!hideLauncher && (
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-label={open ? "Đóng trợ lý Sona" : "Mở trợ lý AI Sona"}
+          aria-expanded={open}
+          className={cn(
+            "group fixed right-4 z-40 flex items-center gap-2 rounded-full bg-[#111116] py-1.5 pl-1.5 pr-4 text-sm font-bold text-white shadow-pop ring-1 ring-white/15 transition-transform hover:-translate-y-0.5 sm:right-6 dark:bg-primary",
+            user ? "bottom-24 lg:bottom-6" : "bottom-5 sm:bottom-6",
+            open && "max-sm:hidden",
+          )}
+        >
+          {open ? (
+            <span className="flex size-9 items-center justify-center rounded-full bg-white/10">
+              <X className="size-5" />
+            </span>
+          ) : (
+            <SonaAvatar pulse />
+          )}
+          <span>{open ? "Đóng" : "Hỏi Sona"}</span>
+        </button>
+      )}
 
       {/* Panel */}
       {open && (
@@ -250,19 +294,26 @@ export function ChatWidget() {
           role="dialog"
           aria-label="Trợ lý AI Sona"
           className={cn(
-            "fixed z-50 flex flex-col overflow-hidden bg-card shadow-[0_30px_80px_-20px_rgb(9_19_43/45%)] ring-1 ring-black/5",
-            "inset-0 sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(680px,calc(100vh-8rem))] sm:w-[400px] sm:rounded-3xl",
+            "fixed z-50 flex flex-col overflow-hidden bg-card shadow-pop ring-1 ring-border",
+            "inset-0 sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(680px,calc(100vh-8rem))] sm:w-[420px] sm:rounded-3xl",
             "animate-in fade-in slide-in-from-bottom-4 duration-200",
           )}
         >
-          <header className="bg-hero relative overflow-hidden px-4 pb-3 pt-4 text-white">
-            <div className="bg-dots absolute inset-0 opacity-40" aria-hidden />
+          <header className="bg-mesh relative overflow-hidden px-4 pb-3 pt-4 text-white">
+            <div className="bg-dots absolute inset-0 opacity-30" aria-hidden />
             <div className="relative flex items-center gap-3">
               <SonaAvatar className="size-10" />
               <div className="min-w-0 flex-1">
-                <p className="font-extrabold leading-tight">Sona · Trợ lý AI</p>
+                <p className="font-display font-extrabold leading-tight">
+                  {mode === "mission" && mission
+                    ? `Sona · Thực chiến`
+                    : "Sona · Trợ lý AI"}
+                </p>
                 <p className="flex items-center gap-1.5 text-xs text-white/70">
-                  <span className="size-1.5 rounded-full bg-lime" /> Luyện tiếng Anh 24/7
+                  <span className="size-1.5 rounded-full bg-accent" />
+                  {mode === "mission" && mission
+                    ? mission.lessonTitle
+                    : "Chuẩn sư phạm IELTS 8.0"}
                 </p>
               </div>
               {messages.length > 0 && (
@@ -285,8 +336,8 @@ export function ChatWidget() {
                 <X className="size-5" />
               </button>
             </div>
-            <div className="relative mt-3 grid grid-cols-3 gap-1 rounded-2xl bg-white/10 p-1 text-xs font-bold">
-              {TUTOR_MODES.map((m) => {
+            <div className="relative mt-3 grid grid-cols-4 gap-1 rounded-2xl bg-white/10 p-1 text-[11px] font-bold">
+              {TAB_MODES.map((m) => {
                 const Icon = MODE_ICON[m.id];
                 return (
                   <button
@@ -294,18 +345,34 @@ export function ChatWidget() {
                     type="button"
                     onClick={() => setMode(m.id)}
                     className={cn(
-                      "flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition-colors",
+                      "flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 transition-colors",
                       mode === m.id
                         ? "bg-white text-navy shadow"
                         : "text-white/80 hover:bg-white/10",
                     )}
                   >
-                    <Icon className="size-3.5" /> {m.label}
+                    <Icon className="size-3.5 shrink-0" />
+                    <span className="truncate">{m.label}</span>
                   </button>
                 );
               })}
             </div>
           </header>
+
+          {/* Active Lesson Mission Checklist Banner */}
+          {mode === "mission" && mission && (
+            <div className="border-b bg-primary-soft/75 px-4 py-2.5 text-xs">
+              <p className="font-extrabold text-primary">🎯 Mục tiêu nhiệm vụ:</p>
+              <ul className="mt-1 space-y-0.5 text-muted-foreground">
+                {mission.checklist.map((item) => (
+                  <li key={item} className="flex items-start gap-1.5">
+                    <CheckCircle2 className="mt-0.5 size-3 shrink-0 text-primary" />
+                    <span className="text-foreground">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-background px-4 py-4">
             {!user ? (
@@ -313,8 +380,8 @@ export function ChatWidget() {
                 <SonaAvatar className="size-16" />
                 <p className="mt-4 text-lg font-extrabold">Chào bạn, mình là Sona 👋</p>
                 <p className="mt-1 max-w-xs text-sm text-muted-foreground">
-                  Trợ lý AI giúp bạn hỏi đáp, sửa câu và luyện hội thoại tiếng Anh. Đăng nhập miễn
-                  phí để bắt đầu trò chuyện.
+                  Trợ lý AI giúp bạn hỏi đáp, chữa Vietlish, nhập vai và luyện IELTS Speaking. Đăng
+                  nhập miễn phí để bắt đầu trò chuyện.
                 </p>
                 <Button className="mt-5" asChild onClick={() => setOpen(false)}>
                   <Link to="/auth" search={{ mode: "signup" }}>
@@ -335,21 +402,29 @@ export function ChatWidget() {
                     {modeInfo.hint}
                   </div>
                 </div>
-                <p className="mb-2 mt-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  {mode === "roleplay" ? "Chọn tình huống" : "Thử hỏi"}
-                </p>
-                <div className="grid gap-2">
-                  {modeInfo.starters.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => void send(s)}
-                      className="rounded-2xl border bg-card px-3.5 py-2.5 text-left text-sm font-semibold shadow-press transition-colors hover:border-primary/50 hover:bg-primary-soft"
-                    >
-                      {mode === "roleplay" ? `🎭 ${s}` : s}
-                    </button>
-                  ))}
-                </div>
+                {modeInfo.starters.length > 0 && (
+                  <>
+                    <p className="mb-2 mt-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      {mode === "roleplay"
+                        ? "Chọn tình huống"
+                        : mode === "ielts"
+                          ? "Chọn đề luyện nói"
+                          : "Thử hỏi"}
+                    </p>
+                    <div className="grid gap-2">
+                      {modeInfo.starters.map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => void send(s)}
+                          className="rounded-2xl border bg-card px-3.5 py-2.5 text-left text-sm font-semibold shadow-press transition-colors hover:border-primary/50 hover:bg-primary-soft"
+                        >
+                          {mode === "roleplay" ? `🎭 ${s}` : mode === "ielts" ? `🎓 ${s}` : s}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
             ) : (
               messages.map((m, i) =>

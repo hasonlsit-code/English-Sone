@@ -1,34 +1,48 @@
 import { cn } from "@/lib/utils";
 
-/** The Sonevo "S" ribbon-book mark with its lime spark. */
+/**
+ * Modern Sonevo vector emblem: precision acoustic wave-bars inside an Obsidian-Indigo squircle
+ * with a single Coral Spark voice dot. Crisp at 24px through 128px.
+ */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <img
-      src="/brand/mark.png"
-      alt=""
-      width={331}
-      height={292}
-      className={cn("h-9 w-auto select-none", className)}
-      draggable={false}
-    />
+    <svg
+      viewBox="0 0 40 40"
+      fill="none"
+      aria-hidden
+      className={cn("size-9 shrink-0 select-none", className)}
+    >
+      <rect width="40" height="40" rx="12" fill="url(#sonevo-obsidian)" />
+      {/* Acoustic wave ribbon forming an abstract 'S' */}
+      <rect x="10.5" y="16" width="3.6" height="10" rx="1.8" fill="#A5B4FC" />
+      <rect x="16.4" y="10.5" width="3.6" height="19" rx="1.8" fill="#FFFFFF" />
+      <rect x="22.3" y="13.5" width="3.6" height="15" rx="1.8" fill="#FFFFFF" />
+      <rect x="28.2" y="18.5" width="3.6" height="7.5" rx="1.8" fill="#A5B4FC" />
+      <circle cx="30" cy="12" r="2.7" fill="#FF5A36" />
+      <defs>
+        <linearGradient
+          id="sonevo-obsidian"
+          x1="2"
+          y1="2"
+          x2="38"
+          y2="39"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#111116" />
+          <stop offset="0.58" stopColor="#262262" />
+          <stop offset="1" stopColor="#4338CA" />
+        </linearGradient>
+      </defs>
+    </svg>
   );
 }
 
-/** App icon (navy rounded square) for dark surfaces and small sizes. */
+/** App icon variant for dark surfaces and compact badges. */
 export function LogoIcon({ className }: { className?: string }) {
-  return (
-    <img
-      src="/brand/icon.png"
-      alt=""
-      width={261}
-      height={260}
-      className={cn("size-9 select-none", className)}
-      draggable={false}
-    />
-  );
+  return <LogoMark className={cn("size-9 rounded-xl ring-1 ring-white/15", className)} />;
 }
 
-/** SONEVO wordmark: geometric caps with a lime notch on the V. */
+/** Crisp modern Sonevo wordmark with signature coral accent dot. */
 export function Wordmark({
   className,
   tone = "dark",
@@ -39,21 +53,14 @@ export function Wordmark({
   return (
     <span
       className={cn(
-        "inline-flex items-baseline font-display text-xl font-extrabold tracking-[0.04em]",
-        tone === "dark" ? "text-navy dark:text-white" : "text-white",
+        "inline-flex items-baseline font-display text-[1.35rem] font-extrabold tracking-[-0.04em]",
+        tone === "dark" ? "text-foreground" : "text-white",
         className,
       )}
       aria-label="Sonevo"
     >
-      SONE
-      <span className="relative inline-block">
-        V
-        <span
-          aria-hidden
-          className="absolute left-1/2 top-[0.14em] h-0 w-0 -translate-x-1/2 border-x-[0.22em] border-t-[0.3em] border-x-transparent border-t-lime"
-        />
-      </span>
-      O
+      sonevo
+      <span className="ml-0.5 inline-block size-1.5 rounded-full bg-accent" aria-hidden />
     </span>
   );
 }
@@ -68,18 +75,18 @@ export function Logo({
   tagline?: boolean;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
-      {tone === "light" ? <LogoIcon className="size-9" /> : <LogoMark className="h-8" />}
+    <span className={cn("inline-flex items-center gap-2.5", className)}>
+      {tone === "light" ? <LogoIcon className="size-8" /> : <LogoMark className="size-8" />}
       <span className="leading-none">
         <Wordmark tone={tone} />
         {tagline && (
           <span
             className={cn(
-              "mt-1 block text-[9px] font-semibold tracking-[0.3em]",
-              tone === "dark" ? "text-muted-foreground" : "text-white/70",
+              "mt-1 block text-[10px] font-medium tracking-[0.12em]",
+              tone === "dark" ? "text-muted-foreground" : "text-white/65",
             )}
           >
-            LEARN · PRACTICE · GROW
+            Learn · Practice · Grow
           </span>
         )}
       </span>

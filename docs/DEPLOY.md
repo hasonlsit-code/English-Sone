@@ -25,20 +25,19 @@ giới hạn ~12 tin/phút/người, độ dài tin nhắn và lịch sử, rồ
 
 Mỗi lần push lên `main`, Vercel tự build và deploy production; push nhánh khác tạo bản preview.
 
-**Email (SMTP riêng):** để email xác nhận / quên mật khẩu gửi từ hộp thư của bạn, vào
-*Authentication → Emails → SMTP Settings* (<https://supabase.com/dashboard/project/oozgldubrddhcbhjinav/auth/smtp>), bật *Custom SMTP*:
+**Email (SMTP chống vào Spam Gmail):** tránh dùng mailer mặc định của Supabase hoặc SMTP Gmail cá nhân (`smtp.gmail.com`) vì rất dễ bị Gmail lọc vào Thư rác do lệch tên miền gửi và liên kết.
+Khuyên dùng **Resend** (miễn phí 3.000 email/tháng) hoặc **Brevo** kết hợp tên miền riêng đã xác thực **SPF + DKIM + DMARC**, sau đó cấu hình tại *Authentication → Emails → SMTP Settings* (<https://supabase.com/dashboard/project/oozgldubrddhcbhjinav/auth/smtp>):
 
-| Trường | Gmail | Outlook / Hotmail |
+| Trường | Resend (Khuyên dùng) | Brevo |
 | --- | --- | --- |
-| Host | `smtp.gmail.com` | `smtp-mail.outlook.com` |
+| Host | `smtp.resend.com` | `smtp-relay.brevo.com` |
 | Port | `465` | `587` |
-| Username | địa chỉ Gmail | địa chỉ Outlook |
-| Password | *App password* 16 ký tự (cần bật xác minh 2 bước, tạo tại <https://myaccount.google.com/apppasswords>) | mật khẩu ứng dụng |
-| Sender email | trùng Username | trùng Username |
+| Username | `resend` | email đăng nhập Brevo |
+| Password | API Key `re_...` | SMTP Key |
+| Sender email | `no-reply@<ten-mien-cua-ban>` | `no-reply@<ten-mien-cua-ban>` |
 | Sender name | `Sonevo` | `Sonevo` |
 
-Mật khẩu SMTP chỉ nhập trong Supabase Dashboard, **không** lưu vào repo. Sau khi bật SMTP riêng mới sửa được mẫu email
-(gói Free) và nâng giới hạn gửi (*Authentication → Rate Limits*). Gmail cá nhân gửi tối đa ~500 email/ngày.
+Xem hướng dẫn chi tiết từng bước DNS + bộ **3 mẫu email tiếng Việt có mã OTP 6 số và link cùng tên miền (chống Spam)** tại [`docs/EMAIL-DELIVERABILITY.md`](./EMAIL-DELIVERABILITY.md). Mật khẩu SMTP chỉ nhập trong Supabase Dashboard, **không** lưu vào repo.
 
 ## 1. Kiến trúc
 

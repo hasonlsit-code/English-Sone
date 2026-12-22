@@ -5,6 +5,7 @@ import { CheckCircle2, Loader2, RotateCcw, X } from "lucide-react";
 import { ExerciseRunner, type TalkAnswer } from "@/components/talk/ExerciseRunner";
 import { Button } from "@/components/ui/button";
 import { buildReview, duePhraseKeys } from "@/lib/curriculum";
+import { canListen } from "@/lib/listen";
 import { useRecordSession, useWordProgress, type RecordInput } from "@/lib/progress";
 import { saigonToday } from "@/lib/srs";
 import { LeaveGuard } from "@/components/app/LeaveGuard";
@@ -40,7 +41,14 @@ function ReviewSession({
   onAgain: () => void;
 }) {
   // Freeze the item list for this session so saving results does not reshuffle it.
-  const items = useMemo(() => buildReview(duePhraseKeys(progress, saigonToday(), 12)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Active Progressive SRS: difficulty scales with each phrase's Leitner box.
+  const items = useMemo(
+    () =>
+      buildReview(duePhraseKeys(progress, saigonToday(), 12), progress, {
+        speak: canListen(),
+      }),
+    [], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const record = useRecordSession();
   const last = useRef<RecordInput | null>(null);
   const [done, setDone] = useState<{ correct: number; total: number } | null>(null);

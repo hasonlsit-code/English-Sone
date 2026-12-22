@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  isValidOtpCode,
+  isValidPin,
+  normalizeOtpCode,
+  usernameSlug,
+  validateEmail,
+  validateName,
+  validatePassword,
+} from "@/lib/account";
+
+describe("account helpers & OTP validation", () => {
+  it("normalizes and validates 6-digit email OTP codes", () => {
+    expect(normalizeOtpCode("12 3-456")).toBe("123456");
+    expect(normalizeOtpCode("abc987654321")).toBe("987654");
+    expect(isValidOtpCode("123456")).toBe(true);
+    expect(isValidOtpCode("12345")).toBe(false);
+    expect(isValidOtpCode("12345a")).toBe(false);
+  });
+
+  it("validates display names, emails, passwords, and legacy PINs", () => {
+    expect(usernameSlug("Nguyễn Minh Anh")).toBe("nguyen-minh-anh");
+    expect(validateName("An")).toBeNull();
+    expect(validateEmail("hocvien@gmail.com")).toBeNull();
+    expect(validateEmail("not-an-email")).not.toBeNull();
+    expect(validatePassword("Sonevo2026")).toBeNull();
+    expect(validatePassword("short1")).not.toBeNull();
+    expect(isValidPin("0429")).toBe(true);
+    expect(isValidPin("123")).toBe(false);
+  });
+});

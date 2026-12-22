@@ -16,6 +16,8 @@ export interface LearnerPrefs {
   track?: string | undefined;
   /** Daily XP goal. */
   dailyXp?: number | undefined;
+  /** Optional 0–6 diagnostic placement score. */
+  placementScore?: number | undefined;
 }
 
 export const DAILY_GOALS = [

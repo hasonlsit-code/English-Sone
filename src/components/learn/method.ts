@@ -1,25 +1,25 @@
 import { BookOpen, Headphones, Mic, RefreshCcw } from "lucide-react";
 
-/** The four stages every communication lesson goes through. */
+/** The four core pillars of Sonevo 2.0's 5P-V communicative method. */
 export const METHOD = [
   {
-    icon: BookOpen,
-    title: "Học mẫu câu",
-    text: "6 mẫu câu cốt lõi, có phát âm và ghi chú cách dùng.",
+    icon: Headphones,
+    title: "Nghe thuần & phát âm",
+    text: "Nghe hiểu trước khi nhìn chữ, nắm IPA, âm cuối và nối âm chuẩn bản xứ.",
   },
   {
-    icon: Headphones,
-    title: "Nghe hội thoại",
-    text: "Tình huống thực tế, song ngữ, nghe lại từng câu.",
+    icon: BookOpen,
+    title: "Học theo cụm & tránh Vietlish",
+    text: "Mẫu câu kèm khung thay thế và bẫy dịch thẳng người Việt hay mắc.",
   },
   {
     icon: Mic,
-    title: "Luyện & nhập vai",
-    text: "Điền từ, sắp xếp câu, chọn câu đáp và nói thành tiếng.",
+    title: "Luyện phản xạ & thực chiến AI",
+    text: "Đọc đuổi hội thoại, chấm phát âm từng từ và nhập vai cùng trợ lý Sona.",
   },
   {
     icon: RefreshCcw,
-    title: "Ôn tập đúng lúc",
-    text: "Mẫu câu quay lại theo lịch Leitner để nhớ lâu.",
+    title: "Ôn tập chủ động theo hộp SRS",
+    text: "Độ khó tăng dần từ nghe → điền cụm → sửa Vietlish → tự nói phản xạ.",
   },
 ];

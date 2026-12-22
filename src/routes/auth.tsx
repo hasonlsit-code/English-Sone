@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import type { EmailOtpType } from "@supabase/supabase-js";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -9,18 +10,26 @@ import {
   Loader2,
   Mail,
   MailCheck,
+  RefreshCw,
+  ShieldCheck,
   Sparkles,
   UserRound,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Logo } from "@/components/brand/Logo";
+import { SonaAvatar } from "@/components/chat/SonaAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import {
   NAME_MAX,
+  OTP_LENGTH,
+  isValidOtpCode,
   isValidPin,
+  normalizeOtpCode,
+  resendSignupConfirmation,
   sendPasswordReset,
   signInLegacy,
   signInWithEmail,
@@ -28,12 +37,28 @@ import {
   validateEmail,
   validateName,
   validatePassword,
+  verifyEmailCode,
+  verifyEmailTokenHash,
 } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
 type Mode = "login" | "signup" | "forgot" | "legacy";
-type AuthSearch = { redirect?: string; mode?: Mode };
+type AuthSearch = {
+  redirect?: string;
+  mode?: Mode;
+  token_hash?: string;
+  type?: EmailOtpType;
+};
 const MODES: Mode[] = ["login", "signup", "forgot", "legacy"];
+const OTP_TYPES: EmailOtpType[] = [
+  "signup",
+  "recovery",
+  "email_change",
+  "email",
+  "magiclink",
+  "invite",
+];
+const RESEND_COOLDOWN_SEC = 60;
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): AuthSearch => {
@@ -41,6 +66,10 @@ export const Route = createFileRoute("/auth")({
     if (typeof s["redirect"] === "string") out.redirect = s["redirect"];
     if (typeof s["mode"] === "string" && (MODES as string[]).includes(s["mode"]))
       out.mode = s["mode"] as Mode;
+    if (typeof s["token_hash"] === "string" && s["token_hash"].trim())
+      out.token_hash = s["token_hash"].trim();
+    if (typeof s["type"] === "string" && (OTP_TYPES as string[]).includes(s["type"]))
+      out.type = s["type"] as EmailOtpType;
     return out;
   },
   head: () => ({
@@ -54,7 +83,7 @@ export const Route = createFileRoute("/auth")({
       { property: "og:title", content: "Đăng nhập · Sonevo" },
       {
         property: "og:description",
-        content: "Tạo tài khoản miễn phí, học tiếng Anh giao tiếp theo lộ trình.",
+        content: "Tạo tài khoản miễn phí, học tiếng Anh giao tiếp chuẩn sư phạm IELTS 8.0.",
       },
     ],
   }),
@@ -73,10 +102,10 @@ function safeRedirect(r: string | undefined) {
 }
 
 const BENEFITS = [
-  "Lộ trình giao tiếp 18 bài từ A1 → A2",
-  "4 lộ trình chuyên ngành: ngân hàng, IT, du lịch, công sở",
-  "Nhập vai hội thoại & luyện nói với micro",
-  "Tiến độ được lưu an toàn, học trên mọi thiết bị",
+  "7 lộ trình từ Gỡ gốc Phát âm (A0) đến IELTS & Chuyên ngành",
+  "60 bài học chuẩn 6 chặng: nghe không chữ, IPA & xóa bẫy Vietlish",
+  "3.000 từ vựng kèm collocations & 20 chủ điểm ngữ pháp ứng dụng",
+  "Trợ lý AI Sona nhập vai 60 giây cuối bài & đồng bộ mọi thiết bị",
 ];
 
 function AuthPage() {
@@ -84,48 +113,172 @@ function AuthPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const mode: Mode = search.mode ?? "login";
+  const hasTokenLink = !!search.token_hash && !!search.type;
 
   useEffect(() => {
+    // Let first-party link verification or recovery OTP handle its own target route.
+    if (hasTokenLink || mode === "forgot") return;
     if (!loading && user) void navigate({ to: safeRedirect(search.redirect), replace: true });
-  }, [user, loading, navigate, search.redirect]);
+  }, [user, loading, navigate, search.redirect, hasTokenLink, mode]);
 
   const setMode = (m: Mode) =>
-    void navigate({ to: "/auth", search: { ...search, mode: m }, replace: true });
+    void navigate({
+      to: "/auth",
+      search: search.redirect ? { redirect: search.redirect, mode: m } : { mode: m },
+      replace: true,
+    });
 
   return (
-    <div className="mx-auto grid max-w-5xl items-stretch gap-6 lg:grid-cols-2">
-      <aside className="bg-hero relative hidden overflow-hidden rounded-[2rem] p-10 text-white shadow-pop lg:block">
-        <div className="bg-dots absolute inset-0 opacity-60" aria-hidden />
-        <div
-          className="absolute -bottom-24 -right-24 size-80 rounded-full bg-primary/40 blur-3xl"
-          aria-hidden
-        />
+    <div className="mx-auto grid max-w-5xl items-stretch gap-6 lg:grid-cols-[1.05fr_1fr]">
+      {/* Left Obsidian Showcase Panel */}
+      <aside className="bg-mesh relative hidden flex-col justify-between overflow-hidden rounded-[28px] p-10 text-white shadow-pop ring-1 ring-white/10 lg:flex">
+        <div className="bg-dots absolute inset-0 opacity-30" aria-hidden />
         <div className="relative">
           <Logo tone="light" tagline />
-          <h2 className="mt-12 text-3xl font-extrabold leading-tight">
-            Nói tiếng Anh tự tin
+          <h2 className="mt-10 font-display text-3xl font-extrabold leading-[1.12]">
+            Nói tiếng Anh tự nhiên
             <br />
-            <span className="text-lime">từng bước một.</span>
+            <span className="text-accent">chỉ 10 phút mỗi ngày.</span>
           </h2>
-          <p className="mt-3 max-w-sm text-white/75">
-            Mỗi ngày 10 phút với hội thoại thực tế, nhập vai và ôn tập đúng lúc.
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
+            Thiết kế chuẩn sư phạm IELTS 8.0 dành riêng cho người Việt: hiểu nhanh, hết dịch từng
+            chữ và tự tin mở miệng nói thật.
           </p>
-          <ul className="mt-8 space-y-3">
+          <ul className="mt-8 space-y-3.5">
             {BENEFITS.map((b) => (
               <li key={b} className="flex items-start gap-3 text-sm text-white/90">
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-lime" /> {b}
+                <CheckCircle2 className="mt-0.5 size-4.5 shrink-0 text-accent" />
+                <span>{b}</span>
               </li>
             ))}
           </ul>
         </div>
+
+        <div className="glass relative mt-8 flex items-center gap-3 rounded-2xl p-4 text-xs text-white/85">
+          <SonaAvatar className="size-9" pulse />
+          <p className="leading-relaxed">
+            <b className="text-white">Chẩn đoán 2 phút:</b> Ngay sau khi đăng ký, Sonevo sẽ gợi ý
+            đúng lộ trình và mục tiêu XP hằng ngày cho bạn.
+          </p>
+        </div>
       </aside>
 
-      <section className="mx-auto w-full max-w-md py-2 lg:py-8">
-        {mode === "login" && <LoginForm onMode={setMode} />}
-        {mode === "signup" && <SignupForm onMode={setMode} />}
-        {mode === "forgot" && <ForgotForm onMode={setMode} />}
-        {mode === "legacy" && <LegacyForm onMode={setMode} />}
+      {/* Right Crisp Floating Form Card */}
+      <section className="mx-auto flex w-full max-w-md flex-col justify-center rounded-[28px] border border-border bg-card p-6 shadow-pop sm:p-8">
+        {hasTokenLink ? (
+          <TokenHashVerifier
+            tokenHash={search.token_hash!}
+            type={search.type!}
+            redirect={search.redirect}
+            onBack={() => setMode(search.type === "recovery" ? "forgot" : "login")}
+          />
+        ) : (
+          <>
+            {(mode === "login" || mode === "signup") && (
+              <div
+                role="tablist"
+                aria-label="Chế độ tài khoản"
+                className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1"
+              >
+                {(
+                  [
+                    { id: "login", label: "Đăng nhập" },
+                    { id: "signup", label: "Tạo tài khoản" },
+                  ] as const
+                ).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === t.id}
+                    onClick={() => setMode(t.id)}
+                    className={cn(
+                      "rounded-lg py-2 text-sm font-semibold transition-all",
+                      mode === t.id
+                        ? "bg-card text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {mode === "login" && <LoginForm onMode={setMode} />}
+            {mode === "signup" && <SignupForm onMode={setMode} />}
+            {mode === "forgot" && <ForgotForm onMode={setMode} />}
+            {mode === "legacy" && <LegacyForm onMode={setMode} />}
+          </>
+        )}
       </section>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ first-party link verifier */
+
+function TokenHashVerifier({
+  tokenHash,
+  type,
+  redirect,
+  onBack,
+}: {
+  tokenHash: string;
+  type: EmailOtpType;
+  redirect?: string | undefined;
+  onBack: () => void;
+}) {
+  const navigate = useNavigate();
+  const [status, setStatus] = useState<"verifying" | "error">("verifying");
+  const [error, setError] = useState<string | null>(null);
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    void verifyEmailTokenHash(tokenHash, type)
+      .then(() => {
+        if (type === "recovery") {
+          void navigate({ to: "/reset-password", replace: true });
+        } else if (type === "email_change") {
+          toast.success("Đã xác nhận email mới");
+          void navigate({ to: "/account", replace: true });
+        } else {
+          toast.success("Xác nhận email thành công!");
+          void navigate({ to: safeRedirect(redirect), replace: true });
+        }
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : "Liên kết xác nhận không hợp lệ hoặc đã hết hạn.");
+        setStatus("error");
+      });
+  }, [tokenHash, type, redirect, navigate]);
+
+  if (status === "verifying") {
+    return (
+      <div className="py-8 text-center">
+        <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+          <Loader2 className="size-7 animate-spin" />
+        </span>
+        <h1 className="mt-4 font-display text-xl font-extrabold">Đang xác nhận email…</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Vui lòng chờ trong giây lát, Sonevo đang kích hoạt phiên của bạn.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="py-4 text-center">
+      <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-destructive-soft text-destructive">
+        <MailCheck className="size-7" />
+      </span>
+      <h1 className="mt-4 font-display text-xl font-extrabold">Liên kết đã hết hạn</h1>
+      <p className="mt-2 text-sm text-muted-foreground">{error}</p>
+      <Button className="mt-6 w-full" size="lg" onClick={onBack}>
+        {type === "recovery" ? "Yêu cầu gửi lại liên kết" : "Quay lại đăng nhập"}
+      </Button>
     </div>
   );
 }
@@ -134,9 +287,9 @@ function AuthPage() {
 
 function Heading({ title, sub }: { title: string; sub: string }) {
   return (
-    <div className="mb-6">
-      <h1 className="text-2xl font-extrabold text-foreground sm:text-3xl">{title}</h1>
-      <p className="mt-1.5 text-sm text-muted-foreground">{sub}</p>
+    <div className="mb-5">
+      <h1 className="font-display text-2xl font-extrabold text-foreground">{title}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{sub}</p>
     </div>
   );
 }
@@ -156,7 +309,7 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="flex items-center gap-1.5 text-sm font-semibold">
+      <Label htmlFor={id} className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
         {icon} {label}
       </Label>
       {children}
@@ -166,7 +319,7 @@ function Field({
 }
 
 const inputCls =
-  "h-12 rounded-xl border-2 bg-card text-base focus-visible:border-primary focus-visible:ring-0";
+  "h-11 rounded-xl border border-input bg-background text-sm focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15";
 
 function PasswordInput({
   id,
@@ -188,13 +341,13 @@ function PasswordInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
-        className={cn(inputCls, "pr-12")}
+        className={cn(inputCls, "pr-11")}
         placeholder="••••••••"
       />
       <button
         type="button"
         onClick={() => setShow(!show)}
-        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-foreground hover:bg-muted"
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-foreground hover:bg-secondary"
         aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
       >
         {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -208,7 +361,7 @@ function ErrorBox({ error }: { error: string | null }) {
   return (
     <p
       role="alert"
-      className="rounded-xl bg-destructive-soft p-3 text-sm font-medium text-destructive"
+      className="rounded-xl border border-destructive/20 bg-destructive-soft p-3 text-sm font-medium text-destructive"
     >
       {error}
     </p>
@@ -232,6 +385,127 @@ function useSubmit() {
   return { busy, error, setError, run };
 }
 
+function useCooldown(initial = 0) {
+  const [left, setLeft] = useState(initial);
+  useEffect(() => {
+    if (left <= 0) return;
+    const id = setTimeout(() => setLeft((s) => Math.max(0, s - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [left]);
+  return { left, start: (sec = RESEND_COOLDOWN_SEC) => setLeft(sec) };
+}
+
+/** Shared 6-digit OTP + resend confirmation panel for both signup and password recovery. */
+function OtpConfirmBox({
+  email,
+  type,
+  title,
+  desc,
+  onVerified,
+  onResend,
+  footer,
+}: {
+  email: string;
+  type: "signup" | "recovery";
+  title: string;
+  desc: string;
+  onVerified: () => void;
+  onResend: () => Promise<void>;
+  footer?: ReactNode;
+}) {
+  const [code, setCode] = useState("");
+  const [resending, setResending] = useState(false);
+  const { busy, error, setError, run } = useSubmit();
+  const cooldown = useCooldown(RESEND_COOLDOWN_SEC);
+
+  const verify = (e: FormEvent) => {
+    e.preventDefault();
+    if (!isValidOtpCode(code)) {
+      setError("Hãy nhập đủ mã 6 chữ số trong email.");
+      return;
+    }
+    void run(async () => {
+      await verifyEmailCode(email, code, type);
+      onVerified();
+    });
+  };
+
+  const resend = async () => {
+    if (cooldown.left > 0 || resending) return;
+    setError(null);
+    setResending(true);
+    try {
+      await onResend();
+      cooldown.start();
+      toast.success("Đã gửi lại email mới");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không gửi lại được email.");
+    } finally {
+      setResending(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="text-center">
+        <span className="mx-auto inline-flex size-13 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+          <MailCheck className="size-6" />
+        </span>
+        <h1 className="mt-3 font-display text-xl font-extrabold text-foreground">{title}</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+          {desc} <b className="text-foreground">{email}</b>.
+        </p>
+      </div>
+
+      <form onSubmit={verify} className="space-y-3 rounded-2xl border border-border bg-background p-4">
+        <Field
+          id="otp-code"
+          label="Nhập mã 6 số từ email"
+          icon={<ShieldCheck className="size-3.5 text-primary" />}
+          hint="Bạn có thể nhập mã 6 số ở đây hoặc bấm trực tiếp liên kết trong email."
+        >
+          <Input
+            id="otp-code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={OTP_LENGTH}
+            value={code}
+            onChange={(e) => setCode(normalizeOtpCode(e.target.value))}
+            placeholder="000000"
+            className={cn(
+              inputCls,
+              "bg-card text-center font-mono text-2xl font-bold tracking-[0.45em]",
+            )}
+          />
+        </Field>
+        <ErrorBox error={error} />
+        <Button type="submit" size="lg" className="w-full" disabled={busy || code.length < OTP_LENGTH}>
+          {busy && <Loader2 className="animate-spin" />} Xác nhận mã
+        </Button>
+      </form>
+
+      <div className="flex flex-col items-center gap-2 text-center text-xs text-muted-foreground">
+        <p>
+          Chưa thấy trong Hộp thư chính? Hãy kiểm tra cả mục <b>Quảng cáo</b> hoặc{" "}
+          <b>Thư rác (Spam)</b>.
+        </p>
+        <button
+          type="button"
+          onClick={() => void resend()}
+          disabled={cooldown.left > 0 || resending}
+          className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <RefreshCw className={cn("size-3.5", resending && "animate-spin")} />
+          {cooldown.left > 0 ? `Gửi lại email sau ${cooldown.left}s` : "Gửi lại email"}
+        </button>
+      </div>
+
+      {footer}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ forms */
 
 function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
@@ -248,9 +522,9 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
 
   return (
     <>
-      <Heading title="Chào mừng trở lại 👋" sub="Đăng nhập để tiếp tục lộ trình của bạn." />
+      <Heading title="Chào mừng trở lại" sub="Đăng nhập để học tiếp lộ trình của bạn." />
       <form onSubmit={submit} className="space-y-4">
-        <Field id="email" label="Email" icon={<Mail className="size-4" />}>
+        <Field id="email" label="Email" icon={<Mail className="size-3.5 text-muted-foreground" />}>
           <Input
             id="email"
             type="email"
@@ -261,7 +535,11 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
             className={inputCls}
           />
         </Field>
-        <Field id="password" label="Mật khẩu" icon={<KeyRound className="size-4" />}>
+        <Field
+          id="password"
+          label="Mật khẩu"
+          icon={<KeyRound className="size-3.5 text-muted-foreground" />}
+        >
           <PasswordInput
             id="password"
             value={pw}
@@ -273,7 +551,7 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
           <button
             type="button"
             onClick={() => onMode("forgot")}
-            className="text-sm font-semibold text-primary hover:underline"
+            className="text-xs font-semibold text-primary hover:underline"
           >
             Quên mật khẩu?
           </button>
@@ -283,17 +561,7 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
           {busy && <Loader2 className="animate-spin" />} Đăng nhập
         </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        Chưa có tài khoản?{" "}
-        <button
-          type="button"
-          onClick={() => onMode("signup")}
-          className="font-bold text-primary hover:underline"
-        >
-          Đăng ký miễn phí
-        </button>
-      </p>
-      <p className="mt-3 text-center text-xs text-muted-foreground">
+      <p className="mt-5 text-center text-xs text-muted-foreground">
         Dùng tài khoản cũ (tên + mã PIN)?{" "}
         <button
           type="button"
@@ -326,19 +594,19 @@ function SignupForm({ onMode }: { onMode: (m: Mode) => void }) {
 
   if (sentTo) {
     return (
-      <div className="rounded-3xl border bg-card p-6 text-center shadow-card">
-        <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-navy">
-          <MailCheck className="size-7" />
-        </span>
-        <h1 className="mt-4 text-xl font-extrabold">Kiểm tra hộp thư của bạn</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Chúng tôi đã gửi liên kết xác nhận tới <b className="text-foreground">{sentTo}</b>. Bấm
-          vào liên kết để kích hoạt tài khoản, rồi quay lại đăng nhập.
-        </p>
-        <Button className="mt-5 w-full" size="lg" onClick={() => onMode("login")}>
-          Về trang đăng nhập
-        </Button>
-      </div>
+      <OtpConfirmBox
+        email={sentTo}
+        type="signup"
+        title="Xác nhận email của bạn"
+        desc="Sonevo đã gửi mã xác nhận và liên kết kích hoạt tới"
+        onVerified={() => toast.success("Kích hoạt tài khoản thành công!")}
+        onResend={() => resendSignupConfirmation(sentTo)}
+        footer={
+          <Button variant="outline" className="w-full" size="default" onClick={() => onMode("login")}>
+            Về trang đăng nhập
+          </Button>
+        }
+      />
     );
   }
 
@@ -352,13 +620,13 @@ function SignupForm({ onMode }: { onMode: (m: Mode) => void }) {
 
   return (
     <>
-      <Heading title="Tạo tài khoản Sonevo" sub="Miễn phí. Lưu tiến độ và học trên mọi thiết bị." />
+      <Heading title="Bắt đầu miễn phí" sub="Lưu tiến độ và đồng bộ lịch ôn trên mọi thiết bị." />
       <form onSubmit={submit} className="space-y-4">
         <Field
           id="name"
           label="Tên hiển thị"
-          icon={<UserRound className="size-4" />}
-          hint="Tên này hiện trên bảng xếp hạng."
+          icon={<UserRound className="size-3.5 text-muted-foreground" />}
+          hint="Tên này hiện trên hồ sơ và bảng xếp hạng."
         >
           <Input
             id="name"
@@ -370,7 +638,7 @@ function SignupForm({ onMode }: { onMode: (m: Mode) => void }) {
             className={inputCls}
           />
         </Field>
-        <Field id="email" label="Email" icon={<Mail className="size-4" />}>
+        <Field id="email" label="Email" icon={<Mail className="size-3.5 text-muted-foreground" />}>
           <Input
             id="email"
             type="email"
@@ -384,7 +652,7 @@ function SignupForm({ onMode }: { onMode: (m: Mode) => void }) {
         <Field
           id="password"
           label="Mật khẩu"
-          icon={<KeyRound className="size-4" />}
+          icon={<KeyRound className="size-3.5 text-muted-foreground" />}
           hint="Tối thiểu 8 ký tự, gồm cả chữ và số."
         >
           <PasswordInput id="password" value={pw} onChange={setPw} autoComplete="new-password" />
@@ -393,7 +661,7 @@ function SignupForm({ onMode }: { onMode: (m: Mode) => void }) {
               <span
                 key={i}
                 className={cn(
-                  "h-1 flex-1 rounded-full",
+                  "h-1 flex-1 rounded-full transition-colors",
                   pwStrength >= i
                     ? pwStrength === 1
                       ? "bg-destructive"
@@ -408,27 +676,18 @@ function SignupForm({ onMode }: { onMode: (m: Mode) => void }) {
         </Field>
         <ErrorBox error={error} />
         <Button type="submit" size="lg" className="w-full" disabled={busy}>
-          {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} Tạo tài khoản
+          {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} Tạo tài khoản miễn phí
         </Button>
-        <p className="text-center text-xs text-muted-foreground">
+        <p className="text-center text-[11px] text-muted-foreground">
           Bằng việc đăng ký, bạn đồng ý để Sonevo lưu tiến độ học tập của bạn.
         </p>
       </form>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        Đã có tài khoản?{" "}
-        <button
-          type="button"
-          onClick={() => onMode("login")}
-          className="font-bold text-primary hover:underline"
-        >
-          Đăng nhập
-        </button>
-      </p>
     </>
   );
 }
 
 function ForgotForm({ onMode }: { onMode: (m: Mode) => void }) {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const { busy, error, setError, run } = useSubmit();
@@ -448,37 +707,47 @@ function ForgotForm({ onMode }: { onMode: (m: Mode) => void }) {
       <button
         type="button"
         onClick={() => onMode("login")}
-        className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
+        className="mb-4 inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="size-4" /> Quay lại
+        <ArrowLeft className="size-3.5" /> Quay lại đăng nhập
       </button>
-      <Heading
-        title="Quên mật khẩu"
-        sub="Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu."
-      />
       {sent ? (
-        <div className="rounded-2xl border border-success/30 bg-success-soft p-4 text-sm">
-          Nếu email <b>{email}</b> đã đăng ký, bạn sẽ nhận được liên kết trong vài phút. Hãy kiểm
-          tra cả mục Spam.
-        </div>
+        <OtpConfirmBox
+          email={email.trim().toLowerCase()}
+          type="recovery"
+          title="Kiểm tra hộp thư để đặt lại mật khẩu"
+          desc="Nếu tài khoản tồn tại, Sonevo đã gửi mã khôi phục 6 số và liên kết đặt lại tới"
+          onVerified={() => void navigate({ to: "/reset-password", replace: true })}
+          onResend={() => sendPasswordReset(email)}
+        />
       ) : (
-        <form onSubmit={submit} className="space-y-4">
-          <Field id="email" label="Email" icon={<Mail className="size-4" />}>
-            <Input
+        <>
+          <Heading
+            title="Quên mật khẩu"
+            sub="Nhập email đã đăng ký, chúng tôi sẽ gửi mã 6 số và liên kết đặt lại mật khẩu."
+          />
+          <form onSubmit={submit} className="space-y-4">
+            <Field
               id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              placeholder="ban@email.com"
-              className={inputCls}
-            />
-          </Field>
-          <ErrorBox error={error} />
-          <Button type="submit" size="lg" className="w-full" disabled={busy}>
-            {busy && <Loader2 className="animate-spin" />} Gửi liên kết
-          </Button>
-        </form>
+              label="Email"
+              icon={<Mail className="size-3.5 text-muted-foreground" />}
+            >
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                placeholder="ban@email.com"
+                className={inputCls}
+              />
+            </Field>
+            <ErrorBox error={error} />
+            <Button type="submit" size="lg" className="w-full" disabled={busy}>
+              {busy && <Loader2 className="animate-spin" />} Gửi mã khôi phục
+            </Button>
+          </form>
+        </>
       )}
     </>
   );
@@ -501,16 +770,20 @@ function LegacyForm({ onMode }: { onMode: (m: Mode) => void }) {
       <button
         type="button"
         onClick={() => onMode("login")}
-        className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
+        className="mb-4 inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="size-4" /> Quay lại
+        <ArrowLeft className="size-3.5" /> Quay lại đăng nhập
       </button>
       <Heading
         title="Tài khoản cũ (tên + PIN)"
         sub="Dành cho tài khoản tạo từ phiên bản trước. Sau khi đăng nhập, hãy thêm email trong mục Tài khoản để bảo mật hơn."
       />
       <form onSubmit={submit} className="space-y-4">
-        <Field id="name" label="Tên hiển thị" icon={<UserRound className="size-4" />}>
+        <Field
+          id="name"
+          label="Tên hiển thị"
+          icon={<UserRound className="size-3.5 text-muted-foreground" />}
+        >
           <Input
             id="name"
             value={name}
@@ -519,7 +792,11 @@ function LegacyForm({ onMode }: { onMode: (m: Mode) => void }) {
             className={inputCls}
           />
         </Field>
-        <Field id="pin" label="Mã PIN (4 số)" icon={<KeyRound className="size-4" />}>
+        <Field
+          id="pin"
+          label="Mã PIN (4 số)"
+          icon={<KeyRound className="size-3.5 text-muted-foreground" />}
+        >
           <Input
             id="pin"
             type="password"
@@ -536,7 +813,7 @@ function LegacyForm({ onMode }: { onMode: (m: Mode) => void }) {
           {busy && <Loader2 className="animate-spin" />} Đăng nhập
         </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-5 text-center text-xs text-muted-foreground">
         Người học mới?{" "}
         <Link
           to="/auth"

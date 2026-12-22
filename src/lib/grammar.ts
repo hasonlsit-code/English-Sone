@@ -1,3 +1,4 @@
+import { GRAMMAR_APPLIED } from "@/data/grammar-applied";
 import { GRAMMAR_DATA } from "@/data/grammar-data";
 import type { Level } from "./vocab";
 
@@ -13,6 +14,10 @@ export interface GrammarLesson {
   title: string;
   titleEn: string;
   summary: string;
+  /** Optional CEFR badge for grouping and level pills. */
+  level?: Level | undefined;
+  /** Concise speaking / pronunciation tip for real conversation & IELTS. */
+  spokenTip?: string | undefined;
   formulas: { label: string; formula: string }[];
   explanation: string[];
   signals: string;
@@ -21,17 +26,53 @@ export interface GrammarLesson {
   exercises: GrammarExercise[];
 }
 
-export const GRAMMAR_LESSONS: GrammarLesson[] = GRAMMAR_DATA;
+export const GRAMMAR_LESSONS: GrammarLesson[] = [...GRAMMAR_DATA, ...GRAMMAR_APPLIED];
 
 export function getGrammarLesson(id: string) {
   return GRAMMAR_LESSONS.find((l) => l.id === id);
 }
 
 const BY_LEVEL: Record<Level, string[]> = {
-  A1: ["present-simple", "prepositions-time-place", "present-continuous", "comparison", "modal-verbs", "past-simple"],
-  A2: ["past-simple", "present-perfect", "comparison", "modal-verbs", "conditional-1", "present-continuous", "prepositions-time-place", "present-simple"],
-  B1: ["present-perfect", "conditional-1", "conditional-2", "passive-voice", "relative-clauses", "modal-verbs", "past-simple", "comparison"],
-  B2: ["conditional-2", "passive-voice", "relative-clauses", "reported-speech", "present-perfect", "conditional-1", "modal-verbs", "prepositions-time-place"],
+  A1: [
+    "present-simple",
+    "articles-a-an-the",
+    "prepositions-time-place",
+    "present-continuous",
+    "comparison",
+    "modal-verbs",
+    "past-simple",
+  ],
+  A2: [
+    "past-simple",
+    "countable-uncountable",
+    "gerund-infinitive",
+    "question-formation",
+    "future-forms",
+    "present-perfect",
+    "comparison",
+    "modal-verbs",
+    "conditional-1",
+  ],
+  B1: [
+    "present-perfect",
+    "linking-contrast",
+    "hedging-politeness",
+    "phrasal-verbs-core",
+    "conditional-1",
+    "conditional-2",
+    "passive-voice",
+    "relative-clauses",
+  ],
+  B2: [
+    "hedging-politeness",
+    "linking-contrast",
+    "phrasal-verbs-core",
+    "conditional-2",
+    "passive-voice",
+    "relative-clauses",
+    "reported-speech",
+    "present-perfect",
+  ],
 };
 
 /** The grammar lesson used inside an integrated lesson for a given batch. */

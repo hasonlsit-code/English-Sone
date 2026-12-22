@@ -13,6 +13,12 @@ export interface Word {
   lv: Level;
   t: string;
   b: string;
+  /** Standard US IPA transcription (Sonevo 2.0). */
+  ipa?: string | undefined;
+  /** High-frequency natural collocations. */
+  col?: string[] | undefined;
+  /** Concise Vietlish / usage warning for Vietnamese learners. */
+  vn?: string | undefined;
 }
 
 export interface Batch {

@@ -1,9 +1,20 @@
 import type { TutorMode } from "@/lib/tutor";
 
+export interface MissionPayload {
+  lessonTitle: string;
+  scenario: string;
+  checklist: string[];
+  phrases: string[];
+  openingEn: string;
+  openingVi: string;
+}
+
 export interface OpenTutorDetail {
   mode?: TutorMode;
   /** Message sent right away, e.g. a role-play scenario. */
   prompt?: string;
+  /** Structured end-of-lesson TBLT mission payload. */
+  mission?: MissionPayload;
 }
 
 const EVENT = "sona:open";

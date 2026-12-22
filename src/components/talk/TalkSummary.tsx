@@ -1,7 +1,18 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Flame, Loader2, Map, RotateCcw, Target, Zap } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Flame,
+  Loader2,
+  Map,
+  RotateCcw,
+  Sparkles,
+  Target,
+  Zap,
+} from "lucide-react";
 
+import { openTutor } from "@/components/chat/tutor-store";
 import { Ring, Stars } from "@/components/learn/bits";
 import { Button } from "@/components/ui/button";
 import type { Lesson, Track } from "@/data/curriculum";
@@ -48,22 +59,43 @@ export function TalkSummary({
             ? "Gần được rồi, thử lại nhé!"
             : "Ôn lại một chút rồi thử lại nhé!";
 
+  const launchMission = () => {
+    if (lesson.aiMission) {
+      openTutor({
+        mode: "mission",
+        mission: {
+          lessonTitle: lesson.titleVi,
+          scenario: lesson.aiMission.scenario,
+          checklist: lesson.aiMission.checklist,
+          phrases: lesson.phrases.map((p) => p.en),
+          openingEn: lesson.aiMission.openingEn,
+          openingVi: lesson.aiMission.openingVi,
+        },
+      });
+    } else {
+      openTutor({
+        mode: "roleplay",
+        prompt: lesson.titleVi,
+      });
+    }
+  };
+
   return (
     <div className="space-y-4">
-      <div className="bg-hero relative overflow-hidden rounded-3xl p-6 text-center text-white shadow-pop">
-        <div className="bg-dots absolute inset-0 opacity-50" aria-hidden />
+      <div className="bg-mesh relative overflow-hidden rounded-3xl p-6 text-center text-white shadow-pop ring-1 ring-white/10">
+        <div className="bg-dots absolute inset-0 opacity-35" aria-hidden />
         <div className="relative flex flex-col items-center">
           <Ring
             value={pct}
             size={120}
             stroke={10}
             trackClass="stroke-white/15"
-            barClass="stroke-lime"
+            barClass="stroke-accent"
           >
-            <span className="text-3xl font-extrabold">{pct}%</span>
+            <span className="font-display text-3xl font-extrabold">{pct}%</span>
           </Ring>
           <Stars count={stars} className="mt-3 [&_svg]:size-7" />
-          <h1 className="mt-3 text-2xl font-extrabold">{headline}</h1>
+          <h1 className="mt-3 font-display text-2xl font-extrabold">{headline}</h1>
           <p className="text-sm text-white/75">
             {lesson.titleVi} · {correct}/{total} câu đúng
           </p>
@@ -71,13 +103,13 @@ export function TalkSummary({
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <Tile icon={<Zap className="size-5" />} label="XP" tone="bg-accent-soft text-navy">
+        <Tile icon={<Zap className="size-5" />} label="XP" tone="bg-primary-soft text-primary">
           {saving ? <Loader2 className="size-5 animate-spin" /> : `+${result?.xp_gained ?? 0}`}
         </Tile>
         <Tile
           icon={<Flame className="size-5" />}
           label="Chuỗi ngày"
-          tone="bg-destructive-soft text-streak"
+          tone="bg-accent-soft text-streak"
         >
           {result?.streak ?? "–"}
         </Tile>
@@ -88,6 +120,41 @@ export function TalkSummary({
         >
           {result ? `+${result.newly_mastered}` : "–"}
         </Tile>
+      </div>
+
+      {/* Stage 5: Real-world Task-Based AI Mission with Sona */}
+      <div className="rounded-3xl border border-primary/30 bg-card p-5 shadow-card">
+        <div className="flex items-start gap-3">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#111116] text-accent dark:bg-primary/20">
+            <Sparkles className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold text-primary">
+              Bước thực chiến cùng AI Sona
+            </p>
+            <h2 className="mt-0.5 font-display text-base font-extrabold">
+              Dùng ngay các mẫu câu vừa học vào tình huống thật
+            </h2>
+            {lesson.aiMission ? (
+              <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                {lesson.aiMission.checklist.map((item) => (
+                  <li key={item} className="flex items-start gap-1.5">
+                    <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Sona sẽ nhập vai tình huống “{lesson.titleVi}” và sửa 1 lỗi tự nhiên nhất sau mỗi
+                lượt nói.
+              </p>
+            )}
+            <Button size="default" variant="accent" className="mt-3 w-full sm:w-auto" onClick={launchMission}>
+              <Sparkles /> Thực chiến 60 giây với Sona
+            </Button>
+          </div>
+        </div>
       </div>
 
       {error && (

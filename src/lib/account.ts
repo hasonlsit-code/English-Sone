@@ -1,8 +1,11 @@
+import type { EmailOtpType } from "@supabase/supabase-js";
+
 import { supabase } from "@/integrations/supabase/client";
 
 export const NAME_MIN = 2;
 export const NAME_MAX = 40;
 export const PASSWORD_MIN = 8;
+export const OTP_LENGTH = 6;
 
 /** Login name derived from the display name: no accents, lowercase, a-z0-9 and dashes. */
 export function usernameSlug(displayName: string) {
@@ -34,14 +37,25 @@ export function validatePassword(pw: string): string | null {
   return null;
 }
 
+/** Strip non-digits and clamp to 6 characters for email OTP inputs. */
+export function normalizeOtpCode(raw: string): string {
+  return raw.replace(/\D/g, "").slice(0, OTP_LENGTH);
+}
+
+export function isValidOtpCode(code: string): boolean {
+  return /^\d{6}$/.test(code);
+}
+
 function friendlyAuthError(message: string): string {
   if (/already|registered|exists/i.test(message))
     return "Email này đã được đăng ký. Hãy đăng nhập hoặc dùng “Quên mật khẩu”.";
   if (/invalid login|invalid credentials/i.test(message)) return "Email hoặc mật khẩu không đúng.";
   if (/email not confirmed/i.test(message))
-    return "Bạn chưa xác nhận email. Hãy mở hộp thư và bấm vào liên kết xác nhận.";
-  if (/rate limit|too many/i.test(message))
-    return "Bạn thao tác quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.";
+    return "Bạn chưa xác nhận email. Hãy nhập mã 6 số hoặc bấm liên kết trong hộp thư.";
+  if (/expired|otp|token/i.test(message))
+    return "Mã xác nhận hoặc liên kết không đúng hoặc đã hết hạn. Hãy yêu cầu gửi lại.";
+  if (/rate limit|too many|security purposes/i.test(message))
+    return "Bạn thao tác quá nhanh. Vui lòng đợi khoảng 1 phút rồi thử lại.";
   if (/weak|pwned|leaked/i.test(message))
     return "Mật khẩu quá dễ đoán. Hãy chọn mật khẩu mạnh hơn.";
   return "Có lỗi xảy ra. Vui lòng thử lại.";
@@ -90,6 +104,45 @@ export async function signInWithEmail(email: string, password: string) {
 export async function sendPasswordReset(email: string) {
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
     redirectTo: `${origin()}/reset-password`,
+  });
+  if (error) throw new Error(friendlyAuthError(error.message));
+}
+
+/** Verify a 6-digit OTP sent by Supabase Auth (signup confirmation or password recovery). */
+export async function verifyEmailCode(
+  email: string,
+  code: string,
+  type: Extract<EmailOtpType, "signup" | "recovery" | "email_change">,
+) {
+  const token = normalizeOtpCode(code);
+  if (!isValidOtpCode(token)) throw new Error("Mã xác nhận phải gồm đúng 6 chữ số.");
+  const { error } = await supabase.auth.verifyOtp({
+    email: email.trim().toLowerCase(),
+    token,
+    type,
+  });
+  if (error) throw new Error(friendlyAuthError(error.message));
+}
+
+/**
+ * First-party verification for links pointing to `{{ .SiteURL }}/auth?token_hash={{ .TokenHash }}&type=...`
+ * instead of Supabase's `*.supabase.co/auth/v1/verify` domain (improves Gmail deliverability and
+ * avoids email security scanners pre-consuming single-use links).
+ */
+export async function verifyEmailTokenHash(tokenHash: string, type: EmailOtpType) {
+  const { error } = await supabase.auth.verifyOtp({
+    token_hash: tokenHash,
+    type,
+  });
+  if (error) throw new Error(friendlyAuthError(error.message));
+}
+
+/** Resend signup confirmation email with Supabase rate-limit handling. */
+export async function resendSignupConfirmation(email: string) {
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: email.trim().toLowerCase(),
+    options: { emailRedirectTo: `${origin()}/` },
   });
   if (error) throw new Error(friendlyAuthError(error.message));
 }

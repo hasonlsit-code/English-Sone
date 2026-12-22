@@ -65,19 +65,39 @@ export function Flashcards({ words, onDone }: Pick<GameProps, "words" | "onDone"
               {POS_LABELS[word.p] ?? word.p}
             </Badge>
             <p className="break-words text-4xl font-extrabold tracking-tight text-foreground">{word.w}</p>
+            {word.ipa && <p className="mt-1 font-mono text-sm text-primary">{word.ipa}</p>}
             <SpeakButton text={word.w} className="mt-4" />
             <p className="mt-6 text-xs text-muted-foreground">Nghĩ nghĩa của từ, rồi chạm để lật thẻ</p>
           </div>
-          <div className="flip-face flip-back absolute inset-0 flex flex-col justify-center rounded-3xl border border-primary/30 bg-primary-soft p-6 shadow-card">
-            <p className="text-sm font-semibold text-primary">{word.w}</p>
+          <div className="flip-face flip-back absolute inset-0 flex flex-col justify-center overflow-y-auto rounded-3xl border border-primary/30 bg-primary-soft p-5 shadow-card">
+            <p className="text-sm font-semibold text-primary">
+              {word.w} {word.ipa && <span className="font-mono text-xs opacity-80">{word.ipa}</span>}
+            </p>
             <p className="mt-1 break-words text-2xl font-extrabold text-foreground">{word.vi}</p>
-            <div className="mt-5 rounded-2xl bg-card p-4">
+            {word.col && word.col.length > 0 && (
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {word.col.map((c) => (
+                  <span
+                    key={c}
+                    className="rounded-full bg-card px-2.5 py-0.5 text-xs font-semibold text-foreground shadow-sm"
+                  >
+                    ✨ {c}
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="mt-3 rounded-2xl bg-card p-3.5">
               <div className="flex items-start gap-2">
-                <p className="min-w-0 flex-1 break-words font-medium text-foreground">{word.ex}</p>
+                <p className="min-w-0 flex-1 break-words text-sm font-medium text-foreground">{word.ex}</p>
                 <SpeakButton text={word.ex} label="Nghe câu ví dụ" className="size-8" />
               </div>
-              <p className="mt-1 break-words text-sm text-muted-foreground">{word.exVi}</p>
+              <p className="mt-1 break-words text-xs text-muted-foreground">{word.exVi}</p>
             </div>
+            {word.vn && (
+              <p className="mt-2.5 rounded-xl bg-destructive-soft px-3 py-1.5 text-xs font-semibold text-destructive">
+                ⚠️ {word.vn}
+              </p>
+            )}
           </div>
         </div>
       </div>

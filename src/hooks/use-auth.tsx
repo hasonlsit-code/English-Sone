@@ -20,20 +20,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!active) return;
-      setState({ session, user: session?.user ?? null, loading: false });
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      void router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
-    });
-    void supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!active) return;
-      setState({ session, user: session?.user ?? null, loading: false });
-    });
+    let unsubscribe: (() => void) | undefined;
+    try {
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        if (!active) return;
+        setState({ session, user: session?.user ?? null, loading: false });
+        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+        void router.invalidate();
+        if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+      void supabase.auth
+        .getSession()
+        .then(({ data: { session } }) => {
+          if (!active) return;
+          setState({ session, user: session?.user ?? null, loading: false });
+        })
+        .catch(() => {
+          if (active) setState({ session: null, user: null, loading: false });
+        });
+    } catch {
+      // Allow public marketing/catalog views to render cleanly when local Supabase env vars are absent.
+      setState({ session: null, user: null, loading: false });
+    }
     return () => {
       active = false;
-      data.subscription.unsubscribe();
+      unsubscribe?.();
     };
   }, [router, queryClient]);
 

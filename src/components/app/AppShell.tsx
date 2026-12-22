@@ -1,18 +1,24 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
+  ArrowRight,
   BookOpenText,
+  CalendarClock,
   Dumbbell,
   Home,
   Layers,
-  LogIn,
   LogOut,
   Map,
+  Moon,
   Search,
+  Sparkles,
+  Sun,
   UserRound,
 } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
+import { SonaAvatar } from "@/components/chat/SonaAvatar";
+import { openTutor } from "@/components/chat/tutor-store";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -25,27 +31,39 @@ import {
 import { useAuth, useSignOut } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
-const DESKTOP_NAV = [
-  { to: "/", label: "Trang chủ" },
+const PUBLIC_NAV = [
   { to: "/learn", label: "Lộ trình" },
   { to: "/lesson", label: "Từ vựng" },
-  { to: "/practice", label: "Luyện tập" },
   { to: "/grammar", label: "Ngữ pháp" },
   { to: "/dictionary", label: "Từ điển" },
 ] as const;
 
+const SIDEBAR_CORE = [
+  { to: "/", label: "Tổng quan", icon: Home },
+  { to: "/learn", label: "Lộ trình học", icon: Map },
+  { to: "/review", label: "Ôn tập SRS", icon: CalendarClock },
+] as const;
+
+const SIDEBAR_LIBRARY = [
+  { to: "/lesson", label: "Từ vựng 3000", icon: Layers },
+  { to: "/grammar", label: "Ngữ pháp", icon: BookOpenText },
+  { to: "/practice", label: "Phòng luyện", icon: Dumbbell },
+  { to: "/dictionary", label: "Từ điển", icon: Search },
+] as const;
+
 const MOBILE_NAV = [
-  { to: "/", label: "Trang chủ", icon: Home },
+  { to: "/", label: "Tổng quan", icon: Home },
   { to: "/learn", label: "Lộ trình", icon: Map },
   { to: "/lesson", label: "Từ vựng", icon: Layers },
   { to: "/grammar", label: "Ngữ pháp", icon: BookOpenText },
   { to: "/account", label: "Tài khoản", icon: UserRound },
 ] as const;
 
-/** Routes that use the full-width layout (dashboards, path maps). */
+/** Routes that use the wide workspace layout. */
 const WIDE = ["/", "/learn"];
-/** Routes without navigation: auth screens and the focused lesson player. */
+/** Routes without standard chrome: auth screens and focused study player. */
 const BARE = ["/auth", "/reset-password", "/talk", "/review"];
+const THEME_KEY = "sonevo:theme";
 
 function isActive(path: string, to: string) {
   return to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`);
@@ -59,121 +77,271 @@ function initials(name: string) {
   );
 }
 
+function useThemeToggle() {
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      const isDark = saved === "dark";
+      document.documentElement.classList.toggle("dark", isDark);
+      setDark(isDark);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const toggle = () => {
+    setDark((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle("dark", next);
+      try {
+        localStorage.setItem(THEME_KEY, next ? "dark" : "light");
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
+
+  return { dark, toggle };
+}
+
+function ThemeButton({ dark, onToggle, className }: { dark: boolean; onToggle: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+      title={dark ? "Giao diện sáng" : "Giao diện tối"}
+      className={cn(
+        "inline-flex size-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+        className,
+      )}
+    >
+      {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+    </button>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
   const signOut = useSignOut();
+  const theme = useThemeToggle();
   const bare = BARE.some((p) => isActive(path, p));
   const focused = isActive(path, "/talk") || isActive(path, "/review");
+  const isAuthRoute = isActive(path, "/auth") || isActive(path, "/reset-password");
   const wide = WIDE.some((p) => (p === "/" ? path === "/" : isActive(path, p)));
   const name =
     (user?.user_metadata?.["display_name"] as string | undefined) ??
     user?.email?.split("@")[0] ??
     "";
 
+  /* ------------------------------------------------ 1. Focused Study Studio */
   if (focused) {
     return (
-      <main className="mx-auto min-h-screen w-full max-w-2xl px-4 pb-10 pt-4">{children}</main>
+      <div className="bg-daylight-glow min-h-screen">
+        <div className="fixed right-4 top-4 z-30 hidden sm:block">
+          <ThemeButton dark={theme.dark} onToggle={theme.toggle} />
+        </div>
+        <main className="mx-auto min-h-screen w-full max-w-2xl px-4 pb-16 pt-5">{children}</main>
+      </div>
     );
   }
 
-  return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-          <Link to="/" className="flex min-w-0 items-center" aria-label="Sonevo – Trang chủ">
+  /* ------------------------------------------------ 2. Auth / Reset Minimal */
+  if (isAuthRoute) {
+    return (
+      <div className="bg-daylight-glow flex min-h-screen flex-col">
+        <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link to="/" aria-label="Sonevo – Trang chủ">
             <Logo />
           </Link>
-          {!bare && (
-            <nav className="ml-6 hidden items-center gap-1 lg:flex" aria-label="Điều hướng chính">
-              {DESKTOP_NAV.map((n) => (
-                <Link
-                  key={n.to}
-                  to={n.to}
-                  className={cn(
-                    "rounded-full px-3.5 py-2 text-sm font-semibold transition-colors",
-                    isActive(path, n.to)
-                      ? "bg-navy text-white"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
-          )}
-          <div className="ml-auto flex items-center gap-2">
-            {user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-2 rounded-full border bg-card py-1 pl-1 pr-3 text-sm font-semibold shadow-press hover:bg-muted"
-                    aria-label="Mở menu tài khoản"
-                  >
-                    <span className="bg-brand inline-flex size-8 items-center justify-center rounded-full text-xs font-extrabold text-white">
-                      {initials(name)}
-                    </span>
-                    <span className="hidden max-w-32 truncate sm:inline">{name}</span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to="/account">
-                      <UserRound /> Tài khoản & mục tiêu
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/practice">
-                      <Dumbbell /> Luyện tập tự do
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/dictionary">
-                      <Search /> Từ điển
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => void signOut()}>
-                    <LogOut /> Đăng xuất
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              !bare && (
-                <>
-                  <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
-                    <Link to="/auth">Đăng nhập</Link>
-                  </Button>
-                  <Button size="sm" asChild>
-                    <Link to="/auth" search={{ mode: "signup" }}>
-                      <LogIn /> Học miễn phí
-                    </Link>
-                  </Button>
-                </>
-              )
-            )}
+          <ThemeButton dark={theme.dark} onToggle={theme.toggle} />
+        </header>
+        <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 pb-12 pt-2 sm:px-6">
+          <div className="w-full">{children}</div>
+        </main>
+      </div>
+    );
+  }
+
+  /* ------------------------------------------------ 3. Logged-in Sidebar Workspace */
+  if (user && !bare) {
+    return (
+      <div className="min-h-screen bg-background lg:flex">
+        {/* Desktop Left Sidebar Rail */}
+        <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-sidebar-border lg:bg-sidebar">
+          <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-5">
+            <Link to="/" aria-label="Sonevo – Trang chủ">
+              <Logo />
+            </Link>
+            <ThemeButton dark={theme.dark} onToggle={theme.toggle} className="size-8" />
           </div>
+
+          <div className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+            <nav aria-label="Học tập chính">
+              <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                Học tập
+              </p>
+              <ul className="space-y-1">
+                {SIDEBAR_CORE.map((item) => {
+                  const active = isActive(path, item.to);
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.to}>
+                      <Link
+                        to={item.to}
+                        className={cn(
+                          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                          active
+                            ? "bg-primary-soft text-primary"
+                            : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
+                        )}
+                      >
+                        <Icon className="size-4 shrink-0" />
+                        <span>{item.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <nav aria-label="Kho kiến thức">
+              <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                Kho kiến thức
+              </p>
+              <ul className="space-y-1">
+                {SIDEBAR_LIBRARY.map((item) => {
+                  const active = isActive(path, item.to);
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.to}>
+                      <Link
+                        to={item.to}
+                        className={cn(
+                          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                          active
+                            ? "bg-primary-soft text-primary"
+                            : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
+                        )}
+                      >
+                        <Icon className="size-4 shrink-0" />
+                        <span>{item.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="px-1">
+              <button
+                type="button"
+                onClick={() => openTutor({ mode: "ask" })}
+                className="group flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left shadow-card transition-all hover:border-primary/40"
+              >
+                <SonaAvatar className="size-9" pulse />
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1 text-xs font-bold text-foreground">
+                    Trợ lý AI Sona <Sparkles className="size-3 text-accent" />
+                  </p>
+                  <p className="truncate text-[11px] text-muted-foreground">
+                    Luyện nói &amp; sửa Vietlish
+                  </p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div className="border-t border-sidebar-border p-3">
+            <div className="flex items-center gap-2 rounded-xl p-1.5">
+              <Link
+                to="/account"
+                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-sidebar-accent"
+              >
+                <span className="bg-brand inline-flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white">
+                  {initials(name)}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold text-foreground">{name}</span>
+                  <span className="block text-[11px] text-muted-foreground">Hồ sơ &amp; mục tiêu</span>
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                aria-label="Đăng xuất"
+                title="Đăng xuất"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive-soft hover:text-destructive"
+              >
+                <LogOut className="size-4" />
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Mobile Top Bar */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur-xl lg:hidden">
+          <Link to="/" aria-label="Sonevo – Trang chủ">
+            <Logo />
+          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeButton dark={theme.dark} onToggle={theme.toggle} className="size-8" />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="bg-brand inline-flex size-8 items-center justify-center rounded-full text-xs font-extrabold text-white"
+                  aria-label="Mở menu tài khoản"
+                >
+                  {initials(name)}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/account">
+                    <UserRound /> Tài khoản &amp; mục tiêu
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/practice">
+                    <Dumbbell /> Phòng luyện tập
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/dictionary">
+                    <Search /> Từ điển
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => void signOut()}>
+                  <LogOut /> Đăng xuất
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </header>
+
+        {/* Workspace Main Content */}
+        <div className="min-w-0 flex-1">
+          <main
+            className={cn(
+              "mx-auto w-full px-4 pb-24 pt-6 sm:px-8 lg:pb-14 lg:pt-8",
+              wide ? "max-w-5xl" : "max-w-3xl",
+            )}
+          >
+            {children}
+          </main>
         </div>
-      </header>
 
-      <main
-        className={cn(
-          "mx-auto w-full px-4 pt-6",
-          wide ? "max-w-6xl" : "max-w-3xl",
-          bare ? "pb-12" : "pb-16",
-        )}
-      >
-        {children}
-      </main>
-
-      {!bare && <SiteFooter loggedIn={!!user} />}
-
-      {!bare && user && (
+        {/* Mobile Bottom Dock */}
         <nav
-          className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur lg:hidden"
+          className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur-xl lg:hidden"
           aria-label="Điều hướng nhanh"
         >
           <div className="mx-auto grid max-w-md grid-cols-5">
@@ -185,12 +353,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={n.to}
                   to={n.to}
                   className={cn(
-                    "flex min-w-0 flex-col items-center gap-0.5 px-1 pt-2 text-[11px] font-semibold",
+                    "flex min-w-0 flex-col items-center gap-0.5 px-1 pt-2 text-[11px] font-semibold transition-colors",
                     active ? "text-primary" : "text-muted-foreground",
                   )}
                 >
-                  <span className={cn("rounded-full px-3 py-1", active && "bg-primary-soft")}>
-                    <Icon className="size-5" />
+                  <span
+                    className={cn(
+                      "rounded-full px-3 py-1 transition-colors",
+                      active && "bg-primary-soft",
+                    )}
+                  >
+                    <Icon className="size-4.5" />
                   </span>
                   <span className="truncate">{n.label}</span>
                 </Link>
@@ -198,7 +371,68 @@ export function AppShell({ children }: { children: ReactNode }) {
             })}
           </div>
         </nav>
-      )}
+      </div>
+    );
+  }
+
+  /* ------------------------------------------------ 4. Public / Marketing Shell */
+  return (
+    <div className="bg-daylight-glow min-h-screen">
+      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full border border-border/80 bg-card/85 px-4 shadow-card backdrop-blur-xl sm:px-5">
+          <Link to="/" className="flex min-w-0 items-center" aria-label="Sonevo – Trang chủ">
+            <Logo />
+          </Link>
+
+          <nav
+            className="hidden items-center gap-1 md:flex"
+            aria-label="Điều hướng chính"
+          >
+            {PUBLIC_NAV.map((n) => (
+              <Link
+                key={n.to}
+                to={n.to}
+                className={cn(
+                  "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                  isActive(path, n.to)
+                    ? "bg-secondary font-semibold text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <ThemeButton dark={theme.dark} onToggle={theme.toggle} className="size-8" />
+            <Button variant="ghost" size="sm" asChild className="hidden rounded-full sm:inline-flex">
+              <Link to="/auth">Đăng nhập</Link>
+            </Button>
+            <Button
+              size="sm"
+              asChild
+              className="rounded-full bg-[#111116] px-4 text-white hover:bg-[#111116]/90 dark:bg-primary dark:hover:bg-primary/90"
+            >
+              <Link to="/auth" search={{ mode: "signup" }}>
+                Học miễn phí <ArrowRight className="size-3.5" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main
+        className={cn(
+          "mx-auto w-full px-4 pt-6 sm:px-6",
+          wide ? "max-w-6xl" : "max-w-3xl",
+          "pb-20",
+        )}
+      >
+        {children}
+      </main>
+
+      <SiteFooter loggedIn={false} />
     </div>
   );
 }
@@ -206,41 +440,45 @@ export function AppShell({ children }: { children: ReactNode }) {
 function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
   const cols = [
     {
-      title: "Học",
+      title: "Lộ trình",
       links: [
-        { to: "/learn", label: "Lộ trình giao tiếp" },
-        { to: "/lesson", label: "3000 từ vựng" },
-        { to: "/grammar", label: "Ngữ pháp" },
+        { to: "/learn", label: "Tất cả 7 lộ trình" },
+        { to: "/lesson", label: "3000 từ vựng cốt lõi" },
+        { to: "/grammar", label: "20 chủ điểm ngữ pháp" },
       ],
     },
     {
       title: "Công cụ",
       links: [
-        { to: "/practice", label: "Luyện tập" },
+        { to: "/practice", label: "Phòng luyện tập" },
         { to: "/dictionary", label: "Từ điển Anh – Việt" },
         { to: loggedIn ? "/account" : "/auth", label: loggedIn ? "Tài khoản" : "Đăng nhập" },
       ],
     },
   ] as const;
+
   return (
-    <footer className={cn("border-t bg-card/60", loggedIn && "pb-20 lg:pb-0")}>
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-[1.5fr_1fr_1fr]">
+    <footer className="border-t border-border bg-card/50">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-[1.6fr_1fr_1fr] sm:px-6">
         <div>
-          <Logo />
-          <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-            Học tiếng Anh giao tiếp theo lộ trình: mỗi ngày 10 phút, tự tin nói trong công việc và
-            cuộc sống.
+          <Logo tagline />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
+            Hệ thống học tiếng Anh giao tiếp chuẩn sư phạm IELTS 8.0 dành riêng cho người Việt: luyện
+            tai trước chữ, xóa lỗi Vietlish và thực chiến cùng AI Sona.
           </p>
         </div>
         {cols.map((c) => (
           <div key={c.title}>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {c.title}
             </p>
-            <ul className="mt-3 space-y-2 text-sm font-semibold">
+            <ul className="mt-3.5 space-y-2.5 text-sm font-medium">
               {c.links.map((l) => (
                 <li key={l.label}>
-                  <Link to={l.to} className="hover:text-primary">
+                  <Link
+                    to={l.to}
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
                     {l.label}
                   </Link>
                 </li>
@@ -249,10 +487,11 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
           </div>
         ))}
       </div>
-      <div className="border-t">
-        <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-muted-foreground">
-          © {new Date().getFullYear()} Sonevo · Learn · Practice · Grow
-        </p>
+      <div className="border-t border-border/70">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
+          <span>© {new Date().getFullYear()} Sonevo · Learn · Practice · Grow</span>
+          <span>Thiết kế cho phản xạ nói tự nhiên của người Việt</span>
+        </div>
       </div>
     </footer>
   );

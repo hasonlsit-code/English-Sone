@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Check, Clock, Loader2, Play, Target, Users } from "lucide-react";
+import { ArrowLeft, Check, Clock, Loader2, Play, Sparkles, Target, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { LevelPill, Ring, Stars, TrackIcon, toneOf } from "@/components/learn/bits";
@@ -53,40 +53,49 @@ function TrackPage() {
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[340px_1fr]">
+    <div className="grid gap-8 lg:grid-cols-[330px_1fr]">
+      {/* Sticky Left Track Overview Rail */}
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <Link
           to="/learn"
-          className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
+          className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="size-4" /> Tất cả lộ trình
+          <ArrowLeft className="size-3.5" /> Tất cả lộ trình
         </Link>
-        <div className="rounded-3xl border bg-card p-6 shadow-card">
-          <TrackIcon track={track} size="lg" />
-          <h1 className="mt-4 text-2xl font-extrabold">{track.title}</h1>
-          <p className="text-sm font-semibold text-muted-foreground">{track.subtitle}</p>
-          <p className="mt-3 text-sm text-muted-foreground">{track.desc}</p>
-          <dl className="mt-4 space-y-2 text-sm">
+        <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-card">
+          <div className={cn("absolute inset-x-0 top-0 h-1", tone.bg)} aria-hidden />
+          <div className="flex items-start justify-between">
+            <TrackIcon track={track} size="lg" />
+            <LevelPill level={track.levels} />
+          </div>
+          <h1 className="mt-4 font-display text-2xl font-extrabold text-foreground">
+            {track.title}
+          </h1>
+          <p className="mt-0.5 text-xs font-semibold text-muted-foreground">{track.subtitle}</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{track.desc}</p>
+
+          <dl className="mt-5 space-y-2.5 border-t border-border/70 pt-4 text-xs text-muted-foreground">
             <div className="flex items-start gap-2">
               <Target className={cn("mt-0.5 size-4 shrink-0", tone.fg)} />
-              <dd>Trình độ {track.levels}</dd>
+              <dd className="text-foreground">Trình độ mục tiêu: {track.levels}</dd>
             </div>
             <div className="flex items-start gap-2">
               <Users className={cn("mt-0.5 size-4 shrink-0", tone.fg)} />
               <dd>{track.audience}</dd>
             </div>
           </dl>
+
           {user ? (
             <>
-              <div className="mt-5 flex items-center gap-4 rounded-2xl bg-muted p-4">
-                <Ring value={prog.pct} size={60} stroke={6} barClass={tone.ring}>
-                  <span className="text-sm font-extrabold">{prog.pct}%</span>
+              <div className="mt-5 flex items-center gap-4 rounded-2xl border border-border bg-background p-4">
+                <Ring value={prog.pct} size={56} stroke={5.5} barClass={tone.ring}>
+                  <span className="font-mono text-xs font-extrabold">{prog.pct}%</span>
                 </Ring>
-                <div className="text-sm">
-                  <p className="font-bold">
+                <div className="text-xs">
+                  <p className="text-sm font-bold text-foreground">
                     {prog.done}/{prog.total} bài hoàn thành
                   </p>
-                  <p className="text-muted-foreground">
+                  <p className="mt-0.5 font-mono text-muted-foreground">
                     {prog.stars} / {prog.total * 3} sao
                   </p>
                 </div>
@@ -95,16 +104,17 @@ function TrackPage() {
                 {prog.next ? (
                   <Button size="lg" asChild>
                     <Link to="/talk/$lessonId" params={{ lessonId: prog.next.id }}>
-                      <Play /> {prog.done ? "Học tiếp" : "Bắt đầu"}: {prog.next.titleVi}
+                      <Play className="size-3.5 fill-current" />{" "}
+                      {prog.done ? "Học tiếp" : "Bắt đầu"}: {prog.next.titleVi}
                     </Link>
                   </Button>
                 ) : (
-                  <p className="rounded-xl bg-success-soft p-3 text-center text-sm font-semibold text-success">
+                  <p className="rounded-xl bg-success-soft p-3 text-center text-xs font-semibold text-success">
                     🎉 Bạn đã hoàn thành lộ trình này!
                   </p>
                 )}
                 {!isActive && (
-                  <Button variant="outline" onClick={() => void follow()} disabled={saving}>
+                  <Button variant="outline" size="sm" onClick={() => void follow()} disabled={saving}>
                     {saving && <Loader2 className="animate-spin" />} Đặt làm lộ trình chính
                   </Button>
                 )}
@@ -120,39 +130,49 @@ function TrackPage() {
         </div>
       </aside>
 
-      <div className="space-y-8">
-        {track.units.map((unit, ui) => (
-          <section key={unit.id} aria-labelledby={`${unit.id}-h`}>
-            <div className="mb-4 flex items-center gap-3">
-              <span
-                className={cn(
-                  "inline-flex size-10 items-center justify-center rounded-2xl text-sm font-extrabold text-white",
-                  tone.bg,
+      {/* Right Connected Journey Syllabus */}
+      <div className="space-y-9">
+        {track.units.map((unit, ui) => {
+          const unitDone = unit.lessons.filter((l) => lessonState(l.id, scores).done).length;
+          return (
+            <section key={unit.id} aria-labelledby={`${unit.id}-h`}>
+              <div className="mb-4 flex items-center gap-3.5">
+                <span
+                  className={cn(
+                    "inline-flex size-10 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-extrabold text-white shadow-xs",
+                    tone.bg,
+                  )}
+                >
+                  {String(ui + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2 id={`${unit.id}-h`} className="font-display text-lg font-extrabold">
+                    {unit.title}
+                  </h2>
+                  <p className="text-xs text-muted-foreground sm:text-sm">{unit.desc}</p>
+                </div>
+                {user && (
+                  <span className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-xs font-semibold text-muted-foreground">
+                    {unitDone}/{unit.lessons.length}
+                  </span>
                 )}
-              >
-                {ui + 1}
-              </span>
-              <div>
-                <h2 id={`${unit.id}-h`} className="text-lg font-extrabold">
-                  {unit.title}
-                </h2>
-                <p className="text-sm text-muted-foreground">{unit.desc}</p>
               </div>
-            </div>
-            <ol className="relative ml-5 space-y-3 border-l-2 border-dashed border-border pl-8">
-              {unit.lessons.map((lesson) => (
-                <LessonRow
-                  key={lesson.id}
-                  lesson={lesson}
-                  track={track}
-                  scores={scores}
-                  isNext={prog.next?.id === lesson.id}
-                  signedIn={!!user}
-                />
-              ))}
-            </ol>
-          </section>
-        ))}
+
+              <ol className="relative ml-5 space-y-3 border-l-2 border-border pl-7">
+                {unit.lessons.map((lesson) => (
+                  <LessonRow
+                    key={lesson.id}
+                    lesson={lesson}
+                    track={track}
+                    scores={scores}
+                    isNext={prog.next?.id === lesson.id}
+                    signedIn={!!user}
+                  />
+                ))}
+              </ol>
+            </section>
+          );
+        })}
       </div>
     </div>
   );
@@ -177,23 +197,24 @@ function LessonRow({
     <li className="relative">
       <span
         className={cn(
-          "absolute -left-[3.05rem] top-5 inline-flex size-8 items-center justify-center rounded-full border-4 border-background",
+          "absolute -left-[2.68rem] top-5 inline-flex size-7 items-center justify-center rounded-full border-[3px] border-background",
           st.done
             ? "bg-success text-white"
             : isNext
-              ? cn(tone.bg, "text-white ring-4 ring-primary/20")
-              : "bg-muted text-muted-foreground",
+              ? cn(tone.bg, "text-white ring-4 ring-primary/15")
+              : "bg-secondary text-muted-foreground",
         )}
         aria-hidden
       >
         {st.done ? (
-          <Check className="size-4" />
+          <Check className="size-3.5" />
         ) : isNext ? (
-          <Play className="size-3.5 fill-current" />
+          <Play className="size-3 fill-current" />
         ) : (
-          <span className="size-2 rounded-full bg-muted-foreground/40" />
+          <span className="size-1.5 rounded-full bg-muted-foreground/45" />
         )}
       </span>
+
       <Link
         {...(signedIn
           ? { to: "/talk/$lessonId" as const, params: { lessonId: lesson.id } }
@@ -202,34 +223,52 @@ function LessonRow({
               search: { mode: "signup" as const, redirect: `/talk/${lesson.id}` },
             })}
         className={cn(
-          "flex items-center gap-4 rounded-2xl border bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/40",
-          isNext && "border-2 border-primary/50",
+          "group flex items-center gap-4 rounded-2xl border bg-card p-4 shadow-xs transition-all hover:border-primary/45 hover:shadow-card",
+          isNext ? "border-primary/50 ring-1 ring-primary/15" : "border-border",
         )}
       >
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <LevelPill level={lesson.level} />
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
               <Clock className="size-3" /> {lesson.minutes} phút
             </span>
+            {lesson.kind === "pronunciation" && (
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-accent">
+                Phát âm
+              </span>
+            )}
+            {lesson.kind === "checkpoint" && (
+              <span className="rounded-full bg-lv-b2-soft px-2 py-0.5 text-[10px] font-bold text-[#7c3aed]">
+                Checkpoint
+              </span>
+            )}
+            {lesson.aiMission && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary">
+                <Sparkles className="size-2.5" /> Sona AI
+              </span>
+            )}
             {isNext && (
-              <span className="rounded-full bg-lime px-2 py-0.5 text-[10px] font-extrabold text-navy">
-                TIẾP THEO
+              <span className="rounded-full bg-[#111116] px-2.5 py-0.5 text-[10px] font-bold text-white dark:bg-primary">
+                Tiếp theo
               </span>
             )}
           </div>
-          <p className="mt-1.5 font-bold text-foreground">{lesson.titleVi}</p>
-          <p className="text-sm text-muted-foreground">{lesson.title}</p>
-          <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">🎯 {lesson.goal}</p>
+          <p className="mt-1.5 font-display text-base font-extrabold text-foreground group-hover:text-primary">
+            {lesson.titleVi}
+          </p>
+          <p className="text-xs font-medium text-muted-foreground">{lesson.title}</p>
+          <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{lesson.goal}</p>
         </div>
+
         <div className="shrink-0 text-right">
           {st.attempted ? (
             <>
               <Stars count={st.stars} />
-              <p className="mt-1 text-xs font-bold text-muted-foreground">{st.pct}%</p>
+              <p className="mt-1 font-mono text-xs font-bold text-muted-foreground">{st.pct}%</p>
             </>
           ) : (
-            <span className="inline-flex size-9 items-center justify-center rounded-full bg-primary-soft text-primary">
+            <span className="inline-flex size-9 items-center justify-center rounded-full bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
               <Play className="size-4 fill-current" />
             </span>
           )}

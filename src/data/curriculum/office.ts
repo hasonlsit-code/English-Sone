@@ -1,0 +1,1010 @@
+import type { Track } from "./types";
+
+export const officeTrack: Track = {
+  id: "office",
+  kind: "domain",
+  title: "Công sở & Kinh doanh",
+  subtitle: "Họp, email, phỏng vấn, thuyết trình & đàm phán",
+  desc: "Tiếng Anh công sở toàn diện cho người đi làm: phỏng vấn, tham gia họp, email/điện thoại, thuyết trình 3 bước, đàm phán deadline và góp ý chuyên nghiệp.",
+  icon: "Briefcase",
+  levels: "A2 → B2",
+  audience: "Nhân viên văn phòng, quản lý dự án, sinh viên sắp ra trường chuẩn bị phỏng vấn công ty nước ngoài.",
+  status: "available",
+  units: [
+    {
+      id: "office-u1",
+      title: "Phỏng vấn, Họp & Giao tiếp hằng ngày",
+      desc: "Phỏng vấn xin việc, tham gia cuộc họp và viết email công việc.",
+      lessons: [
+        {
+          id: "office-u1-l1",
+          kind: "standard",
+          title: "Job interview",
+          titleVi: "Phỏng vấn xin việc",
+          goal: "Trả lời các câu hỏi phỏng vấn phổ biến nhất một cách tự tin.",
+          level: "B1",
+          minutes: 12,
+          grammarId: "countable-uncountable",
+          microGrammar: {
+            title: "“experience” (kinh nghiệm làm việc) là danh từ KHÔNG đếm được",
+            rule: "Khi nói về số năm kinh nghiệm, KHÔNG bao giờ thêm '-s' vào 'experience': 'three years of experience in marketing' (KHÔNG nói 'experiences').",
+            example: "I have three years of experience in marketing.",
+          },
+          phrases: [
+            {
+              en: "Tell me a little about yourself.",
+              vi: "Hãy giới thiệu một chút về bản thân bạn.",
+              ipa: "/tel miː ə ˈlɪtl əˈbaʊt jʊrˈself/",
+              pronunciationTip: "Câu mở màn 99% buổi phỏng vấn — trả lời theo công thức Quá khứ (kinh nghiệm) → Hiện tại (thế mạnh) → Tương lai (lý do ứng tuyển).",
+              register: "polite",
+              chunks: ["Tell me", "a little", "about yourself."],
+              cloze: {
+                target: "about yourself",
+                distractors: ["about you", "for yourself", "of yourself"],
+                explain: "'about yourself' (đại từ phản thân: về chính bản thân bạn).",
+              },
+            },
+            {
+              en: "I have three years of experience in marketing.",
+              vi: "Tôi có ba năm kinh nghiệm trong lĩnh vực marketing.",
+              ipa: "/aɪ hæv θriː jɪrz əv ɪkˈspɪriəns ɪn ˈmɑːrkətɪŋ/",
+              pronunciationTip: "Cụm chuẩn: 'years of experience IN + lĩnh vực'; không thêm '-s' sau 'experience'!",
+              register: "formal",
+              chunks: ["I have three years", "of experience", "in marketing."],
+              cloze: {
+                target: "experience in",
+                distractors: ["experiences in", "experience on", "experiences about"],
+                explain: "Kinh nghiệm làm việc là danh từ không đếm được ('experience') + giới từ 'in'.",
+              },
+              vietlish: {
+                wrong: "I have three years experiences about marketing.",
+                why: "'experience' không đếm được (bỏ -s), cần 'of' sau 'years' và giới từ 'in' trước ngành nghề.",
+              },
+              pattern: {
+                template: "I have [số] years of experience in [finance / software testing / sales].",
+                examples: ["I have two years of experience in finance.", "I have four years of experience in sales."],
+              },
+            },
+            {
+              en: "My biggest strength is teamwork.",
+              vi: "Điểm mạnh lớn nhất của tôi là làm việc nhóm.",
+              ipa: "/maɪ ˈbɪɡɪst streŋθ ɪz ˈtiːmwɜːrk/",
+              pronunciationTip: "'strength' kết thúc bằng âm /θ/ (/streŋθ/), khác với tính từ 'strong'.",
+              register: "formal",
+              chunks: ["My biggest strength", "is", "teamwork."],
+              cloze: {
+                target: "strength",
+                distractors: ["strong", "strongly", "strongest"],
+                explain: "Sau 'My biggest' cần danh từ 'strength' (điểm mạnh), không dùng tính từ 'strong'.",
+              },
+            },
+            {
+              en: "Why do you want to work here?",
+              vi: "Tại sao bạn muốn làm việc ở đây?",
+              ipa: "/waɪ də jə wɒnt tə wɜːrk hɪr/",
+              pronunciationTip: "'want to' có thể nối mượt, nhấn vào 'WORK' và 'HERE'.",
+              register: "neutral",
+              chunks: ["Why do you", "want to", "work here?"],
+              cloze: {
+                target: "want to work",
+                distractors: ["want work", "wanting to work", "want working"],
+                explain: "'want + to V': 'want to work here'.",
+              },
+            },
+            {
+              en: "I'm a fast learner.",
+              vi: "Tôi là người học hỏi nhanh.",
+              ipa: "/aɪm ə fæst ˈlɜːrnər/",
+              pronunciationTip: "Nhớ mạo từ 'a' trước 'fast learner' (cũng có thể nói 'a quick learner').",
+              register: "neutral",
+              chunks: ["I'm", "a fast", "learner."],
+              cloze: {
+                target: "a fast learner",
+                distractors: ["fast learner", "a quickly learn", "fast learning"],
+                explain: "Cụm danh từ đếm được số ít cần mạo từ 'a': 'a fast/quick learner'.",
+              },
+            },
+            {
+              en: "Do you have any questions for us?",
+              vi: "Bạn có câu hỏi nào cho chúng tôi không?",
+              ipa: "/də jə hæv ˈeni ˈkwestʃənz fər ʌs/",
+              pronunciationTip: "Hỏi ngược lại 1 câu thông minh về công việc/team để chứng tỏ bạn thực sự quan tâm!",
+              register: "polite",
+              chunks: ["Do you have", "any questions", "for us?"],
+              cloze: {
+                target: "any questions",
+                distractors: ["some question", "any asking", "much questions"],
+                explain: "Câu hỏi chung dùng 'any + danh từ số nhiều' ('any questions').",
+              },
+            },
+          ],
+          dialogue: {
+            context: "Phỏng vấn vị trí Marketing Executive tại một công ty quốc tế.",
+            speakers: { A: "Nhà tuyển dụng", B: "Bạn" },
+            you: "B",
+            gist: {
+              q: "Ứng viên có bao nhiêu năm kinh nghiệm và điểm mạnh là gì?",
+              options: [
+                "1 năm kinh nghiệm kế toán, giỏi thuyết trình",
+                "3 năm kinh nghiệm marketing, mạnh về làm việc nhóm và học nhanh",
+                "5 năm kinh nghiệm bán hàng, thích làm việc độc lập",
+              ],
+              answer: 1,
+            },
+            lines: [
+              [
+                "A",
+                "Thanks for coming. Tell me a little about yourself.",
+                "Cảm ơn bạn đã đến. Hãy giới thiệu một chút về bản thân.",
+              ],
+              [
+                "B",
+                "I graduated from university in 2021. I have three years of experience in marketing.",
+                "Tôi tốt nghiệp đại học năm 2021. Tôi có ba năm kinh nghiệm marketing.",
+              ],
+              ["A", "What is your biggest strength?", "Điểm mạnh lớn nhất của bạn là gì?"],
+              [
+                "B",
+                "My biggest strength is teamwork. I'm also a fast learner.",
+                "Điểm mạnh lớn nhất của tôi là làm việc nhóm. Tôi cũng học hỏi rất nhanh.",
+              ],
+              ["A", "Why do you want to work here?", "Tại sao bạn muốn làm việc ở đây?"],
+              [
+                "B",
+                "I love your products, and I want to grow in an international team.",
+                "Tôi yêu thích sản phẩm của công ty và muốn phát triển trong môi trường quốc tế.",
+              ],
+              [
+                "A",
+                "Great. Do you have any questions for us?",
+                "Tốt lắm. Bạn có câu hỏi nào cho chúng tôi không?",
+              ],
+              [
+                "B",
+                "Yes. What does a typical day look like in this role?",
+                "Có ạ. Một ngày làm việc điển hình ở vị trí này như thế nào?",
+              ],
+            ],
+            contextualReplies: [
+              {
+                lineIndex: 1,
+                distractors: [
+                  {
+                    text: "I have three years experiences about marketing.",
+                    whyWrong: "'experience' không đếm được (bỏ -s) và dùng 'of experience in marketing'.",
+                  },
+                  {
+                    text: "No, I have no questions for you.",
+                    whyWrong: "Buổi phỏng vấn mới bắt đầu — nhà tuyển dụng đang mời bạn giới thiệu bản thân.",
+                  },
+                ],
+              },
+              {
+                lineIndex: 7,
+                distractors: [
+                  {
+                    text: "No, I don't have any questions. Bye!",
+                    whyWrong: "Luôn nên đặt 1–2 câu hỏi về vai trò/đội ngũ để thể hiện sự quan tâm nghiêm túc.",
+                  },
+                  {
+                    text: "My biggest strong is teamwork.",
+                    whyWrong: "Sai từ loại ('strength') và nhà tuyển dụng đang mời bạn đặt câu hỏi ngược lại.",
+                  },
+                ],
+              },
+            ],
+          },
+          tip: "Luôn chuẩn bị 1–2 câu hỏi cho nhà tuyển dụng. Trả lời “No” khi được hỏi “Any questions?” dễ bị đánh giá là thiếu quan tâm.",
+          aiMission: {
+            scenario: "Sona là nhà tuyển dụng công ty đa quốc gia đang phỏng vấn bạn cho vị trí bạn mong muốn.",
+            checklist: [
+              "Giới thiệu kinh nghiệm thật dùng 'years of experience in…' (không thêm -s)",
+              "Nêu điểm mạnh dùng 'My biggest strength is…'",
+              "Đặt lại 1 câu hỏi thông minh cho nhà tuyển dụng ở cuối buổi",
+            ],
+            openingEn: "Thanks for coming in today! To start off, could you tell me a little about yourself?",
+            openingVi: "Cảm ơn bạn đã đến hôm nay! Mở đầu, bạn giới thiệu chút về bản thân nhé?",
+          },
+        },
+        {
+          id: "office-u1-l2",
+          kind: "standard",
+          title: "In a meeting",
+          titleVi: "Tham gia cuộc họp",
+          goal: "Đưa ý kiến, đồng ý/không đồng ý lịch sự và xin làm rõ trong cuộc họp.",
+          level: "B1",
+          minutes: 10,
+          grammarId: "hedging-politeness",
+          microGrammar: {
+            title: "Quy tắc vàng phản biện trong họp: “I see your point, but…”",
+            rule: "Thay vì nói thẳng 'I disagree' hoặc 'You're wrong', luôn ghi nhận đối phương trước ('I see your point', 'That makes sense') rồi mới nối 'but…' để đưa góc nhìn của bạn.",
+            example: "I see your point, but our customers are mostly over forty.",
+          },
+          phrases: [
+            {
+              en: "In my opinion, we should focus on social media.",
+              vi: "Theo tôi, chúng ta nên tập trung vào mạng xã hội.",
+              ipa: "/ɪn maɪ əˈpɪnjən wiː ʃʊd ˈfoʊkəs ɒn ˈsoʊʃl ˈmiːdiə/",
+              pronunciationTip: "'focus' luôn đi với giới từ 'on' ('focus on + N/V-ing').",
+              register: "formal",
+              chunks: ["In my opinion,", "we should focus on", "social media."],
+              cloze: {
+                target: "focus on",
+                distractors: ["focus in", "focus at", "focus to"],
+                explain: "Động từ 'focus' luôn đi với giới từ 'on'.",
+              },
+            },
+            {
+              en: "I agree with you.",
+              vi: "Tôi đồng ý với bạn.",
+              ipa: "/aɪ əˈɡriː wɪð juː/",
+              pronunciationTip: "KHÔNG có 'am'! 'agree' là động từ thường — chỉ nói 'I agree with you'.",
+              register: "neutral",
+              chunks: ["I", "agree", "with you."],
+              cloze: {
+                target: "I agree",
+                distractors: ["I am agree", "I'm agreeing", "I have agree"],
+                explain: "Lỗi phổ biến nhất của người Việt: 'agree' là động từ, KHÔNG dùng 'I am agree'!",
+              },
+              vietlish: {
+                wrong: "I am agree with you.",
+                why: "Bỏ chữ 'am' ngay lập tức! Chỉ nói 'I agree with you' (hoặc 'I totally agree').",
+              },
+            },
+            {
+              en: "I see your point, but…",
+              vi: "Tôi hiểu ý bạn, nhưng…",
+              ipa: "/aɪ siː jʊr pɔɪnt bʌt/",
+              pronunciationTip: "Giữ giọng điềm tĩnh, thân thiện để câu phản biện mang tính xây dựng.",
+              register: "polite",
+              note: "Cách không đồng ý lịch sự.",
+              chunks: ["I see", "your point,", "but…"],
+              cloze: {
+                target: "your point",
+                distractors: ["your mean", "your thinking", "your mind"],
+                explain: "'see someone's point' = hiểu lập luận/quan điểm của đối phương.",
+              },
+            },
+            {
+              en: "Sorry, could you explain that again?",
+              vi: "Xin lỗi, bạn có thể giải thích lại không?",
+              ipa: "/ˈsɒri kʊd jə ɪkˈspleɪn ðæt əˈɡen/",
+              pronunciationTip: "Chú ý: 'explain something TO someone' — KHÔNG nói 'explain me that'!",
+              register: "polite",
+              chunks: ["Sorry,", "could you explain", "that again?"],
+              cloze: {
+                target: "explain that",
+                distractors: ["explain me", "explaining that", "explain about that"],
+                explain: "'explain' đi thẳng điều cần giải thích ('explain that' hoặc 'explain that to me').",
+              },
+              vietlish: {
+                wrong: "Sorry, can you explain me that?",
+                why: "KHÔNG đặt 'me' ngay sau 'explain' — phải nói 'explain that to me' hoặc 'explain that again'.",
+              },
+            },
+            {
+              en: "Can I add something?",
+              vi: "Tôi có thể bổ sung một ý không?",
+              ipa: "/kæn aɪ æd ˈsʌmθɪŋ/",
+              pronunciationTip: "Cách xin phát biểu cực lịch sự khi muốn xen vào cuộc thảo luận nhóm.",
+              register: "polite",
+              chunks: ["Can I", "add", "something?"],
+              cloze: {
+                target: "add",
+                distractors: ["plus", "more", "bonus"],
+                explain: "Bổ sung thêm ý kiến trong cuộc họp dùng động từ 'add' ('Can I add something?').",
+              },
+            },
+            {
+              en: "Let's move on to the next point.",
+              vi: "Chúng ta chuyển sang ý tiếp theo.",
+              ipa: "/lets muːv ɒn tə ðə nekst pɔɪnt/",
+              pronunciationTip: "'move on to' = chuyển sang mục tiếp theo trong agenda họp.",
+              register: "formal",
+              chunks: ["Let's move on", "to", "the next point."],
+              cloze: {
+                target: "move on to",
+                distractors: ["go up to", "change into", "turn to on"],
+                explain: "'move on to the next point / topic' = chuyển sang mục thảo luận kế tiếp.",
+              },
+            },
+          ],
+          dialogue: {
+            context: "Cuộc họp lên kế hoạch marketing quý tới.",
+            speakers: { A: "Quản lý", B: "Bạn" },
+            you: "B",
+            gist: {
+              q: "Lý do bạn đưa ra để bảo vệ đề xuất dùng mạng xã hội là gì?",
+              options: [
+                "Vì mạng xã hội hoàn toàn miễn phí",
+                "Vì nhiều người trên 40 tuổi cũng dùng Facebook mỗi ngày",
+                "Vì công ty không có ngân sách cho báo giấy",
+              ],
+              answer: 1,
+            },
+            lines: [
+              [
+                "A",
+                "So, how should we promote the new product?",
+                "Vậy chúng ta nên quảng bá sản phẩm mới như thế nào?",
+              ],
+              [
+                "B",
+                "In my opinion, we should focus on social media.",
+                "Theo tôi, chúng ta nên tập trung vào mạng xã hội.",
+              ],
+              [
+                "A",
+                "I see your point, but our customers are mostly over forty.",
+                "Tôi hiểu ý bạn, nhưng khách hàng của chúng ta chủ yếu trên bốn mươi tuổi.",
+              ],
+              [
+                "B",
+                "That's true. Can I add something?",
+                "Đúng vậy. Tôi có thể bổ sung một ý không?",
+              ],
+              ["A", "Of course.", "Tất nhiên."],
+              [
+                "B",
+                "Many people over forty use Facebook every day.",
+                "Nhiều người trên bốn mươi tuổi dùng Facebook hằng ngày.",
+              ],
+              [
+                "A",
+                "Good idea. Let's move on to the next point.",
+                "Ý hay. Chúng ta chuyển sang ý tiếp theo.",
+              ],
+            ],
+            contextualReplies: [
+              {
+                lineIndex: 1,
+                distractors: [
+                  {
+                    text: "In my opinion, we should focus in social media.",
+                    whyWrong: "'focus' luôn đi với giới từ 'on' ('focus on social media').",
+                  },
+                  {
+                    text: "I am agree with you.",
+                    whyWrong: "Sai ngữ pháp 'I am agree' và quản lý đang hỏi ý kiến đề xuất của bạn.",
+                  },
+                ],
+              },
+              {
+                lineIndex: 3,
+                distractors: [
+                  {
+                    text: "You are wrong! Old people use Facebook too.",
+                    whyWrong: "Quá đối đầu với quản lý — hãy công nhận ý đúng trước rồi xin bổ sung: 'That's true. Can I add something?'.",
+                  },
+                  {
+                    text: "Sorry, can you explain me that?",
+                    whyWrong: "Sai 'explain me' và bạn đã hiểu rõ ý quản lý, chỉ cần bổ sung thêm số liệu.",
+                  },
+                ],
+              },
+            ],
+          },
+          tip: "Tránh nói “You are wrong”. Hãy dùng “I see your point, but…” hoặc “I'm not sure I agree…” để giữ không khí hợp tác.",
+        },
+        {
+          id: "office-u1-l3",
+          kind: "standard",
+          title: "Business phone & email",
+          titleVi: "Điện thoại & email công việc",
+          goal: "Mở đầu, kết thúc cuộc gọi/email công việc và hẹn lịch với đối tác.",
+          level: "B1",
+          minutes: 10,
+          grammarId: "gerund-infinitive",
+          microGrammar: {
+            title: "Câu kết email công việc chuẩn nhất: “look forward to + V-ing”",
+            rule: "Trong 'I look forward to hearing from you', chữ 'to' là GIỚI TỪ nên động từ phía sau luôn phải chia V-ing ('hearing', 'meeting', 'working').",
+            example: "I look forward to hearing from you. · Thanks for getting back to me.",
+          },
+          phrases: [
+            {
+              en: "I'm calling about the contract.",
+              vi: "Tôi gọi về vấn đề hợp đồng.",
+              ipa: "/aɪm ˈkɔːlɪŋ əˈbaʊt ðə ˈkɒntrækt/",
+              pronunciationTip: "Danh từ 'contract' nhấn âm 1: CON-tract (/ˈkɒntrækt/).",
+              register: "formal",
+              chunks: ["I'm calling", "about", "the contract."],
+              cloze: {
+                target: "calling about",
+                distractors: ["calling for to", "phoning on", "calling of"],
+                explain: "Nêu mục đích cuộc gọi: 'I'm calling about + vấn đề' hoặc 'I'm calling to + V'.",
+              },
+            },
+            {
+              en: "I'm writing to confirm our meeting.",
+              vi: "Tôi viết email này để xác nhận cuộc họp của chúng ta.",
+              ipa: "/aɪm ˈraɪtɪŋ tə kənˈfɜːrm ˈaʊər ˈmiːtɪŋ/",
+              pronunciationTip: "Câu mở đầu email công việc đi thẳng vào trọng tâm — không dài dòng!",
+              register: "formal",
+              chunks: ["I'm writing", "to confirm", "our meeting."],
+              cloze: {
+                target: "to confirm",
+                distractors: ["for confirm", "confirming", "to confirming"],
+                explain: "Chỉ mục đích viết email dùng 'I'm writing to + V' ('to confirm / to follow up / to share').",
+              },
+            },
+            {
+              en: "Please find the file attached.",
+              vi: "Vui lòng xem tệp đính kèm.",
+              ipa: "/pliːz faɪnd ðə faɪl əˈtætʃt/",
+              pronunciationTip: "Đuôi '-ed' trong 'attached' đọc là /t/ (/əˈtætʃt/); phiên bản hiện đại hơn: 'I've attached the file'.",
+              register: "formal",
+              chunks: ["Please find", "the file", "attached."],
+              cloze: {
+                target: "attached",
+                distractors: ["attaching", "attach", "included in"],
+                explain: "Cụm chuẩn email: 'Please find the file attached' (hoặc 'Please see the attached file').",
+              },
+            },
+            {
+              en: "Would Tuesday at ten work for you?",
+              vi: "Thứ Ba lúc mười giờ có tiện cho anh/chị không?",
+              ipa: "/wʊd ˈtuːzdeɪ æt ten wɜːrk fər juː/",
+              pronunciationTip: "'work for you' (= phù hợp/tiện với lịch của bạn) — cực kỳ bản xứ khi hẹn họp!",
+              register: "polite",
+              chunks: ["Would Tuesday at ten", "work", "for you?"],
+              cloze: {
+                target: "work for you",
+                distractors: ["convenient you", "ok with you to", "good to you"],
+                explain: "'Does [thời gian] work for you?' / 'Would [thời gian] work for you?' = Giờ đó có tiện cho bạn không?",
+              },
+              vietlish: {
+                wrong: "Are you convenient on Tuesday at ten?",
+                why: "'convenient' KHÔNG dùng cho người ('Are you convenient?' là sai)! Phải dùng 'Would Tuesday at ten work for you?' hoặc 'Is Tuesday convenient for you?'.",
+              },
+            },
+            {
+              en: "I look forward to hearing from you.",
+              vi: "Tôi mong sớm nhận được phản hồi của anh/chị.",
+              ipa: "/aɪ lʊk ˈfɔːrwərd tə ˈhɪrɪŋ frəm juː/",
+              pronunciationTip: "Luôn là 'hearing' (V-ing), không phải 'hear'!",
+              register: "formal",
+              chunks: ["I look forward to", "hearing", "from you."],
+              cloze: {
+                target: "hearing",
+                distractors: ["hear", "heard", "be hear"],
+                explain: "'look forward to + V-ing' là quy tắc bắt buộc trong tiếng Anh công sở.",
+              },
+              vietlish: {
+                wrong: "I look forward to hear from you.",
+                why: "Sau 'look forward to' luôn dùng V-ing: 'hearing from you'.",
+              },
+            },
+            {
+              en: "Thanks for getting back to me.",
+              vi: "Cảm ơn anh/chị đã phản hồi.",
+              ipa: "/θæŋks fər ˈɡetɪŋ bæk tə miː/",
+              pronunciationTip: "'get back to someone' = trả lời / phản hồi lại cho ai (sau 'for' chia V-ing: 'getting back').",
+              register: "polite",
+              chunks: ["Thanks for", "getting back", "to me."],
+              cloze: {
+                target: "getting back",
+                distractors: ["get back", "replying back", "coming back"],
+                explain: "Sau 'for' dùng V-ing ('getting back to me'); không dùng thừa 'reply back'.",
+              },
+            },
+          ],
+          dialogue: {
+            context: "Bạn gọi cho đối tác để hẹn lịch ký hợp đồng.",
+            speakers: { A: "Bạn", B: "Đối tác" },
+            you: "A",
+            gist: {
+              q: "Hai bên chốt hẹn ký hợp đồng vào lúc nào?",
+              options: ["Thứ Hai lúc 9 giờ", "Thứ Ba lúc 10 giờ", "Thứ Sáu lúc 3 giờ chiều"],
+              answer: 1,
+            },
+            lines: [
+              ["B", "Hello, Peter Jones speaking.", "Xin chào, Peter Jones nghe."],
+              [
+                "A",
+                "Hi Peter, this is Hoa from VNTech. I'm calling about the contract.",
+                "Chào Peter, tôi là Hoa từ VNTech. Tôi gọi về vấn đề hợp đồng.",
+              ],
+              ["B", "Ah yes, thanks for getting back to me.", "À vâng, cảm ơn chị đã phản hồi."],
+              [
+                "A",
+                "We'd like to meet and sign it. Would Tuesday at ten work for you?",
+                "Chúng tôi muốn gặp để ký. Thứ Ba lúc mười giờ có tiện cho anh không?",
+              ],
+              ["B", "Tuesday at ten is perfect.", "Thứ Ba lúc mười giờ rất phù hợp."],
+              [
+                "A",
+                "Great. I'll send you an email to confirm our meeting.",
+                "Tuyệt. Tôi sẽ gửi email xác nhận cuộc họp.",
+              ],
+              ["B", "Thank you. I look forward to it.", "Cảm ơn chị. Tôi rất mong đến buổi gặp."],
+            ],
+            contextualReplies: [
+              {
+                lineIndex: 3,
+                distractors: [
+                  {
+                    text: "Are you convenient on Tuesday at ten?",
+                    whyWrong: "Không dùng 'convenient' cho người! Hãy hỏi 'Would Tuesday at ten work for you?'.",
+                  },
+                  {
+                    text: "Please find the file attached.",
+                    whyWrong: "Bạn đang nói chuyện điện thoại hẹn giờ gặp, không phải đang gửi email đính kèm tệp.",
+                  },
+                ],
+              },
+              {
+                lineIndex: 5,
+                distractors: [
+                  {
+                    text: "I'll send email for confirm meeting.",
+                    whyWrong: "Chỉ mục đích dùng 'to confirm' và có mạo từ 'an email'.",
+                  },
+                  {
+                    text: "I look forward to hear from you.",
+                    whyWrong: "Sai 'to hear' (phải là 'to hearing') và bạn mới chốt lịch xong nên cần báo sẽ gửi email xác nhận.",
+                  },
+                ],
+              },
+            ],
+          },
+          tip: "Email công việc: mở đầu “Dear Mr./Ms. + họ”, kết thúc “Best regards,” + tên. Đặc biệt tránh lỗi Vietlish “Are you convenient?” — hãy dùng “Would [giờ] work for you?”.",
+        },
+      ],
+    },
+    {
+      id: "office-u2",
+      title: "Thuyết trình, Đàm phán & Phản hồi",
+      desc: "Dẫn dắt bài trình bày, thương lượng lịch trình và góp ý xây dựng.",
+      lessons: [
+        {
+          id: "office-u2-l1",
+          kind: "standard",
+          title: "Giving a clear presentation",
+          titleVi: "Thuyết trình ngắn gọn 3 bước",
+          goal: "Mở đầu cuốn hút, chuyển slide mượt mà và tóm tắt hành động cuối bài thuyết trình.",
+          level: "B1",
+          minutes: 12,
+          grammarId: "linking-contrast",
+          microGrammar: {
+            title: "Cấu trúc 'Signposting' giúp người nghe không bị lạc",
+            rule: "Khi thuyết trình bằng tiếng Anh, đừng đọc slide! Dùng các cụm biển chỉ đường (signposting): 'Today I'll cover three main points…' → 'Moving on to the numbers…' → 'To wrap up…'.",
+            example: "First, let's look at the current challenge. Moving on to our solution…",
+          },
+          phrases: [
+            {
+              en: "Today, I'll walk you through our Q3 results.",
+              vi: "Hôm nay tôi sẽ trình bày với mọi người kết quả quý 3 của chúng ta.",
+              ipa: "/təˈdeɪ aɪl wɔːk juː θruː ˈaʊər kjuː θriː rɪˈzʌlts/",
+              pronunciationTip: "Mở đầu mạnh mẽ, tự tin hơn nhiều so với câu học thuộc 'Today I want to talk about…'.",
+              register: "formal",
+              chunks: ["Today,", "I'll walk you through", "our Q3 results."],
+              cloze: {
+                target: "walk you through",
+                distractors: ["talk you about", "say to you", "explain you"],
+                explain: "'walk you through' = trình bày dẫn dắt từng phần rõ ràng.",
+              },
+            },
+            {
+              en: "I've divided my talk into three main parts.",
+              vi: "Tôi đã chia bài trình bày thành ba phần chính.",
+              ipa: "/aɪv dɪˈvaɪdɪd maɪ tɔːk ˈɪntə θriː meɪn pɑːrts/",
+              pronunciationTip: "'divide something INTO + số phần' (giới từ 'into').",
+              register: "formal",
+              chunks: ["I've divided my talk", "into", "three main parts."],
+              cloze: {
+                target: "into",
+                distractors: ["to", "in", "by"],
+                explain: "Cấu trúc cố định: 'divide something into [parts]'.",
+              },
+            },
+            {
+              en: "Let's take a closer look at this chart.",
+              vi: "Hãy cùng xem kỹ hơn biểu đồ này.",
+              ipa: "/lets teɪk ə ˈkloʊsər lʊk æt ðɪs tʃɑːrt/",
+              pronunciationTip: "'take a closer look at…' = xem xét kỹ hơn (rất tự nhiên khi chỉ vào số liệu).",
+              register: "formal",
+              chunks: ["Let's take", "a closer look", "at this chart."],
+              cloze: {
+                target: "a closer look at",
+                distractors: ["a close see to", "look closely in", "a near watch at"],
+                explain: "Collocation chuẩn thuyết trình: 'take a closer look at [chart/data]'.",
+              },
+            },
+            {
+              en: "As this slide highlights, sales grew by fifteen percent.",
+              vi: "Như slide này làm nổi bật, doanh số đã tăng mười lăm phần trăm.",
+              ipa: "/æz ðɪs slaɪd ˈhaɪlaɪts seɪlz ɡruː baɪ ˌfɪfˈtiːn pərˈsent/",
+              pronunciationTip: "Động từ 'highlight' (= làm nổi bật) + 'grew by' (tăng thêm bao nhiêu %).",
+              register: "formal",
+              chunks: ["As this slide highlights,", "sales grew", "by fifteen percent."],
+              cloze: {
+                target: "grew by",
+                distractors: ["grew to", "up by", "increase of"],
+                explain: "Mức tăng thêm bao nhiêu phần trăm dùng quá khứ 'grew by + %'.",
+              },
+            },
+            {
+              en: "To wrap up, our top priority is customer retention.",
+              vi: "Để tóm gọn lại, ưu tiên hàng đầu của chúng ta là giữ chân khách hàng.",
+              ipa: "/tə ræp ʌp ˈaʊər tɒp praɪˈɒrəti ɪz ˈkʌstəmər rɪˈtenʃn/",
+              pronunciationTip: "'wrap up' (âm 'w' câm: /ræp ʌp/) = kết lại, tóm tắt cuối buổi.",
+              register: "formal",
+              chunks: ["To wrap up,", "our top priority", "is customer retention."],
+              cloze: {
+                target: "To wrap up",
+                distractors: ["To close down", "For ending", "To finish out"],
+                explain: "'To wrap up,' / 'To summarize,' = Tóm lại để kết bài.",
+              },
+            },
+            {
+              en: "I'd be happy to take any questions now.",
+              vi: "Bây giờ tôi rất sẵn lòng trả lời các câu hỏi của anh chị.",
+              ipa: "/aɪd bi ˈhæpi tə teɪk ˈeni ˈkwestʃənz naʊ/",
+              pronunciationTip: "Thay cho câu cụt 'Any questions? That's all, thank you' bằng câu chốt cực chuyên nghiệp này!",
+              register: "formal",
+              chunks: ["I'd be happy to", "take any questions", "now."],
+              cloze: {
+                target: "take",
+                distractors: ["listen", "hear to", "receive from"],
+                explain: "Trong phần Q&A thuyết trình dùng 'take questions' ('happy to take any questions').",
+              },
+            },
+          ],
+          dialogue: {
+            context: "Bạn trình bày báo cáo quý ngắn gọn 5 phút trước ban lãnh đạo.",
+            speakers: { A: "Bạn", B: "Giám đốc" },
+            you: "A",
+            gist: {
+              q: "Điểm sáng nổi bật trong kết quả quý 3 là gì?",
+              options: [
+                "Chi phí tăng gấp đôi",
+                "Doanh số tăng 15% và ưu tiên sắp tới là giữ chân khách hàng",
+                "Công ty sắp đóng cửa chi nhánh",
+              ],
+              answer: 1,
+            },
+            lines: [
+              ["A", "Good morning, everyone. Today, I'll walk you through our Q3 results.", "Chào buổi sáng mọi người. Hôm nay tôi sẽ trình bày kết quả quý 3."],
+              ["A", "I've divided my talk into three main parts: revenue, key wins, and next steps.", "Tôi chia bài thành 3 phần: doanh thu, thành tựu chính và bước tiếp theo."],
+              ["A", "Let's take a closer look at this chart. As this slide highlights, sales grew by fifteen percent.", "Cùng xem kỹ biểu đồ này. Như slide làm nổi bật, doanh số tăng 15%."],
+              ["B", "That's impressive! What drove the growth?", "Ấn tượng đấy! Yếu tố nào thúc đẩy mức tăng đó?"],
+              ["A", "Mostly repeat orders from existing clients. To wrap up, our top priority next quarter is customer retention.", "Chủ yếu từ đơn hàng quay lại của khách cũ. Tóm lại, ưu tiên quý tới là giữ chân khách hàng."],
+              ["A", "Thank you for listening. I'd be happy to take any questions now.", "Cảm ơn mọi người đã lắng nghe. Tôi rất sẵn lòng nhận câu hỏi ạ."],
+            ],
+            contextualReplies: [
+              {
+                lineIndex: 4,
+                distractors: [
+                  {
+                    text: "To close down, we want keep customers.",
+                    whyWrong: "Kết bài là 'To wrap up,' và sau 'want' phải có 'to' ('customer retention' chuyên nghiệp hơn).",
+                  },
+                  {
+                    text: "I'm calling about the contract.",
+                    whyWrong: "Bạn đang thuyết trình trực tiếp trước giám đốc.",
+                  },
+                ],
+              },
+              {
+                lineIndex: 5,
+                distractors: [
+                  {
+                    text: "Finish! Thank you! Any question?",
+                    whyWrong: "Câu kết quá cụt; hãy nói chuyên nghiệp: 'Thank you for listening. I'd be happy to take any questions now.'",
+                  },
+                  {
+                    text: "I've divided my talk in three parts.",
+                    whyWrong: "Bạn đã kết thúc bài trình bày rồi (và 'divide' đi với 'into').",
+                  },
+                ],
+              },
+            ],
+          },
+          tip: "Tránh câu kết kiểu sinh viên 'That's the end of my presentation. Thank you.' — dùng 'To wrap up… I'd be happy to take any questions now.' sẽ tạo phong thái quản lý chuyên nghiệp ngay lập tức!",
+        },
+        {
+          id: "office-u2-l2",
+          kind: "standard",
+          title: "Negotiating deadlines & terms",
+          titleVi: "Đàm phán deadline & thương lượng",
+          goal: "Thương lượng điều kiện hai bên cùng có lợi và chốt lại thỏa thuận rõ ràng.",
+          level: "B2",
+          minutes: 12,
+          grammarId: "conditional-1",
+          microGrammar: {
+            title: "Thương lượng win-win bằng cấu trúc “If you can…, we'd be happy to…”",
+            rule: "Nguyên tắc vàng khi đàm phán bằng tiếng Anh: không bao giờ nhượng bộ miễn phí mà luôn gắn điều kiện có đi có lại ('If… then…').",
+            example: "If we can extend the deadline by two days, we'll deliver the full report with zero errors.",
+          },
+          phrases: [
+            {
+              en: "Let's find a solution that works for both sides.",
+              vi: "Hãy cùng tìm một giải pháp phù hợp cho cả hai bên.",
+              ipa: "/lets faɪnd ə səˈluːʃn ðæt wɜːrks fər boʊθ saɪdz/",
+              pronunciationTip: "Mở đầu thương lượng bằng tinh thần hợp tác ('works for both sides') giúp giảm căng thẳng.",
+              register: "formal",
+              chunks: ["Let's find a solution", "that works", "for both sides."],
+              cloze: {
+                target: "works for both sides",
+                distractors: ["good for two side", "helps two sides to", "fits all of both"],
+                explain: "'work for both sides' = thỏa đáng, có lợi cho cả hai bên.",
+              },
+            },
+            {
+              en: "Could we push the deadline back by two days?",
+              vi: "Chúng ta có thể lùi hạn chót lại hai ngày được không?",
+              ipa: "/kʊd wiː pʊʃ ðə ˈdedlaɪn bæk baɪ tuː deɪz/",
+              pronunciationTip: "'push something back' = lùi lịch về sau; 'bring something forward' = đẩy lịch sớm lên!",
+              register: "polite",
+              chunks: ["Could we push", "the deadline back", "by two days?"],
+              cloze: {
+                target: "push the deadline back",
+                distractors: ["move back deadline", "late the deadline", "delay back deadline"],
+                explain: "'push the deadline back by [time]' = lùi hạn chót thêm một khoảng thời gian.",
+              },
+            },
+            {
+              en: "What if we deliver phase one on Friday?",
+              vi: "Nếu chúng tôi giao giai đoạn một vào thứ Sáu thì sao?",
+              ipa: "/wʌt ɪf wiː dɪˈlɪvər feɪz wʌn ɒn ˈfraɪdeɪ/",
+              pronunciationTip: "'What if we…?' = đề xuất phương án trung dung cực khéo khi không thể giao hết 1 lần.",
+              register: "polite",
+              chunks: ["What if we", "deliver phase one", "on Friday?"],
+              cloze: {
+                target: "What if",
+                distractors: ["How if", "If what", "Why if"],
+                explain: "'What if + S + V?' = Thế còn phương án… thì sao?",
+              },
+            },
+            {
+              en: "That's a bit outside our budget.",
+              vi: "Con số đó hơi vượt quá ngân sách của chúng tôi.",
+              ipa: "/ðæts ə bɪt ˌaʊtˈsaɪd ˈaʊər ˈbʌdʒɪt/",
+              pronunciationTip: "'a bit outside our budget' lịch sự hơn rất nhiều so với nói thẳng 'Too expensive!'.",
+              register: "formal",
+              chunks: ["That's", "a bit outside", "our budget."],
+              cloze: {
+                target: "outside our budget",
+                distractors: ["over than budget", "out of money", "too much cost"],
+                explain: "'outside our budget / over budget' = vượt ngân sách dự kiến.",
+              },
+            },
+            {
+              en: "If you confirm by tomorrow, we can offer a ten percent discount.",
+              vi: "Nếu anh chị xác nhận trước ngày mai, chúng tôi có thể giảm mười phần trăm.",
+              ipa: "/ɪf juː kənˈfɜːrm baɪ təˈmɒroʊ wiː kæn ˈɒfər ə ten pərˈsent ˈdɪskaʊnt/",
+              pronunciationTip: "'offer a discount' = đề xuất mức chiết khấu (trang trọng hơn 'give a discount').",
+              register: "formal",
+              chunks: ["If you confirm by tomorrow,", "we can offer", "a ten percent discount."],
+              cloze: {
+                target: "offer",
+                distractors: ["sale off", "minus", "down"],
+                explain: "B2 kinh doanh dùng 'offer a discount' (không dùng 'sale off').",
+              },
+            },
+            {
+              en: "Just to recap, we've agreed on the revised timeline.",
+              vi: "Tóm lại để xác nhận, chúng ta đã thống nhất lịch trình điều chỉnh nhé.",
+              ipa: "/dʒʌst tə ˈriːkæp wiːv əˈɡriːd ɒn ðə rɪˈvaɪzd ˈtaɪmlaɪn/",
+              pronunciationTip: "'Just to recap,' (= Để chốt lại những gì vừa thống nhất) + 'agree ON + thỏa thuận'.",
+              register: "formal",
+              chunks: ["Just to recap,", "we've agreed on", "the revised timeline."],
+              cloze: {
+                target: "agreed on",
+                distractors: ["agreed with to", "been agree on", "agreed about"],
+                explain: "'agree WITH + người', nhưng 'agree ON + một điều khoản/kế hoạch/lịch trình'!",
+              },
+            },
+          ],
+          dialogue: {
+            context: "Khách hàng muốn nhận toàn bộ báo cáo vào thứ Sáu nhưng khối lượng công việc vừa tăng thêm.",
+            speakers: { A: "Khách hàng", B: "Bạn" },
+            you: "B",
+            gist: {
+              q: "Hai bên cuối cùng chốt giải pháp nào cho hạn chót thứ Sáu?",
+              options: [
+                "Giao toàn bộ đúng thứ Sáu nhưng bỏ qua phần kiểm tra",
+                "Giao giai đoạn 1 vào thứ Sáu và giao phần còn lại vào thứ Ba tuần sau",
+                "Hoãn toàn bộ dự án sang tháng sau",
+              ],
+              answer: 1,
+            },
+            lines: [
+              ["A", "We really need the entire report by Friday afternoon.", "Chúng tôi thực sự cần toàn bộ báo cáo trước chiều thứ Sáu."],
+              ["B", "I understand. Since we added two new sections, could we push the deadline back by two working days?", "Tôi hiểu. Vì ta vừa thêm 2 mục mới, liệu ta lùi hạn thêm hai ngày làm việc được không?"],
+              ["A", "I have a board meeting on Monday morning, so I need something to show them.", "Sáng thứ Hai tôi có họp hội đồng nên cần có dữ liệu trình bày."],
+              ["B", "Let's find a solution that works for both sides. What if we deliver phase one on Friday, and the final section on Tuesday?", "Hãy tìm giải pháp phù hợp cho cả hai bên. Nếu thứ Sáu tôi giao phần 1 cho buổi họp, còn phần cuối giao thứ Ba thì sao?"],
+              ["A", "That actually works well for me!", "Phương án đó thực ra rất ổn với tôi!"],
+              ["B", "Great! Just to recap, we've agreed on the revised timeline — phase one Friday, final copy Tuesday.", "Tuyệt! Chốt lại là ta thống nhất lịch mới: phần 1 thứ Sáu, bản hoàn chỉnh thứ Ba nhé."],
+            ],
+            contextualReplies: [
+              {
+                lineIndex: 3,
+                distractors: [
+                  {
+                    text: "Impossible! You added work so wait until Tuesday.",
+                    whyWrong: "Đối đầu làm hỏng quan hệ đối tác — hãy đề xuất chia giai đoạn bằng 'What if we deliver phase one…?'.",
+                  },
+                  {
+                    text: "That's a bit outside our budget.",
+                    whyWrong: "Khách đang thương lượng về thời hạn (deadline), không phải giá tiền.",
+                  },
+                ],
+              },
+              {
+                lineIndex: 5,
+                distractors: [
+                  {
+                    text: "OK, we are agree about the new timeline.",
+                    whyWrong: "Không dùng 'are agree' — cụm chuẩn là 'we've agreed on the revised timeline'.",
+                  },
+                  {
+                    text: "I'd be happy to take any questions now.",
+                    whyWrong: "Bạn cần chốt tóm tắt lại thỏa thuận vừa đàm phán ('Just to recap…').",
+                  },
+                ],
+              },
+            ],
+          },
+          tip: "Phân biệt giới từ của 'agree': 'agree WITH + người' (I agree with you), 'agree ON + kế hoạch/giá/lịch' (We agreed on the timeline).",
+        },
+        {
+          id: "office-u2-l3",
+          kind: "standard",
+          title: "Giving constructive feedback",
+          titleVi: "Góp ý xây dựng & phối hợp nhóm",
+          goal: "Đưa ra góp ý thẳng thắn nhưng tôn trọng, giúp đồng nghiệp cải thiện mà vẫn giữ động lực.",
+          level: "B2",
+          minutes: 10,
+          grammarId: "hedging-politeness",
+          microGrammar: {
+            title: "Mô hình góp ý S.B.I (Situation – Behavior – Impact)",
+            rule: "Góp ý chuyên nghiệp không phán xét tính cách ('You are careless'), mà mô tả Hành vi cụ thể + Tác động + Gợi ý hướng tới tương lai ('Moving forward, let's…').",
+            example: "I really appreciate your effort. One area we could improve is sending updates earlier.",
+          },
+          phrases: [
+            {
+              en: "I really appreciate your hard work on this project.",
+              vi: "Mình rất trân trọng công sức bạn bỏ ra cho dự án này.",
+              ipa: "/aɪ ˈrɪəli əˈpriːʃieɪt jʊr hɑːrd wɜːrk ɒn ðɪs ˈprɒdʒekt/",
+              pronunciationTip: "'appreciate' nhấn âm 2: ə-PREE-shee-ayt (/əˈpriːʃieɪt/); luôn ghi nhận nỗ lực trước khi góp ý.",
+              register: "polite",
+              chunks: ["I really appreciate", "your hard work", "on this project."],
+              cloze: {
+                target: "appreciate",
+                distractors: ["thank to", "grateful", "respecting"],
+                explain: "'appreciate + danh từ/V-ing' là động từ thể hiện sự ghi nhận cao cấp.",
+              },
+            },
+            {
+              en: "One area we could improve is communication.",
+              vi: "Một khía cạnh chúng ta có thể cải thiện là khâu trao đổi thông tin.",
+              ipa: "/wʌn ˈeriə wiː kʊd ɪmˈpruːv ɪz kəˌmjuːnɪˈkeɪʃn/",
+              pronunciationTip: "Dùng 'we' thay vì 'you' giúp người nghe không cảm thấy bị đổ lỗi mà thấy đang cùng giải quyết.",
+              register: "polite",
+              chunks: ["One area", "we could improve", "is communication."],
+              cloze: {
+                target: "area we could improve",
+                distractors: ["bad thing of you", "mistake you do", "weakness to better"],
+                explain: "'an area to improve / we could improve' = điểm có thể làm tốt hơn (cách diễn đạt chuẩn quản trị).",
+              },
+            },
+            {
+              en: "It would be helpful if you could give us a heads-up earlier.",
+              vi: "Sẽ rất hữu ích nếu bạn có thể báo trước cho nhóm sớm hơn.",
+              ipa: "/ɪt wʊd bi ˈhelpfl ɪf juː kʊd ɡɪv ʌs ə ˈhedz ʌp ˈɜːrliər/",
+              pronunciationTip: "'give someone a heads-up' = báo trước một tiếng để người khác kịp chuẩn bị (cực tự nhiên nơi công sở!).",
+              register: "polite",
+              chunks: ["It would be helpful", "if you could give us", "a heads-up earlier."],
+              cloze: {
+                target: "a heads-up",
+                distractors: ["a head up", "an early notice to", "a warning sign"],
+                explain: "'give someone a heads-up' = nhắn báo trước (thân thiện, không mang sắc thái đe dọa như 'warning').",
+              },
+            },
+            {
+              en: "Moving forward, let's check in every Wednesday.",
+              vi: "Từ giờ trở đi, mình cùng cập nhật tiến độ mỗi thứ Tư nhé.",
+              ipa: "/ˈmuːvɪŋ ˈfɔːrwərd lets tʃek ɪn ˈevri ˈwenzdeɪ/",
+              pronunciationTip: "'Wednesday' đọc 2 âm /ˈwenz-deɪ/ (chữ 'd' đầu câm!); 'Moving forward,' = Hướng tới sắp tới.",
+              register: "polite",
+              chunks: ["Moving forward,", "let's check in", "every Wednesday."],
+              cloze: {
+                target: "Moving forward",
+                distractors: ["Going front", "In the future time", "Next stepping"],
+                explain: "'Moving forward,' = Từ nay về sau (tập trung vào giải pháp tương lai thay vì trách móc quá khứ).",
+              },
+            },
+            {
+              en: "Thanks for being so open about it.",
+              vi: "Cảm ơn bạn đã chia sẻ thẳng thắn như vậy.",
+              ipa: "/θæŋks fər ˈbiːɪŋ soʊ ˈoʊpən əˈbaʊt ɪt/",
+              pronunciationTip: "Câu đáp tuyệt vời khi bạn là người NHẬN góp ý — thể hiện tư duy cầu tiến (growth mindset).",
+              register: "polite",
+              chunks: ["Thanks for", "being so open", "about it."],
+              cloze: {
+                target: "being",
+                distractors: ["be", "to be", "been"],
+                explain: "Sau giới từ 'for' động từ 'be' chia V-ing: 'for being so open'.",
+              },
+            },
+            {
+              en: "I'll definitely keep that in mind next time.",
+              vi: "Lần tới mình chắc chắn sẽ lưu tâm điều đó.",
+              ipa: "/aɪl ˈdefɪnətli kiːp ðæt ɪn maɪnd nekst taɪm/",
+              pronunciationTip: "'keep something in mind' = ghi nhớ, lưu tâm.",
+              register: "polite",
+              chunks: ["I'll definitely", "keep that in mind", "next time."],
+              cloze: {
+                target: "keep that in mind",
+                distractors: ["hold that in brain", "put in head", "remember mind"],
+                explain: "Collocation chuẩn: 'keep that in mind' (ghi nhận và áp dụng lần sau).",
+              },
+            },
+          ],
+          dialogue: {
+            context: "Buổi trao đổi 1-on-1 cuối tuần sau một chiến dịch vừa hoàn thành.",
+            speakers: { A: "Đồng nghiệp", B: "Bạn" },
+            you: "B",
+            gist: {
+              q: "Hai người thống nhất thay đổi thói quen phối hợp nào sắp tới?",
+              options: [
+                "Chuyển sang làm việc độc lập không cần báo cáo",
+                "Báo trước sớm hơn khi có vướng mắc và cập nhật nhanh mỗi thứ Tư",
+                "Họp kéo dài 2 tiếng mỗi ngày",
+              ],
+              answer: 1,
+            },
+            lines: [
+              ["A", "Hey, do you have any feedback for me after this launch?", "Này, bạn có góp ý gì cho mình sau đợt ra mắt vừa rồi không?"],
+              ["B", "First, I really appreciate your hard work on this project — the designs looked amazing.", "Đầu tiên mình rất trân trọng công sức bạn bỏ ra — các thiết kế cực kỳ đẹp."],
+              ["A", "Thank you! Anything I can do better next time?", "Cảm ơn bạn! Lần tới có điểm nào mình làm tốt hơn được không?"],
+              ["B", "One area we could improve is communication. It would be helpful if you could give us a heads-up earlier when designs change.", "Một điểm ta có thể cải thiện là trao đổi thông tin. Sẽ rất tốt nếu bạn báo trước sớm hơn khi thiết kế thay đổi."],
+              ["A", "Thanks for being so open about it. I'll definitely keep that in mind next time.", "Cảm ơn bạn đã góp ý thẳng thắn. Lần sau mình chắc chắn sẽ để ý."],
+              ["B", "Moving forward, let's check in every Wednesday for five minutes so we stay aligned.", "Từ giờ mình cứ cập nhật nhanh 5 phút mỗi thứ Tư để luôn đồng bộ nhé."],
+            ],
+            contextualReplies: [
+              {
+                lineIndex: 3,
+                distractors: [
+                  {
+                    text: "You always change designs late and make us angry.",
+                    whyWrong: "Tránh dùng 'You always…' mang tính công kích — dùng 'One area we could improve… It would be helpful if…'.",
+                  },
+                  {
+                    text: "Just to recap, we've agreed on the price.",
+                    whyWrong: "Đồng nghiệp đang xin góp ý cải thiện cách phối hợp, không phải đàm phán giá.",
+                  },
+                ],
+              },
+              {
+                lineIndex: 5,
+                distractors: [
+                  {
+                    text: "Going front, let's check in on Wednesday.",
+                    whyWrong: "Cụm bản xứ là 'Moving forward,', không dịch thành 'Going front'.",
+                  },
+                  {
+                    text: "I'm a fast learner.",
+                    whyWrong: "Bạn đang chốt bước hành động cụ thể sau buổi góp ý.",
+                  },
+                ],
+              },
+            ],
+          },
+          tip: "Thành ngữ công sở đắt giá nhất bài này: 'give someone a heads-up' (= nhắn báo trước cho ai). Dùng cụm này khiến tiếng Anh văn phòng của bạn tự nhiên lên một bậc hẳn!",
+          aiMission: {
+            scenario: "Sona là đồng nghiệp làm rất tốt phần nội dung nhưng hay gửi bản chỉnh sửa sát giờ chót. Bạn góp ý xây dựng trong buổi 1-on-1.",
+            checklist: [
+              "Ghi nhận điểm tốt trước dùng 'I really appreciate…'",
+              "Góp ý khéo dùng 'One area we could improve…' hoặc 'give us a heads-up earlier'",
+              "Chốt hành động tương lai dùng 'Moving forward, let's…'",
+            ],
+            openingEn: "Hey, thanks for making time to chat! How do you think our collaboration went on the last campaign?",
+            openingVi: "Này, cảm ơn bạn dành thời gian trao đổi! Bạn thấy mình phối hợp trong chiến dịch vừa rồi thế nào?",
+          },
+        },
+      ],
+    },
+  ],
+};

@@ -84,6 +84,12 @@ function GrammarPage() {
         <h1 className="text-2xl font-black">{lesson.title}</h1>
         <p className="mt-1 text-sm opacity-90">{lesson.summary}</p>
       </header>
+      {lesson.spokenTip && (
+        <section className="rounded-2xl border border-lime bg-accent-soft p-4 text-sm">
+          <p className="font-extrabold text-navy">🗣️ Mẹo dùng khi nói &amp; IELTS</p>
+          <p className="mt-1 text-foreground">{lesson.spokenTip}</p>
+        </section>
+      )}
       <section>
         <h2 className="mb-2 font-extrabold">Công thức</h2>
         <div className="space-y-2">
@@ -127,7 +133,7 @@ function GrammarPage() {
         </ul>
       </section>
       <Button size="lg" className="w-full" onClick={() => setPhase("quiz")}>
-        <PencilLine /> Làm 5 bài tập
+        <PencilLine /> Làm {lesson.exercises.length} bài tập
       </Button>
     </article>
   );

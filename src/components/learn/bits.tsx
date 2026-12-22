@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import {
+  AudioWaveform,
   Briefcase,
   Cpu,
+  GraduationCap,
   HeartPulse,
   Landmark,
   MessagesSquare,
@@ -16,7 +18,9 @@ import type { Track } from "@/data/curriculum";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<Track["icon"], LucideIcon> = {
+  AudioWaveform,
   MessagesSquare,
+  GraduationCap,
   Landmark,
   Cpu,
   Plane,
@@ -26,27 +30,44 @@ const ICONS: Record<Track["icon"], LucideIcon> = {
   Utensils,
 };
 
-/** Per-track accent, so each domain is recognizable in lists and maps. */
+/** Harmonized Daylight Precision track palette. */
 export const TRACK_TONE: Record<string, { bg: string; fg: string; soft: string; ring: string }> = {
+  pronunciation: {
+    bg: "bg-[#ff5a36]",
+    fg: "text-[#ff5a36]",
+    soft: "bg-accent-soft",
+    ring: "stroke-[#ff5a36]",
+  },
   core: { bg: "bg-primary", fg: "text-primary", soft: "bg-primary-soft", ring: "stroke-primary" },
-  banking: { bg: "bg-navy-2", fg: "text-navy-2", soft: "bg-secondary", ring: "stroke-navy-2" },
+  ielts: {
+    bg: "bg-[#7c3aed]",
+    fg: "text-[#7c3aed]",
+    soft: "bg-lv-b2-soft",
+    ring: "stroke-[#7c3aed]",
+  },
+  banking: {
+    bg: "bg-[#059669]",
+    fg: "text-[#059669]",
+    soft: "bg-success-soft",
+    ring: "stroke-[#059669]",
+  },
   tech: {
-    bg: "bg-[#0e8fb3]",
-    fg: "text-[#0e8fb3]",
+    bg: "bg-[#0284c7]",
+    fg: "text-[#0284c7]",
     soft: "bg-lv-a2-soft",
-    ring: "stroke-[#0e8fb3]",
+    ring: "stroke-[#0284c7]",
   },
   travel: {
-    bg: "bg-[#1f9d62]",
-    fg: "text-[#1f9d62]",
-    soft: "bg-success-soft",
-    ring: "stroke-[#1f9d62]",
+    bg: "bg-[#d97706]",
+    fg: "text-[#d97706]",
+    soft: "bg-amber-500/12",
+    ring: "stroke-[#d97706]",
   },
   office: {
-    bg: "bg-[#9b3fd8]",
-    fg: "text-[#9b3fd8]",
-    soft: "bg-lv-b2-soft",
-    ring: "stroke-[#9b3fd8]",
+    bg: "bg-[#334155]",
+    fg: "text-[#334155] dark:text-slate-300",
+    soft: "bg-slate-500/12",
+    ring: "stroke-[#334155]",
   },
 };
 const DEFAULT_TONE = {
@@ -74,12 +95,12 @@ export function TrackIcon({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center text-white",
+        "inline-flex shrink-0 items-center justify-center text-white shadow-xs",
         track.status === "soon" ? "bg-muted-foreground/40" : tone.bg,
         size === "xs" && "size-6 rounded-lg",
         size === "sm" && "size-9 rounded-xl",
-        size === "md" && "size-12 rounded-2xl",
-        size === "lg" && "size-16 rounded-3xl",
+        size === "md" && "size-11 rounded-xl",
+        size === "lg" && "size-13 rounded-2xl",
         className,
       )}
     >
@@ -90,8 +111,8 @@ export function TrackIcon({
             : size === "sm"
               ? "size-4"
               : size === "md"
-                ? "size-6"
-                : "size-8",
+                ? "size-5"
+                : "size-6",
         )}
       />
     </span>
@@ -106,7 +127,7 @@ export function Stars({ count, className }: { count: number; className?: string 
           key={i}
           className={cn(
             "size-3.5",
-            i <= count ? "fill-[#f5b301] text-[#f5b301]" : "text-muted-foreground/30",
+            i <= count ? "fill-amber-400 text-amber-400" : "text-muted-foreground/25",
           )}
         />
       ))}
@@ -170,7 +191,7 @@ export function LevelPill({ level, className }: { level: string; className?: str
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full bg-navy px-2 py-0.5 text-[10px] font-bold tracking-wide text-white",
+        "inline-flex items-center rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-[11px] font-semibold tracking-tight text-foreground",
         className,
       )}
     >

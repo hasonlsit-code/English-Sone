@@ -70,11 +70,29 @@ function Dictionary() {
                   <div className="min-w-0 flex-1">
                     <p className="break-words">
                       <b className="text-lg">{w.w}</b>{" "}
+                      {w.ipa && <span className="font-mono text-xs text-primary">{w.ipa}</span>}{" "}
                       <span className="text-xs text-muted-foreground">({POS_LABELS[w.p] ?? w.p}) · {w.lv}</span>
                     </p>
                     <p className="break-words font-semibold text-primary">{w.vi}</p>
-                    <p className="mt-1 break-words text-sm">{w.ex}</p>
+                    {w.col && w.col.length > 0 && (
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {w.col.map((c) => (
+                          <span
+                            key={c}
+                            className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary"
+                          >
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <p className="mt-1.5 break-words text-sm">{w.ex}</p>
                     <p className="break-words text-sm text-muted-foreground">{w.exVi}</p>
+                    {w.vn && (
+                      <p className="mt-1.5 rounded-xl bg-destructive-soft/80 px-2.5 py-1 text-xs font-semibold text-destructive">
+                        ⚠️ {w.vn}
+                      </p>
+                    )}
                   </div>
                   <SpeakButton text={w.w} />
                 </div>
