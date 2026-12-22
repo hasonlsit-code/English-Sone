@@ -91,8 +91,13 @@ export function ChatWidget() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 150);
-    else stopSpeaking();
+    if (!open) return;
+    const timer = setTimeout(() => inputRef.current?.focus(), 150);
+    return () => {
+      clearTimeout(timer);
+      stopListenRef.current?.();
+      stopSpeaking();
+    };
   }, [open, mode]);
   useEffect(() => {
     if (!open) return;
@@ -228,6 +233,7 @@ export function ChatWidget() {
       stopListenRef.current?.();
       return;
     }
+    stopSpeaking();
     const lang = mode === "ask" ? "vi-VN" : "en-US";
     const { promise, stop } = listenOnce(lang);
     stopListenRef.current = stop;
@@ -237,7 +243,12 @@ export function ChatWidget() {
       if (best) setInput((v) => (v ? `${v} ${best}` : best));
     } catch (e) {
       const code = (e as Error).message;
-      if (code === "not-allowed") setError("Hãy cho phép dùng micro để nói với Sona.");
+      if (code !== "aborted")
+        setError(
+          code.includes("allowed")
+            ? "Hãy cho phép dùng micro để nói với Sona."
+            : "Chưa nhận được lời nói. Hãy kiểm tra micro hoặc gõ câu hỏi.",
+        );
     } finally {
       setListening(false);
       stopListenRef.current = null;
@@ -252,8 +263,10 @@ export function ChatWidget() {
     }
     const en = speakableText(text);
     if (!en) return;
+    stopListenRef.current?.();
     setSpeaking(i);
-    speak(en, 0.9, { onEnd: () => setSpeaking(null) });
+    const reset = () => setSpeaking(null);
+    speak(en, 0.9, { onEnd: reset, onError: reset, onCancel: reset });
   };
 
   // Hide completely only when on a focused route AND the panel wasn't explicitly opened.

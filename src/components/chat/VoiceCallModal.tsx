@@ -55,6 +55,7 @@ type CaptionMode = "both" | "en" | "hidden";
 
 interface CallTurn {
   id: string;
+  spoken?: boolean;
   role: "model" | "user";
   textEn: string;
   textVi?: string | undefined;
@@ -95,7 +96,11 @@ export function VoiceCallModal() {
   const [captionMode, setCaptionMode] = useState<CaptionMode>("both");
   const [rate, setRate] = useState<number>(0.95);
   const [altVoice, setAltVoice] = useState(false);
-  const [handsFree, setHandsFree] = useState(true);
+  const [handsFree, setHandsFree] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [openingMic, setOpeningMic] = useState(false);
+  const task = useRef<AbortController | null>(null);
+  const [seconds, setSeconds] = useState(0);
   const [level, setLevel] = useState(0);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [tipExpanded, setTipExpanded] = useState(false);
@@ -152,12 +157,32 @@ export function VoiceCallModal() {
 
   const stopHardware = useCallback(() => {
     clearAutoTimer();
+    task.current?.abort();
+    task.current = null;
+    sendingRef.current = false;
+    setOpeningMic(false);
+    setSeconds(0);
     speakSeqRef.current += 1;
     stopSpeaking();
     captureRef.current?.cancel();
     captureRef.current = null;
     setLevel(0);
   }, [clearAutoTimer]);
+
+  const pauseCall = useCallback(() => {
+    stopHardware();
+    setPhase("idle");
+    phaseRef.current = "idle";
+  }, [stopHardware]);
+  useEffect(() => {
+    const hide = () => {
+      if (!document.hidden || !openRef.current || viewRef.current !== "call") return;
+      pauseCall();
+      setNotice("Đã tạm dừng khi bạn rời màn hình. Bấm micro để tiếp tục.");
+    };
+    document.addEventListener("visibilitychange", hide);
+    return () => document.removeEventListener("visibilitychange", hide);
+  }, [pauseCall]);
 
   // Lock body scroll & Escape to close picker/summary
   useEffect(() => {
@@ -196,12 +221,28 @@ export function VoiceCallModal() {
       setPhase("speaking");
       phaseRef.current = "speaking";
 
+      const idle = () => {
+        if (seq === speakSeqRef.current) {
+          setPhase("idle");
+          phaseRef.current = "idle";
+        }
+      };
       const started = speak(textEn, rateRef.current, {
+        onCancel: idle,
+        onError: () => {
+          if (seq !== speakSeqRef.current) return;
+          idle();
+          setNotice("Chưa phát được tiếng. Hãy bật phụ đề hoặc bấm Nghe lại.");
+        },
         alt: altVoiceRef.current,
         onEnd: () => {
           if (!openRef.current || viewRef.current !== "call" || speakSeqRef.current !== seq) return;
           if (allowAutoListen && handsFreeRef.current) {
             autoTimerRef.current = window.setTimeout(() => {
+              if (!handsFreeRef.current) {
+                idle();
+                return;
+              }
               if (
                 openRef.current &&
                 viewRef.current === "call" &&
@@ -229,6 +270,14 @@ export function VoiceCallModal() {
   const submitTurn = useCallback(
     async (payload: { audioBase64?: string; mimeType?: string; text?: string }) => {
       if (!openRef.current || viewRef.current !== "call" || sendingRef.current) return;
+      const controller = new AbortController();
+      task.current = controller;
+      const timeout = window.setTimeout(() => {
+        if (task.current === controller) {
+          pauseCall();
+          setNotice("Sona phản hồi quá lâu. Bạn có thể thử lại.");
+        }
+      }, 30000);
       sendingRef.current = true;
       setPhase("thinking");
       phaseRef.current = "thinking";
@@ -241,6 +290,7 @@ export function VoiceCallModal() {
         const history = turnsRef.current.map((t) => ({ role: t.role, text: t.textEn }));
         const res = await sendWebVoiceTurn({
           ...payload,
+          signal: controller.signal,
           scenario: sc.scenarioPrompt,
           role: sc.role,
           level: prefs.level ?? sc.level,
@@ -248,7 +298,7 @@ export function VoiceCallModal() {
           history,
         });
 
-        if (!openRef.current || viewRef.current !== "call") return;
+        if (controller.signal.aborted || !openRef.current || viewRef.current !== "call") return;
 
         if (res.silent || !res.replyEn) {
           setNotice("Chưa nghe rõ giọng bạn — hãy chạm Micro hoặc vào Sona rồi nói gần hơn nhé.");
@@ -261,7 +311,8 @@ export function VoiceCallModal() {
         const userTurn: CallTurn = {
           id: `u-${nowId}`,
           role: "user",
-          textEn: res.userText,
+          spoken: !!payload.audioBase64,
+          textEn: payload.text ?? res.userText,
           tipVi: res.tipVi,
           betterEn: res.betterEn,
         };
@@ -273,22 +324,28 @@ export function VoiceCallModal() {
         };
 
         setTurns((prev) => [...prev, userTurn, botTurn]);
-        if (res.suggestions.length > 0) setSuggestions(res.suggestions);
-        speakSona(res.replyEn, true);
+        setSuggestions(res.suggestions);
+        if (payload.text) setDraft("");
+        speakSona(res.replyEn, !payload.text);
       } catch (e) {
-        if (!openRef.current || viewRef.current !== "call") return;
+        if (controller.signal.aborted || !openRef.current || viewRef.current !== "call") return;
         setNotice(e instanceof Error ? e.message : "Kết nối bị gián đoạn, thử nói lại nhé.");
         setPhase("idle");
         phaseRef.current = "idle";
       } finally {
-        sendingRef.current = false;
+        clearTimeout(timeout);
+        if (task.current === controller) {
+          sendingRef.current = false;
+          task.current = null;
+        }
       }
     },
-    [prefs.level, speakSona, user],
+    [prefs.level, speakSona, user, pauseCall],
   );
 
   const finishListeningAndSend = useCallback(async () => {
     if (!captureRef.current || sendingRef.current || phaseRef.current !== "listening") return;
+    const controller = task.current;
     const activeCapture = captureRef.current;
     captureRef.current = null;
     setLevel(0);
@@ -297,10 +354,11 @@ export function VoiceCallModal() {
 
     try {
       const audio = await activeCapture.stop();
+      if (controller?.signal.aborted) return;
       if (!openRef.current || viewRef.current !== "call") return;
       await submitTurn({ audioBase64: audio.base64, mimeType: audio.mimeType });
     } catch (e) {
-      if (!openRef.current || viewRef.current !== "call") return;
+      if (controller?.signal.aborted || !openRef.current || viewRef.current !== "call") return;
       setNotice(e instanceof Error ? e.message : "Không thu được âm thanh, thử nói lại nhé.");
       setPhase("idle");
       phaseRef.current = "idle";
@@ -309,34 +367,49 @@ export function VoiceCallModal() {
 
   const beginListening = useCallback(async () => {
     if (!openRef.current || viewRef.current !== "call" || sendingRef.current) return;
-    clearAutoTimer();
-    speakSeqRef.current += 1;
-    stopSpeaking();
-    captureRef.current?.cancel();
-    captureRef.current = null;
+    if (task.current && phaseRef.current === "listening") return;
+    pauseCall();
+    const controller = new AbortController();
+    task.current = controller;
+    setOpeningMic(true);
     setNotice(null);
-
     try {
       const cap = await startWebAudioCapture({
-        onLevel: (lvl) => setLevel(lvl),
+        signal: controller.signal,
+        onLevel: (lvl, ms) => {
+          if (!controller.signal.aborted) {
+            setLevel(lvl);
+            setSeconds(Math.floor(ms / 1000));
+          }
+        },
+        onError: (message) => {
+          if (!controller.signal.aborted) {
+            pauseCall();
+            setNotice(message);
+          }
+        },
         isHandsFree: () => handsFreeRef.current,
         onAutoStop: () => {
-          void finishListeningAndSend();
+          if (!controller.signal.aborted) void finishListeningAndSend();
         },
       });
-      if (!openRef.current || viewRef.current !== "call") {
+      if (controller.signal.aborted || !openRef.current || viewRef.current !== "call") {
         cap.cancel();
         return;
       }
+      setOpeningMic(false);
       captureRef.current = cap;
       setPhase("listening");
       phaseRef.current = "listening";
     } catch (e) {
+      if (controller.signal.aborted) return;
+      setOpeningMic(false);
+      task.current = null;
       setPhase("idle");
       phaseRef.current = "idle";
       setNotice(e instanceof Error ? e.message : "Chưa bật được Micro.");
     }
-  }, [clearAutoTimer, finishListeningAndSend]);
+  }, [pauseCall, finishListeningAndSend]);
 
   useEffect(() => {
     beginListeningRef.current = beginListening;
@@ -346,6 +419,7 @@ export function VoiceCallModal() {
     (sc: WebVoiceScenario) => {
       stopHardware();
       unlockWebSpeech();
+      setDraft("");
       setScenario(sc);
       scenarioRef.current = sc;
       const opening: CallTurn = {
@@ -396,6 +470,11 @@ export function VoiceCallModal() {
         scenarioPrompt: detail.scenario ?? base.scenarioPrompt,
         openingEn: detail.openingEn ?? base.openingEn,
         openingVi: detail.openingVi ?? base.openingVi,
+        initialSuggestions: detail.suggestion
+          ? [detail.suggestion]
+          : detail.scenario
+            ? []
+            : base.initialSuggestions,
       };
 
       if (detail.autoStart !== false) {
@@ -417,9 +496,9 @@ export function VoiceCallModal() {
   };
 
   const handlePrimaryOrbOrMic = () => {
-    if (phase === "thinking") return;
+    if (phaseRef.current === "thinking" || openingMic) return;
     unlockWebSpeech();
-    if (phase === "listening") {
+    if (phaseRef.current === "listening") {
       void finishListeningAndSend();
       return;
     }
@@ -427,11 +506,13 @@ export function VoiceCallModal() {
   };
 
   const handleEndCall = async () => {
+    if (viewRef.current !== "call") return;
     stopHardware();
+    const seq = speakSeqRef.current;
     setView("summary");
     viewRef.current = "summary";
 
-    const spokenTurns = turnsRef.current.filter((t) => t.role === "user").length;
+    const spokenTurns = turnsRef.current.filter((t) => t.spoken).length;
     if (spokenTurns > 0 && user) {
       try {
         const res = await recordSession.mutateAsync({
@@ -441,13 +522,26 @@ export function VoiceCallModal() {
           total: spokenTurns,
           words: [],
         });
-        setSavedXp(res.xp_gained);
+        if (speakSeqRef.current === seq) setSavedXp(res.xp_gained);
       } catch {
-        /* non-fatal */
+        if (speakSeqRef.current === seq) setSavedXp(0);
       }
     }
   };
 
+  const preview = (text: string, speed: number) => {
+    if (phaseRef.current === "thinking") return;
+    pauseCall();
+    speak(text, speed, {
+      alt: altVoice,
+      onError: () => setNotice("Chưa phát được giọng mẫu. Hãy thử lại."),
+    });
+  };
+  const sendText = (text: string) => {
+    if (phaseRef.current === "thinking" || !text.trim()) return;
+    pauseCall();
+    void submitTurn({ text: text.trim() });
+  };
   const cycleRate = () => {
     const idx = RATES.indexOf(rate as (typeof RATES)[number]);
     setRate(RATES[(idx + 1) % RATES.length] ?? 0.95);
@@ -461,11 +555,9 @@ export function VoiceCallModal() {
     () => [...turns].reverse().find((t) => t.role === "model") ?? turns[0],
     [turns],
   );
-  const latestUser = useMemo(
-    () => [...turns].reverse().find((t) => t.role === "user"),
-    [turns],
-  );
+  const latestUser = useMemo(() => [...turns].reverse().find((t) => t.role === "user"), [turns]);
   const userTurnCount = turns.filter((t) => t.role === "user").length;
+  const spokenCount = turns.filter((t) => t.spoken).length;
   const coachedItems = useMemo(() => turns.filter((t) => t.role === "user" && t.tipVi), [turns]);
 
   if (!open) return null;
@@ -572,7 +664,7 @@ export function VoiceCallModal() {
                             : "border border-white/12 bg-white/[0.08] text-slate-200",
                         )}
                       >
-                        {handsFree ? "Rảnh tay: BẬT" : "Chế độ: Thủ công"}
+                        {handsFree ? "Rảnh tay · Tự bật mic" : "Chế độ: Thủ công"}
                       </button>
                     </div>
 
@@ -605,11 +697,7 @@ export function VoiceCallModal() {
 
                   {/* Right: Cute Floating Sona Robot + Continuous Live Wave Stage */}
                   <div className="relative flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#070E24]/75 px-4 pb-3 pt-4">
-                    <SonaBotMascot
-                      mood="idle"
-                      size="md"
-                      onClick={() => startScenario(freeTalk)}
-                    />
+                    <SonaBotMascot mood="idle" size="md" onClick={() => startScenario(freeTalk)} />
                     <div className="-mt-3 w-full">
                       <AcousticWaveCanvas mood="idle" height={68} />
                     </div>
@@ -721,7 +809,7 @@ export function VoiceCallModal() {
           <div className="grid min-h-0 flex-1 lg:grid-cols-[1.25fr_0.85fr]">
             {/* LEFT ARENA: Cute Sona Robot + Full-Width 60fps Acoustic Waveform + Captions + Controls */}
             <div className="flex min-h-0 flex-col justify-between px-4 sm:px-6">
-              <div className="studio-scroll flex flex-1 flex-col items-center justify-center gap-3 overflow-y-auto py-3">
+              <div className="studio-scroll flex flex-1 flex-col items-center gap-3 overflow-y-auto py-3 [&>*]:shrink-0 [&>:first-child]:mt-auto [&>:last-child]:mb-auto">
                 {/* Sona Robot Mascot + Wide Acoustic Soundwave Visualizer */}
                 <div className="relative flex w-full flex-col items-center">
                   <SonaBotMascot
@@ -767,6 +855,14 @@ export function VoiceCallModal() {
                         : "Chạm nút Micro bên dưới để trả lời"}
                 </span>
 
+                {(phase === "listening" || openingMic) && (
+                  <button
+                    className="rounded-full border border-white/30 px-4 py-2 text-xs font-bold"
+                    onClick={pauseCall}
+                  >
+                    {openingMic ? "Đang mở mic · Hủy" : `Hủy bản ghi · ${seconds}/18 giây`}
+                  </button>
+                )}
                 {/* Live Floating Caption Card */}
                 {latestBot && (
                   <div className="w-full max-w-xl rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md">
@@ -779,7 +875,10 @@ export function VoiceCallModal() {
                           type="button"
                           onClick={() => {
                             unlockWebSpeech();
-                            speakSona(latestBot.textEn, false);
+                            if (phaseRef.current !== "thinking") {
+                              pauseCall();
+                              speakSona(latestBot.textEn, false);
+                            }
                           }}
                           className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-blue-200 hover:bg-white/15"
                         >
@@ -846,7 +945,7 @@ export function VoiceCallModal() {
                         </div>
                         {tipExpanded && (
                           <div className="mt-1.5 space-y-1 text-xs text-slate-200">
-                            <p className="text-slate-300">Bạn vừa nói: “{latestUser.textEn}”</p>
+                            <p className="text-slate-300">Câu của bạn · “{latestUser.textEn}”</p>
                             <p>{latestUser.tipVi}</p>
                           </div>
                         )}
@@ -870,7 +969,7 @@ export function VoiceCallModal() {
                       className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/12"
                     >
                       <Lightbulb className="size-3.5 text-yellow-300" />
-                      {showHints ? "Ẩn gợi ý trả lời" : "Bí ý? Xem 2 gợi ý nói ngay"}
+                      {showHints ? "Ẩn gợi ý trả lời" : "Xem gợi ý trả lời"}
                     </button>
 
                     {showHints && (
@@ -883,8 +982,7 @@ export function VoiceCallModal() {
                             <button
                               type="button"
                               onClick={() => {
-                                unlockWebSpeech();
-                                speak(s, 0.88, { alt: altVoice });
+                                preview(s, 0.88);
                               }}
                               className="flex flex-1 items-center gap-2 text-left text-xs font-semibold text-white"
                             >
@@ -895,11 +993,7 @@ export function VoiceCallModal() {
                               type="button"
                               disabled={phase === "thinking"}
                               onClick={() => {
-                                unlockWebSpeech();
-                                stopSpeaking();
-                                captureRef.current?.cancel();
-                                captureRef.current = null;
-                                void submitTurn({ text: s });
+                                sendText(s);
                               }}
                               title="Gửi câu gợi ý này"
                               className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#A3E635] text-[#09122D] disabled:opacity-40"
@@ -914,11 +1008,43 @@ export function VoiceCallModal() {
                 )}
               </div>
 
+              <form
+                className="mx-auto mb-2 flex w-full max-w-xl items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] p-1.5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sendText(draft);
+                }}
+              >
+                <input
+                  lang="en"
+                  aria-label="Gõ câu trả lời cho Sona"
+                  placeholder="Gõ câu trả lời thay cho micro…"
+                  className="min-w-0 flex-1 bg-transparent px-2 text-base text-white placeholder:text-slate-400 sm:text-sm"
+                  disabled={phase === "thinking"}
+                  value={draft}
+                  onFocus={() => {
+                    if (phaseRef.current !== "thinking") pauseCall();
+                  }}
+                  onChange={(e) => setDraft(e.target.value)}
+                  maxLength={300}
+                />
+                <button
+                  type="submit"
+                  disabled={!draft.trim() || phase === "thinking"}
+                  aria-label="Gửi câu trả lời"
+                  className="grid size-10 place-items-center rounded-xl bg-blue-600 disabled:opacity-40"
+                >
+                  <Send className="size-4" />
+                </button>
+              </form>
               {/* Bottom Call Controls */}
               <footer className="flex items-center justify-center gap-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 sm:gap-12">
                 <button
                   type="button"
-                  onClick={() => setTranscriptOpen(true)}
+                  onClick={() => {
+                    if (phaseRef.current !== "thinking") pauseCall();
+                    setTranscriptOpen(true);
+                  }}
                   className="flex w-16 flex-col items-center gap-1.5 lg:hidden"
                 >
                   <span className="relative inline-flex size-13 items-center justify-center rounded-full bg-white/12 text-slate-100 hover:bg-white/20">
@@ -1025,9 +1151,7 @@ export function VoiceCallModal() {
                     <p className="mt-1 text-sm font-bold leading-relaxed text-white">
                       {turn.textEn}
                     </p>
-                    {turn.textVi && (
-                      <p className="mt-1 text-xs text-slate-300/80">{turn.textVi}</p>
-                    )}
+                    {turn.textVi && <p className="mt-1 text-xs text-slate-300/80">{turn.textVi}</p>}
                     {turn.tipVi && (
                       <div className="mt-2 border-t border-white/10 pt-2 text-xs">
                         {turn.betterEn && (
@@ -1041,8 +1165,7 @@ export function VoiceCallModal() {
                         <button
                           type="button"
                           onClick={() => {
-                            unlockWebSpeech();
-                            speak(turn.textEn, 0.95, { alt: altVoice });
+                            preview(turn.textEn, 0.95);
                           }}
                           className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-blue-200 hover:bg-white/15"
                         >
@@ -1051,8 +1174,7 @@ export function VoiceCallModal() {
                         <button
                           type="button"
                           onClick={() => {
-                            unlockWebSpeech();
-                            speak(turn.textEn, 0.7, { alt: altVoice });
+                            preview(turn.textEn, 0.7);
                           }}
                           className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:bg-white/15"
                         >
@@ -1081,8 +1203,7 @@ export function VoiceCallModal() {
                         <button
                           type="button"
                           onClick={() => {
-                            unlockWebSpeech();
-                            speak(s, 0.88, { alt: altVoice });
+                            preview(s, 0.88);
                           }}
                           className="flex flex-1 items-center gap-2 text-left text-xs font-semibold text-white hover:text-blue-200"
                         >
@@ -1093,11 +1214,7 @@ export function VoiceCallModal() {
                           type="button"
                           disabled={phase === "thinking"}
                           onClick={() => {
-                            unlockWebSpeech();
-                            stopSpeaking();
-                            captureRef.current?.cancel();
-                            captureRef.current = null;
-                            void submitTurn({ text: s });
+                            sendText(s);
                           }}
                           title="Gửi câu gợi ý này"
                           className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#A3E635] text-[#09122D] transition-transform hover:scale-105 disabled:opacity-40"
@@ -1118,7 +1235,9 @@ export function VoiceCallModal() {
               <div className="mx-auto flex max-h-[82vh] w-full max-w-xl flex-col rounded-t-3xl border-t border-white/15 bg-[#0B1535] text-white shadow-2xl">
                 <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
                   <div>
-                    <h3 className="font-display text-base font-extrabold">Nhật ký cuộc hội thoại</h3>
+                    <h3 className="font-display text-base font-extrabold">
+                      Nhật ký cuộc hội thoại
+                    </h3>
                     <p className="text-xs text-slate-400">
                       {scenario.title} · chạm nút loa để nghe lại
                     </p>
@@ -1165,8 +1284,7 @@ export function VoiceCallModal() {
                           <button
                             type="button"
                             onClick={() => {
-                              unlockWebSpeech();
-                              speak(turn.textEn, 0.95, { alt: altVoice });
+                              preview(turn.textEn, 0.95);
                             }}
                             className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-blue-200"
                           >
@@ -1175,8 +1293,7 @@ export function VoiceCallModal() {
                           <button
                             type="button"
                             onClick={() => {
-                              unlockWebSpeech();
-                              speak(turn.textEn, 0.7, { alt: altVoice });
+                              preview(turn.textEn, 0.7);
                             }}
                             className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-200"
                           >
@@ -1213,12 +1330,12 @@ export function VoiceCallModal() {
 
           <div className="mt-5 grid grid-cols-3 gap-2.5">
             <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 text-center">
-              <p className="font-display text-2xl font-extrabold tabular-nums">{userTurnCount}</p>
+              <p className="font-display text-2xl font-extrabold tabular-nums">{spokenCount}</p>
               <p className="mt-0.5 text-[11px] font-semibold text-slate-400">Lượt bạn nói</p>
             </div>
             <div className="rounded-2xl border border-[#A3E635]/25 bg-[#A3E635]/[0.08] p-3.5 text-center">
               <p className="font-display text-2xl font-extrabold tabular-nums text-[#A3E635]">
-                {savedXp !== null ? `+${savedXp}` : userTurnCount > 0 ? "…" : "0"}
+                {savedXp !== null ? `+${savedXp}` : spokenCount > 0 && user ? "…" : "0"}
               </p>
               <p className="mt-0.5 text-[11px] font-semibold text-slate-300">XP nhận được</p>
             </div>

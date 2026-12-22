@@ -6,9 +6,6 @@ import {
   BookOpen,
   BookText,
   CheckCircle2,
-  Eye,
-  EyeOff,
-  Gauge,
   Headphones,
   Lightbulb,
   Mic,
@@ -22,7 +19,7 @@ import {
 } from "lucide-react";
 
 import { LeaveGuard } from "@/components/app/LeaveGuard";
-import { LevelPill, speakerInitials } from "@/components/learn/bits";
+import { LevelPill } from "@/components/learn/bits";
 import { Button } from "@/components/ui/button";
 import type { LessonRef, Register } from "@/data/curriculum";
 import { buildExercises, lessonKey } from "@/lib/curriculum";
@@ -32,7 +29,8 @@ import { canSpeakPractice, type DialogueSpeakingReport } from "@/lib/speaking-ev
 import { useRecordSession, type RecordInput } from "@/lib/progress";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { cn } from "@/lib/utils";
-import { DialogueSpeakingCoach } from "./DialogueSpeakingCoach";
+import { DialogueStage } from "./DialogueStage";
+import { useDialogueAudio } from "@/lib/dialogue-practice";
 import { ExerciseRunner, type TalkAnswer } from "./ExerciseRunner";
 import { TalkSummary } from "./TalkSummary";
 
@@ -301,42 +299,16 @@ export function LessonPlayer({
 function BlindListeningStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNext: () => void }) {
   const { dialogue } = lessonRef.lesson;
   const gist = dialogue.gist!;
-  const [playingLine, setPlayingLine] = useState<number | null>(null);
-  const [rate, setRate] = useState<0.8 | 1>(0.8);
   const [picked, setPicked] = useState<number | null>(null);
-  const [playedOnce, setPlayedOnce] = useState(false);
-  const runId = useRef(0);
-
-  useEffect(
-    () => () => {
-      runId.current++;
-      stopSpeaking();
-    },
-    [],
+  const { play, phase, index, active, rate, changeRate, stop } = useDialogueAudio(
+    dialogue,
+    speak,
+    stopSpeaking,
+    0.8,
   );
-
-  const playAll = (speed = rate) => {
-    const id = ++runId.current;
-    setPlayedOnce(true);
-    const step = (i: number) => {
-      if (id !== runId.current) return;
-      if (i >= dialogue.lines.length) {
-        setPlayingLine(null);
-        return;
-      }
-      setPlayingLine(i);
-      const [who, en] = dialogue.lines[i]!;
-      speak(en, speed, { alt: who === "B", onEnd: () => setTimeout(() => step(i + 1), 350) });
-    };
-    step(0);
-  };
-
-  const stop = () => {
-    runId.current++;
-    stopSpeaking();
-    setPlayingLine(null);
-  };
-
+  const playingLine = active ? index : null;
+  const playedOnce = phase === "finished";
+  useEffect(() => () => stopSpeaking(), []);
   const correct = picked === gist.answer;
 
   return (
@@ -356,7 +328,7 @@ function BlindListeningStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNe
         <div className="mt-5 flex flex-col items-center gap-3">
           <button
             type="button"
-            onClick={() => (playingLine !== null ? stop() : playAll(rate))}
+            onClick={() => (playingLine !== null ? stop() : play(playedOnce ? 0 : index))}
             className="bg-brand inline-flex size-20 items-center justify-center rounded-full text-white shadow-pop transition-transform active:scale-95"
             aria-label={playingLine !== null ? "Dừng phát" : "Nghe hội thoại"}
           >
@@ -371,16 +343,25 @@ function BlindListeningStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNe
               ? `Đang phát câu ${playingLine + 1}/${dialogue.lines.length} (${dialogue.speakers[dialogue.lines[playingLine]![0]]})`
               : playedOnce
                 ? "Bấm để nghe lại cả đoạn"
-                : "Bấm để nghe hội thoại (không hiện chữ)"}
+                : "Bấm phát để nghe từ câu hiện tại"}
           </p>
+          {phase === "error" && (
+            <p role="alert" className="text-sm text-destructive">
+              Chưa phát được âm thanh. Thử lại hoặc chuyển sang mẫu câu có phụ đề.
+            </p>
+          )}
+          {index > 0 && !playedOnce && (
+            <button className="text-xs font-bold text-primary" onClick={() => play(0)}>
+              Nghe từ đầu
+            </button>
+          )}
           <div className="inline-flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
             {([0.8, 1] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => {
-                  setRate(r);
-                  if (playingLine !== null) playAll(r);
+                  changeRate(r);
                 }}
                 className={cn(
                   "rounded-full px-3 py-1 transition-colors",
@@ -448,7 +429,7 @@ function BlindListeningStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNe
         )}
       </div>
 
-      <div className="grid grid-cols-[auto_1fr] gap-2">
+      <div className="grid gap-2 sm:grid-cols-[auto_1fr]">
         {picked === null && (
           <Button variant="outline" size="lg" onClick={() => (stop(), onNext())}>
             Bỏ qua bước nghe
@@ -456,7 +437,7 @@ function BlindListeningStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNe
         )}
         <Button
           size="xl"
-          className={cn(picked !== null && "col-span-2")}
+          className={cn(picked !== null && "sm:col-span-2")}
           disabled={picked === null}
           onClick={() => (stop(), onNext())}
         >
@@ -469,10 +450,14 @@ function BlindListeningStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNe
 
 function PhraseStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNext: () => void }) {
   const { lesson } = lessonRef;
+  const [failed, setFailed] = useState(false);
   const [heard, setHeard] = useState<Set<number>>(new Set());
   const play = (i: number, rate = 0.9) => {
-    speak(lesson.phrases[i]!.en, rate);
-    setHeard((h) => new Set(h).add(i));
+    setFailed(false);
+    speak(lesson.phrases[i]!.en, rate, {
+      onEnd: () => setHeard((h) => new Set(h).add(i)),
+      onError: () => setFailed(true),
+    });
   };
   return (
     <div>
@@ -480,6 +465,11 @@ function PhraseStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNext: () =
       <p className="text-sm text-muted-foreground">
         Chạm vào từng câu để nghe chuẩn hoặc bấm 🐢 để nghe chậm tách âm cuối, đọc to theo 2–3 lần.
       </p>
+      {failed && (
+        <p role="alert" className="text-sm text-destructive">
+          Không phát được giọng mẫu. Kiểm tra giọng tiếng Anh của thiết bị rồi thử lại.
+        </p>
+      )}
       <ul className="mt-4 space-y-2.5">
         {lesson.phrases.map((p, i) => {
           const reg = p.register ? REGISTER_META[p.register] : null;
@@ -608,333 +598,8 @@ function PhraseStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNext: () =
         </div>
       )}
       <Button size="xl" className="mt-5 w-full" onClick={() => (stopSpeaking(), onNext())}>
-        Nghe & đọc đuổi hội thoại <ArrowRight />
+        Nghe, chép và nhập vai <ArrowRight />
       </Button>
-    </div>
-  );
-}
-
-type CaptionMode = "both" | "en" | "hidden";
-const CAPTION_LABEL: Record<CaptionMode, string> = {
-  both: "Anh + Việt",
-  en: "Chỉ tiếng Anh",
-  hidden: "Ẩn chữ",
-};
-
-function DialogueStage({
-  lessonRef,
-  onNext,
-  onReportChange,
-}: {
-  lessonRef: LessonRef;
-  onNext: () => void;
-  onReportChange: (report: DialogueSpeakingReport | null) => void;
-}) {
-  const { dialogue } = lessonRef.lesson;
-  const [mode, setMode] = useState<"listen" | "speak">("listen");
-  const [caption, setCaption] = useState<CaptionMode>("both");
-  const [rate, setRate] = useState<0.8 | 1>(1);
-  const [shadowing, setShadowing] = useState(false);
-  const [yourTurn, setYourTurn] = useState<number | null>(null);
-  const [playing, setPlaying] = useState<number | null>(null);
-  const [revealed, setRevealed] = useState(1);
-  const runId = useRef(0);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      runId.current++;
-      if (timerRef.current) clearTimeout(timerRef.current);
-      stopSpeaking();
-    },
-    [],
-  );
-
-  const cycleCaption = () =>
-    setCaption((c) => (c === "both" ? "en" : c === "en" ? "hidden" : "both"));
-
-  const playFrom = (start: number, opts?: { speed?: number; shadow?: boolean }) => {
-    const id = ++runId.current;
-    if (timerRef.current) clearTimeout(timerRef.current);
-    const speed = opts?.speed ?? rate;
-    const isShadow = opts?.shadow ?? shadowing;
-
-    const speakLine = (i: number) => {
-      if (id !== runId.current) return;
-      setYourTurn(null);
-      setPlaying(i);
-      const [who, en] = dialogue.lines[i]!;
-      speak(en, speed, {
-        alt: who === "B",
-        onEnd: () => {
-          timerRef.current = setTimeout(() => step(i + 1), 350);
-        },
-      });
-    };
-
-    const step = (i: number) => {
-      if (id !== runId.current) return;
-      if (i >= dialogue.lines.length) {
-        setPlaying(null);
-        setYourTurn(null);
-        return;
-      }
-      setRevealed((r) => Math.max(r, i + 1));
-      const [who] = dialogue.lines[i]!;
-      if (isShadow && who === dialogue.you) {
-        setPlaying(i);
-        setYourTurn(i);
-        timerRef.current = setTimeout(() => speakLine(i), 3200);
-        return;
-      }
-      speakLine(i);
-    };
-    step(start);
-  };
-
-  const stop = () => {
-    runId.current++;
-    if (timerRef.current) clearTimeout(timerRef.current);
-    stopSpeaking();
-    setPlaying(null);
-    setYourTurn(null);
-  };
-
-  const allShown = revealed >= dialogue.lines.length;
-
-  return (
-    <div>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-extrabold">Hội thoại &amp; Thực hành nói</h2>
-          <p className="text-sm text-muted-foreground">{dialogue.context}</p>
-        </div>
-      </div>
-
-      {/* Mode Switcher: Listen vs Interactive AI Speaking Coach */}
-      <div
-        role="tablist"
-        aria-label="Chế độ học hội thoại"
-        className="mt-3.5 grid grid-cols-2 gap-1.5 rounded-2xl border border-border bg-secondary/80 p-1.5"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "listen"}
-          onClick={() => {
-            stop();
-            setMode("listen");
-          }}
-          className={cn(
-            "flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-extrabold transition-all sm:text-sm",
-            mode === "listen"
-              ? "bg-card text-foreground shadow-xs"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          <Headphones className="size-4 text-primary" />
-          <span>Nghe hội thoại</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "speak"}
-          onClick={() => {
-            stop();
-            setMode("speak");
-          }}
-          className={cn(
-            "flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-extrabold transition-all sm:text-sm",
-            mode === "speak"
-              ? "bg-primary text-white shadow-xs"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          <Mic className="size-4" />
-          <span>Thực hành nói · AI chấm</span>
-        </button>
-      </div>
-
-      {mode === "speak" ? (
-        <div className="mt-4">
-          <DialogueSpeakingCoach
-            lesson={lessonRef.lesson}
-            onNext={onNext}
-            onReportChange={onReportChange}
-          />
-        </div>
-      ) : (
-        <>
-          {/* Controls bar: speed, caption mode, shadowing */}
-          <div className="mt-3.5 flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={cycleCaption}>
-              {caption === "hidden" ? (
-                <EyeOff className="size-3.5" />
-              ) : (
-                <Eye className="size-3.5" />
-              )}{" "}
-              {CAPTION_LABEL[caption]}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const nextRate: 0.8 | 1 = rate === 0.8 ? 1 : 0.8;
-                setRate(nextRate);
-                if (playing !== null) playFrom(playing, { speed: nextRate });
-              }}
-            >
-              <Gauge className="size-3.5" /> {rate === 0.8 ? "0.8x Chậm" : "1.0x Tự nhiên"}
-            </Button>
-            <Button
-              variant={shadowing ? "default" : "outline"}
-              size="sm"
-              onClick={() => {
-                const next = !shadowing;
-                setShadowing(next);
-                if (playing !== null) playFrom(playing, { shadow: next });
-              }}
-            >
-              <Mic className="size-3.5" /> {shadowing ? "Đọc đuổi: Bật" : "Đọc đuổi"}
-            </Button>
-          </div>
-
-          {shadowing && (
-            <p className="mt-2 rounded-xl border border-accent/25 bg-accent-soft px-3 py-2 text-xs font-semibold text-foreground">
-              🎙️ Chế độ đọc đuổi: máy sẽ tạm dừng 3 giây ở lượt của{" "}
-              <b>{dialogue.speakers[dialogue.you]}</b> để bạn đọc to trước, sau đó mới phát giọng
-              mẫu đối chiếu.
-            </p>
-          )}
-
-          <div className="mt-3 space-y-3 rounded-3xl border bg-card p-4 shadow-card">
-            {dialogue.lines.slice(0, revealed).map(([who, en, vi], i) => {
-              const mine = who === dialogue.you;
-              const isTurn = yourTurn === i;
-              return (
-                <div
-                  key={i}
-                  className={cn("animate-pop flex items-end gap-2", mine && "flex-row-reverse")}
-                >
-                  <span
-                    className={cn(
-                      "inline-flex size-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold",
-                      mine ? "bg-accent text-white" : "bg-[#111116] text-white dark:bg-secondary",
-                    )}
-                  >
-                    {speakerInitials(dialogue.speakers[who])}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => speak(en, rate, { alt: who === "B" })}
-                    className={cn(
-                      "max-w-[82%] rounded-2xl px-4 py-2.5 text-left transition-shadow",
-                      mine
-                        ? "rounded-br-sm bg-primary text-white"
-                        : "rounded-bl-sm bg-muted text-foreground",
-                      playing === i && "ring-4 ring-lime/70",
-                      isTurn && "ring-4 ring-amber-400",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "block text-[11px] font-bold",
-                        mine ? "text-white/75" : "text-muted-foreground",
-                      )}
-                    >
-                      {dialogue.speakers[who]}
-                      {mine && dialogue.speakers[who] !== "Bạn" && " (bạn)"}
-                      {isTurn && " · 🎙️ Đến lượt bạn đọc to!"}
-                    </span>
-                    {caption === "hidden" ? (
-                      <span
-                        className={cn(
-                          "block text-sm italic",
-                          mine ? "text-white/80" : "text-muted-foreground",
-                        )}
-                      >
-                        (Đang ẩn chữ — chạm để nghe lại)
-                      </span>
-                    ) : (
-                      <>
-                        <span className="block font-semibold">{en}</span>
-                        {caption === "both" && (
-                          <span
-                            className={cn(
-                              "mt-0.5 block text-sm",
-                              mine ? "text-white/80" : "text-muted-foreground",
-                            )}
-                          >
-                            {vi}
-                          </span>
-                        )}
-                      </>
-                    )}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            {playing !== null ? (
-              <Button variant="outline" size="lg" onClick={stop}>
-                <Pause /> Dừng
-              </Button>
-            ) : (
-              <Button variant="outline" size="lg" onClick={() => playFrom(allShown ? 0 : revealed)}>
-                <Play /> {allShown ? "Nghe lại cả bài" : "Phát tự động"}
-              </Button>
-            )}
-            {allShown ? (
-              <Button
-                size="lg"
-                onClick={() => {
-                  stop();
-                  setMode("speak");
-                }}
-              >
-                <Mic /> Thực hành nói · AI chấm
-              </Button>
-            ) : (
-              <Button
-                size="lg"
-                onClick={() => {
-                  const i = revealed;
-                  setRevealed(i + 1);
-                  const [who, en] = dialogue.lines[i]!;
-                  speak(en, rate, { alt: who === "B" });
-                }}
-              >
-                Câu tiếp <ArrowRight />
-              </Button>
-            )}
-          </div>
-
-          {allShown && (
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/25 bg-primary-soft/60 px-4 py-3 text-xs">
-              <p className="font-semibold text-foreground">
-                Đã nghe xong hội thoại! Thử đóng vai nói trực tiếp để AI chấm điểm và hướng dẫn cách
-                sửa lỗi nhé.
-              </p>
-              <button
-                type="button"
-                onClick={() => (stop(), onNext())}
-                className="shrink-0 font-bold text-primary hover:underline"
-              >
-                Hoặc sang Luyện tập →
-              </button>
-            </div>
-          )}
-
-          {!allShown && (
-            <p className="mt-3 text-center text-xs text-muted-foreground">
-              Mẹo: bạn có thể chuyển sang tab <b>Thực hành nói · AI chấm</b> bất kỳ lúc nào để đóng
-              vai nói trực tiếp.
-            </p>
-          )}
-        </>
-      )}
     </div>
   );
 }

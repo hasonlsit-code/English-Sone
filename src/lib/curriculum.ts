@@ -236,7 +236,14 @@ const CONTRACTIONS: [RegExp, string][] = [
   [/\bwhat's\b/g, "what is"],
   [/\bhow's\b/g, "how is"],
   [/\blet's\b/g, "let us"],
-  [/\bcan't\b/g, "cannot"],
+  [/\bcan't\b/g, "can not"],
+  [/\bcannot\b/g, "can not"],
+  [/\bwhere's\b/g, "where is"],
+  [/\bwho's\b/g, "who is"],
+  [/\bwe'd\b/g, "we would"],
+  [/\bthey'd\b/g, "they would"],
+  [/\bthey've\b/g, "they have"],
+  [/\bmustn't\b/g, "must not"],
   [/\bwon't\b/g, "will not"],
   [/\bdon't\b/g, "do not"],
   [/\bdoesn't\b/g, "does not"],
@@ -262,8 +269,15 @@ export function normalizeSentence(s: string) {
     .trim();
 }
 
+const SMALL_NUMBERS =
+  "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(
+    " ",
+  );
+
 function expandForSpeech(s: string): string[] {
-  let text = normalizeSentence(s);
+  let text = normalizeSentence(s.normalize("NFD").replace(/\p{M}/gu, "").replace(/[đĐ]/g, "d"))
+    .replace(/\b(okay|ok)\b/g, "ok")
+    .replace(/\b([0-9]|1[0-9]|20)\b/g, (n) => SMALL_NUMBERS[Number(n)]!);
   for (const [re, rep] of CONTRACTIONS) text = text.replace(re, rep);
   return text.split(" ").filter(Boolean);
 }
@@ -277,6 +291,7 @@ export interface SpeechAlignment {
   score: number;
   words: WordMatch[];
   missing: string[];
+  extra: string[];
 }
 
 /**
@@ -297,7 +312,7 @@ export function alignSpeech(said: string, target: string): SpeechAlignment {
 
   const m = saidWords.length;
   const n = targetExpanded.length;
-  if (n === 0) return { score: 0, words: [], missing: [] };
+  if (n === 0) return { score: 0, words: [], missing: [], extra: saidWords };
 
   // Standard LCS DP table.
   const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
@@ -313,11 +328,13 @@ export function alignSpeech(said: string, target: string): SpeechAlignment {
 
   // Backtrack to find which expanded target indices matched in order.
   const matchedExpanded = new Set<number>();
+  const matchedSaid = new Set<number>();
   let i = m;
   let j = n;
   while (i > 0 && j > 0) {
     if (saidWords[i - 1] === targetExpanded[j - 1]!.word) {
       matchedExpanded.add(j - 1);
+      matchedSaid.add(i - 1);
       i--;
       j--;
     } else if (dp[i - 1]![j]! >= dp[i]![j - 1]!) {
@@ -340,8 +357,9 @@ export function alignSpeech(said: string, target: string): SpeechAlignment {
   }));
   const missing = words.filter((w) => !w.matched).map((w) => w.word);
   const lcsLen = dp[m]![n]!;
-  const score = lcsLen / Math.max(n, m * 0.85);
-  return { score: Math.min(1, score), words, missing };
+  const extra = saidWords.filter((_, idx) => !matchedSaid.has(idx));
+  const score = lcsLen / Math.max(n, m);
+  return { score: Math.min(1, score), words, missing, extra };
 }
 
 /** Order-aware word similarity (0–1) between what was said and the target phrase. */

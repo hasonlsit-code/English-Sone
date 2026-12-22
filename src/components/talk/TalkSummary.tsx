@@ -1,3 +1,4 @@
+import { lessonConversation } from "@/lib/dialogue-practice";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -66,24 +67,7 @@ export function TalkSummary({
             : "Ôn lại một chút rồi thử lại nhé!";
 
   const launchVoiceMission = () => {
-    if (lesson.aiMission) {
-      openVoiceCall({
-        title: lesson.titleVi,
-        scenario: lesson.aiMission.scenario,
-        openingEn: lesson.aiMission.openingEn,
-        openingVi: lesson.aiMission.openingVi,
-        level: lesson.level,
-        autoStart: true,
-      });
-    } else {
-      openVoiceCall({
-        scenarioId: "free-talk",
-        title: lesson.titleVi,
-        scenario: `Practice speaking naturally in the real-life situation: ${lesson.titleVi}`,
-        level: lesson.level,
-        autoStart: true,
-      });
-    }
+    openVoiceCall({ ...lessonConversation(lesson), autoStart: true });
   };
 
   const launchMission = () => {
@@ -166,7 +150,7 @@ export function TalkSummary({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="flex items-center gap-1.5 text-xs font-extrabold text-primary">
-                  <Award className="size-4" /> Kết quả luyện nói hội thoại AI
+                  <Award className="size-4" /> Kết quả nhập vai
                 </p>
                 <span
                   className={cn(
@@ -178,10 +162,20 @@ export function TalkSummary({
                 </span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
-                Phát âm <b>{speakingReport.scores.pronunciation}</b> · Trôi chảy{" "}
-                <b>{speakingReport.scores.fluency}</b> · Chính xác{" "}
-                <b>{speakingReport.scores.accuracy}</b> · Tự nhiên{" "}
-                <b>{speakingReport.scores.naturalness}</b>
+                Chính xác <b>{speakingReport.scores.accuracy}</b>
+                {speakingReport.naturalnessTurns > 0 && (
+                  <>
+                    {" "}
+                    · Tự nhiên <b>{speakingReport.scores.naturalness}</b>
+                  </>
+                )}
+                {speakingReport.audioTurns > 0 && (
+                  <>
+                    {" "}
+                    · Phát âm <b>{speakingReport.scores.pronunciation}</b> · Trôi chảy{" "}
+                    <b>{speakingReport.scores.fluency}</b> ({speakingReport.audioTurns} lượt ghi âm)
+                  </>
+                )}
               </p>
               {speakingReport.topIssues[0] && (
                 <p className="mt-2 flex items-start gap-1.5 rounded-xl bg-accent-soft/80 px-2.5 py-1.5 text-xs text-foreground">

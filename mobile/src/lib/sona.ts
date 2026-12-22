@@ -38,6 +38,22 @@ export async function askSona(params: {
   return text.trim();
 }
 
+async function voiceRequest(url: string, options: RequestInit) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch {
+    throw new Error(
+      controller.signal.aborted
+        ? "Sona phản hồi quá lâu. Hãy thử lại."
+        : "Kết nối bị gián đoạn. Hãy thử lại.",
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function transcribeAudio(
   audioBase64: string,
   mimeType = "audio/mp4",
@@ -47,7 +63,7 @@ export async function transcribeAudio(
   const token = data.session?.access_token;
   if (!token) throw new Error("Bạn cần đăng nhập để sử dụng chấm phát âm.");
 
-  const res = await fetch(`${API_BASE}/api/chat`, {
+  const res = await voiceRequest(`${API_BASE}/api/chat`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -92,7 +108,7 @@ export async function sendVoiceTurn(params: {
   const token = data.session?.access_token;
   if (!token) throw new Error("Bạn cần đăng nhập để gọi thoại cùng Sona.");
 
-  const res = await fetch(`${API_BASE}/api/chat`, {
+  const res = await voiceRequest(`${API_BASE}/api/chat`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -111,7 +127,9 @@ export async function sendVoiceTurn(params: {
     }),
   });
 
-  const body = (await res.json().catch(() => ({}))) as Partial<VoiceTurnResult> & { error?: string };
+  const body = (await res.json().catch(() => ({}))) as Partial<VoiceTurnResult> & {
+    error?: string;
+  };
   if (!res.ok) {
     throw new Error(body.error ?? "Sona chưa phản hồi được, thử nói lại nhé.");
   }

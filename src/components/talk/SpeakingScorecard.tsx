@@ -20,7 +20,7 @@ import {
   type SpeakingEvaluation,
   type SpeakingScores,
 } from "@/lib/speaking-eval";
-import { speak, stopSpeaking } from "@/lib/speech";
+import { speak, playRecording } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
 const METRICS: { key: keyof SpeakingScores; label: string }[] = [
@@ -65,34 +65,30 @@ export function SpeakingScorecard({
   compact = false,
 }: ScorecardProps) {
   const [playingUser, setPlayingUser] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
+  const stopRef = useRef<(() => void) | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
-    };
+    setFailed(false);
+    return () => stopRef.current?.();
   }, [userAudioUrl]);
-
   const toggleUserAudio = () => {
-    if (!userAudioUrl) return;
-    stopSpeaking();
-    if (playingUser && audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-      setPlayingUser(false);
+    if (playingUser) {
+      stopRef.current?.();
       return;
     }
-    const el = new Audio(userAudioUrl);
-    audioRef.current = el;
-    el.onended = () => setPlayingUser(false);
-    el.onerror = () => setPlayingUser(false);
+    if (!userAudioUrl) return;
     setPlayingUser(true);
-    void el.play().catch(() => setPlayingUser(false));
+    setFailed(false);
+    stopRef.current = playRecording(
+      userAudioUrl,
+      () => setPlayingUser(false),
+      () => {
+        setPlayingUser(false);
+        setFailed(true);
+      },
+    );
   };
-
+  const acoustic = evaluation.mode === "audio" && evaluation.source === "ai";
   const verdict = VERDICT_META[evaluation.verdict];
   const delta = typeof previousScore === "number" ? evaluation.overallScore - previousScore : null;
   const alignment =
@@ -142,7 +138,7 @@ export function SpeakingScorecard({
                   ? evaluation.mode === "audio"
                     ? "AI chấm giọng nói"
                     : "AI chấm câu"
-                  : "Chấm nhanh cục bộ"}
+                  : "Đối chiếu từ"}
               </span>
             </div>
             {delta !== null && delta !== 0 && (
@@ -161,14 +157,19 @@ export function SpeakingScorecard({
 
         {/* 4 Criteria Mini Bars */}
         <div className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2.5">
-          {METRICS.map((m) => {
+          {METRICS.filter(
+            (m) =>
+              acoustic ||
+              m.key === "accuracy" ||
+              (evaluation.source === "ai" && m.key === "naturalness"),
+          ).map((m) => {
             const val = evaluation.scores[m.key];
-            const isTextPron = evaluation.mode === "text" && m.key === "pronunciation";
+
             return (
               <div key={m.key}>
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-muted-foreground">
-                    {isTextPron ? "Nhịp câu" : m.label}
+                    {evaluation.source === "local" ? "Khớp từ" : m.label}
                   </span>
                   <span className={cn("font-extrabold tabular-nums", scoreTextTone(val))}>
                     {val}
@@ -186,7 +187,12 @@ export function SpeakingScorecard({
         </div>
       </div>
 
-      {/* Audio Comparison Strip */}
+      {!acoustic && (
+        <p className="text-xs font-semibold text-muted-foreground">
+          Lượt này chưa đánh giá phát âm hoặc độ trôi chảy.
+        </p>
+      )}
+      {failed && <p role="alert">Không mở được bản ghi trên thiết bị này.</p>}
       <div className="flex flex-wrap items-center gap-2 border-y border-border/70 py-2.5">
         {userAudioUrl && (
           <button
@@ -228,19 +234,23 @@ export function SpeakingScorecard({
         <p className="flex items-start gap-1.5 text-xs font-semibold text-muted-foreground">
           <Headphones className="mt-0.5 size-3.5 shrink-0 text-primary" />
           <span>
-            AI nghe được:{" "}
+            {evaluation.mode === "text"
+              ? "Câu bạn gõ"
+              : evaluation.source === "local"
+                ? "Trình duyệt nhận được"
+                : "AI nghe được"}{" "}
             <span className="font-bold text-foreground">“{evaluation.transcript || "…"}”</span>
           </span>
         </p>
 
         {alignment && alignment.words.length > 0 && (
           <div>
-            <div className="flex flex-wrap gap-1.5" aria-label="Đối chiếu phát âm từng từ">
+            <div className="flex flex-wrap gap-1.5" aria-label="Đối chiếu từng từ với câu mẫu">
               {alignment.words.map((w, idx) => (
                 <button
                   key={`${w.word}-${idx}`}
                   type="button"
-                  onClick={() => speak(w.word.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ""), 0.72)}
+                  onClick={() => speak(w.word, 0.72)}
                   title="Chạm để nghe phát âm chậm từ này"
                   className={cn(
                     "rounded-lg px-2 py-0.5 text-sm font-extrabold transition-transform active:scale-95",
@@ -253,6 +263,11 @@ export function SpeakingScorecard({
                 </button>
               ))}
             </div>
+            {alignment.extra.length > 0 && (
+              <p className="mt-2 text-xs font-semibold text-muted-foreground">
+                Từ thừa hoặc khác mẫu · {alignment.extra.join(" · ")}
+              </p>
+            )}
             {alignment.missing.length > 0 && (
               <p className="mt-1.5 text-[11px] text-muted-foreground">
                 Chạm vào từng từ màu đỏ để nghe mẫu chậm và đọc tách âm rõ hơn.

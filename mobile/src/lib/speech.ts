@@ -38,25 +38,46 @@ async function pickIosVoices(): Promise<VoicePair> {
 export interface SpeakOptions {
   alt?: boolean;
   onDone?: () => void;
+  onEnd?: () => void;
+  onError?: () => void;
+  onCancel?: () => void;
 }
 
-/** Speak English text using native iOS AVSpeechSynthesizer with clear Apple voices. */
+let sequence = 0;
+let cancel: (() => void) | undefined;
+
 export async function speak(text: string, rate = 0.92, opts: SpeakOptions = {}) {
-  Speech.stop();
-  const pair = await pickIosVoices();
-  const voice = opts.alt ? pair.b : pair.a;
-  const sameVoiceAlt = Boolean(opts.alt && voice && voice === pair.a);
-  Speech.speak(text, {
-    language: "en-US",
-    voice,
-    rate: Math.max(0.45, Math.min(1.15, rate)),
-    pitch: sameVoiceAlt ? 0.92 : 1.0,
-    onDone: opts.onDone,
-    onError: opts.onDone,
-    onStopped: undefined,
-  });
+  const id = ++sequence;
+  cancel?.();
+  cancel = opts.onCancel;
+  const finish = (cb?: () => void) => {
+    if (sequence !== id) return;
+    sequence++;
+    cancel = undefined;
+    cb?.();
+  };
+  try {
+    await Speech.stop();
+    const pair = await pickIosVoices();
+    if (id !== sequence) return;
+    const voice = opts.alt ? pair.b : pair.a;
+    Speech.speak(text, {
+      language: "en-US",
+      voice,
+      rate: Math.max(0.45, Math.min(1.15, rate)),
+      pitch: opts.alt && voice && voice === pair.a ? 0.92 : 1,
+      onDone: () => finish(opts.onEnd ?? opts.onDone),
+      onError: () => finish(opts.onError),
+      onStopped: () => finish(opts.onCancel),
+    });
+  } catch {
+    finish(opts.onError);
+  }
 }
 
 export function stopSpeaking() {
-  Speech.stop();
+  sequence++;
+  cancel?.();
+  cancel = undefined;
+  void Speech.stop().catch(() => {});
 }

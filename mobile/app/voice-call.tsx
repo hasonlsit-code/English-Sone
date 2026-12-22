@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  TextInput,
+  AppState,
   Modal,
   Pressable,
   ScrollView,
@@ -24,6 +27,7 @@ import { speak, stopSpeaking } from "@mobile/lib/speech";
 
 interface CallTurn {
   id: string;
+  spoken?: boolean;
   role: "model" | "user";
   textEn: string;
   textVi?: string;
@@ -49,6 +53,7 @@ export default function VoiceCallScreen() {
 
   const params = useLocalSearchParams<{
     scenarioId?: string;
+    suggestion?: string;
     title?: string;
     scenario?: string;
     role?: string;
@@ -69,11 +74,12 @@ export default function VoiceCallScreen() {
         scenarioPrompt: params.scenario ?? base.scenarioPrompt,
         openingEn: params.openingEn ?? base.openingEn,
         openingVi: params.openingVi ?? base.openingVi,
-        initialSuggestions: base.initialSuggestions,
+        initialSuggestions: params.suggestion ? [params.suggestion] : [],
       };
     }
     return base;
   }, [
+    params.suggestion,
     params.level,
     params.openingEn,
     params.openingVi,
@@ -93,10 +99,12 @@ export default function VoiceCallScreen() {
     },
   ]);
   const [suggestions, setSuggestions] = useState<string[]>(activeScenario.initialSuggestions);
+  const [draft, setDraft] = useState("");
+  const [typing, setTyping] = useState(false);
   const [showHints, setShowHints] = useState(false);
   const [captionMode, setCaptionMode] = useState<CaptionMode>("both");
   const [rate, setRate] = useState<number>(prefs.voiceRate ?? 0.95);
-  const [handsFree, setHandsFree] = useState<boolean>(prefs.handsFree ?? true);
+  const [handsFree, setHandsFree] = useState<boolean>(prefs.handsFree ?? false);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [tipExpanded, setTipExpanded] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -104,6 +112,8 @@ export default function VoiceCallScreen() {
   const [savedXp, setSavedXp] = useState<number | null>(null);
 
   const mountedRef = useRef(true);
+  const opening = useRef(false);
+  const callId = useRef(0);
   const endedRef = useRef(false);
   const phaseRef = useRef<CallVisualState | "summary">("speaking");
   const handsFreeRef = useRef(handsFree);
@@ -143,15 +153,23 @@ export default function VoiceCallScreen() {
   }, []);
 
   const beginListening = useCallback(async () => {
-    if (!mountedRef.current || sendingRef.current || phaseRef.current === "summary") return;
+    if (
+      !mountedRef.current ||
+      sendingRef.current ||
+      endedRef.current ||
+      opening.current ||
+      phaseRef.current === "summary"
+    )
+      return;
+    opening.current = true;
     clearAutoTimer();
-    speakSeqRef.current += 1;
+    const seq = ++speakSeqRef.current;
     stopSpeaking();
     resetVadCounters();
     setNotice(null);
     try {
       await voice.startRecording();
-      if (!mountedRef.current) {
+      if (!mountedRef.current || endedRef.current || seq !== speakSeqRef.current) {
         await voice.cancel();
         return;
       }
@@ -159,28 +177,53 @@ export default function VoiceCallScreen() {
       phaseRef.current = "listening";
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch (e) {
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || endedRef.current || seq !== speakSeqRef.current) return;
       setPhase("idle");
       phaseRef.current = "idle";
       setNotice(e instanceof Error ? e.message : "Chưa bật được Micro.");
+    } finally {
+      opening.current = false;
     }
   }, [clearAutoTimer, resetVadCounters, voice]);
 
   const speakSona = useCallback(
     (textEn: string, allowAutoListen = true) => {
-      if (!mountedRef.current || !textEn.trim()) return;
+      if (
+        !mountedRef.current ||
+        endedRef.current ||
+        !textEn.trim() ||
+        opening.current ||
+        phaseRef.current === "listening"
+      )
+        return;
       clearAutoTimer();
       const seq = ++speakSeqRef.current;
       setPhase("speaking");
       phaseRef.current = "speaking";
       void speak(textEn, rateRef.current, {
         alt: prefs.voiceGender === "male",
+        onError: () => {
+          if (seq === speakSeqRef.current && !endedRef.current) {
+            setPhase("idle");
+            phaseRef.current = "idle";
+            setNotice("Chưa phát được giọng mẫu. Hãy bật phụ đề hoặc thử lại.");
+          }
+        },
         onDone: () => {
           if (!mountedRef.current || speakSeqRef.current !== seq) return;
           if (phaseRef.current === "summary") return;
-          if (allowAutoListen && handsFreeRef.current) {
+          if (allowAutoListen && handsFreeRef.current && AppState.currentState === "active") {
             autoListenTimerRef.current = setTimeout(() => {
-              if (mountedRef.current && speakSeqRef.current === seq && phaseRef.current === "speaking") {
+              if (!handsFreeRef.current && seq === speakSeqRef.current) {
+                setPhase("idle");
+                phaseRef.current = "idle";
+                return;
+              }
+              if (
+                mountedRef.current &&
+                speakSeqRef.current === seq &&
+                phaseRef.current === "speaking"
+              ) {
                 void beginListening();
               }
             }, 320);
@@ -197,10 +240,26 @@ export default function VoiceCallScreen() {
   // Instant opening greeting on mount (<0.2s latency)
   useEffect(() => {
     mountedRef.current = true;
+    const initialSeq = speakSeqRef.current;
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state === "background" && !endedRef.current) {
+        clearAutoTimer();
+        speakSeqRef.current++;
+        callId.current++;
+        sendingRef.current = false;
+        stopSpeaking();
+        void voice.cancel();
+        setPhase("idle");
+        phaseRef.current = "idle";
+        setNotice("Đã tạm dừng khi bạn rời màn hình.");
+      }
+    });
     const t = setTimeout(() => {
+      if (speakSeqRef.current !== initialSeq || AppState.currentState === "background") return;
       speakSona(activeScenario.openingEn, true);
     }, 180);
     return () => {
+      listener.remove();
       mountedRef.current = false;
       clearTimeout(t);
       clearAutoTimer();
@@ -211,16 +270,20 @@ export default function VoiceCallScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Call duration timer
+  const inCall = phase !== "summary";
   useEffect(() => {
-    if (phase === "summary") return;
+    if (!inCall) return;
     const id = setInterval(() => setElapsedSec((s) => s + 1), 1000);
     return () => clearInterval(id);
-  }, [phase]);
+  }, [inCall]);
 
   const submitTurn = useCallback(
     async (payload: { audioBase64?: string; mimeType?: string; text?: string }) => {
-      if (!mountedRef.current || sendingRef.current) return;
+      if (!mountedRef.current || endedRef.current || sendingRef.current || opening.current) return;
+      const id = callId.current;
+      clearAutoTimer();
+      speakSeqRef.current++;
+      stopSpeaking();
       sendingRef.current = true;
       setPhase("thinking");
       phaseRef.current = "thinking";
@@ -239,7 +302,7 @@ export default function VoiceCallScreen() {
           history,
         });
 
-        if (!mountedRef.current || endedRef.current) return;
+        if (!mountedRef.current || endedRef.current || id !== callId.current) return;
 
         if (res.silent || !res.replyEn) {
           setNotice("Chưa nghe rõ giọng bạn — hãy chạm Micro và nói gần hơn chút nhé.");
@@ -252,7 +315,8 @@ export default function VoiceCallScreen() {
         const userTurn: CallTurn = {
           id: `u-${nowId}`,
           role: "user",
-          textEn: res.userText,
+          spoken: !!payload.audioBase64,
+          textEn: payload.text ?? res.userText,
           tipVi: res.tipVi,
           betterEn: res.betterEn,
         };
@@ -264,23 +328,33 @@ export default function VoiceCallScreen() {
         };
 
         setTurns((prev) => [...prev, userTurn, botTurn]);
-        if (res.suggestions.length > 0) setSuggestions(res.suggestions);
+        setSuggestions(res.suggestions);
+        if (payload.text) setDraft("");
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        speakSona(res.replyEn, true);
+        speakSona(res.replyEn, !payload.text);
       } catch (e) {
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || endedRef.current || id !== callId.current) return;
         setNotice(e instanceof Error ? e.message : "Kết nối bị gián đoạn, thử nói lại nhé.");
         setPhase("idle");
         phaseRef.current = "idle";
       } finally {
-        sendingRef.current = false;
+        if (id === callId.current) sendingRef.current = false;
       }
     },
-    [activeScenario.level, activeScenario.role, activeScenario.scenarioPrompt, prefs.level, speakSona, user],
+    [
+      activeScenario.level,
+      activeScenario.role,
+      activeScenario.scenarioPrompt,
+      prefs.level,
+      speakSona,
+      user,
+      clearAutoTimer,
+    ],
   );
 
   const finishListeningAndSend = useCallback(async () => {
     if (!mountedRef.current || sendingRef.current || phaseRef.current !== "listening") return;
+    const id = callId.current;
     resetVadCounters();
     setPhase("thinking");
     phaseRef.current = "thinking";
@@ -288,10 +362,10 @@ export default function VoiceCallScreen() {
 
     try {
       const audio = await voice.stopAndGetAudio();
-      if (!mountedRef.current || endedRef.current) return;
+      if (!mountedRef.current || endedRef.current || id !== callId.current) return;
       await submitTurn({ audioBase64: audio.base64, mimeType: audio.mimeType });
     } catch (e) {
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || endedRef.current || id !== callId.current) return;
       setNotice(e instanceof Error ? e.message : "Không thu được âm thanh, thử nói lại nhé.");
       setPhase("idle");
       phaseRef.current = "idle";
@@ -316,14 +390,23 @@ export default function VoiceCallScreen() {
         speechDetectedRef.current = true;
       }
       silenceStartRef.current = null;
-    } else if (speechDetectedRef.current && db < -38) {
+    } else if (!speechDetectedRef.current) {
+      voiceActiveFramesRef.current = 0;
+    } else if (db < -38) {
       if (silenceStartRef.current === null) {
         silenceStartRef.current = Date.now();
       } else if (Date.now() - silenceStartRef.current >= 1700) {
         void finishListeningAndSend();
       }
     }
-  }, [phase, voice.isRecording, voice.durationMillis, voice.meteringDb, handsFree, finishListeningAndSend]);
+  }, [
+    phase,
+    voice.isRecording,
+    voice.durationMillis,
+    voice.meteringDb,
+    handsFree,
+    finishListeningAndSend,
+  ]);
 
   const handlePrimaryOrbOrMic = () => {
     if (phase === "thinking" || phase === "summary") return;
@@ -336,7 +419,10 @@ export default function VoiceCallScreen() {
   };
 
   const handleEndCall = async () => {
+    if (endedRef.current) return;
     endedRef.current = true;
+    const id = ++callId.current;
+    sendingRef.current = false;
     clearAutoTimer();
     speakSeqRef.current += 1;
     stopSpeaking();
@@ -344,7 +430,7 @@ export default function VoiceCallScreen() {
     setPhase("summary");
     phaseRef.current = "summary";
 
-    const spokenTurns = turnsRef.current.filter((t) => t.role === "user").length;
+    const spokenTurns = turnsRef.current.filter((t) => t.spoken).length;
     if (spokenTurns > 0) {
       try {
         const res = await recordSession.mutateAsync({
@@ -354,9 +440,9 @@ export default function VoiceCallScreen() {
           total: spokenTurns,
           words: [],
         });
-        if (mountedRef.current) setSavedXp(res.xp_gained);
+        if (mountedRef.current && id === callId.current) setSavedXp(res.xp_gained);
       } catch {
-        /* non-fatal */
+        if (mountedRef.current && id === callId.current) setSavedXp(0);
       }
     }
   };
@@ -377,15 +463,10 @@ export default function VoiceCallScreen() {
     () => [...turns].reverse().find((t) => t.role === "model") ?? turns[0]!,
     [turns],
   );
-  const latestUser = useMemo(
-    () => [...turns].reverse().find((t) => t.role === "user"),
-    [turns],
-  );
+  const latestUser = useMemo(() => [...turns].reverse().find((t) => t.role === "user"), [turns]);
   const userTurnCount = turns.filter((t) => t.role === "user").length;
-  const coachedItems = useMemo(
-    () => turns.filter((t) => t.role === "user" && t.tipVi),
-    [turns],
-  );
+  const spokenCount = turns.filter((t) => t.spoken).length;
+  const coachedItems = useMemo(() => turns.filter((t) => t.role === "user" && t.tipVi), [turns]);
 
   // =========================================================================
   // CALL SUMMARY SCREEN
@@ -394,7 +475,10 @@ export default function VoiceCallScreen() {
     return (
       <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
         <StatusBar style="light" />
-        <ScrollView contentContainerStyle={styles.summaryScroll} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={styles.summaryScroll}
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.summaryBadge}>
             <Ionicons name="checkmark-circle" size={44} color="#A3E635" />
           </View>
@@ -407,12 +491,12 @@ export default function VoiceCallScreen() {
 
           <View style={styles.summaryStatRow}>
             <View style={styles.summaryStatCard}>
-              <Text style={styles.summaryStatVal}>{userTurnCount}</Text>
+              <Text style={styles.summaryStatVal}>{spokenCount}</Text>
               <Text style={styles.summaryStatLabel}>Lượt bạn nói</Text>
             </View>
             <View style={styles.summaryStatCard}>
               <Text style={[styles.summaryStatVal, { color: "#A3E635" }]}>
-                {savedXp !== null ? `+${savedXp}` : userTurnCount > 0 ? "…" : "0"}
+                {savedXp !== null ? `+${savedXp}` : spokenCount > 0 ? "…" : "0"}
               </Text>
               <Text style={styles.summaryStatLabel}>XP nhận được</Text>
             </View>
@@ -446,7 +530,10 @@ export default function VoiceCallScreen() {
           <View style={{ width: "100%", gap: 10, marginTop: 12 }}>
             <Pressable
               onPress={() => {
+                callId.current++;
                 endedRef.current = false;
+                setDraft("");
+                setTyping(false);
                 setElapsedSec(0);
                 setSavedXp(null);
                 setNotice(null);
@@ -496,7 +583,12 @@ export default function VoiceCallScreen() {
       {/* Top Studio Bar */}
       <View style={styles.topBar}>
         <View style={styles.scenarioPill}>
-          <View style={[styles.liveDot, { backgroundColor: phase === "listening" ? "#A3E635" : "#38BDF8" }]} />
+          <View
+            style={[
+              styles.liveDot,
+              { backgroundColor: phase === "listening" ? "#A3E635" : "#38BDF8" },
+            ]}
+          />
           <Text style={styles.scenarioTitle} numberOfLines={1}>
             {activeScenario.title}
           </Text>
@@ -527,19 +619,34 @@ export default function VoiceCallScreen() {
       </View>
 
       {/* Center Stage: Voice Orb + Status + Live Subtitles */}
-      <View style={styles.stage}>
+      <ScrollView contentContainerStyle={styles.stage} showsVerticalScrollIndicator={false}>
         <VoiceOrb state={phase} level={voice.level} onPress={handlePrimaryOrbOrMic} />
 
         <Text style={[styles.statusLabel, phase === "listening" && { color: "#A3E635" }]}>
           {statusLabel}
         </Text>
 
+        {phase === "listening" && (
+          <Pressable
+            onPress={() => {
+              speakSeqRef.current++;
+              void voice.cancel();
+              setPhase("idle");
+              phaseRef.current = "idle";
+            }}
+          >
+            <Text style={{ color: "#FFFFFF", padding: 8 }}>
+              Hủy bản ghi · {Math.floor(voice.durationMillis / 1000)}/18 giây
+            </Text>
+          </Pressable>
+        )}
         {/* Live Floating Caption Card */}
         <View style={styles.captionCard}>
           <View style={styles.captionHeader}>
             <Text style={styles.captionSpeaker}>Sona · Lượt {Math.max(1, userTurnCount + 1)}</Text>
             <View style={{ flexDirection: "row", gap: 6 }}>
               <Pressable
+                disabled={phase === "listening" || phase === "thinking"}
                 onPress={() => speakSona(latestBot.textEn, false)}
                 style={styles.miniGlassBtn}
               >
@@ -553,7 +660,11 @@ export default function VoiceCallScreen() {
                   color="#CBD5E1"
                 />
                 <Text style={styles.miniGlassText}>
-                  {captionMode === "both" ? "Anh + Việt" : captionMode === "en" ? "Chỉ Anh" : "Ẩn chữ"}
+                  {captionMode === "both"
+                    ? "Anh + Việt"
+                    : captionMode === "en"
+                      ? "Chỉ Anh"
+                      : "Ẩn chữ"}
                 </Text>
               </Pressable>
             </View>
@@ -576,13 +687,13 @@ export default function VoiceCallScreen() {
 
           {/* Expandable 1-error gentle coaching tip from the previous user turn */}
           {latestUser?.tipVi && (
-            <Pressable
-              onPress={() => setTipExpanded((v) => !v)}
-              style={styles.coachPill}
-            >
+            <Pressable onPress={() => setTipExpanded((v) => !v)} style={styles.coachPill}>
               <View style={styles.coachTopRow}>
                 <Text style={styles.coachLabel} numberOfLines={tipExpanded ? undefined : 1}>
-                  💡 {latestUser.betterEn ? `Tự nhiên hơn: “${latestUser.betterEn}”` : latestUser.tipVi}
+                  💡{" "}
+                  {latestUser.betterEn
+                    ? `Tự nhiên hơn: “${latestUser.betterEn}”`
+                    : latestUser.tipVi}
                 </Text>
                 <Ionicons
                   name={tipExpanded ? "chevron-up" : "chevron-down"}
@@ -609,13 +720,10 @@ export default function VoiceCallScreen() {
         {/* Smart Reply Hints when learner gets stuck */}
         {suggestions.length > 0 && (
           <View style={styles.hintsArea}>
-            <Pressable
-              onPress={() => setShowHints((v) => !v)}
-              style={styles.hintToggle}
-            >
+            <Pressable onPress={() => setShowHints((v) => !v)} style={styles.hintToggle}>
               <Ionicons name="bulb-outline" size={14} color="#FDE047" />
               <Text style={styles.hintToggleText}>
-                {showHints ? "Ẩn gợi ý trả lời" : "Bí ý? Xem 2 gợi ý nói ngay"}
+                {showHints ? "Ẩn gợi ý trả lời" : "Xem gợi ý trả lời"}
               </Text>
             </Pressable>
 
@@ -624,17 +732,16 @@ export default function VoiceCallScreen() {
                 {suggestions.map((s) => (
                   <View key={s} style={styles.hintChipRow}>
                     <Pressable
-                      onPress={() => void speak(s, 0.88)}
+                      disabled={phase === "listening" || phase === "thinking"}
+                      onPress={() => speakSona(s, false)}
                       style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8 }}
                     >
                       <Ionicons name="volume-medium" size={16} color="#93C5FD" />
                       <Text style={styles.hintChipText}>{s}</Text>
                     </Pressable>
                     <Pressable
-                      disabled={phase === "thinking"}
+                      disabled={phase === "thinking" || phase === "listening"}
                       onPress={() => {
-                        stopSpeaking();
-                        void voice.cancel();
                         void submitTurn({ text: s });
                       }}
                       style={styles.hintSendBtn}
@@ -647,11 +754,108 @@ export default function VoiceCallScreen() {
             )}
           </View>
         )}
-      </View>
-
+        <Pressable
+          disabled={phase === "thinking" || phase === "listening"}
+          onPress={() => {
+            if (opening.current) return;
+            clearAutoTimer();
+            speakSeqRef.current++;
+            stopSpeaking();
+            phaseRef.current = "idle";
+            setPhase("idle");
+            setTyping(true);
+          }}
+          style={styles.hintToggle}
+        >
+          <Ionicons name="chatbox-outline" size={14} color="#CBD5E1" />
+          <Text style={styles.hintToggleText}>Gõ câu trả lời</Text>
+        </Pressable>
+      </ScrollView>
+      <Modal
+        visible={typing}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setTyping(false)}
+      >
+        <KeyboardAvoidingView
+          behavior="padding"
+          style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.55)" }}
+        >
+          <View
+            style={{
+              gap: 14,
+              padding: 22,
+              paddingBottom: 32,
+              backgroundColor: "#0F2140",
+              borderTopLeftRadius: 22,
+              borderTopRightRadius: 22,
+            }}
+          >
+            <Text style={{ color: "#E2E8F0", fontSize: 16 }}>{latestBot.textEn}</Text>
+            <TextInput
+              autoFocus
+              accessibilityLabel="Câu trả lời"
+              placeholder="Nhập câu tiếng Anh…"
+              placeholderTextColor="#94A3B8"
+              maxLength={300}
+              value={draft}
+              onChangeText={setDraft}
+              style={{
+                backgroundColor: "#233759",
+                borderRadius: 14,
+                color: "white",
+                fontSize: 16,
+                padding: 15,
+              }}
+            />
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <Pressable onPress={() => setTyping(false)}>
+                <Text style={{ color: "white", padding: 12 }}>Quay lại</Text>
+              </Pressable>
+              <Pressable
+                disabled={!draft.trim()}
+                onPress={() => {
+                  setTyping(false);
+                  void submitTurn({ text: draft.trim() });
+                }}
+              >
+                <Text
+                  style={{
+                    fontWeight: "700",
+                    color: "#A3E635",
+                    padding: 12,
+                    opacity: draft.trim() ? 1 : 0.5,
+                  }}
+                >
+                  Gửi câu trả lời
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
       {/* Bottom Ergonomic Call Controls */}
       <View style={styles.controlsBar}>
-        <Pressable onPress={() => setTranscriptOpen(true)} style={styles.sideControl}>
+        <Pressable
+          onPress={() => {
+            if (phase === "listening" || phase === "speaking") {
+              clearAutoTimer();
+              speakSeqRef.current++;
+              void voice.cancel();
+              stopSpeaking();
+              setPhase("idle");
+              phaseRef.current = "idle";
+            }
+            setTranscriptOpen(true);
+          }}
+          style={styles.sideControl}
+        >
           <View style={styles.sideCircle}>
             <Ionicons name="chatbox-ellipses-outline" size={22} color="#E2E8F0" />
             {turns.length > 1 && (
@@ -671,11 +875,7 @@ export default function VoiceCallScreen() {
               styles.mainMicBtn,
               {
                 backgroundColor:
-                  phase === "listening"
-                    ? "#A3E635"
-                    : phase === "thinking"
-                      ? "#1E293B"
-                      : "#1D63F4",
+                  phase === "listening" ? "#A3E635" : phase === "thinking" ? "#1E293B" : "#1D63F4",
                 transform: [{ scale: pressed ? 0.94 : 1 }],
               },
             ]}
@@ -703,7 +903,12 @@ export default function VoiceCallScreen() {
 
         <Pressable onPress={() => void handleEndCall()} style={styles.sideControl}>
           <View style={[styles.sideCircle, { backgroundColor: "#EF4444" }]}>
-            <Ionicons name="call" size={22} color="#FFFFFF" style={{ transform: [{ rotate: "135deg" }] }} />
+            <Ionicons
+              name="call"
+              size={22}
+              color="#FFFFFF"
+              style={{ transform: [{ rotate: "135deg" }] }}
+            />
           </View>
           <Text style={styles.controlCaption}>Kết thúc</Text>
         </Pressable>
@@ -730,10 +935,7 @@ export default function VoiceCallScreen() {
             {turns.map((turn) => (
               <View
                 key={turn.id}
-                style={[
-                  styles.logBubble,
-                  turn.role === "user" ? styles.logUser : styles.logBot,
-                ]}
+                style={[styles.logBubble, turn.role === "user" ? styles.logUser : styles.logBot]}
               >
                 <Text style={styles.logWho}>{turn.role === "user" ? "Bạn" : "Sona"}</Text>
                 <Text style={styles.logEn}>{turn.textEn}</Text>
@@ -753,14 +955,18 @@ export default function VoiceCallScreen() {
                 {turn.role === "model" && (
                   <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
                     <Pressable
-                      onPress={() => void speak(turn.textEn, 0.95, { alt: prefs.voiceGender === "male" })}
+                      onPress={() =>
+                        void speak(turn.textEn, 0.95, { alt: prefs.voiceGender === "male" })
+                      }
                       style={styles.miniGlassBtn}
                     >
                       <Ionicons name="volume-high" size={12} color="#93C5FD" />
                       <Text style={styles.miniGlassText}>1.0x</Text>
                     </Pressable>
                     <Pressable
-                      onPress={() => void speak(turn.textEn, 0.7, { alt: prefs.voiceGender === "male" })}
+                      onPress={() =>
+                        void speak(turn.textEn, 0.7, { alt: prefs.voiceGender === "male" })
+                      }
                       style={styles.miniGlassBtn}
                     >
                       <Text style={styles.miniGlassText}>🐢 0.7x</Text>
@@ -840,7 +1046,8 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   stage: {
-    flex: 1,
+    flexGrow: 1,
+    paddingVertical: 12,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,

@@ -4,8 +4,8 @@ import { BookOpen, Headphones, Mic, RefreshCcw } from "lucide-react";
 export const METHOD = [
   {
     icon: Headphones,
-    title: "Nghe thuần & phát âm",
-    text: "Nghe hiểu trước khi nhìn chữ, nắm IPA, âm cuối và nối âm chuẩn bản xứ.",
+    title: "Nghe và chép từng câu",
+    text: "Nghe không phụ đề, lặp câu khó và chạm vào từng từ để nghe chậm.",
   },
   {
     icon: BookOpen,
@@ -15,7 +15,7 @@ export const METHOD = [
   {
     icon: Mic,
     title: "Thực hành nói & AI chấm điểm",
-    text: "Không chỉ nghe hội thoại mà trực tiếp nhập vai nói, nhận điểm 4 tiêu chí, nhận xét và cách khắc phục từng lỗi.",
+    text: "Đổi vai trong hội thoại, nghe lại giọng mình và tập trung vào những câu cần sửa.",
   },
   {
     icon: RefreshCcw,

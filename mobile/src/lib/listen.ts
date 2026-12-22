@@ -1,4 +1,6 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AppState } from "react-native";
+import { useFocusEffect } from "expo-router";
 import {
   RecordingPresets,
   requestRecordingPermissionsAsync,
@@ -35,107 +37,143 @@ export function useVoiceRecorder() {
   const recorderState = useAudioRecorderState(recorder, 100);
   const [status, setStatus] = useState<VoiceStatus>("idle");
 
-  const startRecording = useCallback(async () => {
-    stopSpeaking();
-    const perm = await requestRecordingPermissionsAsync();
-    if (!perm.granted) {
-      throw new Error("Hãy cấp quyền Micro cho Sonevo trong Cài đặt iPhone để ghi âm.");
-    }
-    await setAudioModeAsync({
-      allowsRecording: true,
-      playsInSilentMode: true,
-      shouldRouteThroughEarpiece: false,
-    });
-    await recorder.prepareToRecordAsync();
-    recorder.record();
-    setStatus("recording");
-  }, [recorder]);
-
-  /** Stop recording, restore iPhone loudspeaker routing, and return compact base64 M4A audio. */
-  const stopAndGetAudio = useCallback(async (): Promise<{ base64: string; mimeType: string }> => {
-    setStatus("transcribing");
-    try {
-      await recorder.stop();
-      // Always restore iOS playback mode so AVSpeechSynthesizer uses the main speaker loudly.
-      await setAudioModeAsync({
+  const generation = useRef(0);
+  const state = useRef<"idle" | "starting" | "recording" | "saving" | "stopping">("idle");
+  const restore = useCallback(
+    () =>
+      setAudioModeAsync({
         allowsRecording: false,
         playsInSilentMode: true,
         shouldRouteThroughEarpiece: false,
-      }).catch(() => {});
-
-      const uri = recorder.uri;
-      if (!uri) throw new Error("Không thu được âm thanh. Hãy thử nói lại nhé.");
-
-      const file = new File(uri);
-      const base64 = await file.base64();
-      try {
-        file.delete();
-      } catch {
-        /* temp cleanup */
-      }
-
-      if (!base64 || base64.length < 150) {
-        throw new Error("Đoạn ghi âm quá ngắn. Hãy nói trọn câu rồi dừng nhé.");
-      }
-
-      return { base64, mimeType: "audio/mp4" };
-    } finally {
-      setStatus("idle");
+      }).catch(() => {}),
+    [],
+  );
+  const discard = useCallback(() => {
+    try {
+      if (recorder.uri) new File(recorder.uri).delete();
+    } catch {
+      /* already removed */
     }
   }, [recorder]);
-
-  const stopAndTranscribe = useCallback(
-    async (lang = "en-US"): Promise<string> => {
-      setStatus("transcribing");
-      try {
-        await recorder.stop();
-        await setAudioModeAsync({
-          allowsRecording: false,
-          playsInSilentMode: true,
-          shouldRouteThroughEarpiece: false,
-        }).catch(() => {});
-
-        const uri = recorder.uri;
-        if (!uri) throw new Error("Không thu được âm thanh. Hãy thử nói lại nhé.");
-
-        const file = new File(uri);
-        const base64 = await file.base64();
-        try {
-          file.delete();
-        } catch {
-          /* temp cleanup */
-        }
-
-        if (!base64 || base64.length < 150) {
-          throw new Error("Đoạn ghi âm quá ngắn. Hãy giữ nói trọn câu rồi bấm dừng nhé.");
-        }
-
-        const transcript = await transcribeAudio(base64, "audio/mp4", lang);
-        if (!transcript) {
-          throw new Error("Không nghe rõ giọng nói. Hãy nói to và rõ hơn một chút nhé.");
-        }
-        return transcript;
-      } finally {
-        setStatus("idle");
-      }
-    },
-    [recorder],
-  );
-
   const cancel = useCallback(async () => {
+    if (state.current === "idle" || state.current === "stopping") return;
+    generation.current++;
+    if (state.current === "starting" || state.current === "saving") return;
+    state.current = "stopping";
     try {
       if (recorder.isRecording) await recorder.stop();
+    } catch {
+      /* interrupted */
+    } finally {
+      discard();
+      await restore();
+      state.current = "idle";
+      setStatus("idle");
+    }
+  }, [discard, recorder, restore]);
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        void cancel();
+        stopSpeaking();
+      },
+      [cancel],
+    ),
+  );
+  useEffect(() => {
+    const listener = AppState.addEventListener("change", (next) => {
+      if (next === "background") {
+        void cancel();
+        stopSpeaking();
+      }
+    });
+    return () => listener.remove();
+  }, [cancel]);
+
+  const startRecording = useCallback(async () => {
+    if (state.current !== "idle") throw new Error("Micro đang bận. Hãy đợi một chút rồi thử lại.");
+    const id = ++generation.current;
+    state.current = "starting";
+    stopSpeaking();
+    const check = () => {
+      if (id !== generation.current) throw new Error("Đã hủy ghi âm.");
+    };
+    let enabled = false;
+    try {
+      const perm = await requestRecordingPermissionsAsync();
+      check();
+      if (!perm.granted)
+        throw new Error("Hãy cấp quyền Micro cho Sonevo trong Cài đặt iPhone để ghi âm.");
       await setAudioModeAsync({
-        allowsRecording: false,
+        allowsRecording: true,
         playsInSilentMode: true,
         shouldRouteThroughEarpiece: false,
       });
-    } catch {
-      /* ignore */
+      enabled = true;
+      check();
+      await recorder.prepareToRecordAsync();
+      check();
+      recorder.record({ forDuration: 20 });
+      state.current = "recording";
+      setStatus("recording");
+    } catch (err) {
+      if (enabled) {
+        try {
+          await recorder.stop();
+        } catch {
+          /* not prepared */
+        }
+        discard();
+        await restore();
+      }
+      state.current = "idle";
+      setStatus("idle");
+      throw err;
+    }
+  }, [recorder, restore, discard]);
+  const collect = useCallback(async () => {
+    if (state.current !== "recording") throw new Error("Micro chưa sẵn sàng.");
+    const id = generation.current;
+    state.current = "saving";
+    setStatus("transcribing");
+    try {
+      if (recorder.isRecording) await recorder.stop();
+      const uri = recorder.uri;
+      if (!uri) throw new Error("Không thu được âm thanh. Hãy thử nói lại nhé.");
+      const base64 = await new File(uri).base64();
+      if (!base64 || base64.length < 150)
+        throw new Error("Đoạn ghi âm quá ngắn. Hãy nói trọn câu rồi dừng nhé.");
+      return { base64, mimeType: "audio/mp4", id };
     } finally {
+      discard();
+      await restore();
+      state.current = "idle";
       setStatus("idle");
     }
-  }, [recorder]);
+  }, [recorder, restore, discard]);
+  const stopAndGetAudio = useCallback(async () => {
+    const { id, base64, mimeType } = await collect();
+    if (generation.current !== id) throw new Error("Đã hủy ghi âm.");
+    return { base64, mimeType };
+  }, [collect]);
+  const stopAndTranscribe = useCallback(
+    async (lang = "en-US") => {
+      const { id, base64, mimeType } = await collect();
+      if (id !== generation.current) throw new Error("Đã hủy ghi âm.");
+      state.current = "saving";
+      setStatus("transcribing");
+      try {
+        const transcript = await transcribeAudio(base64, mimeType, lang);
+        if (generation.current !== id) throw new Error("Đã hủy ghi âm.");
+        if (!transcript) throw new Error("Chưa nghe rõ giọng nói. Hãy nói gần micro hơn.");
+        return transcript;
+      } finally {
+        state.current = "idle";
+        setStatus("idle");
+      }
+    },
+    [collect],
+  );
 
   const meteringDb = recorderState.isRecording ? recorderState.metering : undefined;
   const level = useMemo(() => normalizeMetering(meteringDb), [meteringDb]);

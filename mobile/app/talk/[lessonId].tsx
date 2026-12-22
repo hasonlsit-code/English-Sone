@@ -1,3 +1,5 @@
+import { DialoguePractice } from "@mobile/components/DialoguePractice";
+import { lessonConversation } from "@/lib/dialogue-practice";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -55,10 +57,9 @@ export default function LessonPlayerScreen() {
   const [gistPicked, setGistPicked] = useState<number | null>(null);
   const [gistPlaying, setGistPlaying] = useState(false);
 
-  // Dialogue state
-  const [caption, setCaption] = useState<"both" | "en" | "hidden">("both");
-  const [revealed, setRevealed] = useState(1);
-
+  const [audioFailed, setAudioFailed] = useState(false);
+  const [showPrompt, setShowPrompt] = useState(false);
+  const attempt = useRef(0);
   // Practice runner state (enable speaking exercises in BOTH Expo Go and TestFlight!)
   const exercises = useMemo(() => (ref ? buildExercises(ref.lesson, { speak: true }) : []), [ref]);
   const [retries, setRetries] = useState<Exercise[]>([]);
@@ -73,6 +74,7 @@ export default function LessonPlayerScreen() {
 
   useEffect(() => {
     return () => {
+      attempt.current++;
       playRunRef.current++;
       stopSpeaking();
       void voice.cancel();
@@ -108,6 +110,7 @@ export default function LessonPlayerScreen() {
   }
 
   const { lesson, track, unit, next } = ref;
+  const mission = lessonConversation(lesson);
   const hasGist = Boolean(lesson.dialogue.gist);
   const stageList: StudyStage[] = hasGist
     ? ["intro", "gist", "phrases", "dialogue", "practice"]
@@ -116,6 +119,7 @@ export default function LessonPlayerScreen() {
 
   const playDialogueSeq = (start = 0, rate: number = gistRate) => {
     const id = ++playRunRef.current;
+    setAudioFailed(false);
     setGistPlaying(true);
     const step = (i: number) => {
       if (id !== playRunRef.current) return;
@@ -126,6 +130,12 @@ export default function LessonPlayerScreen() {
       const [who, en] = lesson.dialogue.lines[i]!;
       void speak(en, rate, {
         alt: who === "B",
+        onError: () => {
+          if (id === playRunRef.current) {
+            setAudioFailed(true);
+            setGistPlaying(false);
+          }
+        },
         onDone: () => setTimeout(() => step(i + 1), 350),
       });
     };
@@ -139,6 +149,9 @@ export default function LessonPlayerScreen() {
   };
 
   const resetExUI = () => {
+    attempt.current++;
+    stopAudio();
+    setShowPrompt(false);
     setExPicked(null);
     setAlignment(null);
     setHeardText("");
@@ -182,11 +195,13 @@ export default function LessonPlayerScreen() {
 
   const handleRecordSpeak = async (targetEn: string) => {
     if (voice.status === "transcribing") return;
+    const seq = ++attempt.current;
     setMicErr(null);
     try {
       if (voice.status === "recording") {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         const transcript = await voice.stopAndTranscribe("en-US");
+        if (seq !== attempt.current) return;
         const al = alignSpeech(transcript, targetEn);
         setHeardText(transcript);
         setAlignment(al);
@@ -200,6 +215,7 @@ export default function LessonPlayerScreen() {
         await voice.startRecording();
       }
     } catch (e) {
+      if (seq !== attempt.current) return;
       setMicErr(e instanceof Error ? e.message : "Không nhận diện được giọng nói.");
     }
   };
@@ -341,11 +357,17 @@ export default function LessonPlayerScreen() {
               >
                 <Ionicons name={gistPlaying ? "pause" : "play"} size={32} color="#FFFFFF" />
               </Pressable>
+              {audioFailed && (
+                <Text style={{ color: t.destructive }}>Chưa phát được giọng mẫu. Hãy thử lại.</Text>
+              )}
               <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
                 {([0.8, 1] as const).map((r) => (
                   <Pressable
                     key={r}
-                    onPress={() => setGistRate(r)}
+                    onPress={() => {
+                      setGistRate(r);
+                      if (gistPlaying) playDialogueSeq(0, r);
+                    }}
                     style={[
                       styles.smallPill,
                       { backgroundColor: gistRate === r ? t.primarySoft : t.secondary },
@@ -508,133 +530,25 @@ export default function LessonPlayerScreen() {
           </View>
         )}
 
-        {/* STAGE 4: DIALOGUE */}
         {stage === "dialogue" && (
           <View style={{ gap: 14 }}>
             <Text style={{ color: t.text, fontSize: 22, fontWeight: "800" }}>
               Hội thoại thực tế
             </Text>
-            <View style={{ flexDirection: "row", gap: 8 }}>
-              <Pressable
-                onPress={() =>
-                  setCaption((c) => (c === "both" ? "en" : c === "en" ? "hidden" : "both"))
-                }
-                style={[
-                  styles.smallPill,
-                  { backgroundColor: t.card, borderWidth: 1, borderColor: t.border },
-                ]}
-              >
-                <Text style={{ color: t.text, fontSize: 12, fontWeight: "700" }}>
-                  Phụ đề:{" "}
-                  {caption === "both" ? "Anh + Việt" : caption === "en" ? "Chỉ Anh" : "Ẩn chữ"}
-                </Text>
-              </Pressable>
-              <Pressable
-                onPress={() => (gistPlaying ? stopAudio() : playDialogueSeq(0, 0.92))}
-                style={[styles.smallPill, { backgroundColor: t.primarySoft }]}
-              >
-                <Ionicons name={gistPlaying ? "pause" : "play"} size={14} color={t.primary} />
-                <Text style={{ color: t.primary, fontSize: 12, fontWeight: "700" }}>
-                  {gistPlaying ? "Dừng" : "Phát cả đoạn"}
-                </Text>
-              </Pressable>
-            </View>
-
-            <View
-              style={[styles.card, { backgroundColor: t.card, borderColor: t.border, gap: 10 }]}
+            <DialoguePractice dialogue={lesson.dialogue} />
+            <Pressable
+              onPress={() => {
+                answersRef.current = [];
+                setExIdx(0);
+                setRetries([]);
+                resetExUI();
+                setStage("practice");
+              }}
+              style={[styles.primaryBtn, { backgroundColor: t.primary }]}
             >
-              {lesson.dialogue.lines.slice(0, revealed).map(([who, en, vi], idx) => {
-                const mine = who === lesson.dialogue.you;
-                return (
-                  <Pressable
-                    key={idx}
-                    onPress={() => void speak(en, 0.92, { alt: who === "B" })}
-                    style={[
-                      styles.chatBubble,
-                      mine
-                        ? { alignSelf: "flex-end", backgroundColor: t.primary }
-                        : { alignSelf: "flex-start", backgroundColor: t.secondary },
-                    ]}
-                  >
-                    <Text
-                      style={{
-                        color: mine ? "rgba(255,255,255,0.75)" : t.muted,
-                        fontSize: 11,
-                        fontWeight: "700",
-                      }}
-                    >
-                      {lesson.dialogue.speakers[who]}
-                    </Text>
-                    {caption === "hidden" ? (
-                      <Text
-                        style={{
-                          color: mine ? "#FFFFFF" : t.muted,
-                          fontStyle: "italic",
-                          marginTop: 2,
-                        }}
-                      >
-                        (Chạm để nghe)
-                      </Text>
-                    ) : (
-                      <>
-                        <Text
-                          style={{
-                            color: mine ? "#FFFFFF" : t.text,
-                            fontSize: 15,
-                            fontWeight: "700",
-                            marginTop: 2,
-                          }}
-                        >
-                          {en}
-                        </Text>
-                        {caption === "both" && (
-                          <Text
-                            style={{
-                              color: mine ? "rgba(255,255,255,0.85)" : t.muted,
-                              fontSize: 13,
-                              marginTop: 2,
-                            }}
-                          >
-                            {vi}
-                          </Text>
-                        )}
-                      </>
-                    )}
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            {revealed < lesson.dialogue.lines.length ? (
-              <Pressable
-                onPress={() => {
-                  const i = revealed;
-                  setRevealed(i + 1);
-                  const [who, en] = lesson.dialogue.lines[i]!;
-                  void speak(en, 0.92, { alt: who === "B" });
-                }}
-                style={[styles.primaryBtn, { backgroundColor: t.primary }]}
-              >
-                <Text style={styles.primaryBtnText}>Câu tiếp theo</Text>
-                <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
-              </Pressable>
-            ) : (
-              <Pressable
-                onPress={() => {
-                  stopAudio();
-                  answersRef.current = [];
-                  setExIdx(0);
-                  resetExUI();
-                  setStage("practice");
-                }}
-                style={[styles.primaryBtn, { backgroundColor: t.primary }]}
-              >
-                <Text style={styles.primaryBtnText}>
-                  Bắt đầu luyện tập ({exercises.length} câu)
-                </Text>
-                <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
-              </Pressable>
-            )}
+              <Text style={styles.primaryBtnText}>Bắt đầu luyện tập ({exercises.length} câu)</Text>
+              <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+            </Pressable>
           </View>
         )}
 
@@ -664,6 +578,21 @@ export default function LessonPlayerScreen() {
                       <Text style={{ color: t.muted, fontSize: 13 }}>
                         Bấm để nghe và chọn nghĩa đúng
                       </Text>
+                      <View style={{ flexDirection: "row", gap: 15 }}>
+                        <Pressable onPress={() => void speak(currentEx.en, 0.65)}>
+                          <Text style={{ color: t.primary, padding: 8 }}>Nghe chậm</Text>
+                        </Pressable>
+                        <Pressable onPress={() => setShowPrompt(!showPrompt)}>
+                          <Text style={{ color: t.primary, padding: 8 }}>
+                            {showPrompt ? "Ẩn chữ" : "Hiện chữ"}
+                          </Text>
+                        </Pressable>
+                      </View>
+                      {(showPrompt || exPicked !== null) && (
+                        <Text style={{ color: t.text, fontSize: 18, fontWeight: "700" }}>
+                          {currentEx.en}
+                        </Text>
+                      )}
                     </View>
                   )}
                   {currentEx.kind === "translate" && (
@@ -719,6 +648,11 @@ export default function LessonPlayerScreen() {
                         {currentEx.prompt}
                       </Text>
                       <Text style={{ color: t.muted, fontSize: 13 }}>{currentEx.promptVi}</Text>
+                      <Pressable onPress={() => void speak(currentEx.prompt, 0.85, { alt: true })}>
+                        <Text style={{ color: t.primary, fontWeight: "700", paddingVertical: 10 }}>
+                          Nghe câu hỏi
+                        </Text>
+                      </Pressable>
                     </View>
                   )}
                 </View>
@@ -861,6 +795,7 @@ export default function LessonPlayerScreen() {
 
                   <View style={{ flexDirection: "row", gap: 14, marginTop: 18 }}>
                     <Pressable
+                      disabled={voice.status !== "idle"}
                       onPress={() => void speak(currentEx.en, 0.9)}
                       style={[
                         styles.bigRoundBtn,
@@ -895,10 +830,35 @@ export default function LessonPlayerScreen() {
                     {voice.status === "recording"
                       ? "Đang thu âm… đọc xong hãy bấm nút đỏ ■ để chấm điểm"
                       : voice.status === "transcribing"
-                        ? "Đang đối chiếu phát âm từng từ…"
-                        : "Bấm Micro để đọc to câu trên"}
+                        ? "Đang đối chiếu từng từ…"
+                        : "Bấm micro để đọc câu trên. Bản ghi được gửi để nhận diện lời nói."}
                   </Text>
 
+                  {alignment && voice.status === "idle" && (
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        flexWrap: "wrap",
+                        justifyContent: "center",
+                        gap: 6,
+                        marginTop: 8,
+                      }}
+                    >
+                      {alignment.words.map((w, i) => (
+                        <Pressable key={i} onPress={() => void speak(w.word, 0.65)}>
+                          <Text
+                            style={{
+                              color: w.matched ? t.success : t.destructive,
+                              padding: 6,
+                              fontWeight: "700",
+                            }}
+                          >
+                            {w.word}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  )}
                   {micErr && (
                     <Text
                       style={{
@@ -928,7 +888,7 @@ export default function LessonPlayerScreen() {
                     <Text style={{ color: t.muted, fontWeight: "700" }}>Bỏ qua</Text>
                   </Pressable>
                   <Pressable
-                    disabled={!alignment}
+                    disabled={!alignment || voice.status !== "idle"}
                     onPress={() =>
                       advanceExercise({
                         key: currentEx.key,
@@ -988,63 +948,52 @@ export default function LessonPlayerScreen() {
                 </Pressable>
               </View>
             )}
-            {lesson.aiMission && (
-              <View style={[styles.card, { backgroundColor: t.card, borderColor: t.primary }]}>
-                <Text style={{ color: t.primary, fontSize: 12, fontWeight: "800" }}>
-                  THỰC CHIẾN 60 GIÂY CÙNG AI SONA
+            <View style={[styles.card, { backgroundColor: t.card, borderColor: t.primary }]}>
+              <Text style={{ color: t.primary, fontSize: 12, fontWeight: "800" }}>
+                THỰC CHIẾN 60 GIÂY CÙNG AI SONA
+              </Text>
+              <Text style={{ color: t.text, fontSize: 16, fontWeight: "800", marginTop: 4 }}>
+                Dùng ngay các mẫu câu vừa học vào tình huống thật
+              </Text>
+              {lesson.aiMission?.checklist.map((item) => (
+                <Text key={item} style={{ color: t.muted, fontSize: 13, marginTop: 4 }}>
+                  ✓ {item}
                 </Text>
-                <Text style={{ color: t.text, fontSize: 16, fontWeight: "800", marginTop: 4 }}>
-                  Dùng ngay các mẫu câu vừa học vào tình huống thật
-                </Text>
-                {lesson.aiMission.checklist.map((item) => (
-                  <Text key={item} style={{ color: t.muted, fontSize: 13, marginTop: 4 }}>
-                    ✓ {item}
-                  </Text>
-                ))}
-                <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
-                  <Pressable
-                    onPress={() =>
-                      router.replace({
-                        pathname: "/voice-call",
-                        params: {
-                          title: lesson.titleVi,
-                          scenario: lesson.aiMission!.scenario,
-                          openingEn: lesson.aiMission!.openingEn,
-                          openingVi: lesson.aiMission!.openingVi,
-                          level: lesson.level,
-                        },
-                      })
-                    }
-                    style={[
-                      styles.primaryBtn,
-                      { backgroundColor: t.primary, flex: 1, marginTop: 0 },
-                    ]}
-                  >
-                    <Ionicons name="call" size={16} color="#FFFFFF" />
-                    <Text style={styles.primaryBtnText}>Gọi thoại thực chiến</Text>
-                  </Pressable>
-                </View>
+              ))}
+              <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
                 <Pressable
                   onPress={() =>
                     router.replace({
-                      pathname: "/(tabs)/sona",
-                      params: {
-                        mode: "mission",
-                        topic: lesson.aiMission!.scenario,
-                        openingEn: lesson.aiMission!.openingEn,
-                        openingVi: lesson.aiMission!.openingVi,
-                      },
+                      pathname: "/voice-call",
+                      params: mission,
                     })
                   }
-                  style={[styles.secondaryBtn, { borderColor: t.border, marginTop: 8 }]}
+                  style={[styles.primaryBtn, { backgroundColor: t.primary, flex: 1, marginTop: 0 }]}
                 >
-                  <Ionicons name="chatbubbles-outline" size={16} color={t.text} />
-                  <Text style={{ color: t.text, fontSize: 14, fontWeight: "700" }}>
-                    Hoặc nhắn tin thực chiến
-                  </Text>
+                  <Ionicons name="call" size={16} color="#FFFFFF" />
+                  <Text style={styles.primaryBtnText}>Gọi thoại thực chiến</Text>
                 </Pressable>
               </View>
-            )}
+              <Pressable
+                onPress={() =>
+                  router.replace({
+                    pathname: "/(tabs)/sona",
+                    params: {
+                      mode: "mission",
+                      topic: mission.scenario,
+                      openingEn: mission.openingEn,
+                      openingVi: mission.openingVi,
+                    },
+                  })
+                }
+                style={[styles.secondaryBtn, { borderColor: t.border, marginTop: 8 }]}
+              >
+                <Ionicons name="chatbubbles-outline" size={16} color={t.text} />
+                <Text style={{ color: t.text, fontSize: 14, fontWeight: "700" }}>
+                  Hoặc nhắn tin thực chiến
+                </Text>
+              </Pressable>
+            </View>
 
             <Pressable
               onPress={() => router.replace(`/talk/${lesson.id}`)}

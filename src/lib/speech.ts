@@ -62,41 +62,102 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
 }
 
 export function canSpeak() {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
+  return (
+    typeof window !== "undefined" &&
+    !!window.speechSynthesis &&
+    typeof SpeechSynthesisUtterance === "function"
+  );
 }
 
 export interface SpeakOptions {
-  /** Use a second English voice when the device has one (for the other dialogue speaker). */
   alt?: boolean;
   onEnd?: () => void;
   onError?: () => void;
+  onCancel?: () => void;
 }
 
-/** Read English text aloud with the device's built-in speech. */
-export function speak(text: string, rate = 0.9, opts: SpeakOptions = {}) {
-  if (!canSpeak()) return false;
-  const synth = window.speechSynthesis;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US";
-  u.rate = rate;
-  const { a, b } = pickVoices();
-  const v = opts.alt ? b : a;
-  if (v) {
-    u.voice = v;
-    u.lang = v.lang;
-  }
-  // Same voice for both speakers: lower B slightly so the dialogue is easy to follow.
-  if (opts.alt && v && v === a) u.pitch = 0.9;
-  u.onend = () => opts.onEnd?.();
-  u.onerror = (event) => {
-    if (event.error !== "canceled" && event.error !== "interrupted") opts.onError?.();
-    opts.onEnd?.();
-  };
-  synth.speak(u);
-  return true;
-}
-
+// One output at a time, including local recordings. A cancelled utterance is never a completed line.
+let active: { cancel: () => void } | null = null;
 export function stopSpeaking() {
-  if (canSpeak()) window.speechSynthesis.cancel();
+  const current = active;
+  active = null;
+  current?.cancel();
+  if (canSpeak()) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      /* unavailable device */
+    }
+  }
+}
+
+export function playRecording(url: string, done: () => void, failed: () => void) {
+  stopSpeaking();
+  const audio = new Audio(url);
+  const finish = (fn: () => void) => {
+    if (active !== session) return;
+    active = null;
+    fn();
+  };
+  const session = {
+    cancel() {
+      audio.pause();
+      done();
+    },
+  };
+  active = session;
+  audio.onended = () => finish(done);
+  audio.onerror = () => finish(failed);
+  void audio.play().catch(() => finish(failed));
+  return () => {
+    if (active === session) stopSpeaking();
+  };
+}
+
+export function speak(text: string, rate = 0.9, opts: SpeakOptions = {}) {
+  stopSpeaking();
+  if (!canSpeak() || !text.trim()) {
+    opts.onError?.();
+    return false;
+  }
+  let timer: ReturnType<typeof setTimeout>;
+  const session = {
+    cancel() {
+      clearTimeout(timer);
+      opts.onCancel?.();
+    },
+  };
+  active = session;
+  const finish = (ok: boolean) => {
+    if (active !== session) return;
+    active = null;
+    clearTimeout(timer);
+    if (ok) opts.onEnd?.();
+    else opts.onError?.();
+  };
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    const { a, b } = pickVoices();
+    const voice = opts.alt ? b : a;
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang || "en-US";
+    u.rate = rate;
+    if (opts.alt && voice && voice === a) u.pitch = 0.9;
+    u.onend = () => finish(true);
+    u.onerror = () => finish(false);
+    // Some engines never emit an event when speech is blocked by autoplay policy.
+    timer = setTimeout(
+      () => {
+        if (active !== session) return;
+        finish(false);
+        if (!active) window.speechSynthesis.cancel();
+      },
+      9000 + (text.trim().split(/\s+/).length * 950) / rate,
+    );
+    window.speechSynthesis.speak(u);
+    return true;
+  } catch {
+    finish(false);
+    return false;
+  }
 }

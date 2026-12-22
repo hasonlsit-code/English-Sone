@@ -20,6 +20,7 @@ export interface OpenTutorDetail {
 export interface VoiceCallDetail {
   /** Pick one of WEB_VOICE_SCENARIOS; omit to open the Scenario Picker hub first. */
   scenarioId?: string;
+  suggestion?: string;
   /** Optional custom scenario override (e.g. end-of-lesson real-world mission). */
   title?: string;
   scenario?: string;

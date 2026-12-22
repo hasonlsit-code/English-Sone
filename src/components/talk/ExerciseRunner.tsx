@@ -1,18 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  AlertTriangle,
-  Keyboard,
-  Loader2,
-  Mic,
-  Repeat2,
-  Send,
-  SkipForward,
-  Square,
-  Turtle,
-  Undo2,
-  Volume2,
-  Zap,
-} from "lucide-react";
+import { AlertTriangle, Repeat2, SkipForward, Turtle, Undo2, Volume2, Zap } from "lucide-react";
 
 import { Feedback } from "@/components/game/Feedback";
 import { GameProgress } from "@/components/game/GameProgress";
@@ -20,22 +7,11 @@ import { SpeakButton } from "@/components/game/SpeakButton";
 import { speakerInitials } from "@/components/learn/bits";
 import { Button } from "@/components/ui/button";
 import { EXERCISE_LABELS, type Exercise } from "@/lib/curriculum";
-import { canListen, listenOnce } from "@/lib/listen";
-import {
-  PASS_SPEAKING_SCORE,
-  buildLocalSpeakingEvaluation,
-  type SpeakingEvaluation,
-} from "@/lib/speaking-eval";
-import { speak } from "@/lib/speech";
+import { SpeakingInput } from "./SpeakingInput";
+import { PASS_SPEAKING_SCORE, type SpeakingEvaluation } from "@/lib/speaking-eval";
+import { speak, stopSpeaking } from "@/lib/speech";
 import { cn } from "@/lib/utils";
-import {
-  canRecordWebAudio,
-  evaluateSpeaking,
-  startWebAudioCapture,
-  unlockWebSpeech,
-  type WebAudioCapture,
-} from "@/lib/web-voice";
-import { LiveMicBars, SpeakingScorecard } from "./SpeakingScorecard";
+import { SpeakingScorecard } from "./SpeakingScorecard";
 
 /** One answer; `key` is the phrase key for spaced repetition. `scored: false` = skipped or corrective retry. */
 export interface TalkAnswer {
@@ -69,6 +45,7 @@ export function ExerciseRunner({
   const { exercise: item, isRetry } = current;
 
   const next = (a: TalkAnswer) => {
+    stopSpeaking();
     // Only record original attempts in score; missed items are queued once at the end for corrective reinforcement.
     if (!isRetry) answers.current.push(a);
 
@@ -110,7 +87,7 @@ const REFLEX_WINDOW_MS = 8000;
 function Prompt({ item, answered }: { item: ChoiceExercise; answered: boolean }) {
   const [reveal, setReveal] = useState(false);
   useEffect(() => {
-    if (item.kind === "listen") speak(item.en);
+    if (item.kind === "listen") speak(item.en, 0.9, { onError: () => setReveal(true) });
     if (item.kind === "reply") speak(item.prompt, 0.9, { alt: true });
   }, [item]);
 
@@ -120,7 +97,7 @@ function Prompt({ item, answered }: { item: ChoiceExercise; answered: boolean })
         <p className="text-xs font-semibold text-muted-foreground">Nghe và chọn nghĩa đúng</p>
         <button
           type="button"
-          onClick={() => speak(item.en)}
+          onClick={() => speak(item.en, 0.9, { onError: () => setReveal(true) })}
           className="bg-brand inline-flex size-20 items-center justify-center rounded-full text-white shadow-pop transition-transform active:scale-95"
           aria-label="Nghe lại"
         >
@@ -142,7 +119,7 @@ function Prompt({ item, answered }: { item: ChoiceExercise; answered: boolean })
         )}
         <button
           type="button"
-          onClick={() => speak(item.en, 0.6)}
+          onClick={() => speak(item.en, 0.6, { onError: () => setReveal(true) })}
           className="text-xs font-semibold text-primary hover:underline"
         >
           🐢 Nghe chậm
@@ -202,7 +179,14 @@ function Prompt({ item, answered }: { item: ChoiceExercise; answered: boolean })
           <p className="font-semibold text-foreground">{item.prompt}</p>
           <p className="mt-0.5 text-sm text-muted-foreground">{item.promptVi}</p>
         </div>
-        <SpeakButton text={item.prompt} className="size-9" />
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Nghe lại câu hỏi"
+          onClick={() => speak(item.prompt, 0.9, { alt: true })}
+        >
+          <Volume2 />
+        </Button>
       </div>
     </div>
   );
@@ -426,11 +410,6 @@ function OrderItem({
   );
 }
 
-function formatSec(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-}
-
 function SpeakItem({
   item,
   lessonContext,
@@ -440,26 +419,17 @@ function SpeakItem({
   lessonContext?: { context?: string; level?: string } | undefined;
   onNext: (a: TalkAnswer) => void;
 }) {
-  const [state, setState] = useState<"idle" | "listening" | "evaluating" | "done">("idle");
+  const [busy, setBusy] = useState(false);
   const [practiceStyle, setPracticeStyle] = useState<"shadow" | "personalize">("shadow");
   const [evaluation, setEvaluation] = useState<SpeakingEvaluation | null>(null);
   const [previousScore, setPreviousScore] = useState<number | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [level, setLevel] = useState(0);
-  const [elapsedMs, setElapsedMs] = useState(0);
   const [tries, setTries] = useState(0);
-  const [error, setError] = useState<string | null>(null);
-  const [textMode, setTextMode] = useState(false);
-  const [typedAnswer, setTypedAnswer] = useState("");
-
-  const captureRef = useRef<WebAudioCapture | null>(null);
-  const speechStopRef = useRef<(() => void) | null>(null);
   const audioUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     return () => {
-      captureRef.current?.cancel();
-      speechStopRef.current?.();
+      stopSpeaking();
       if (audioUrlRef.current) {
         try {
           URL.revokeObjectURL(audioUrlRef.current);
@@ -480,175 +450,25 @@ function SpeakItem({
     }
     audioUrlRef.current = nextUrl ?? null;
     setAudioUrl(nextUrl ?? null);
-    setPreviousScore((prev) => (evaluation ? evaluation.overallScore : prev));
+    setPreviousScore(
+      evaluation && evaluation.mode === res.mode && evaluation.source === res.source
+        ? evaluation.overallScore
+        : null,
+    );
     setEvaluation(res);
-    setTries((n) => n + 1);
-    setState("done");
+    if (res.mode === "audio") setTries((n) => n + 1);
   };
-
-  const evaluatePayload = async (payload: {
-    audioBase64?: string;
-    mimeType?: string;
-    audioUrl?: string;
-    text?: string;
-  }) => {
-    setState("evaluating");
-    setError(null);
-    try {
-      const res = await evaluateSpeaking({
-        audioBase64: payload.audioBase64,
-        mimeType: payload.mimeType,
-        text: payload.text,
-        targetEn: item.en,
-        targetVi: item.vi,
-        ipa: item.ipa,
-        pronunciationTip: item.pronunciationTip,
-        vietlishWrong: item.vietlish?.wrong,
-        vietlishWhy: item.vietlish?.why,
-        context: lessonContext?.context,
-        level: lessonContext?.level,
-        practiceStyle,
-        patternTemplate: practiceStyle === "personalize" ? item.pattern?.template : undefined,
-      });
-
-      if (res.silent) {
-        if (payload.audioUrl) {
-          try {
-            URL.revokeObjectURL(payload.audioUrl);
-          } catch {
-            /* ignore */
-          }
-        }
-        setError(res.summaryVi || "Chưa nghe rõ giọng bạn — hãy nói gần micro và rõ hơn nhé.");
-        setState(evaluation ? "done" : "idle");
-        return;
-      }
-
-      applyResult(res, payload.audioUrl ?? null);
-      setTypedAnswer("");
-    } catch (e) {
-      if (payload.text) {
-        const { evaluation: localEval } = buildLocalSpeakingEvaluation(payload.text, item.en, {
-          ipa: item.ipa,
-          pronunciationTip: item.pronunciationTip,
-          mode: "text",
-        });
-        applyResult(localEval, null);
-        setTypedAnswer("");
-        return;
-      }
-      if (payload.audioUrl) {
-        try {
-          URL.revokeObjectURL(payload.audioUrl);
-        } catch {
-          /* ignore */
-        }
-      }
-      setError(
-        e instanceof Error
-          ? e.message
-          : "Không kết nối được với AI chấm nói. Bạn có thể thử lại hoặc bỏ qua.",
-      );
-      setState(evaluation ? "done" : "idle");
-    }
+  const chooseStyle = (style: typeof practiceStyle) => {
+    if (style === practiceStyle) return;
+    stopSpeaking();
+    setPracticeStyle(style);
+    setPreviousScore(null);
+    setEvaluation(null);
+    setTries(0);
+    if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+    audioUrlRef.current = null;
+    setAudioUrl(null);
   };
-
-  const stopAndGrade = async () => {
-    const cap = captureRef.current;
-    if (!cap) return;
-    captureRef.current = null;
-    setLevel(0);
-    setElapsedMs(0);
-    setState("evaluating");
-    try {
-      const audio = await cap.stop();
-      await evaluatePayload({
-        audioBase64: audio.base64,
-        mimeType: audio.mimeType,
-        audioUrl: audio.audioUrl,
-      });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Chưa thu được âm thanh, thử nói lại nhé.");
-      setState(evaluation ? "done" : "idle");
-    }
-  };
-
-  const record = async () => {
-    if (state === "evaluating") return;
-    unlockWebSpeech();
-    setError(null);
-
-    if (canRecordWebAudio()) {
-      try {
-        const cap = await startWebAudioCapture({
-          createPlaybackUrl: true,
-          onLevel: (lvl, ms) => {
-            setLevel(lvl);
-            setElapsedMs(ms);
-          },
-          onAutoStop: () => {
-            void stopAndGrade();
-          },
-        });
-        captureRef.current = cap;
-        setState("listening");
-        return;
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Không truy cập được micro trên thiết bị này.");
-        setState(evaluation ? "done" : "idle");
-        return;
-      }
-    }
-
-    if (canListen()) {
-      setState("listening");
-      const { promise, stop } = listenOnce();
-      speechStopRef.current = stop;
-      try {
-        const alts = await promise;
-        const best = alts.reduce(
-          (acc, t) => {
-            const local = buildLocalSpeakingEvaluation(t, item.en, {
-              ipa: item.ipa,
-              pronunciationTip: item.pronunciationTip,
-            });
-            return local.evaluation.overallScore > acc.evaluation.overallScore ? local : acc;
-          },
-          buildLocalSpeakingEvaluation(alts[0] ?? "", item.en, {
-            ipa: item.ipa,
-            pronunciationTip: item.pronunciationTip,
-          }),
-        );
-        applyResult(best.evaluation, null);
-      } catch (e) {
-        const code = e instanceof Error ? e.message : "";
-        setError(
-          code === "not-allowed" || code === "service-not-allowed"
-            ? "Trình duyệt chưa được cấp quyền micro. Hãy cho phép micro rồi thử lại, hoặc bỏ qua."
-            : code === "no-speech"
-              ? "Không nghe thấy gì. Hãy nói to, rõ hơn."
-              : "Không nhận diện được giọng nói. Hãy thử lại hoặc bỏ qua.",
-        );
-        setState(evaluation ? "done" : "idle");
-      } finally {
-        speechStopRef.current = null;
-      }
-      return;
-    }
-
-    setTextMode(true);
-    setError("Trình duyệt không hỗ trợ ghi âm — bạn có thể gõ câu để AI chấm nhé.");
-  };
-
-  const handleMicButton = () => {
-    if (state === "listening") {
-      if (captureRef.current) void stopAndGrade();
-      else speechStopRef.current?.();
-      return;
-    }
-    void record();
-  };
-
   const score = evaluation?.overallScore ?? 0;
   const passed = evaluation !== null && score >= PASS_SPEAKING_SCORE;
 
@@ -665,7 +485,8 @@ function SpeakItem({
           <div className="mx-auto mt-3 inline-flex gap-1 rounded-full bg-secondary p-1 text-xs font-bold">
             <button
               type="button"
-              onClick={() => setPracticeStyle("shadow")}
+              disabled={busy}
+              onClick={() => chooseStyle("shadow")}
               className={cn(
                 "rounded-full px-3 py-1 transition-colors",
                 practiceStyle === "shadow"
@@ -677,7 +498,8 @@ function SpeakItem({
             </button>
             <button
               type="button"
-              onClick={() => setPracticeStyle("personalize")}
+              disabled={busy}
+              onClick={() => chooseStyle("personalize")}
               className={cn(
                 "rounded-full px-3 py-1 transition-colors",
                 practiceStyle === "personalize"
@@ -694,9 +516,10 @@ function SpeakItem({
           <p lang="en" className="font-display text-2xl font-extrabold text-foreground">
             {item.en}
           </p>
-          <SpeakButton text={item.en} />
+          {!busy && <SpeakButton text={item.en} />}
           <button
             type="button"
+            disabled={busy}
             onClick={() => speak(item.en, 0.65)}
             className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-muted-foreground hover:text-foreground"
             title="Nghe chậm 0.65x"
@@ -730,98 +553,25 @@ function SpeakItem({
           </div>
         )}
 
-        {!textMode ? (
-          <div className="mt-4 flex flex-col items-center gap-2">
-            <LiveMicBars level={level} active={state === "listening"} />
-            <button
-              type="button"
-              disabled={state === "evaluating"}
-              onClick={handleMicButton}
-              className={cn(
-                "inline-flex h-15 min-w-52 items-center justify-center gap-2 rounded-full px-6 text-sm font-extrabold text-white shadow-pop transition-all active:scale-95 disabled:opacity-60",
-                state === "listening"
-                  ? "bg-destructive ring-4 ring-destructive/25"
-                  : "bg-brand hover:brightness-105",
-              )}
-              aria-label={state === "listening" ? "Dừng ghi âm và chấm điểm" : "Bấm để nói"}
-            >
-              {state === "evaluating" ? (
-                <>
-                  <Loader2 className="size-5 animate-spin" /> AI đang nghe &amp; chấm điểm…
-                </>
-              ) : state === "listening" ? (
-                <>
-                  <Square className="size-4 fill-current" /> Dừng &amp; AI chấm (
-                  {formatSec(elapsedMs)})
-                </>
-              ) : (
-                <>
-                  <Mic className="size-5" />{" "}
-                  {evaluation ? "Bấm để nói lại cải thiện" : "Bấm micro để nói"}
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                captureRef.current?.cancel();
-                captureRef.current = null;
-                setTextMode(true);
-                setError(null);
-              }}
-              className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
-            >
-              <Keyboard className="size-3.5" /> Không tiện bật mic? Gõ câu để AI chấm
-            </button>
-          </div>
-        ) : (
-          <form
-            className="mx-auto mt-4 max-w-md space-y-2 text-left"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const trimmed = typedAnswer.trim();
-              if (!trimmed || state === "evaluating") return;
-              void evaluatePayload({ text: trimmed });
-            }}
-          >
-            <div className="flex gap-2">
-              <input
-                value={typedAnswer}
-                onChange={(e) => setTypedAnswer(e.target.value)}
-                placeholder="Nhập câu tiếng Anh của bạn…"
-                disabled={state === "evaluating"}
-                className="h-11 min-w-0 flex-1 rounded-2xl border border-input bg-background px-3.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary"
-              />
-              <Button type="submit" disabled={!typedAnswer.trim() || state === "evaluating"}>
-                {state === "evaluating" ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <Send className="size-4" />
-                )}
-                AI chấm
-              </Button>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setTextMode(false);
-                setError(null);
-              }}
-              className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
-            >
-              <Mic className="size-3.5" /> Quay lại nói bằng micro
-            </button>
-          </form>
-        )}
-
-        {error && (
-          <p className="mt-3 rounded-xl bg-destructive-soft p-2.5 text-sm font-semibold text-destructive">
-            {error}
-          </p>
-        )}
+        <SpeakingInput
+          retry={!!evaluation}
+          onBusy={setBusy}
+          onResult={applyResult}
+          prompt={{
+            targetEn: item.en,
+            targetVi: item.vi,
+            ipa: item.ipa,
+            pronunciationTip: item.pronunciationTip,
+            vietlishWrong: item.vietlish?.wrong,
+            vietlishWhy: item.vietlish?.why,
+            context: lessonContext?.context,
+            level: lessonContext?.level,
+            practiceStyle,
+            patternTemplate: practiceStyle === "personalize" ? item.pattern?.template : undefined,
+          }}
+        />
       </div>
-
-      {evaluation && (
+      {evaluation && !busy && (
         <SpeakingScorecard
           evaluation={evaluation}
           targetEn={item.en}
@@ -842,8 +592,14 @@ function SpeakItem({
         <Button
           size="lg"
           variant={passed ? "success" : "default"}
-          disabled={!evaluation || state === "listening" || state === "evaluating"}
-          onClick={() => onNext({ key: item.key, correct: passed, scored: passed || tries >= 2 })}
+          disabled={!evaluation || busy}
+          onClick={() =>
+            onNext({
+              key: item.key,
+              correct: passed,
+              scored: evaluation?.mode === "audio" && (passed || tries >= 2),
+            })
+          }
         >
           Tiếp tục
         </Button>

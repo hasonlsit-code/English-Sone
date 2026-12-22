@@ -85,6 +85,8 @@ export interface CaptureOptions {
   isHandsFree?: () => boolean;
   /** Create an object URL for local voice replay (caller must revoke via URL.revokeObjectURL). */
   createPlaybackUrl?: boolean;
+  signal?: AbortSignal;
+  onError?: (message: string) => void;
 }
 
 /**
@@ -117,11 +119,21 @@ export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<W
     throw new Error("Không truy cập được micro trên thiết bị này.");
   }
 
+  const release = () => stream.getTracks().forEach((tr) => tr.stop());
+  if (opts.signal?.aborted) {
+    release();
+    throw new Error("Đã hủy ghi âm.");
+  }
   const preferredMime = pickRecorderMimeType();
-  const recorder = preferredMime
-    ? new MediaRecorder(stream, { mimeType: preferredMime })
-    : new MediaRecorder(stream);
-
+  let recorder: MediaRecorder;
+  try {
+    recorder = preferredMime
+      ? new MediaRecorder(stream, { mimeType: preferredMime })
+      : new MediaRecorder(stream);
+  } catch {
+    release();
+    throw new Error("Không khởi tạo được bộ ghi âm trên thiết bị này.");
+  }
   const chunks: Blob[] = [];
   recorder.ondataavailable = (ev) => {
     if (ev.data && ev.data.size > 0) chunks.push(ev.data);
@@ -137,6 +149,8 @@ export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<W
   let pollId: number | null = null;
   let closed = false;
   let autoTriggered = false;
+  let limitId: number | undefined;
+  let rejectStop: ((error: Error) => void) | undefined;
   const startedAt = Date.now();
   let activeFrames = 0;
   let speechDetected = false;
@@ -145,6 +159,8 @@ export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<W
   const cleanupHardware = () => {
     if (closed) return;
     closed = true;
+    window.clearTimeout(limitId);
+    opts.signal?.removeEventListener("abort", cancel);
     if (pollId !== null) {
       window.clearInterval(pollId);
       pollId = null;
@@ -159,6 +175,7 @@ export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<W
   if (Ctor) {
     try {
       audioCtx = new Ctor();
+      if (audioCtx.state === "suspended") void audioCtx.resume().catch(() => {});
       const source = audioCtx.createMediaStreamSource(stream);
       const analyser = audioCtx.createAnalyser();
       analyser.fftSize = 512;
@@ -178,18 +195,14 @@ export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<W
         const norm = Math.min(1, Math.max(0, (rms - 0.012) / 0.19));
         opts.onLevel?.(norm, elapsed);
 
-        if (elapsed >= 18_000 && !autoTriggered) {
-          autoTriggered = true;
-          opts.onAutoStop?.();
-          return;
-        }
-
         if (opts.isHandsFree?.()) {
           if (rms > 0.042) {
             activeFrames += 1;
             if (activeFrames >= 3) speechDetected = true;
             silenceStart = null;
-          } else if (speechDetected && rms < 0.024) {
+          } else if (!speechDetected) {
+            activeFrames = 0;
+          } else if (rms < 0.024) {
             if (silenceStart === null) silenceStart = Date.now();
             else if (Date.now() - silenceStart >= 1700 && !autoTriggered) {
               autoTriggered = true;
@@ -203,11 +216,32 @@ export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<W
     }
   }
 
-  recorder.start(200);
+  const failRecording = () => {
+    if (closed) return;
+    cleanupHardware();
+    opts.onError?.("Ghi âm bị gián đoạn. Hãy kiểm tra micro rồi thử lại.");
+  };
+  recorder.onerror = failRecording;
+  recorder.onstop = failRecording;
+  if (pollId === null)
+    pollId = window.setInterval(() => opts.onLevel?.(0, Date.now() - startedAt), 150);
+  limitId = window.setTimeout(() => {
+    if (closed || autoTriggered) return;
+    autoTriggered = true;
+    if (opts.onAutoStop) opts.onAutoStop();
+    else cancel();
+  }, 18000);
+  try {
+    recorder.start(200);
+  } catch {
+    cleanupHardware();
+    throw new Error("Thiết bị chưa bắt đầu ghi âm được.");
+  }
 
   const stop = (): Promise<{ base64: string; mimeType: string; audioUrl: string }> =>
     new Promise((resolve, reject) => {
-      if (recorder.state === "inactive") {
+      rejectStop = reject;
+      if (closed || recorder.state === "inactive") {
         cleanupHardware();
         reject(new Error("Micro đã dừng."));
         return;
@@ -235,6 +269,10 @@ export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<W
         reject(new Error("Lỗi khi dừng ghi âm, thử lại nhé."));
       };
       try {
+        window.clearTimeout(limitId);
+        limitId = window.setTimeout(() => {
+          cancel();
+        }, 5000);
         recorder.stop();
       } catch {
         cleanupHardware();
@@ -242,7 +280,9 @@ export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<W
       }
     });
 
-  const cancel = () => {
+  function cancel() {
+    rejectStop?.(new Error("Đã dừng ghi âm."));
+    rejectStop = undefined;
     recorder.onstop = null;
     recorder.onerror = null;
     try {
@@ -251,12 +291,14 @@ export async function startWebAudioCapture(opts: CaptureOptions = {}): Promise<W
       /* ignore */
     }
     cleanupHardware();
-  };
+  }
 
+  opts.signal?.addEventListener("abort", cancel, { once: true });
   return { stop, cancel };
 }
 
 export async function sendWebVoiceTurn(params: {
+  signal?: AbortSignal;
   audioBase64?: string;
   mimeType?: string;
   text?: string;
@@ -271,6 +313,7 @@ export async function sendWebVoiceTurn(params: {
   if (!token) throw new Error("Bạn cần đăng nhập để gọi thoại cùng Sona.");
 
   const res = await fetch("/api/chat", {
+    signal: params.signal ?? null,
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -308,6 +351,7 @@ export async function sendWebVoiceTurn(params: {
 }
 
 export interface EvaluateSpeakingParams {
+  signal?: AbortSignal;
   audioBase64?: string | undefined;
   mimeType?: string | undefined;
   text?: string | undefined;
@@ -334,6 +378,7 @@ export async function evaluateSpeaking(
   }
 
   const res = await fetch("/api/chat", {
+    signal: params.signal ?? null,
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -365,5 +410,15 @@ export async function evaluateSpeaking(
     throw new Error(body.error ?? "AI chưa chấm được lượt nói vừa rồi, thử lại nhé.");
   }
 
+  if (
+    !body.silent &&
+    (!body.scores ||
+      !body.transcript ||
+      !Number.isFinite(body.overallScore) ||
+      !Array.isArray(body.issues) ||
+      !Array.isArray(body.strengthsVi) ||
+      !body.verdict)
+  )
+    throw new Error("Chưa có kết quả chấm hợp lệ. Thử lại hoặc đối chiếu từng từ.");
   return body as SpeakingEvaluation;
 }

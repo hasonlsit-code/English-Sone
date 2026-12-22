@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, Turtle, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { alignSpeech } from "@/lib/curriculum";
+import { alignSpeech, similarity } from "@/lib/curriculum";
 import { canListen, listenOnce } from "@/lib/listen";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { cn } from "@/lib/utils";
@@ -21,15 +21,12 @@ export function PronunciationPractice({ text }: { text: string }) {
       request?.stop();
       stopSpeaking();
     },
-    [],
+    [text],
   );
 
   const listen = async () => {
     if (current.current) {
-      const request = current.current;
-      current.current = null;
-      request.stop();
-      setListening(false);
+      current.current.finish();
       return;
     }
     stopSpeaking();
@@ -39,7 +36,10 @@ export function PronunciationPractice({ text }: { text: string }) {
     current.current = request;
     setListening(true);
     try {
-      const [transcript] = await request.promise;
+      const alternatives = await request.promise;
+      const transcript = alternatives.reduce((best, s) =>
+        similarity(s, text) > similarity(best, text) ? s : best,
+      );
       if (current.current !== request) return;
       if (!transcript?.trim()) throw new Error("no-speech");
       setHeard(transcript);
@@ -123,7 +123,12 @@ export function PronunciationPractice({ text }: { text: string }) {
               Khớp {result.words.length - result.missing.length}/{result.words.length} từ.{" "}
               {result.missing.length
                 ? `Thử đọc lại “${result.missing.join("”, “")}”.`
-                : "Bạn đã đọc đủ câu!"}
+                : result.extra.length
+                  ? "Thử lại và bỏ các từ thừa nhé."
+                  : "Bạn đã đọc đủ câu!"}
+              {result.extra.length > 0 && (
+                <span className="block">Từ khác câu mẫu · {result.extra.join(" · ")}</span>
+              )}
             </p>
           </>
         )}

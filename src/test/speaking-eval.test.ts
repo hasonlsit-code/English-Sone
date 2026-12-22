@@ -116,7 +116,7 @@ describe("speaking evaluation prompt & sanitizer", () => {
     expect(silent.verdict).toBe("retry");
   });
 
-  it("mirrors naturalness into pronunciation score in text-only mode", () => {
+  it("scores only language use for typed answers", () => {
     const textEval = sanitizeSpeakingEvalResponse(
       {
         silent: false,
@@ -125,7 +125,8 @@ describe("speaking evaluation prompt & sanitizer", () => {
       },
       { targetEn: "I'd like an iced coffee, please.", mode: "text" },
     );
-    expect(textEval.scores.pronunciation).toBe(90);
+    expect(textEval.scores.pronunciation).toBe(0);
+    expect(textEval.scores.fluency).toBe(0);
     expect(textEval.mode).toBe("text");
     expect(textEval.overallScore).toBeGreaterThanOrEqual(85);
   });

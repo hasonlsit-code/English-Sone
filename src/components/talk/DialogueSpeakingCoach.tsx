@@ -7,13 +7,9 @@ import {
   Eye,
   EyeOff,
   Gauge,
-  Keyboard,
-  Loader2,
   Mic,
   RotateCcw,
-  Send,
   Sparkles,
-  Square,
   Turtle,
   Volume2,
   Wrench,
@@ -23,27 +19,19 @@ import { Ring, speakerInitials } from "@/components/learn/bits";
 import { Button } from "@/components/ui/button";
 import type { Lesson, Phrase } from "@/data/curriculum";
 import { normalizeSentence } from "@/lib/curriculum";
-import { canListen, listenOnce } from "@/lib/listen";
+import { SpeakingInput } from "./SpeakingInput";
 import {
   ISSUE_CATEGORY_META,
   PASS_SPEAKING_SCORE,
   VERDICT_META,
   aggregateDialogueReport,
-  buildLocalSpeakingEvaluation,
   type DialogueSpeakingReport,
   type DialogueTurnOutcome,
   type SpeakingEvaluation,
 } from "@/lib/speaking-eval";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { cn } from "@/lib/utils";
-import {
-  canRecordWebAudio,
-  evaluateSpeaking,
-  startWebAudioCapture,
-  unlockWebSpeech,
-  type WebAudioCapture,
-} from "@/lib/web-voice";
-import { LiveMicBars, SpeakingScorecard } from "./SpeakingScorecard";
+import { SpeakingScorecard } from "./SpeakingScorecard";
 
 interface TurnRecord extends DialogueTurnOutcome {
   audioUrl?: string | undefined;
@@ -55,25 +43,17 @@ function findMatchingPhrase(lineEn: string, phrases: Phrase[]): Phrase | undefin
   if (!normLine) return undefined;
   return phrases.find((p) => {
     const normPhrase = normalizeSentence(p.en);
-    return (
-      normPhrase &&
-      (normLine === normPhrase || normLine.includes(normPhrase) || normPhrase.includes(normLine))
-    );
+    return normPhrase && (" " + normLine + " ").includes(" " + normPhrase + " ");
   });
 }
 
-function formatSec(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
-
 export function DialogueSpeakingCoach({
+  active,
   lesson,
   onNext,
   onReportChange,
 }: {
+  active: boolean;
   lesson: Lesson;
   onNext: () => void;
   onReportChange?: (report: DialogueSpeakingReport | null) => void;
@@ -88,17 +68,11 @@ export function DialogueSpeakingCoach({
   const [expandedPastTurn, setExpandedPastTurn] = useState<number | null>(null);
   const [records, setRecords] = useState<Record<number, TurnRecord>>({});
 
-  // Recording / evaluation state
-  const [phase, setPhase] = useState<"idle" | "partner" | "recording" | "evaluating">("idle");
+  const [busy, setBusy] = useState(false);
+  const [playFailed, setPlayFailed] = useState(false);
   const [partnerLinePlaying, setPartnerLinePlaying] = useState<number | null>(null);
-  const [level, setLevel] = useState(0);
-  const [elapsedMs, setElapsedMs] = useState(0);
-  const [error, setError] = useState<string | null>(null);
-  const [textMode, setTextMode] = useState(false);
-  const [typedAnswer, setTypedAnswer] = useState("");
-
-  const captureRef = useRef<WebAudioCapture | null>(null);
-  const speechFallbackStopRef = useRef<(() => void) | null>(null);
+  const [generation, setGeneration] = useState(0);
+  const [reviewQueue, setReviewQueue] = useState<number[]>([]);
   const runIdRef = useRef(0);
   const audioUrlsRef = useRef<Set<string>>(new Set());
   const activeCardRef = useRef<HTMLDivElement | null>(null);
@@ -149,12 +123,6 @@ export function DialogueSpeakingCoach({
     runIdRef.current += 1;
     stopSpeaking();
     setPartnerLinePlaying(null);
-    captureRef.current?.cancel();
-    captureRef.current = null;
-    speechFallbackStopRef.current?.();
-    speechFallbackStopRef.current = null;
-    setLevel(0);
-    setElapsedMs(0);
   }, []);
 
   useEffect(() => {
@@ -184,16 +152,15 @@ export function DialogueSpeakingCoach({
       }
       if (partnerIndices.length === 0) return;
 
+      setPlayFailed(false);
       const id = ++runIdRef.current;
       stopSpeaking();
-      setPhase("partner");
 
       const step = (k: number) => {
         if (id !== runIdRef.current) return;
         const idx = partnerIndices[k];
         if (idx === undefined) {
           setPartnerLinePlaying(null);
-          setPhase("idle");
           return;
         }
         setPartnerLinePlaying(idx);
@@ -204,15 +171,17 @@ export function DialogueSpeakingCoach({
             if (id !== runIdRef.current) return;
             window.setTimeout(() => step(k + 1), 260);
           },
+          onCancel: () => {
+            if (id === runIdRef.current) setPartnerLinePlaying(null);
+          },
           onError: () => {
             if (id !== runIdRef.current) return;
+            setPlayFailed(true);
             setPartnerLinePlaying(null);
-            setPhase("idle");
           },
         });
         if (!started) {
           setPartnerLinePlaying(null);
-          setPhase("idle");
         }
       };
       step(0);
@@ -222,10 +191,12 @@ export function DialogueSpeakingCoach({
 
   // Auto-play partner lead-in when entering a new turn
   useEffect(() => {
-    if (showReport) return;
+    if (showReport || !active) return;
+    setPlayFailed(false);
     playPartnerLeadIn(activeTurnIdx, rate);
+    return stopAllHardware;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTurnIdx, role, showReport]);
+  }, [activeTurnIdx, role, showReport, active, generation]);
 
   const saveTurnEvaluation = useCallback(
     (lineIdx: number, evaluation: SpeakingEvaluation, audioUrl?: string) => {
@@ -235,6 +206,10 @@ export function DialogueSpeakingCoach({
 
       setRecords((prev) => {
         const existing = prev[lineIdx];
+        const comparable =
+          existing &&
+          existing.evaluation.mode === evaluation.mode &&
+          existing.evaluation.source === evaluation.source;
         if (existing?.audioUrl && existing.audioUrl !== audioUrl) {
           try {
             URL.revokeObjectURL(existing.audioUrl);
@@ -251,12 +226,12 @@ export function DialogueSpeakingCoach({
             targetVi: line[2],
             evaluation,
             attempts: (existing?.attempts ?? 0) + 1,
-            firstScore: existing ? existing.firstScore : evaluation.overallScore,
-            bestScore: existing
+            firstScore: comparable ? existing.firstScore : evaluation.overallScore,
+            bestScore: comparable
               ? Math.max(existing.bestScore, evaluation.overallScore)
               : evaluation.overallScore,
-            previousScore: existing ? existing.evaluation.overallScore : null,
-            audioUrl: audioUrl ?? existing?.audioUrl,
+            previousScore: comparable ? existing.evaluation.overallScore : null,
+            audioUrl,
           },
         };
       });
@@ -264,218 +239,65 @@ export function DialogueSpeakingCoach({
     [dialogue.lines],
   );
 
-  const runEvaluation = useCallback(
-    async (payload: {
-      audioBase64?: string;
-      mimeType?: string;
-      audioUrl?: string;
-      text?: string;
-    }) => {
-      if (!activeLine || activeLineIndex < 0) return;
-      setPhase("evaluating");
-      setError(null);
-
-      try {
-        const result = await evaluateSpeaking({
-          audioBase64: payload.audioBase64,
-          mimeType: payload.mimeType,
-          text: payload.text,
-          targetEn: activeLine[1],
-          targetVi: activeLine[2],
-          ipa: matchedPhrase?.ipa,
-          pronunciationTip: matchedPhrase?.pronunciationTip,
-          vietlishWrong: matchedPhrase?.vietlish?.wrong,
-          vietlishWhy: matchedPhrase?.vietlish?.why,
-          partnerPromptEn,
-          context: dialogue.context,
-          level: lesson.level,
-          practiceStyle: hideScript ? "recall" : "shadow",
-        });
-
-        if (result.silent) {
-          if (payload.audioUrl) {
-            try {
-              URL.revokeObjectURL(payload.audioUrl);
-            } catch {
-              /* ignore */
-            }
-          }
-          setError(
-            result.summaryVi ||
-              "AI chưa nghe rõ giọng bạn — hãy nói gần micro và rõ hơn một chút nhé.",
-          );
-          setPhase("idle");
-          return;
-        }
-
-        saveTurnEvaluation(activeLineIndex, result, payload.audioUrl);
-        setTypedAnswer("");
-        setPhase("idle");
-      } catch (err) {
-        if (payload.text) {
-          // Graceful local fallback for typed mode when AI server is unavailable
-          const { evaluation } = buildLocalSpeakingEvaluation(payload.text, activeLine[1], {
-            ipa: matchedPhrase?.ipa,
-            pronunciationTip: matchedPhrase?.pronunciationTip,
-            vietlishWrong: matchedPhrase?.vietlish?.wrong,
-            vietlishWhy: matchedPhrase?.vietlish?.why,
-            mode: "text",
-          });
-          saveTurnEvaluation(activeLineIndex, evaluation);
-          setTypedAnswer("");
-          setPhase("idle");
-          return;
-        }
-        if (payload.audioUrl) {
-          try {
-            URL.revokeObjectURL(payload.audioUrl);
-          } catch {
-            /* ignore */
-          }
-        }
-        setError(
-          err instanceof Error ? err.message : "AI chưa chấm được lượt nói vừa rồi, thử lại nhé.",
-        );
-        setPhase("idle");
-      }
-    },
-    [
-      activeLine,
-      activeLineIndex,
-      dialogue.context,
-      hideScript,
-      lesson.level,
-      matchedPhrase,
-      partnerPromptEn,
-      saveTurnEvaluation,
-    ],
-  );
-
-  const stopRecordingAndGrade = useCallback(async () => {
-    const cap = captureRef.current;
-    if (!cap) return;
-    captureRef.current = null;
-    setLevel(0);
-    setElapsedMs(0);
-    setPhase("evaluating");
-
-    try {
-      const audio = await cap.stop();
-      await runEvaluation({
-        audioBase64: audio.base64,
-        mimeType: audio.mimeType,
-        audioUrl: audio.audioUrl,
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Chưa thu được âm thanh, thử nói lại nhé.");
-      setPhase("idle");
-    }
-  }, [runEvaluation]);
-
-  const startRecording = async () => {
-    if (phase === "evaluating") return;
-    unlockWebSpeech();
-    stopAllHardware();
-    setError(null);
-
-    if (canRecordWebAudio()) {
-      try {
-        const cap = await startWebAudioCapture({
-          createPlaybackUrl: true,
-          onLevel: (lvl, ms) => {
-            setLevel(lvl);
-            setElapsedMs(ms);
-          },
-          onAutoStop: () => {
-            void stopRecordingAndGrade();
-          },
-        });
-        captureRef.current = cap;
-        setPhase("recording");
-        return;
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Không mở được micro trên thiết bị này.");
-        setPhase("idle");
-        return;
-      }
-    }
-
-    // Browser without MediaRecorder: fallback to Web Speech Recognition + local evaluation
-    if (canListen() && activeLine) {
-      setPhase("recording");
-      const req = listenOnce("en-US");
-      speechFallbackStopRef.current = req.stop;
-      try {
-        const alts = await req.promise;
-        const transcript = alts[0] ?? "";
-        const { evaluation } = buildLocalSpeakingEvaluation(transcript, activeLine[1], {
-          ipa: matchedPhrase?.ipa,
-          pronunciationTip: matchedPhrase?.pronunciationTip,
-          mode: "audio",
-        });
-        saveTurnEvaluation(activeLineIndex, evaluation);
-        setPhase("idle");
-      } catch {
-        setError("Không nhận diện được giọng nói. Bạn có thể thử lại hoặc chuyển sang gõ câu.");
-        setPhase("idle");
-      } finally {
-        speechFallbackStopRef.current = null;
-      }
-      return;
-    }
-
-    setTextMode(true);
-    setError("Thiết bị chưa hỗ trợ ghi âm micro — bạn có thể gõ câu trả lời để AI chấm nhé.");
+  const clearRecords = () => {
+    for (const url of audioUrlsRef.current) URL.revokeObjectURL(url);
+    audioUrlsRef.current.clear();
+    setRecords({});
+    setGeneration((n) => n + 1);
   };
-
-  const handleToggleMic = () => {
-    if (phase === "recording") {
-      if (captureRef.current) {
-        void stopRecordingAndGrade();
-      } else {
-        speechFallbackStopRef.current?.();
-      }
-      return;
-    }
-    void startRecording();
-  };
-
   const switchRole = () => {
     stopAllHardware();
     setRole((r) => (r === "A" ? "B" : "A"));
-    setRecords({});
+    // Keep feedback and recordings for both roles until the learner resets.
+    setGeneration((n) => n + 1);
+    setReviewQueue([]);
     setActiveTurnIdx(0);
     setShowReport(false);
     setPeekedLine(null);
     setExpandedPastTurn(null);
-    setError(null);
   };
 
   const resetAll = () => {
     stopAllHardware();
-    setRecords({});
+    clearRecords();
+    setReviewQueue([]);
     setActiveTurnIdx(0);
     setShowReport(false);
     setPeekedLine(null);
     setExpandedPastTurn(null);
-    setError(null);
   };
 
-  const jumpToTurnByLine = (lineIdx: number) => {
+  const jumpToTurnByLine = (lineIdx: number, queue: number[] = []) => {
     const pos = learnerLineIndices.indexOf(lineIdx);
+    if (pos === activeTurnIdx && !showReport) return;
     if (pos < 0) return;
+    setReviewQueue(queue);
     stopAllHardware();
     setShowReport(false);
     setActiveTurnIdx(pos);
-    setError(null);
     window.setTimeout(() => {
-      activeCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      activeCardRef.current?.scrollIntoView({ behavior: "auto", block: "center" });
     }, 60);
   };
 
   const currentRecord = activeLineIndex >= 0 ? records[activeLineIndex] : undefined;
-  const isLastTurn = activeTurnIdx >= learnerLineIndices.length - 1;
-  const showEnglishTarget = !hideScript || peekedLine === activeLineIndex || Boolean(currentRecord);
+  const isLastTurn = reviewQueue.length
+    ? reviewQueue.length === 1
+    : activeTurnIdx >= learnerLineIndices.length - 1;
+  const advance = () => {
+    stopAllHardware();
+    if (isLastTurn) {
+      setReviewQueue([]);
+      if (completedOutcomes.length) setShowReport(true);
+      else onNext();
+      return;
+    }
+    jumpToTurnByLine(
+      reviewQueue[1] ?? learnerLineIndices[activeTurnIdx + 1]!,
+      reviewQueue.slice(1),
+    );
+  };
+  const showEnglishTarget = !hideScript || peekedLine === activeLineIndex;
 
   // Visible slice of dialogue lines up through the active learner turn (or all lines on report)
   const visibleLimit = showReport ? dialogue.lines.length : activeLineIndex + 1;
@@ -487,7 +309,7 @@ export function DialogueSpeakingCoach({
       { label: "Trôi chảy", value: report.scores.fluency },
       { label: "Chính xác", value: report.scores.accuracy },
       { label: "Tự nhiên", value: report.scores.naturalness },
-    ];
+    ].filter((_, i) => i === 2 || (i === 3 ? report.naturalnessTurns : report.audioTurns) > 0);
     return (
       <div className="animate-pop space-y-4">
         <div className="bg-mesh relative overflow-hidden rounded-3xl p-6 text-white shadow-pop ring-1 ring-white/10">
@@ -510,7 +332,7 @@ export function DialogueSpeakingCoach({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-0.5 text-xs font-extrabold text-white">
-                  <Award className="size-3.5 text-accent" /> Tổng kết luyện nói AI · {verdict.label}
+                  <Award className="size-3.5 text-accent" /> Tổng kết nhập vai · {verdict.label}
                 </span>
                 {report.totalImprovement > 0 && (
                   <span className="rounded-full bg-success px-2.5 py-0.5 text-xs font-extrabold text-white">
@@ -519,15 +341,12 @@ export function DialogueSpeakingCoach({
                 )}
               </div>
               <h3 className="mt-2 font-display text-xl font-extrabold sm:text-2xl">
-                Hoàn thành {report.turnsCompleted}/{report.totalTurns} lượt nói vai{" "}
+                Đã luyện {report.turnsCompleted}/{report.totalTurns} lượt với vai{" "}
                 {dialogue.speakers[role]}
               </h3>
               <p className="mt-1 text-sm text-white/80">
-                {report.overallScore >= 85
-                  ? "Phản xạ và phát âm của bạn rất tự nhiên trong tình huống này!"
-                  : report.overallScore >= PASS_SPEAKING_SCORE
-                    ? "Bạn giao tiếp rõ ý và tự tin — sửa thêm vài lỗi nhỏ bên dưới là đạt chuẩn bản xứ."
-                    : "Bắt đầu rất tốt! Hãy ôn lại các điểm khắc phục bên dưới rồi luyện lại những câu dưới 80 điểm nhé."}
+                AI đã nhận xét phát âm và độ trôi chảy của {report.audioTurns}/
+                {report.turnsCompleted} lượt. Điểm dưới 80 được đánh dấu để bạn luyện lại.
               </p>
             </div>
           </div>
@@ -670,7 +489,7 @@ export function DialogueSpeakingCoach({
             <Button
               variant="outline"
               size="lg"
-              onClick={() => jumpToTurnByLine(report.weakLineIndices[0]!)}
+              onClick={() => jumpToTurnByLine(report.weakLineIndices[0]!, report.weakLineIndices)}
             >
               <RotateCcw className="size-4" /> Luyện lại {report.weakLineIndices.length} câu dưới
               80đ
@@ -706,10 +525,11 @@ export function DialogueSpeakingCoach({
             className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary transition-colors hover:bg-primary hover:text-white"
           >
             <ArrowLeftRight className="size-3.5" />
-            Vai của bạn: {dialogue.speakers[role]}
+            Vai {dialogue.speakers[role]}
           </button>
           <button
             type="button"
+            disabled={busy}
             onClick={() => {
               setHideScript((h) => !h);
               setPeekedLine(null);
@@ -722,7 +542,7 @@ export function DialogueSpeakingCoach({
             )}
           >
             {hideScript ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-            {hideScript ? "Đang ẩn tiếng Anh (Tự phản xạ)" : "Hiện câu mẫu"}
+            {hideScript ? "Ẩn mẫu" : "Hiện mẫu"}
           </button>
           <button
             type="button"
@@ -774,6 +594,16 @@ export function DialogueSpeakingCoach({
         </div>
       </div>
 
+      {reviewQueue.length > 0 && (
+        <p role="status" className="text-center text-sm font-bold text-primary">
+          Ôn riêng các câu dưới 80 điểm · Còn {reviewQueue.length} câu
+        </p>
+      )}
+      {playFailed && (
+        <p role="status" className="text-sm text-destructive">
+          Chưa phát được lời thoại. Chạm biểu tượng loa để nghe lại.
+        </p>
+      )}
       {/* Live Dialogue Thread up to Active Learner Turn */}
       <div className="space-y-3">
         {dialogue.lines.slice(0, visibleLimit).map(([who, en, vi], idx) => {
@@ -803,7 +633,11 @@ export function DialogueSpeakingCoach({
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => speak(en, rate, { alt: who === "B" })}
+                        disabled={busy}
+                        onClick={() => {
+                          setPlayFailed(false);
+                          speak(en, rate, { alt: who === "B", onError: () => setPlayFailed(true) });
+                        }}
                         aria-label="Nghe lại câu đối thoại"
                         className="rounded-full p-1 text-primary hover:bg-primary-soft"
                       >
@@ -811,7 +645,11 @@ export function DialogueSpeakingCoach({
                       </button>
                       <button
                         type="button"
-                        onClick={() => speak(en, 0.65, { alt: who === "B" })}
+                        disabled={busy}
+                        onClick={() => {
+                          setPlayFailed(false);
+                          speak(en, 0.65, { alt: who === "B", onError: () => setPlayFailed(true) });
+                        }}
                         aria-label="Nghe chậm"
                         className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
                       >
@@ -871,7 +709,7 @@ export function DialogueSpeakingCoach({
                     </div>
                   </div>
                 </div>
-                {expanded && pastRec && (
+                {expanded && !busy && pastRec && (
                   <SpeakingScorecard
                     evaluation={pastRec.evaluation}
                     targetEn={en}
@@ -900,6 +738,7 @@ export function DialogueSpeakingCoach({
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
+                    disabled={busy}
                     onClick={() => speak(en, 0.95, { alt: who === "B" })}
                     className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary hover:bg-primary hover:text-white"
                   >
@@ -907,7 +746,11 @@ export function DialogueSpeakingCoach({
                   </button>
                   <button
                     type="button"
-                    onClick={() => speak(en, 0.65, { alt: who === "B" })}
+                    disabled={busy}
+                    onClick={() => {
+                      setPlayFailed(false);
+                      speak(en, 0.65, { alt: who === "B", onError: () => setPlayFailed(true) });
+                    }}
                     className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-muted-foreground hover:text-foreground"
                   >
                     <Turtle className="size-3.5" /> Chậm
@@ -927,7 +770,7 @@ export function DialogueSpeakingCoach({
                     </p>
                     {matchedPhrase?.ipa && (
                       <p className="mt-0.5 font-mono text-xs text-primary/80">
-                        {matchedPhrase.ipa}
+                        {matchedPhrase.en} · {matchedPhrase.ipa}
                       </p>
                     )}
                     {matchedPhrase?.pronunciationTip && (
@@ -953,116 +796,32 @@ export function DialogueSpeakingCoach({
                 )}
               </div>
 
-              {/* Microphone Dock or Text Input Fallback */}
-              {!textMode ? (
-                <div className="flex flex-col items-center gap-2.5 py-1 text-center">
-                  <LiveMicBars level={level} active={phase === "recording"} />
-
-                  <button
-                    type="button"
-                    disabled={phase === "evaluating"}
-                    onClick={handleToggleMic}
-                    aria-label={phase === "recording" ? "Dừng và chấm điểm" : "Bấm micro để nói"}
-                    className={cn(
-                      "inline-flex h-16 min-w-52 items-center justify-center gap-2.5 rounded-full px-6 text-sm font-extrabold text-white shadow-pop transition-all active:scale-95 disabled:opacity-60",
-                      phase === "recording"
-                        ? "bg-destructive ring-4 ring-destructive/25"
-                        : "bg-brand hover:brightness-105",
-                    )}
-                  >
-                    {phase === "evaluating" ? (
-                      <>
-                        <Loader2 className="size-5 animate-spin" /> AI đang nghe &amp; chấm điểm…
-                      </>
-                    ) : phase === "recording" ? (
-                      <>
-                        <Square className="size-4 fill-current" /> Dừng &amp; AI chấm (
-                        {formatSec(elapsedMs)})
-                      </>
-                    ) : (
-                      <>
-                        <Mic className="size-5" />{" "}
-                        {currentRecord ? "Bấm để nói lại cải thiện" : "Bấm để nói câu này"}
-                      </>
-                    )}
-                  </button>
-
-                  <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-muted-foreground">
-                    <span>
-                      {phase === "recording"
-                        ? "Đọc trọn câu rồi bấm dừng (tối đa 18 giây)"
-                        : phase === "partner"
-                          ? "Đối thoại đang phát — chạm micro bất kỳ lúc nào để bắt đầu nói"
-                          : "AI chấm phát âm, ngữ điệu, độ chính xác & chỉ cách sửa cụ thể"}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        stopAllHardware();
-                        setTextMode(true);
-                        setError(null);
-                      }}
-                      className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
-                    >
-                      <Keyboard className="size-3.5" /> Không tiện bật mic? Gõ câu
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form
-                  className="space-y-2.5"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const trimmed = typedAnswer.trim();
-                    if (!trimmed || phase === "evaluating") return;
-                    void runEvaluation({ text: trimmed });
+              {active && (
+                <SpeakingInput
+                  key={role + "-" + idx + "-" + generation}
+                  retry={Boolean(currentRecord)}
+                  onBusy={setBusy}
+                  beforeStart={stopAllHardware}
+                  prompt={{
+                    targetEn: en,
+                    targetVi: vi,
+                    ipa:
+                      matchedPhrase && normalizeSentence(matchedPhrase.en) === normalizeSentence(en)
+                        ? matchedPhrase.ipa
+                        : undefined,
+                    pronunciationTip: matchedPhrase?.pronunciationTip,
+                    vietlishWrong: matchedPhrase?.vietlish?.wrong,
+                    vietlishWhy: matchedPhrase?.vietlish?.why,
+                    partnerPromptEn,
+                    context: dialogue.context,
+                    level: lesson.level,
+                    practiceStyle: hideScript ? "recall" : "shadow",
                   }}
-                >
-                  <div className="flex gap-2">
-                    <input
-                      value={typedAnswer}
-                      onChange={(e) => setTypedAnswer(e.target.value)}
-                      placeholder="Nhập câu tiếng Anh bạn muốn nói…"
-                      disabled={phase === "evaluating"}
-                      className="h-12 min-w-0 flex-1 rounded-2xl border border-input bg-background px-4 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary"
-                    />
-                    <Button
-                      type="submit"
-                      size="lg"
-                      disabled={!typedAnswer.trim() || phase === "evaluating"}
-                    >
-                      {phase === "evaluating" ? (
-                        <Loader2 className="size-4 animate-spin" />
-                      ) : (
-                        <Send className="size-4" />
-                      )}
-                      AI chấm
-                    </Button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTextMode(false);
-                      setError(null);
-                    }}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
-                  >
-                    <Mic className="size-3.5" /> Quay lại nói bằng micro
-                  </button>
-                </form>
+                  onResult={(evaluation, url) => saveTurnEvaluation(idx, evaluation, url)}
+                />
               )}
-
-              {error && (
-                <p
-                  role="alert"
-                  className="rounded-2xl bg-destructive-soft px-3.5 py-2.5 text-xs font-semibold text-destructive"
-                >
-                  {error}
-                </p>
-              )}
-
               {/* Live AI Evaluation Scorecard for this turn */}
-              {currentRecord && (
+              {currentRecord && !busy && (
                 <SpeakingScorecard
                   evaluation={currentRecord.evaluation}
                   targetEn={en}
@@ -1073,34 +832,14 @@ export function DialogueSpeakingCoach({
               )}
 
               {/* Turn Navigation Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    stopAllHardware();
-                    if (isLastTurn) {
-                      if (completedOutcomes.length > 0) setShowReport(true);
-                      else onNext();
-                    } else {
-                      setActiveTurnIdx((i) => i + 1);
-                      setError(null);
-                    }
-                  }}
-                >
-                  {currentRecord ? "Giữ điểm & đi tiếp" : "Bỏ qua lượt này"}
-                </Button>
-
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                {!currentRecord && (
+                  <Button variant="ghost" size="sm" onClick={advance} disabled={busy}>
+                    Bỏ qua lượt này
+                  </Button>
+                )}
                 {currentRecord && (
                   <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="default"
-                      disabled={phase === "recording" || phase === "evaluating"}
-                      onClick={() => void startRecording()}
-                    >
-                      <RotateCcw className="size-4" /> Nói lại
-                    </Button>
                     <Button
                       size="default"
                       variant={
@@ -1108,15 +847,8 @@ export function DialogueSpeakingCoach({
                           ? "success"
                           : "default"
                       }
-                      onClick={() => {
-                        stopAllHardware();
-                        if (isLastTurn) {
-                          setShowReport(true);
-                        } else {
-                          setActiveTurnIdx((i) => i + 1);
-                          setError(null);
-                        }
-                      }}
+                      disabled={busy}
+                      onClick={advance}
                     >
                       {isLastTurn ? (
                         <>

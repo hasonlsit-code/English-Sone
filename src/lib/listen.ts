@@ -6,6 +6,7 @@ interface RecognitionLike {
   maxAlternatives: number;
   start(): void;
   abort(): void;
+  stop?(): void;
   onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
@@ -30,30 +31,70 @@ export function canListen() {
  * Listen once and resolve with every alternative heard (best first).
  * Rejects with "no-speech", "not-allowed", "unsupported" or another recognizer error.
  */
-export function listenOnce(lang = "en-US"): { promise: Promise<string[]>; stop: () => void } {
-  const C = ctor();
-  if (!C) return { promise: Promise.reject(new Error("unsupported")), stop: () => {} };
-  const rec = new C();
-  rec.lang = lang;
-  rec.interimResults = false;
-  rec.maxAlternatives = 5;
-  let settled = false;
+export function listenOnce(lang = "en-US") {
+  let abort = () => {};
+  let finish = () => {};
   const promise = new Promise<string[]>((resolve, reject) => {
+    const C = ctor();
+    if (!C) throw new Error("unsupported");
+    const rec = new C();
+    rec.lang = lang;
+    rec.interimResults = false;
+    rec.maxAlternatives = 5;
+    let settled = false;
+    const cleanup = () => {
+      settled = true;
+      clearTimeout(timer);
+      rec.onresult = rec.onerror = rec.onend = null;
+    };
+    const fail = (code: string) => {
+      if (settled) return;
+      cleanup();
+      reject(new Error(code));
+    };
+    const timer = setTimeout(() => {
+      fail("no-speech");
+      try {
+        rec.abort();
+      } catch {
+        /* already stopped */
+      }
+    }, 18000);
+    abort = () => {
+      if (settled) return;
+      fail("aborted");
+      try {
+        rec.abort();
+      } catch {
+        /* already stopped */
+      }
+    };
+    finish = () => {
+      if (!settled) {
+        try {
+          if (rec.stop) rec.stop();
+          else abort();
+        } catch {
+          abort();
+        }
+      }
+    };
     rec.onresult = (e) => {
-      settled = true;
-      const first = e.results[0];
-      const alts: string[] = [];
-      if (first) for (let i = 0; i < first.length; i++) alts.push(first[i]!.transcript);
-      resolve(alts);
+      if (settled) return;
+      const alternatives = Array.from(e.results[0] ?? [], (r) => r.transcript.trim()).filter(
+        Boolean,
+      );
+      if (!alternatives.length) return fail("no-speech");
+      cleanup();
+      resolve(alternatives);
     };
-    rec.onerror = (e) => {
-      settled = true;
-      reject(new Error(e.error));
-    };
-    rec.onend = () => {
-      if (!settled) reject(new Error("no-speech"));
-    };
-    rec.start();
+    rec.onerror = (e) => fail(e.error);
+    rec.onend = () => fail("no-speech");
+    try {
+      rec.start();
+    } catch {
+      fail("unavailable");
+    }
   });
-  return { promise, stop: () => rec.abort() };
+  return { promise, stop: abort, finish };
 }

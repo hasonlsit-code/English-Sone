@@ -68,6 +68,8 @@ export interface DialogueTurnOutcome {
 
 export interface DialogueSpeakingReport {
   turnsCompleted: number;
+  audioTurns: number;
+  naturalnessTurns: number;
   totalTurns: number;
   overallScore: number;
   scores: SpeakingScores;
@@ -185,7 +187,7 @@ export function buildSpeakingEvalPrompt(input: SpeakingEvalPromptInput): string 
   const audioRule =
     input.mode === "audio"
       ? `You are listening to the learner's ACTUAL spoken audio. Carefully inspect Vietnamese-speaker audio traits: dropped ending consonants (/s/, /z/, /t/, /d/, /k/, /p/), /θ/-/ð/ ("th"), /ʃ/-/s/, missing articles, flat/choppy word-by-word intonation, misplaced stress, and connected speech. Give specific, practical mouth/tongue/rhythm fixes in Vietnamese.`
-      : `The learner typed their spoken answer (text-only fallback, no audio). Set scores.pronunciation equal to scores.naturalness and DO NOT invent acoustic pronunciation mistakes; focus your feedback on phrasing, grammar, Vietlish traps, register, and naturalness, plus 1 proactive pronunciation tip for saying the corrected sentence aloud.`;
+      : `The learner typed their spoken answer (text-only fallback, no audio). Set scores.pronunciation and scores.fluency to 0. DO NOT invent acoustic pronunciation mistakes; focus your feedback on phrasing, grammar, Vietlish traps, register, and naturalness, plus 1 proactive pronunciation tip for saying the corrected sentence aloud.`;
 
   const contextLines = [
     `Target English: "${input.targetEn}"`,
@@ -244,7 +246,7 @@ Strict grading rubric:
   - 75–89: Communicates clearly with 1–2 small pronunciation/intonation/phrasing tweaks.
   - 55–74: Understandable, but noticeable dropped endings, missing key words, Vietlish, or hesitant rhythm.
   - 20–54: Incomplete, heavy errors, wrong meaning, or mostly Vietnamese.
-- overallScore should roughly reflect the weighted average of the 4 sub-scores (pronunciation 35%, accuracy 30%, fluency 20%, naturalness 15%).
+- overallScore should roughly reflect the weighted average of the 4 sub-scores for audio only (pronunciation 35%, accuracy 30%, fluency 20%, naturalness 15%).
 - Include 0 issues if overallScore >= 93 and no real flaws; otherwise prioritize the 1–3 highest-impact issues so the learner is never overwhelmed.
 - Never use markdown asterisks or bullet symbols inside JSON string values. Keep all coaching text in natural Vietnamese.`;
 }
@@ -259,17 +261,39 @@ export function sanitizeSpeakingEvalResponse(
   opts: { fallbackTranscript?: string; targetEn: string; mode: "audio" | "text" },
 ): SpeakingEvaluation {
   const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  const transcript = cleanStr(obj["transcript"], 400) || cleanStr(opts.fallbackTranscript, 400);
-  const silent = Boolean(obj["silent"]) || !transcript;
+  const transcript =
+    opts.mode === "text" && opts.fallbackTranscript
+      ? cleanStr(opts.fallbackTranscript, 400)
+      : cleanStr(obj["transcript"], 400);
+  const silent = obj["silent"] === true || !transcript;
 
-  if (silent) {
+  const rawScores =
+    obj["scores"] && typeof obj["scores"] === "object"
+      ? (obj["scores"] as Record<string, unknown>)
+      : {};
+
+  const required =
+    opts.mode === "audio"
+      ? ["accuracy", "naturalness", "pronunciation", "fluency"]
+      : ["accuracy", "naturalness"];
+  const incomplete = required.some((k) => {
+    const value = rawScores[k];
+    return (
+      !(typeof value === "number" || (typeof value === "string" && value.trim())) ||
+      !Number.isFinite(Number(value))
+    );
+  });
+  if (silent || incomplete) {
     return {
       silent: true,
       transcript: "",
       overallScore: 0,
       scores: { pronunciation: 0, fluency: 0, accuracy: 0, naturalness: 0 },
       verdict: "retry",
-      summaryVi: "Chưa nghe rõ giọng bạn — hãy nói gần micro và rõ hơn một chút nhé.",
+      summaryVi:
+        !silent || opts.mode === "text"
+          ? "Chưa nhận đủ tiêu chí để chấm điểm. Hãy thử lại hoặc đối chiếu từng từ."
+          : "Chưa nghe rõ giọng bạn. Hãy nói gần micro hơn một chút nhé.",
       strengthsVi: [],
       issues: [],
       betterVersion: null,
@@ -280,26 +304,19 @@ export function sanitizeSpeakingEvalResponse(
     };
   }
 
-  const rawScores =
-    obj["scores"] && typeof obj["scores"] === "object"
-      ? (obj["scores"] as Record<string, unknown>)
-      : {};
-
-  const accuracy = clampScore(rawScores["accuracy"], 70);
-  const naturalness = clampScore(rawScores["naturalness"], accuracy);
-  const fluency = clampScore(rawScores["fluency"], Math.round((accuracy + naturalness) / 2));
-  const pronunciation =
-    opts.mode === "text"
-      ? naturalness
-      : clampScore(rawScores["pronunciation"], Math.round((accuracy + fluency) / 2));
-
+  const accuracy = clampScore(rawScores["accuracy"]);
+  const naturalness = clampScore(rawScores["naturalness"]);
+  const fluency = opts.mode === "text" ? 0 : clampScore(rawScores["fluency"]);
+  const pronunciation = opts.mode === "text" ? 0 : clampScore(rawScores["pronunciation"]);
   const weighted = Math.round(
     pronunciation * 0.35 + accuracy * 0.3 + fluency * 0.2 + naturalness * 0.15,
   );
   const overallScore =
-    obj["overallScore"] !== undefined && Number.isFinite(Number(obj["overallScore"]))
-      ? clampScore(obj["overallScore"], weighted)
-      : weighted;
+    opts.mode === "text"
+      ? Math.round(accuracy * 0.6 + naturalness * 0.4)
+      : obj["overallScore"] !== undefined && Number.isFinite(Number(obj["overallScore"]))
+        ? clampScore(obj["overallScore"], weighted)
+        : weighted;
 
   const strengthsVi = Array.isArray(obj["strengthsVi"])
     ? obj["strengthsVi"]
@@ -317,6 +334,8 @@ export function sanitizeSpeakingEvalResponse(
     const category: SpeakingIssueCategory = VALID_CATEGORIES.has(rawCat as SpeakingIssueCategory)
       ? (rawCat as SpeakingIssueCategory)
       : "pronunciation";
+    if (opts.mode === "text" && (category === "pronunciation" || category === "intonation"))
+      continue;
     const title = cleanStr(rec["title"], 90);
     const problem = cleanStr(rec["problem"], 180);
     const fix = cleanStr(rec["fix"], 260);
@@ -326,7 +345,11 @@ export function sanitizeSpeakingEvalResponse(
     issues.push({
       category,
       title: title || "Điểm cần chỉnh",
-      problem: problem || "Cần phát âm và nhấn trọng âm rõ hơn ở đoạn này.",
+      problem:
+        problem ||
+        (opts.mode === "text"
+          ? "Hãy so sánh cách dùng từ với mẫu."
+          : "Cần phát âm và nhấn trọng âm rõ hơn ở đoạn này."),
       fix: fix || "Nghe chậm câu mẫu 0.65x rồi đọc đuổi theo 2 lần.",
       drillPhrase,
       ipa,
@@ -338,13 +361,15 @@ export function sanitizeSpeakingEvalResponse(
 
   const verdict = verdictForScore(overallScore);
   const defaultSummary =
-    verdict === "excellent"
-      ? "Phát âm rõ ràng, nhịp điệu tự nhiên và rất dễ hiểu!"
-      : verdict === "good"
-        ? "Bạn truyền đạt rõ ý và khá tự nhiên, chỉ cần chỉnh nhẹ một vài chi tiết nhỏ."
-        : verdict === "fair"
-          ? "Bạn đã bắt được ý chính, hãy luyện rõ hơn các âm cuối và cụm từ còn thiếu nhé."
-          : "Câu vừa rồi còn thiếu nhiều từ khóa — nghe mẫu chậm rồi thử lại cùng mình nhé!";
+    opts.mode === "text"
+      ? "Hãy đối chiếu cách dùng từ và ngữ pháp với câu mẫu."
+      : verdict === "excellent"
+        ? "Phát âm rõ ràng, nhịp điệu tự nhiên và rất dễ hiểu!"
+        : verdict === "good"
+          ? "Bạn truyền đạt rõ ý và khá tự nhiên, chỉ cần chỉnh nhẹ một vài chi tiết nhỏ."
+          : verdict === "fair"
+            ? "Bạn đã bắt được ý chính, hãy luyện rõ hơn các âm cuối và cụm từ còn thiếu nhé."
+            : "Câu vừa rồi còn thiếu nhiều từ khóa — nghe mẫu chậm rồi thử lại cùng mình nhé!";
 
   const summaryVi = cleanStr(obj["summaryVi"], 260) || defaultSummary;
   const nextStepVi =
@@ -363,9 +388,11 @@ export function sanitizeSpeakingEvalResponse(
     strengthsVi:
       strengthsVi.length > 0
         ? strengthsVi
-        : overallScore >= PASS_SPEAKING_SCORE
-          ? ["Giữ được ý chính của câu và phản xạ nói tốt."]
-          : ["Bạn đã chủ động nói thành tiếng — bước quan trọng nhất để bật phản xạ."],
+        : opts.mode === "text"
+          ? []
+          : overallScore >= PASS_SPEAKING_SCORE
+            ? ["Giữ được ý chính của câu và phản xạ nói tốt."]
+            : ["Bạn đã chủ động nói thành tiếng — bước quan trọng nhất để bật phản xạ."],
     issues,
     betterVersion,
     betterVersionVi,
@@ -377,7 +404,7 @@ export function sanitizeSpeakingEvalResponse(
 
 /**
  * Deterministic fallback evaluation when AI server is unavailable or offline.
- * Computes word alignment + realistic sub-scores + concrete lesson-aware fixes.
+ * Compares word order and suggests lesson-specific drills.
  */
 export function buildLocalSpeakingEvaluation(
   transcript: string,
@@ -416,14 +443,11 @@ export function buildLocalSpeakingEvaluation(
   }
 
   const accuracy = Math.round(alignment.score * 100);
-  const pronunciation = clampScore(Math.round(accuracy * 0.94 + (accuracy >= 85 ? 5 : 2)));
-  const fluency = clampScore(
-    Math.round(accuracy * 0.96 + (alignment.missing.length === 0 ? 4 : 0)),
-  );
-  const naturalness = clampScore(Math.round((accuracy + fluency) / 2));
-  const overallScore = clampScore(
-    Math.round(pronunciation * 0.35 + accuracy * 0.3 + fluency * 0.2 + naturalness * 0.15),
-  );
+  // A transcript only measures overlap. Acoustic properties require audio assessment.
+  const pronunciation = 0,
+    fluency = 0,
+    naturalness = 0;
+  const overallScore = accuracy;
   const verdict = verdictForScore(overallScore);
 
   const issues: SpeakingIssue[] = [];
@@ -433,9 +457,8 @@ export function buildLocalSpeakingEvaluation(
       category: "missing",
       title: `Chưa rõ ${alignment.missing.length} từ trong câu mẫu`,
       problem: `Hệ thống chưa nhận rõ: "${sampleMissed}".`,
-      fix: "Chạm trực tiếp vào các từ màu đỏ phía trên để nghe phát âm chậm, bật rõ phụ âm đầu và âm cuối rồi đọc nối cả cụm.",
+      fix: "Nghe chậm các từ này rồi ghép lại với từ đứng trước và sau trong câu mẫu.",
       drillPhrase: alignment.missing.slice(0, 3).join(" "),
-      ipa: opts?.ipa,
     });
   }
   if (opts?.pronunciationTip && overallScore < 92) {
@@ -449,22 +472,20 @@ export function buildLocalSpeakingEvaluation(
     });
   }
 
+  if (alignment.extra.length)
+    issues.push({
+      category: "vocabulary",
+      title: "Từ khác câu mẫu",
+      problem: alignment.extra.slice(0, 6).join(" · "),
+      fix: "So sánh lại thứ tự từ. Một cách diễn đạt khác vẫn có thể đúng nghĩa.",
+    });
   const matchedCount = alignment.words.filter((w) => w.matched).length;
   const strengthsVi: string[] = [];
   if (matchedCount > 0) {
     strengthsVi.push(`Nhận diện khớp ${matchedCount}/${alignment.words.length} từ trong câu mẫu.`);
   }
-  if (overallScore >= PASS_SPEAKING_SCORE) {
-    strengthsVi.push("Truyền đạt rõ ý chính của câu hội thoại.");
-  }
-
   const summaryVi =
-    verdict === "excellent"
-      ? "Bạn đọc rất rõ ràng và đầy đủ các từ khóa quan trọng!"
-      : verdict === "good"
-        ? "Khá tốt rồi! Chỉ cần nhấn rõ hơn vài từ còn thiếu để nghe tự nhiên chuẩn bản xứ."
-        : "Hãy nghe lại bản chậm 0.65x, tách câu theo cụm rồi thử đọc lại nhé.";
-
+    "Điểm này chỉ dựa trên các từ khớp với câu mẫu theo đúng thứ tự. Câu diễn đạt khác có thể vẫn đúng nghĩa.";
   return {
     alignment,
     evaluation: {
@@ -474,7 +495,7 @@ export function buildLocalSpeakingEvaluation(
       scores: { pronunciation, fluency, accuracy, naturalness },
       verdict,
       summaryVi,
-      strengthsVi: strengthsVi.length ? strengthsVi : ["Đã chủ động thực hành nói thành tiếng."],
+      strengthsVi,
       issues,
       betterVersion: overallScore < 88 ? targetEn : null,
       betterVersionVi: null,
@@ -496,6 +517,8 @@ export function aggregateDialogueReport(
   if (outcomes.length === 0) {
     return {
       turnsCompleted: 0,
+      audioTurns: 0,
+      naturalnessTurns: 0,
       totalTurns,
       overallScore: 0,
       scores: { pronunciation: 0, fluency: 0, accuracy: 0, naturalness: 0 },
@@ -507,13 +530,18 @@ export function aggregateDialogueReport(
     };
   }
 
-  const avg = (vals: number[]) => Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  const audio = outcomes.filter(
+    (o) => o.evaluation.source === "ai" && o.evaluation.mode === "audio",
+  );
+  const ai = outcomes.filter((o) => o.evaluation.source === "ai");
+  const avg = (vals: number[]) =>
+    !vals.length ? 0 : Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
   const overallScore = avg(outcomes.map((o) => o.evaluation.overallScore));
   const scores: SpeakingScores = {
-    pronunciation: avg(outcomes.map((o) => o.evaluation.scores.pronunciation)),
-    fluency: avg(outcomes.map((o) => o.evaluation.scores.fluency)),
+    pronunciation: avg(audio.map((o) => o.evaluation.scores.pronunciation)),
+    fluency: avg(audio.map((o) => o.evaluation.scores.fluency)),
     accuracy: avg(outcomes.map((o) => o.evaluation.scores.accuracy)),
-    naturalness: avg(outcomes.map((o) => o.evaluation.scores.naturalness)),
+    naturalness: avg(ai.map((o) => o.evaluation.scores.naturalness)),
   };
 
   const strengthsSet = new Set<string>();
@@ -551,6 +579,8 @@ export function aggregateDialogueReport(
 
   return {
     turnsCompleted: outcomes.length,
+    audioTurns: audio.length,
+    naturalnessTurns: ai.length,
     totalTurns,
     overallScore,
     scores,
