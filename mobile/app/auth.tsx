@@ -96,7 +96,7 @@ export default function AuthScreen() {
   };
 
   const handleVerifyOtp = (type: "signup" | "recovery") => {
-    if (!isValidOtpCode(code)) return setError("Hãy nhập đủ mã 6 chữ số trong email.");
+    if (!isValidOtpCode(code)) return setError(`Hãy nhập đủ ${OTP_LENGTH} chữ số trong email.`);
     void run(async () => {
       await verifyEmailCode(email, code, type);
       if (type === "recovery") {
@@ -121,7 +121,7 @@ export default function AuthScreen() {
       if (type === "signup") await resendSignupConfirmation(email);
       else await sendPasswordReset(email);
       setCooldown(60);
-      setInfo("Đã gửi lại mã 6 số mới vào email của bạn.");
+      setInfo(`Đã gửi mã mới gồm ${OTP_LENGTH} chữ số vào email của bạn.`);
     });
   };
 
@@ -326,7 +326,7 @@ export default function AuthScreen() {
                 </Pressable>
                 <Text style={[styles.title, { color: t.text }]}>Quên mật khẩu</Text>
                 <Text style={[styles.sub, { color: t.muted }]}>
-                  Nhập email đã đăng ký, Sonevo sẽ gửi mã 6 số khôi phục mật khẩu.
+                  Nhập email đã đăng ký, Sonevo sẽ gửi mã khôi phục mật khẩu gồm {OTP_LENGTH} chữ số.
                 </Text>
 
                 <Text style={[styles.label, { color: t.text }]}>Email</Text>
@@ -350,7 +350,7 @@ export default function AuthScreen() {
                   {busy ? (
                     <ActivityIndicator color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.primaryBtnText}>Gửi mã 6 số</Text>
+                    <Text style={styles.primaryBtnText}>Gửi mã {OTP_LENGTH} số</Text>
                   )}
                 </Pressable>
               </>
@@ -358,7 +358,7 @@ export default function AuthScreen() {
 
             {(mode === "otp-signup" || mode === "otp-recovery") && (
               <>
-                <Text style={[styles.title, { color: t.text }]}>Nhập mã xác nhận 6 số</Text>
+                <Text style={[styles.title, { color: t.text }]}>Nhập mã xác nhận {OTP_LENGTH} số</Text>
                 <Text style={[styles.sub, { color: t.muted }]}>
                   Kiểm tra hộp thư <Text style={{ color: t.text, fontWeight: "700" }}>{email}</Text>{" "}
                   (kể cả mục Quảng cáo / Thư rác).
@@ -368,8 +368,8 @@ export default function AuthScreen() {
                   value={code}
                   onChangeText={(v) => setCode(normalizeOtpCode(v))}
                   keyboardType="number-pad"
-                  maxLength={OTP_LENGTH}
-                  placeholder="000000"
+                  maxLength={OTP_LENGTH * 2}
+                  placeholder={"0".repeat(OTP_LENGTH)}
                   placeholderTextColor={t.muted}
                   style={[
                     styles.input,
@@ -383,10 +383,10 @@ export default function AuthScreen() {
 
                 <Pressable
                   onPress={() => handleVerifyOtp(mode === "otp-signup" ? "signup" : "recovery")}
-                  disabled={busy || code.length < OTP_LENGTH}
+                  disabled={busy || !isValidOtpCode(code)}
                   style={[
                     styles.primaryBtn,
-                    { backgroundColor: t.primary, opacity: busy || code.length < OTP_LENGTH ? 0.55 : 1 },
+                    { backgroundColor: t.primary, opacity: busy || !isValidOtpCode(code) ? 0.55 : 1 },
                   ]}
                 >
                   {busy ? (
@@ -480,7 +480,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 24,
     fontWeight: "800",
-    letterSpacing: 10,
+    letterSpacing: 4,
     marginTop: 8,
   },
   forgotLink: { alignSelf: "flex-end", marginTop: 10 },

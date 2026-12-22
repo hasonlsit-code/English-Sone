@@ -13,7 +13,7 @@ const PUBLIC_WEB_ORIGIN = (
 export const NAME_MIN = 2;
 export const NAME_MAX = 40;
 export const PASSWORD_MIN = 8;
-export const OTP_LENGTH = 6;
+export const OTP_LENGTH = 8;
 
 export function usernameSlug(displayName: string) {
   return displayName
@@ -49,7 +49,7 @@ export function normalizeOtpCode(raw: string): string {
 }
 
 export function isValidOtpCode(code: string): boolean {
-  return /^\d{6}$/.test(code);
+  return code.length === OTP_LENGTH && /^\d+$/.test(code);
 }
 
 function friendlyAuthError(message: string): string {
@@ -57,7 +57,7 @@ function friendlyAuthError(message: string): string {
     return "Email này đã được đăng ký. Hãy đăng nhập hoặc dùng Quên mật khẩu.";
   if (/invalid login|invalid credentials/i.test(message)) return "Email hoặc mật khẩu không đúng.";
   if (/email not confirmed/i.test(message))
-    return "Bạn chưa xác nhận email. Hãy nhập mã 6 số hoặc bấm liên kết trong hộp thư.";
+    return `Bạn chưa xác nhận email. Hãy nhập mã ${OTP_LENGTH} số hoặc bấm liên kết trong hộp thư.`;
   if (/expired|otp|token/i.test(message))
     return "Mã xác nhận không đúng hoặc đã hết hạn. Hãy yêu cầu gửi lại.";
   if (/rate limit|too many|security purposes/i.test(message))
@@ -110,7 +110,7 @@ export async function verifyEmailCode(
   type: Extract<EmailOtpType, "signup" | "recovery">,
 ) {
   const token = normalizeOtpCode(code);
-  if (!isValidOtpCode(token)) throw new Error("Mã xác nhận phải gồm đúng 6 chữ số.");
+  if (!isValidOtpCode(token)) throw new Error(`Mã xác nhận phải gồm đúng ${OTP_LENGTH} chữ số.`);
   const { error } = await supabase.auth.verifyOtp({
     email: email.trim().toLowerCase(),
     token,

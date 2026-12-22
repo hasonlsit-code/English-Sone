@@ -132,7 +132,7 @@ function AuthPage() {
     if (desc) {
       setHashError(
         /expired|invalid/i.test(desc)
-          ? "Liên kết xác nhận đã hết hạn hoặc đã được sử dụng. Hãy đăng nhập hoặc yêu cầu gửi lại mã 6 số mới."
+          ? "Liên kết xác nhận đã hết hạn hoặc đã được sử dụng. Hãy đăng nhập hoặc yêu cầu gửi lại mã xác nhận mới."
           : desc,
       );
     }
@@ -142,7 +142,7 @@ function AuthPage() {
     hashError ??
     (search.error_description
       ? /expired|invalid/i.test(search.error_description)
-        ? "Liên kết xác nhận đã hết hạn hoặc đã được sử dụng. Hãy đăng nhập hoặc yêu cầu gửi lại mã 6 số mới."
+        ? "Liên kết xác nhận đã hết hạn hoặc đã được sử dụng. Hãy đăng nhập hoặc yêu cầu gửi lại mã xác nhận mới."
         : search.error_description
       : null);
 
@@ -472,7 +472,7 @@ function useCooldown(initial = 0) {
   return { left, start: (sec = RESEND_COOLDOWN_SEC) => setLeft(sec) };
 }
 
-/** Shared 6-digit OTP + resend confirmation panel for both signup and password recovery. */
+/** Shared email OTP + resend confirmation panel for both signup and password recovery. */
 function OtpConfirmBox({
   email,
   type,
@@ -498,7 +498,7 @@ function OtpConfirmBox({
   const verify = (e: FormEvent) => {
     e.preventDefault();
     if (!isValidOtpCode(code)) {
-      setError("Hãy nhập đủ mã 6 chữ số trong email.");
+      setError(`Hãy nhập đủ ${OTP_LENGTH} chữ số trong email.`);
       return;
     }
     void run(async () => {
@@ -537,27 +537,27 @@ function OtpConfirmBox({
       <form onSubmit={verify} className="space-y-3 rounded-2xl border border-border bg-background p-4">
         <Field
           id="otp-code"
-          label="Nhập mã 6 số từ email"
+          label={`Nhập mã ${OTP_LENGTH} số từ email`}
           icon={<ShieldCheck className="size-3.5 text-primary" />}
-          hint="Bạn có thể nhập mã 6 số ở đây hoặc bấm trực tiếp liên kết trong email."
+          hint="Nhập đủ mã trong thư hoặc bấm liên kết xác nhận."
         >
           <Input
             id="otp-code"
             type="text"
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={OTP_LENGTH}
+            maxLength={OTP_LENGTH * 2}
             value={code}
             onChange={(e) => setCode(normalizeOtpCode(e.target.value))}
-            placeholder="000000"
+            placeholder={"0".repeat(OTP_LENGTH)}
             className={cn(
               inputCls,
-              "bg-card text-center font-mono text-2xl font-bold tracking-[0.45em]",
+              "bg-card text-center font-mono text-2xl font-bold tracking-[0.18em]",
             )}
           />
         </Field>
         <ErrorBox error={error} />
-        <Button type="submit" size="lg" className="w-full" disabled={busy || code.length < OTP_LENGTH}>
+        <Button type="submit" size="lg" className="w-full" disabled={busy || !isValidOtpCode(code)}>
           {busy && <Loader2 className="animate-spin" />} Xác nhận mã
         </Button>
       </form>
@@ -566,7 +566,7 @@ function OtpConfirmBox({
         <p>
           Chưa thấy trong Hộp thư chính? Hãy kiểm tra cả mục <b>Quảng cáo</b> hoặc{" "}
           <b>Thư rác (Spam)</b>. Trên app Gmail điện thoại, thư trong mục Spam bị khóa nút bấm — hãy
-          bấm <b>Không phải spam</b> hoặc nhập thẳng <b>mã 6 số</b> vào ô phía trên.
+          bấm <b>Không phải spam</b> hoặc nhập thẳng <b>mã {OTP_LENGTH} số</b> vào ô phía trên.
         </p>
         <button
           type="button"
@@ -794,7 +794,7 @@ function ForgotForm({ onMode }: { onMode: (m: Mode) => void }) {
           email={email.trim().toLowerCase()}
           type="recovery"
           title="Kiểm tra hộp thư để đặt lại mật khẩu"
-          desc="Nếu tài khoản tồn tại, Sonevo đã gửi mã khôi phục 6 số và liên kết đặt lại tới"
+          desc={`Nếu tài khoản tồn tại, Sonevo đã gửi mã khôi phục ${OTP_LENGTH} số và liên kết đặt lại tới`}
           onVerified={() => void navigate({ to: "/reset-password", replace: true })}
           onResend={() => sendPasswordReset(email)}
         />
@@ -802,7 +802,7 @@ function ForgotForm({ onMode }: { onMode: (m: Mode) => void }) {
         <>
           <Heading
             title="Quên mật khẩu"
-            sub="Nhập email đã đăng ký, chúng tôi sẽ gửi mã 6 số và liên kết đặt lại mật khẩu."
+            sub={`Nhập email đã đăng ký, chúng tôi sẽ gửi mã ${OTP_LENGTH} số và liên kết đặt lại mật khẩu.`}
           />
           <form onSubmit={submit} className="space-y-4">
             <Field

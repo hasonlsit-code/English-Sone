@@ -16,12 +16,15 @@ describe("account helpers & OTP validation", () => {
     expect(publicSiteOrigin()).toBe("https://sonevo.vercel.app");
   });
 
-  it("normalizes and validates 6-digit email OTP codes", () => {
-    expect(normalizeOtpCode("12 3-456")).toBe("123456");
-    expect(normalizeOtpCode("abc987654321")).toBe("987654");
-    expect(isValidOtpCode("123456")).toBe(true);
+  it("accepts only eight digits for Sonevo email OTPs", () => {
+    expect(normalizeOtpCode("01 23-45 67")).toBe("01234567");
+    expect(normalizeOtpCode("abc987654321")).toBe("98765432");
+    expect(isValidOtpCode("01234567")).toBe(true);
+    expect(isValidOtpCode("123456")).toBe(false);
+    expect(isValidOtpCode("1234567")).toBe(false);
+    expect(isValidOtpCode("123456789")).toBe(false);
     expect(isValidOtpCode("12345")).toBe(false);
-    expect(isValidOtpCode("12345a")).toBe(false);
+    expect(isValidOtpCode("1234567a")).toBe(false);
   });
 
   it("validates display names, emails, passwords, and legacy PINs", () => {
