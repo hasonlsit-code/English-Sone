@@ -11,13 +11,15 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { getTrack } from "@/data/curriculum";
 import { TUTOR_LIMITS, TUTOR_MODES, type TutorMessage, type TutorMode } from "@/lib/tutor";
+import { RichText, speakableEnglish } from "@mobile/components/RichText";
 import { useAuth } from "@mobile/lib/auth";
-import { listenOnce } from "@mobile/lib/listen";
+import { useVoiceRecorder } from "@mobile/lib/listen";
 import { usePrefs } from "@mobile/lib/progress";
 import { askSona } from "@mobile/lib/sona";
 import { speak, stopSpeaking } from "@mobile/lib/speech";
@@ -29,15 +31,19 @@ export default function SonaTabScreen() {
   const t = useTheme();
   const { user } = useAuth();
   const prefs = usePrefs();
-  const params = useLocalSearchParams<{ mode?: string; topic?: string; openingEn?: string; openingVi?: string }>();
+  const params = useLocalSearchParams<{
+    mode?: string;
+    topic?: string;
+    openingEn?: string;
+    openingVi?: string;
+  }>();
   const [mode, setMode] = useState<TutorMode>("ask");
   const [messages, setMessages] = useState<TutorMessage[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const stopListenRef = useRef<(() => void) | null>(null);
+  const voice = useVoiceRecorder();
 
   useEffect(() => {
     if (params.mode && ["ask", "roleplay", "correct", "ielts", "mission"].includes(params.mode)) {
@@ -47,7 +53,7 @@ export default function SonaTabScreen() {
         setMessages([
           {
             role: "model",
-            text: `Nhiệm vụ thực chiến bắt đầu!\n${params.openingEn}\n(${params.openingVi ?? ""})`,
+            text: `Nhiệm vụ thực chiến bắt đầu!\n**${params.openingEn}**\n*(${params.openingVi ?? ""})*`,
           },
         ]);
         void speak(params.openingEn, 0.92);
@@ -56,7 +62,10 @@ export default function SonaTabScreen() {
         void send(params.topic, m, []);
       }
     }
-    return () => stopSpeaking();
+    return () => {
+      stopSpeaking();
+      void voice.cancel();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.mode, params.topic, params.openingEn]);
 
@@ -94,22 +103,19 @@ export default function SonaTabScreen() {
   };
 
   const toggleMic = async () => {
-    if (listening) {
-      stopListenRef.current?.();
-      return;
-    }
     setError(null);
-    setListening(true);
-    const { promise, stop } = listenOnce(mode === "ask" ? "vi-VN" : "en-US");
-    stopListenRef.current = stop;
+    if (voice.status === "transcribing") return;
     try {
-      const [best] = await promise;
-      if (best) setInput((v) => (v ? `${v} ${best}` : best));
+      if (voice.status === "recording") {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        const transcript = await voice.stopAndTranscribe(mode === "ask" ? "vi-VN" : "en-US");
+        setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      } else {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        await voice.startRecording();
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Không thu âm được.");
-    } finally {
-      setListening(false);
-      stopListenRef.current = null;
     }
   };
 
@@ -123,7 +129,7 @@ export default function SonaTabScreen() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.topTitle}>Trợ lý AI Sona</Text>
-            <Text style={styles.topSub}>Chuẩn sư phạm IELTS 8.0 · Quy tắc 1 lỗi</Text>
+            <Text style={styles.topSub}>Luyện hội thoại &amp; sửa câu tự nhiên</Text>
           </View>
           {messages.length > 0 && (
             <Pressable
@@ -146,6 +152,7 @@ export default function SonaTabScreen() {
               <Pressable
                 key={m.id}
                 onPress={() => {
+                  stopSpeaking();
                   setMode(m.id);
                   setMessages([]);
                   setError(null);
@@ -182,7 +189,7 @@ export default function SonaTabScreen() {
           {messages.length === 0 ? (
             <View style={{ gap: 10 }}>
               <View style={[styles.bubbleBot, { backgroundColor: t.card, borderColor: t.border }]}>
-                <Text style={{ color: t.text, fontSize: 14, lineHeight: 21 }}>{modeInfo.hint}</Text>
+                <RichText text={modeInfo.hint} color={t.text} codeBg={t.secondary} />
               </View>
               {modeInfo.starters.map((s) => (
                 <Pressable
@@ -195,30 +202,44 @@ export default function SonaTabScreen() {
               ))}
             </View>
           ) : (
-            messages.map((m, i) =>
-              m.role === "user" ? (
-                <View key={i} style={[styles.bubbleUser, { backgroundColor: t.primary }]}>
-                  <Text style={{ color: "#FFFFFF", fontSize: 15, lineHeight: 21 }}>{m.text}</Text>
+            messages.map((m, i) => {
+              if (m.role === "user") {
+                return (
+                  <View key={i} style={[styles.bubbleUser, { backgroundColor: t.primary }]}>
+                    <Text style={{ color: "#FFFFFF", fontSize: 15, lineHeight: 21 }}>{m.text}</Text>
+                  </View>
+                );
+              }
+              const enAudio = speakableEnglish(m.text);
+              return (
+                <View
+                  key={i}
+                  style={[styles.bubbleBot, { backgroundColor: t.card, borderColor: t.border }]}
+                >
+                  <RichText text={m.text} color={t.text} codeBg={t.secondary} />
+                  {enAudio.length > 0 && (
+                    <Pressable
+                      onPress={() => void speak(enAudio, 0.92)}
+                      style={[styles.listenChip, { backgroundColor: t.primarySoft }]}
+                    >
+                      <Ionicons name="volume-high" size={14} color={t.primary} />
+                      <Text style={{ color: t.primary, fontSize: 12, fontWeight: "700" }}>
+                        Nghe câu tiếng Anh
+                      </Text>
+                    </Pressable>
+                  )}
                 </View>
-              ) : (
-                <View key={i} style={[styles.bubbleBot, { backgroundColor: t.card, borderColor: t.border }]}>
-                  <Text style={{ color: t.text, fontSize: 15, lineHeight: 22 }}>{m.text}</Text>
-                  <Pressable
-                    onPress={() => void speak(m.text.replace(/[*_`#]/g, ""), 0.92)}
-                    style={[styles.listenChip, { backgroundColor: t.primarySoft }]}
-                  >
-                    <Ionicons name="volume-high" size={14} color={t.primary} />
-                    <Text style={{ color: t.primary, fontSize: 12, fontWeight: "700" }}>
-                      Nghe phát âm
-                    </Text>
-                  </Pressable>
-                </View>
-              ),
-            )
+              );
+            })
           )}
 
           {busy && (
-            <View style={[styles.bubbleBot, { backgroundColor: t.card, borderColor: t.border, width: 90 }]}>
+            <View
+              style={[
+                styles.bubbleBot,
+                { backgroundColor: t.card, borderColor: t.border, width: 90 },
+              ]}
+            >
               <ActivityIndicator color={t.primary} />
             </View>
           )}
@@ -233,28 +254,56 @@ export default function SonaTabScreen() {
         <View style={[styles.composerWrap, { backgroundColor: t.card, borderTopColor: t.border }]}>
           <Pressable
             onPress={() => void toggleMic()}
+            disabled={voice.status === "transcribing"}
             style={[
               styles.iconBtn,
-              { backgroundColor: listening ? t.destructive : t.secondary },
+              {
+                backgroundColor:
+                  voice.status === "recording"
+                    ? t.destructive
+                    : voice.status === "transcribing"
+                      ? t.primarySoft
+                      : t.secondary,
+              },
             ]}
           >
-            <Ionicons name={listening ? "mic-off" : "mic"} size={20} color={listening ? "#FFFFFF" : t.text} />
+            {voice.status === "transcribing" ? (
+              <ActivityIndicator size="small" color={t.primary} />
+            ) : (
+              <Ionicons
+                name={voice.status === "recording" ? "stop" : "mic"}
+                size={20}
+                color={voice.status === "recording" ? "#FFFFFF" : t.text}
+              />
+            )}
           </Pressable>
           <TextInput
             value={input}
             onChangeText={setInput}
-            placeholder={listening ? "Đang nghe…" : modeInfo.placeholder}
+            placeholder={
+              voice.status === "recording"
+                ? "Đang ghi âm… bấm ■ để chuyển thành chữ"
+                : voice.status === "transcribing"
+                  ? "Đang nhận diện giọng nói…"
+                  : modeInfo.placeholder
+            }
             placeholderTextColor={t.muted}
             multiline
             maxLength={TUTOR_LIMITS.chars}
-            style={[styles.composerInput, { backgroundColor: t.bg, color: t.text, borderColor: t.border }]}
+            style={[
+              styles.composerInput,
+              { backgroundColor: t.bg, color: t.text, borderColor: t.border },
+            ]}
           />
           <Pressable
             onPress={() => void send(input)}
-            disabled={busy || !input.trim()}
+            disabled={busy || !input.trim() || voice.status !== "idle"}
             style={[
               styles.iconBtn,
-              { backgroundColor: t.primary, opacity: busy || !input.trim() ? 0.45 : 1 },
+              {
+                backgroundColor: t.primary,
+                opacity: busy || !input.trim() || voice.status !== "idle" ? 0.45 : 1,
+              },
             ]}
           >
             <Ionicons name="arrow-up" size={20} color="#FFFFFF" />
@@ -312,7 +361,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: 999,
     marginTop: 10,
   },
@@ -323,7 +372,13 @@ const styles = StyleSheet.create({
     padding: 10,
     borderTopWidth: 1,
   },
-  iconBtn: { width: 42, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  iconBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   composerInput: {
     flex: 1,
     minHeight: 42,

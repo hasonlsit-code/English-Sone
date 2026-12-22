@@ -147,7 +147,7 @@ export default function AuthScreen() {
                 sonevo<Text style={{ color: t.accent }}>.</Text>
               </Text>
               <Text style={[styles.brandTag, { color: t.muted }]}>
-                IELTS 8.0 · Dành riêng cho người Việt
+                Học tiếng Anh giao tiếp thực tế
               </Text>
             </View>
           </View>

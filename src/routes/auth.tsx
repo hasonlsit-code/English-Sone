@@ -83,7 +83,7 @@ export const Route = createFileRoute("/auth")({
       { property: "og:title", content: "Đăng nhập · Sonevo" },
       {
         property: "og:description",
-        content: "Tạo tài khoản miễn phí, học tiếng Anh giao tiếp chuẩn sư phạm IELTS 8.0.",
+        content: "Tạo tài khoản miễn phí, học tiếng Anh giao tiếp thực tế theo lộ trình.",
       },
     ],
   }),
@@ -141,8 +141,8 @@ function AuthPage() {
             <span className="text-accent">chỉ 10 phút mỗi ngày.</span>
           </h2>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
-            Thiết kế chuẩn sư phạm IELTS 8.0 dành riêng cho người Việt: hiểu nhanh, hết dịch từng
-            chữ và tự tin mở miệng nói thật.
+            Thiết kế riêng cho người Việt: hiểu nhanh, hết dịch từng chữ và tự tin mở miệng nói
+            tiếng Anh thật mỗi ngày.
           </p>
           <ul className="mt-8 space-y-3.5">
             {BENEFITS.map((b) => (

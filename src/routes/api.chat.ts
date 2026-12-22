@@ -3,10 +3,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TUTOR_LIMITS, sanitizeTutorRequest, systemPrompt } from "@/lib/tutor";
 
 /**
- * POST /api/chat – Sona, the AI tutor.
- * Server-only: the Gemini key (GEMINI_API_KEY) never reaches the browser.
+ * POST /api/chat – Sona AI tutor & short speech transcription for iOS/web.
+ * Server-only: the Gemini key (GEMINI_API_KEY) never reaches the browser or mobile client.
  * Requires a signed-in learner (Supabase access token in Authorization).
- * Streams plain text deltas back to the client.
  */
 
 /** Fast, non-thinking models first. Override with GEMINI_MODEL. */
@@ -15,6 +14,18 @@ const FALLBACK_MODELS = [
   "gemini-flash-lite-latest",
   "gemini-flash-latest",
 ];
+
+const MAX_AUDIO_B64_CHARS = 2_200_000; // ~1.6 MB raw audio (~20s voice clip)
+const ALLOWED_AUDIO_MIMES = new Set([
+  "audio/mp4",
+  "audio/m4a",
+  "audio/x-m4a",
+  "audio/aac",
+  "audio/webm",
+  "audio/wav",
+  "audio/mpeg",
+  "audio/ogg",
+]);
 
 const env = (k: string) => (typeof process !== "undefined" ? process.env[k] : undefined);
 
@@ -50,6 +61,86 @@ async function verifyUser(request: Request): Promise<string | null> {
   return user.id ?? null;
 }
 
+function modelList(): string[] {
+  return [...new Set([env("GEMINI_MODEL"), ...FALLBACK_MODELS].filter(Boolean))] as string[];
+}
+
+async function handleTranscribe(body: Record<string, unknown>, apiKey: string): Promise<Response> {
+  const rawAudio = typeof body["audioBase64"] === "string" ? body["audioBase64"].trim() : "";
+  const rawMime =
+    typeof body["mimeType"] === "string" ? body["mimeType"].toLowerCase().trim() : "audio/mp4";
+  const lang = typeof body["lang"] === "string" ? body["lang"] : "en-US";
+
+  if (!rawAudio || rawAudio.length < 100) return fail(400, "Không nhận được dữ liệu âm thanh.");
+  if (rawAudio.length > MAX_AUDIO_B64_CHARS)
+    return fail(413, "Đoạn ghi âm hơi dài, hãy nói ngắn gọn dưới 15 giây nhé.");
+
+  const mimeType = ALLOWED_AUDIO_MIMES.has(rawMime)
+    ? rawMime === "audio/x-m4a" || rawMime === "audio/m4a"
+      ? "audio/mp4"
+      : rawMime
+    : "audio/mp4";
+
+  const instruction = lang.startsWith("vi")
+    ? "Chép lại chính xác lời nói tiếng Việt trong đoạn âm thanh này thành một dòng văn bản thuần. Không giải thích, không thêm dấu ngoặc kép hay markdown. Nếu không có tiếng người nói, trả về chuỗi rỗng."
+    : "Transcribe the spoken English in this audio clip verbatim as plain text. Preserve the speaker's actual spoken words without silently fixing grammar errors. Return ONLY the transcript with no quotes, labels, or markdown. If silent or unintelligible, return an empty string.";
+
+  const payload = JSON.stringify({
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { text: instruction },
+          { inlineData: { mimeType, data: rawAudio } },
+        ],
+      },
+    ],
+    generationConfig: {
+      temperature: 0,
+      maxOutputTokens: 200,
+    },
+  });
+
+  let upstream: Response | null = null;
+  for (const model of modelList()) {
+    upstream = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+        body: payload,
+      },
+    ).catch(() => null);
+    if (upstream?.status !== 404) break;
+  }
+
+  if (!upstream || !upstream.ok) {
+    const status = upstream?.status ?? 502;
+    return fail(
+      status === 429 ? 429 : 502,
+      status === 429
+        ? "Hệ thống nhận diện đang bận, thử lại sau vài giây nhé."
+        : "Không nhận diện được đoạn ghi âm, thử nói rõ hơn nhé.",
+    );
+  }
+
+  const data = (await upstream.json().catch(() => ({}))) as {
+    candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+  };
+  const transcript = (data.candidates?.[0]?.content?.parts ?? [])
+    .filter((p) => !p.thought)
+    .map((p) => p.text ?? "")
+    .join(" ")
+    .replace(/^["'“”]+|["'“”]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return new Response(JSON.stringify({ text: transcript }), {
+    status: 200,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+}
+
 async function handle(request: Request): Promise<Response> {
   const apiKey = env("GEMINI_API_KEY");
   if (!apiKey) {
@@ -71,6 +162,11 @@ async function handle(request: Request): Promise<Response> {
   } catch {
     return fail(400, "Yêu cầu không hợp lệ.");
   }
+
+  if (body && typeof body === "object" && (body as Record<string, unknown>)["action"] === "transcribe") {
+    return handleTranscribe(body as Record<string, unknown>, apiKey);
+  }
+
   const req = sanitizeTutorRequest(body);
   if (typeof req === "string") return fail(400, req);
 
@@ -83,11 +179,8 @@ async function handle(request: Request): Promise<Response> {
     },
   });
   // Google retires model versions for new keys; fall back when one is not found.
-  const models = [
-    ...new Set([env("GEMINI_MODEL"), ...FALLBACK_MODELS].filter(Boolean)),
-  ] as string[];
   let upstream: Response | null = null;
-  for (const model of models) {
+  for (const model of modelList()) {
     upstream = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
       {

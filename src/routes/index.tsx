@@ -73,7 +73,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Lộ trình tiếng Anh giao tiếp chuẩn sư phạm IELTS 8.0 dành riêng cho người Việt: gỡ gốc phát âm, giao tiếp đời sống, IELTS Speaking và chuyên ngành.",
+          "Lộ trình tiếng Anh giao tiếp thực tế dành riêng cho người Việt: gỡ gốc phát âm, giao tiếp đời sống, IELTS Speaking và chuyên ngành.",
       },
       { property: "og:title", content: "Sonevo – Learn · Practice · Grow" },
       {
@@ -122,7 +122,7 @@ const FAQ = [
   },
   {
     q: "Sonevo khác gì các ứng dụng học từ vựng thông thường?",
-    a: "Sonevo thiết kế theo khung sư phạm IELTS 8.0 dành riêng cho người Việt: luyện tai nghe không chữ trước, học theo cụm thay thế, tiêm kháng thể lỗi Vietlish, chấm phát âm từng từ và thực chiến cùng AI Sona ngay cuối bài.",
+    a: "Sonevo được thiết kế riêng cho người Việt: luyện tai nghe không chữ trước, học theo cụm thay thế, sửa lỗi Vietlish, chấm phát âm từng từ và thực chiến cùng AI Sona ngay cuối bài.",
   },
   {
     q: "Mỗi ngày cần học bao lâu để thấy tiến bộ?",
@@ -235,7 +235,7 @@ function Landing() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" />
               <span className="relative inline-flex size-2 rounded-full bg-accent" />
             </span>
-            Sonevo 2.0 · Chuẩn sư phạm IELTS 8.0 dành riêng cho người Việt
+            Sonevo · Luyện nghe nói tự nhiên dành riêng cho người Việt
           </div>
 
           <h1 className="animate-rise mt-6 font-display text-[2.55rem] font-extrabold leading-[1.05] tracking-[-0.035em] text-foreground sm:text-6xl lg:text-[4.15rem]">
@@ -399,7 +399,7 @@ function Landing() {
             02 / Phương pháp 5P-V
           </p>
           <h2 className="mt-2 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-            6 chặng sư phạm giải quyết tận gốc 4 điểm nghẽn của người Việt
+            6 chặng học giải quyết tận gốc 4 điểm nghẽn của người Việt
           </h2>
           <p className="mt-2.5 text-muted-foreground">
             Chọn từng chặng bên dưới để xem cách một bài học 10 phút biến kiến thức thụ động thành
@@ -498,7 +498,7 @@ function Landing() {
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-white/90 ring-1 ring-white/15">
-              <Sparkles className="size-3.5 text-accent" /> AI Sona · IELTS 8.0 Coach
+              <Sparkles className="size-3.5 text-accent" /> Trợ lý luyện nói AI Sona
             </span>
             <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
               Bạn luyện nói biết sửa đúng 1 lỗi quan trọng nhất — để bạn tự tin nói tiếp.
@@ -1534,7 +1534,7 @@ function Dashboard({ uid }: { uid: string }) {
                   Thực chiến 60 giây cùng AI Sona
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {prog.next ? `Nhập vai: ${prog.next.titleVi}` : "Luyện phản xạ IELTS Speaking 8.0"}
+                  {prog.next ? `Nhập vai: ${prog.next.titleVi}` : "Luyện phản xạ IELTS Speaking"}
                 </p>
               </div>
               <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />

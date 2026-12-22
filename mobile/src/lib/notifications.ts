@@ -4,14 +4,18 @@ import * as SecureStore from "expo-secure-store";
 const REMINDER_KEY = "sonevo:ios:daily-reminder";
 const REMINDER_ID = "sonevo-daily-study-20h";
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
+try {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+      shouldShowBanner: true,
+      shouldShowList: true,
+    }),
+  });
+} catch {
+  /* Expo Go fallback */
+}
 
 export async function isDailyReminderEnabled(): Promise<boolean> {
   try {

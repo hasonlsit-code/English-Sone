@@ -463,8 +463,8 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
         <div>
           <Logo tagline />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-            Hệ thống học tiếng Anh giao tiếp chuẩn sư phạm IELTS 8.0 dành riêng cho người Việt: luyện
-            tai trước chữ, xóa lỗi Vietlish và thực chiến cùng AI Sona.
+            Nền tảng học tiếng Anh giao tiếp thực tế dành riêng cho người Việt: luyện tai trước chữ,
+            xóa lỗi Vietlish và thực chiến cùng AI Sona.
           </p>
         </div>
         {cols.map((c) => (

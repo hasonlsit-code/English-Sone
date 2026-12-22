@@ -19,7 +19,7 @@ export const Route = createFileRoute("/learn/")({
       {
         name: "description",
         content:
-          "7 lộ trình tiếng Anh giao tiếp chuẩn sư phạm IELTS 8.0: gỡ gốc phát âm, giao tiếp cơ bản, IELTS Speaking và chuyên ngành.",
+          "7 lộ trình tiếng Anh giao tiếp thực tế cho người Việt: gỡ gốc phát âm, giao tiếp cơ bản, IELTS Speaking và chuyên ngành.",
       },
       { property: "og:title", content: "Lộ trình học tiếng Anh giao tiếp · Sonevo" },
       {
@@ -201,7 +201,7 @@ function LearnPage() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="method-heading" className="font-display text-lg font-extrabold">
-            Cấu trúc sư phạm chuẩn trong từng bài học · ~10 phút
+            Cấu trúc 4 bước trong từng bài học · ~10 phút
           </h2>
           <span className="font-mono text-xs font-semibold text-primary">Phương pháp 5P-V</span>
         </div>

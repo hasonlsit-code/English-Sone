@@ -319,7 +319,7 @@ export default function DashboardScreen() {
               iconBg={t.obsidian}
               iconFg="#FFFFFF"
               title="Thực chiến 60 giây cùng AI Sona"
-              sub={prog.next ? `Nhập vai: ${prog.next.titleVi}` : "Luyện phản xạ IELTS 8.0"}
+              sub={prog.next ? `Nhập vai: ${prog.next.titleVi}` : "Luyện phản xạ IELTS Speaking"}
               textColor={t.text}
               mutedColor={t.muted}
               onPress={() =>

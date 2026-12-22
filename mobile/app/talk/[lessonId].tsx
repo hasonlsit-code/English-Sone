@@ -16,7 +16,7 @@ import {
   type Exercise,
   type SpeechAlignment,
 } from "@/lib/curriculum";
-import { canListenNative, listenOnce } from "@mobile/lib/listen";
+import { useVoiceRecorder } from "@mobile/lib/listen";
 import { useRecordSession } from "@mobile/lib/progress";
 import { speak, stopSpeaking } from "@mobile/lib/speech";
 import { useTheme } from "@mobile/lib/theme";
@@ -47,29 +47,29 @@ export default function LessonPlayerScreen() {
   const [caption, setCaption] = useState<"both" | "en" | "hidden">("both");
   const [revealed, setRevealed] = useState(1);
 
-  // Practice runner state
+  // Practice runner state (enable speaking exercises in BOTH Expo Go and TestFlight!)
   const exercises = useMemo(
-    () => (ref ? buildExercises(ref.lesson, { speak: canListenNative() }) : []),
+    () => (ref ? buildExercises(ref.lesson, { speak: true }) : []),
     [ref],
   );
   const [exIdx, setExIdx] = useState(0);
   const [exPicked, setExPicked] = useState<string | null>(null);
   const [orderChosen, setOrderChosen] = useState<number[]>([]);
   const [orderResult, setOrderResult] = useState<boolean | null>(null);
-  const [speakingNow, setSpeakingNow] = useState(false);
   const [alignment, setAlignment] = useState<SpeechAlignment | null>(null);
   const [heardText, setHeardText] = useState("");
   const [micErr, setMicErr] = useState<string | null>(null);
   const answersRef = useRef<Answer[]>([]);
-  const stopMicRef = useRef<(() => void) | null>(null);
   const playRunRef = useRef(0);
+  const voice = useVoiceRecorder();
 
   useEffect(() => {
     return () => {
       playRunRef.current++;
       stopSpeaking();
-      stopMicRef.current?.();
+      void voice.cancel();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!ref) {
@@ -118,7 +118,7 @@ export default function LessonPlayerScreen() {
     setAlignment(null);
     setHeardText("");
     setMicErr(null);
-    setSpeakingNow(false);
+    void voice.cancel();
   };
 
   const finishPractice = (list: Answer[]) => {
@@ -153,35 +153,26 @@ export default function LessonPlayerScreen() {
   const currentEx: Exercise | undefined = exercises[exIdx];
 
   const handleRecordSpeak = async (targetEn: string) => {
-    if (speakingNow) {
-      stopMicRef.current?.();
-      return;
-    }
+    if (voice.status === "transcribing") return;
     setMicErr(null);
-    setSpeakingNow(true);
-    const { promise, stop } = listenOnce("en-US");
-    stopMicRef.current = stop;
     try {
-      const alts = await promise;
-      const best = alts.reduce(
-        (acc, str) => {
-          const al = alignSpeech(str, targetEn);
-          return al.score > acc.al.score ? { str, al } : acc;
-        },
-        { str: alts[0] ?? "", al: alignSpeech(alts[0] ?? "", targetEn) },
-      );
-      setHeardText(best.str);
-      setAlignment(best.al);
-      void Haptics.notificationAsync(
-        best.al.score >= 0.7
-          ? Haptics.NotificationFeedbackType.Success
-          : Haptics.NotificationFeedbackType.Warning,
-      );
+      if (voice.status === "recording") {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        const transcript = await voice.stopAndTranscribe("en-US");
+        const al = alignSpeech(transcript, targetEn);
+        setHeardText(transcript);
+        setAlignment(al);
+        void Haptics.notificationAsync(
+          al.score >= 0.7
+            ? Haptics.NotificationFeedbackType.Success
+            : Haptics.NotificationFeedbackType.Warning,
+        );
+      } else {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        await voice.startRecording();
+      }
     } catch (e) {
       setMicErr(e instanceof Error ? e.message : "Không nhận diện được giọng nói.");
-    } finally {
-      setSpeakingNow(false);
-      stopMicRef.current = null;
     }
   };
 
@@ -824,14 +815,34 @@ export default function LessonPlayerScreen() {
                     </Pressable>
                     <Pressable
                       onPress={() => void handleRecordSpeak(currentEx.en)}
+                      disabled={voice.status === "transcribing"}
                       style={[
                         styles.bigRoundBtn,
-                        { backgroundColor: speakingNow ? t.destructive : t.primary },
+                        {
+                          backgroundColor:
+                            voice.status === "recording" ? t.destructive : t.primary,
+                        },
                       ]}
                     >
-                      <Ionicons name={speakingNow ? "mic-off" : "mic"} size={30} color="#FFFFFF" />
+                      {voice.status === "transcribing" ? (
+                        <ActivityIndicator color="#FFFFFF" />
+                      ) : (
+                        <Ionicons
+                          name={voice.status === "recording" ? "stop" : "mic"}
+                          size={30}
+                          color="#FFFFFF"
+                        />
+                      )}
                     </Pressable>
                   </View>
+
+                  <Text style={{ color: t.muted, fontSize: 12, fontWeight: "600", marginTop: 10 }}>
+                    {voice.status === "recording"
+                      ? "Đang thu âm… đọc xong hãy bấm nút đỏ ■ để chấm điểm"
+                      : voice.status === "transcribing"
+                        ? "Đang đối chiếu phát âm từng từ…"
+                        : "Bấm Micro để đọc to câu trên"}
+                  </Text>
 
                   {micErr && (
                     <Text style={{ color: t.destructive, fontSize: 12, textAlign: "center", marginTop: 10 }}>

@@ -16,7 +16,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.sonevo.app",
       "buildNumber": "1",
-      "associatedDomains": ["applinks:sonevo.vercel.app"],
+      "associatedDomains": [
+        "applinks:sonevo.vercel.app"
+      ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSMicrophoneUsageDescription": "Sonevo cần quyền micro để ghi âm và chấm phát âm tiếng Anh từng từ cho bạn.",
@@ -39,7 +41,10 @@
         {
           "color": "#4338ca"
         }
-      ]
+      ],
+      "expo-asset",
+      "expo-font",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": false

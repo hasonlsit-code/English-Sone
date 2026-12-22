@@ -14,11 +14,16 @@
     "submit:ios": "eas submit --platform ios --latest"
   },
   "dependencies": {
+    "@expo/metro-runtime": "~58.0.19",
     "@expo/vector-icons": "^15.0.0",
     "@supabase/supabase-js": "^2.119.0",
     "@tanstack/react-query": "^5.101.1",
     "expo": "~58.1.4",
+    "expo-asset": "~58.0.21",
+    "expo-audio": "~58.0.12",
     "expo-constants": "*",
+    "expo-file-system": "~58.0.18",
+    "expo-font": "~58.0.12",
     "expo-haptics": "*",
     "expo-linking": "*",
     "expo-notifications": "*",
@@ -39,6 +44,7 @@
   "devDependencies": {
     "@types/react": "~19.3.0",
     "babel-plugin-module-resolver": "^5.0.2",
+    "babel-preset-expo": "^58.0.31",
     "typescript": "~5.8.3"
   }
 }

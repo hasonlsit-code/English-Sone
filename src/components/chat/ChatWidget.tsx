@@ -313,7 +313,7 @@ export function ChatWidget() {
                   <span className="size-1.5 rounded-full bg-accent" />
                   {mode === "mission" && mission
                     ? mission.lessonTitle
-                    : "Chuẩn sư phạm IELTS 8.0"}
+                    : "Luyện hội thoại & sửa câu tự nhiên"}
                 </p>
               </div>
               {messages.length > 0 && (

@@ -1,112 +1,88 @@
-import { ExpoSpeechRecognitionModule } from "expo-speech-recognition";
+import { useCallback, useState } from "react";
+import {
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+  useAudioRecorder,
+} from "expo-audio";
+import { File } from "expo-file-system";
 
-export interface ListenHandle {
-  promise: Promise<string[]>;
-  stop: () => void;
-}
+import { stopSpeaking } from "./speech";
+import { transcribeAudio } from "./sona";
 
-/** Check if native iOS SFSpeechRecognizer is linked (requires EAS dev/prod build, not Expo Go). */
-export function canListenNative(): boolean {
-  try {
-    return Boolean(
-      ExpoSpeechRecognitionModule &&
-        typeof ExpoSpeechRecognitionModule.isRecognitionAvailable === "function" &&
-        ExpoSpeechRecognitionModule.isRecognitionAvailable(),
-    );
-  } catch {
-    return false;
-  }
-}
+export type VoiceStatus = "idle" | "recording" | "transcribing";
 
 /**
- * Record one utterance via native iOS SFSpeechRecognizer and resolve with transcript alternatives
- * (fed straight into Sonevo's shared `alignSpeech()` word-level diff grader).
+ * Real iPhone microphone recorder + cloud speech transcription hook powered by `expo-audio`.
+ * Works seamlessly out-of-the-box in BOTH Expo Go and TestFlight / App Store builds!
  */
-export function listenOnce(lang = "en-US"): ListenHandle {
-  let stopFn = () => {};
+export function useVoiceRecorder() {
+  const recorder = useAudioRecorder(RecordingPresets.LOW_QUALITY);
+  const [status, setStatus] = useState<VoiceStatus>("idle");
 
-  const promise = new Promise<string[]>((resolve, reject) => {
-    if (!canListenNative()) {
-      reject(
-        new Error(
-          "Nhận diện giọng nói native cần chạy trên bản iOS Development / TestFlight (EAS Build).",
-        ),
-      );
-      return;
+  const startRecording = useCallback(async () => {
+    stopSpeaking();
+    const perm = await requestRecordingPermissionsAsync();
+    if (!perm.granted) {
+      throw new Error("Hãy cấp quyền Micro cho Sonevo trong Cài đặt iPhone để ghi âm.");
     }
+    await setAudioModeAsync({
+      allowsRecording: true,
+      playsInSilentMode: true,
+    });
+    await recorder.prepareToRecordAsync();
+    recorder.record();
+    setStatus("recording");
+  }, [recorder]);
 
-    let settled = false;
-    let bestAlts: string[] = [];
-
-    const subs: { remove: () => void }[] = [];
-    const cleanup = () => {
-      for (const s of subs) s.remove();
-      subs.length = 0;
-    };
-
-    const finish = (err?: Error) => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      if (err) reject(err);
-      else if (bestAlts.length > 0) resolve(bestAlts);
-      else reject(new Error("Không nghe thấy giọng nói. Hãy nói to và rõ hơn nhé."));
-    };
-
-    subs.push(
-      ExpoSpeechRecognitionModule.addListener("result", (ev) => {
-        const list = (ev.results ?? [])
-          .map((r) => r.transcript?.trim() ?? "")
-          .filter(Boolean);
-        if (list.length > 0) bestAlts = list;
-        if (ev.isFinal) finish();
-      }),
-    );
-
-    subs.push(
-      ExpoSpeechRecognitionModule.addListener("error", (ev) => {
-        const code = String(ev.error ?? "");
-        const msg =
-          code === "not-allowed"
-            ? "Chưa cấp quyền Micro hoặc Nhận diện giọng nói trong Cài đặt iPhone."
-            : code === "no-speech"
-              ? "Không nghe thấy giọng nói. Hãy thử lại nhé."
-              : "Không nhận diện được giọng nói, hãy thử lại.";
-        finish(new Error(msg));
-      }),
-    );
-
-    subs.push(
-      ExpoSpeechRecognitionModule.addListener("end", () => {
-        finish();
-      }),
-    );
-
-    stopFn = () => {
+  const stopAndTranscribe = useCallback(
+    async (lang = "en-US"): Promise<string> => {
+      setStatus("transcribing");
       try {
-        ExpoSpeechRecognitionModule.stop();
-      } catch {
-        /* ignore */
-      }
-    };
+        await recorder.stop();
+        // Reset iOS audio session back to playback so AVSpeechSynthesizer uses the main speaker loudly.
+        await setAudioModeAsync({
+          allowsRecording: false,
+          playsInSilentMode: true,
+        }).catch(() => {});
 
-    void ExpoSpeechRecognitionModule.requestPermissionsAsync()
-      .then((perm) => {
-        if (!perm.granted) {
-          finish(new Error("Hãy cho phép Sonevo dùng Micro và Nhận diện giọng nói để luyện phát âm."));
-          return;
+        const uri = recorder.uri;
+        if (!uri) throw new Error("Không thu được âm thanh. Hãy thử nói lại nhé.");
+
+        const file = new File(uri);
+        const base64 = await file.base64();
+        try {
+          file.delete();
+        } catch {
+          /* temp cleanup */
         }
-        ExpoSpeechRecognitionModule.start({
-          lang,
-          interimResults: true,
-          maxAlternatives: 5,
-          requiresOnDeviceRecognition: false,
-        });
-      })
-      .catch(() => {
-        finish(new Error("Không mở được micro trên thiết bị."));
-      });
-  });
 
-  return { promise, stop: () => stopFn() };
+        if (!base64 || base64.length < 150) {
+          throw new Error("Đoạn ghi âm quá ngắn. Hãy giữ nói trọn câu rồi bấm dừng nhé.");
+        }
+
+        const transcript = await transcribeAudio(base64, "audio/mp4", lang);
+        if (!transcript) {
+          throw new Error("Không nghe rõ giọng nói. Hãy nói to và rõ hơn một chút nhé.");
+        }
+        return transcript;
+      } finally {
+        setStatus("idle");
+      }
+    },
+    [recorder],
+  );
+
+  const cancel = useCallback(async () => {
+    try {
+      if (recorder.isRecording) await recorder.stop();
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+    } catch {
+      /* ignore */
+    } finally {
+      setStatus("idle");
+    }
+  }, [recorder]);
+
+  return { status, startRecording, stopAndTranscribe, cancel };
 }

@@ -90,7 +90,7 @@ export const TUTOR_MODES: {
   {
     id: "ielts",
     label: "IELTS",
-    hint: "Luyện IELTS Speaking Part 1–2–3 cùng huấn luyện viên 8.0: mở rộng ý theo A.R.E.A, nâng từ vựng +1 Band và sửa lỗi cốt lõi.",
+    hint: "Luyện IELTS Speaking Part 1–2–3 cùng Sona: mở rộng ý theo A.R.E.A, nâng cấp từ vựng tự nhiên và sửa lỗi cốt lõi.",
     placeholder: "Chọn Part 1/2/3 hoặc trả lời câu hỏi…",
     starters: [
       "Luyện Part 1: Work & Daily routine",
