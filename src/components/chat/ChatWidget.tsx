@@ -8,6 +8,7 @@ import {
   MessageCircleQuestion,
   Mic,
   PenLine,
+  Phone,
   RotateCcw,
   Sparkles,
   Square,
@@ -28,7 +29,7 @@ import { cn } from "@/lib/utils";
 
 import { Markdown, speakableText } from "./Markdown";
 import { SonaAvatar } from "./SonaAvatar";
-import { onOpenTutor, type MissionPayload } from "./tutor-store";
+import { onOpenTutor, openVoiceCall, type MissionPayload } from "./tutor-store";
 
 const STORE = "sona:v2";
 const MODE_ICON = {
@@ -316,6 +317,18 @@ export function ChatWidget() {
                     : "Luyện hội thoại & sửa câu tự nhiên"}
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  stopSpeaking();
+                  setOpen(false);
+                  openVoiceCall();
+                }}
+                className="inline-flex items-center gap-1 rounded-full bg-[#1D63F4] px-2.5 py-1.5 text-[11px] font-extrabold text-white shadow transition-colors hover:bg-[#1D63F4]/90"
+                title="Chuyển sang gọi thoại trực tiếp"
+              >
+                <Phone className="size-3 text-[#A3E635]" /> Gọi
+              </button>
               {messages.length > 0 && (
                 <button
                   type="button"

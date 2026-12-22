@@ -9,7 +9,9 @@ import {
   Layers,
   LogOut,
   Map,
+  Mic,
   Moon,
+  Phone,
   Search,
   Sparkles,
   Sun,
@@ -18,7 +20,7 @@ import {
 
 import { Logo } from "@/components/brand/Logo";
 import { SonaAvatar } from "@/components/chat/SonaAvatar";
-import { openTutor } from "@/components/chat/tutor-store";
+import { openTutor, openVoiceCall } from "@/components/chat/tutor-store";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -51,12 +53,14 @@ const SIDEBAR_LIBRARY = [
   { to: "/dictionary", label: "Từ điển", icon: Search },
 ] as const;
 
-const MOBILE_NAV = [
-  { to: "/", label: "Tổng quan", icon: Home },
+const MOBILE_NAV_LEFT = [
+  { to: "/", label: "Trang chủ", icon: Home },
   { to: "/learn", label: "Lộ trình", icon: Map },
+] as const;
+
+const MOBILE_NAV_RIGHT = [
   { to: "/lesson", label: "Từ vựng", icon: Layers },
-  { to: "/grammar", label: "Ngữ pháp", icon: BookOpenText },
-  { to: "/account", label: "Tài khoản", icon: UserRound },
+  { to: "/account", label: "Cá nhân", icon: UserRound },
 ] as const;
 
 /** Routes that use the wide workspace layout. */
@@ -237,7 +241,26 @@ export function AppShell({ children }: { children: ReactNode }) {
               </ul>
             </nav>
 
-            <div className="px-1">
+            <div className="space-y-2 px-1">
+              <button
+                type="button"
+                onClick={() => openVoiceCall()}
+                className="group flex w-full items-center gap-3 rounded-2xl bg-[#09122D] p-3 text-left text-white shadow-card ring-1 ring-white/10 transition-all hover:bg-[#101E4A]"
+              >
+                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#1D63F4] text-[#A3E635] shadow">
+                  <Mic className="size-4.5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1.5 text-xs font-extrabold text-white">
+                    Gọi thoại trực tiếp
+                    <span className="size-1.5 rounded-full bg-[#A3E635]" />
+                  </p>
+                  <p className="truncate text-[11px] text-slate-300">
+                    Bật mic nói chuyện cùng Sona
+                  </p>
+                </div>
+              </button>
+
               <button
                 type="button"
                 onClick={() => openTutor({ mode: "ask" })}
@@ -246,10 +269,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <SonaAvatar className="size-9" pulse />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1 text-xs font-bold text-foreground">
-                    Trợ lý AI Sona <Sparkles className="size-3 text-accent" />
+                    Chat AI Sona <Sparkles className="size-3 text-accent" />
                   </p>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    Luyện nói &amp; sửa Vietlish
+                    Hỏi đáp &amp; sửa Vietlish
                   </p>
                 </div>
               </button>
@@ -309,6 +332,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
+                  <Link to="/grammar">
+                    <BookOpenText /> 20 Ngữ pháp ứng dụng
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
                   <Link to="/practice">
                     <Dumbbell /> Phòng luyện tập
                   </Link>
@@ -339,13 +367,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           </main>
         </div>
 
-        {/* Mobile Bottom Dock */}
+        {/* Mobile Bottom Dock with Center Flagship Live Voice Button */}
         <nav
           className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur-xl lg:hidden"
           aria-label="Điều hướng nhanh"
         >
-          <div className="mx-auto grid max-w-md grid-cols-5">
-            {MOBILE_NAV.map((n) => {
+          <div className="mx-auto grid max-w-md grid-cols-5 items-end">
+            {MOBILE_NAV_LEFT.map((n) => {
               const active = isActive(path, n.to);
               const Icon = n.icon;
               return (
@@ -353,7 +381,45 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={n.to}
                   to={n.to}
                   className={cn(
-                    "flex min-w-0 flex-col items-center gap-0.5 px-1 pt-2 text-[11px] font-semibold transition-colors",
+                    "flex min-w-0 flex-col items-center gap-0.5 px-1 pb-1.5 pt-2 text-[11px] font-semibold transition-colors",
+                    active ? "text-primary" : "text-muted-foreground",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "rounded-full px-3 py-1 transition-colors",
+                      active && "bg-primary-soft",
+                    )}
+                  >
+                    <Icon className="size-4.5" />
+                  </span>
+                  <span className="truncate">{n.label}</span>
+                </Link>
+              );
+            })}
+
+            {/* Center Raised Cobalt Studio Voice Call Button */}
+            <button
+              type="button"
+              onClick={() => openVoiceCall()}
+              className="flex min-w-0 flex-col items-center gap-0.5 px-1 pb-1.5 text-[11px] font-extrabold text-[#1D63F4] dark:text-[#60A5FA]"
+              aria-label="Gọi thoại trực tiếp cùng AI Sona"
+            >
+              <span className="-mt-4 inline-flex size-12 items-center justify-center rounded-full border-2 border-[#A3E635] bg-[#09122D] text-[#A3E635] shadow-lg shadow-[#1D63F4]/30 transition-transform active:scale-95">
+                <Phone className="size-5" />
+              </span>
+              <span className="truncate">Nói AI</span>
+            </button>
+
+            {MOBILE_NAV_RIGHT.map((n) => {
+              const active = isActive(path, n.to);
+              const Icon = n.icon;
+              return (
+                <Link
+                  key={n.to}
+                  to={n.to}
+                  className={cn(
+                    "flex min-w-0 flex-col items-center gap-0.5 px-1 pb-1.5 pt-2 text-[11px] font-semibold transition-colors",
                     active ? "text-primary" : "text-muted-foreground",
                   )}
                 >

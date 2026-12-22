@@ -6,13 +6,14 @@ import {
   Flame,
   Loader2,
   Map,
+  Mic,
   RotateCcw,
   Sparkles,
   Target,
   Zap,
 } from "lucide-react";
 
-import { openTutor } from "@/components/chat/tutor-store";
+import { openTutor, openVoiceCall } from "@/components/chat/tutor-store";
 import { Ring, Stars } from "@/components/learn/bits";
 import { Button } from "@/components/ui/button";
 import type { Lesson, Track } from "@/data/curriculum";
@@ -58,6 +59,27 @@ export function TalkSummary({
           : pct >= 40
             ? "Gần được rồi, thử lại nhé!"
             : "Ôn lại một chút rồi thử lại nhé!";
+
+  const launchVoiceMission = () => {
+    if (lesson.aiMission) {
+      openVoiceCall({
+        title: lesson.titleVi,
+        scenario: lesson.aiMission.scenario,
+        openingEn: lesson.aiMission.openingEn,
+        openingVi: lesson.aiMission.openingVi,
+        level: lesson.level,
+        autoStart: true,
+      });
+    } else {
+      openVoiceCall({
+        scenarioId: "free-talk",
+        title: lesson.titleVi,
+        scenario: `Practice speaking naturally in the real-life situation: ${lesson.titleVi}`,
+        level: lesson.level,
+        autoStart: true,
+      });
+    }
+  };
 
   const launchMission = () => {
     if (lesson.aiMission) {
@@ -150,9 +172,23 @@ export function TalkSummary({
                 lượt nói.
               </p>
             )}
-            <Button size="default" variant="accent" className="mt-3 w-full sm:w-auto" onClick={launchMission}>
-              <Sparkles /> Thực chiến 60 giây với Sona
-            </Button>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                size="default"
+                className="w-full bg-[#09122D] text-white hover:bg-[#122048] sm:w-auto dark:bg-[#1D63F4]"
+                onClick={launchVoiceMission}
+              >
+                <Mic className="size-4 text-[#A3E635]" /> Gọi thoại thực chiến
+              </Button>
+              <Button
+                size="default"
+                variant="outline"
+                className="w-full sm:w-auto"
+                onClick={launchMission}
+              >
+                <Sparkles /> Nhắn tin với Sona
+              </Button>
+            </div>
           </div>
         </div>
       </div>

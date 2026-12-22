@@ -68,7 +68,9 @@ function modelList(): string[] {
 async function handleTranscribe(body: Record<string, unknown>, apiKey: string): Promise<Response> {
   const rawAudio = typeof body["audioBase64"] === "string" ? body["audioBase64"].trim() : "";
   const rawMime =
-    typeof body["mimeType"] === "string" ? body["mimeType"].toLowerCase().trim() : "audio/mp4";
+    typeof body["mimeType"] === "string"
+      ? (body["mimeType"].split(";")[0] ?? "audio/mp4").toLowerCase().trim()
+      : "audio/mp4";
   const lang = typeof body["lang"] === "string" ? body["lang"] : "en-US";
 
   if (!rawAudio || rawAudio.length < 100) return fail(400, "Không nhận được dữ liệu âm thanh.");
@@ -162,7 +164,9 @@ function cleanJsonText(raw: string): string {
 async function handleVoiceTurn(body: Record<string, unknown>, apiKey: string): Promise<Response> {
   const rawAudio = typeof body["audioBase64"] === "string" ? body["audioBase64"].trim() : "";
   const rawMime =
-    typeof body["mimeType"] === "string" ? body["mimeType"].toLowerCase().trim() : "audio/mp4";
+    typeof body["mimeType"] === "string"
+      ? (body["mimeType"].split(";")[0] ?? "audio/mp4").toLowerCase().trim()
+      : "audio/mp4";
   const textFallback =
     typeof body["text"] === "string" ? body["text"].trim().slice(0, 400) : "";
 

@@ -32,7 +32,7 @@ import {
 import { Onboarding } from "@/components/app/Onboarding";
 import { LogoMark } from "@/components/brand/Logo";
 import { SonaAvatar } from "@/components/chat/SonaAvatar";
-import { openTutor } from "@/components/chat/tutor-store";
+import { openTutor, openVoiceCall } from "@/components/chat/tutor-store";
 import { LevelPill, Ring, TrackIcon, toneOf } from "@/components/learn/bits";
 import {
   Accordion,
@@ -1374,12 +1374,33 @@ function Dashboard({ uid }: { uid: string }) {
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">{prog.next.goal}</p>
                 </div>
-                <Button size="xl" asChild className="shrink-0">
-                  <Link to="/talk/$lessonId" params={{ lessonId: prog.next.id }}>
-                    <Play className="size-4 fill-current" />{" "}
-                    {prog.done ? "Học tiếp" : "Bắt đầu học"}
-                  </Link>
-                </Button>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <Button size="xl" asChild>
+                    <Link to="/talk/$lessonId" params={{ lessonId: prog.next.id }}>
+                      <Play className="size-4 fill-current" />{" "}
+                      {prog.done ? "Học tiếp" : "Bắt đầu học"}
+                    </Link>
+                  </Button>
+                  <Button
+                    size="xl"
+                    variant="outline"
+                    className="border-[#09122D]/20 bg-[#09122D] text-white hover:bg-[#122048] hover:text-white dark:border-[#A3E635]/35"
+                    onClick={() =>
+                      prog.next?.aiMission
+                        ? openVoiceCall({
+                            title: prog.next.titleVi,
+                            scenario: prog.next.aiMission.scenario,
+                            openingEn: prog.next.aiMission.openingEn,
+                            openingVi: prog.next.aiMission.openingVi,
+                            level: prog.next.level,
+                            autoStart: true,
+                          })
+                        : openVoiceCall({ scenarioId: "free-talk", autoStart: true })
+                    }
+                  >
+                    <Mic className="size-4 text-[#A3E635]" /> Nói 2 phút
+                  </Button>
+                </div>
               </div>
             ) : (
               <div className="mt-6 rounded-2xl bg-success-soft p-4 text-sm font-semibold text-success">
@@ -1522,19 +1543,32 @@ function Dashboard({ uid }: { uid: string }) {
               </Link>
             )}
 
-            {/* Step 3: 60s Sona Practice */}
+            {/* Step 3: Live Voice Call with Sona */}
             <button
               type="button"
-              onClick={launchNextMission}
+              onClick={() =>
+                prog.next?.aiMission
+                  ? openVoiceCall({
+                      title: prog.next.titleVi,
+                      scenario: prog.next.aiMission.scenario,
+                      openingEn: prog.next.aiMission.openingEn,
+                      openingVi: prog.next.aiMission.openingVi,
+                      level: prog.next.level,
+                      autoStart: true,
+                    })
+                  : openVoiceCall()
+              }
               className="group flex w-full items-center gap-3 rounded-2xl border border-border bg-background p-3 text-left transition-all hover:border-primary/40"
             >
-              <SonaAvatar className="size-8" />
+              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#09122D] text-[#A3E635]">
+                <Mic className="size-4" />
+              </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-foreground">
-                  Thực chiến 60 giây cùng AI Sona
+                  Gọi thoại trực tiếp cùng AI Sona
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {prog.next ? `Nhập vai: ${prog.next.titleVi}` : "Luyện phản xạ IELTS Speaking"}
+                  {prog.next ? `Bật mic nói: ${prog.next.titleVi}` : "Trò chuyện hai chiều bằng giọng nói"}
                 </p>
               </div>
               <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
@@ -1626,6 +1660,13 @@ function Dashboard({ uid }: { uid: string }) {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => openVoiceCall()}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#1D63F4] px-4 py-1.5 text-xs font-extrabold text-white shadow transition-opacity hover:opacity-95"
+            >
+              <Mic className="size-3.5 text-[#A3E635]" /> Gọi thoại trực tiếp
+            </button>
             {sonaScenarios.map((sc) => (
               <button
                 key={sc}

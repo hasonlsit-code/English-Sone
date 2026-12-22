@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app/AppShell";
 import { ChatWidget } from "@/components/chat/ChatWidget";
+import { VoiceCallModal } from "@/components/chat/VoiceCallModal";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -99,7 +100,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#111116" },
+      { name: "theme-color", content: "#09122D" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "Sonevo" },
     ],
     links: [
@@ -150,6 +153,7 @@ function RootComponent() {
           <Outlet />
         </AppShell>
         <ChatWidget />
+        <VoiceCallModal />
         <Toaster position="top-center" richColors />
       </AuthProvider>
     </QueryClientProvider>
