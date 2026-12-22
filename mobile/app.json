@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "Sonevo",
+    "slug": "sonevo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "sonevo",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#09122D"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sonevo.app",
+      "buildNumber": "1",
+      "associatedDomains": ["applinks:sonevo.vercel.app"],
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSMicrophoneUsageDescription": "Sonevo cần quyền micro để ghi âm và chấm phát âm tiếng Anh từng từ cho bạn.",
+        "NSSpeechRecognitionUsageDescription": "Sonevo sử dụng nhận diện giọng nói trên thiết bị để đối chiếu phát âm và luyện hội thoại cùng trợ lý AI Sona.",
+        "UIBackgroundModes": []
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Sonevo cần quyền micro để ghi âm và chấm phát âm tiếng Anh từng từ cho bạn.",
+          "speechRecognitionPermission": "Sonevo sử dụng nhận diện giọng nói trên thiết bị để đối chiếu phát âm và luyện hội thoại cùng trợ lý AI Sona."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#4338ca"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

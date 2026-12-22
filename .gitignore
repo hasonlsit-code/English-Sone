@@ -36,3 +36,13 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Native iOS / Expo mobile workspace
+mobile/node_modules
+mobile/.expo
+mobile/ios
+mobile/android
+mobile/dist
+mobile/.env
+mobile/.env.*
+!mobile/.env.example

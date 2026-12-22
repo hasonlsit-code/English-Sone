@@ -1,0 +1,24 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "noUncheckedIndexedAccess": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["../src/*"],
+      "@mobile/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "../src/data/**/*.ts",
+    "../src/lib/curriculum.ts",
+    "../src/lib/srs.ts",
+    "../src/lib/tutor.ts",
+    "../src/lib/grammar.ts",
+    "../src/lib/vocab.ts"
+  ]
+}

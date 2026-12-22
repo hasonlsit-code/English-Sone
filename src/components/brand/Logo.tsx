@@ -1,39 +1,19 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Modern Sonevo vector emblem: precision acoustic wave-bars inside an Obsidian-Indigo squircle
- * with a single Coral Spark voice dot. Crisp at 24px through 128px.
+ * Official Sonevo brand icon (dark navy rounded squircle with blue-white S-book ribbon & lime spark),
+ * matching the browser favicon and iOS app icon everywhere across the web UI.
  */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 40 40"
-      fill="none"
-      aria-hidden
-      className={cn("size-9 shrink-0 select-none", className)}
-    >
-      <rect width="40" height="40" rx="12" fill="url(#sonevo-obsidian)" />
-      {/* Acoustic wave ribbon forming an abstract 'S' */}
-      <rect x="10.5" y="16" width="3.6" height="10" rx="1.8" fill="#A5B4FC" />
-      <rect x="16.4" y="10.5" width="3.6" height="19" rx="1.8" fill="#FFFFFF" />
-      <rect x="22.3" y="13.5" width="3.6" height="15" rx="1.8" fill="#FFFFFF" />
-      <rect x="28.2" y="18.5" width="3.6" height="7.5" rx="1.8" fill="#A5B4FC" />
-      <circle cx="30" cy="12" r="2.7" fill="#FF5A36" />
-      <defs>
-        <linearGradient
-          id="sonevo-obsidian"
-          x1="2"
-          y1="2"
-          x2="38"
-          y2="39"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="#111116" />
-          <stop offset="0.58" stopColor="#262262" />
-          <stop offset="1" stopColor="#4338CA" />
-        </linearGradient>
-      </defs>
-    </svg>
+    <img
+      src="/brand/icon-512.png"
+      alt=""
+      width={512}
+      height={512}
+      draggable={false}
+      className={cn("size-9 shrink-0 select-none rounded-xl object-cover", className)}
+    />
   );
 }
 
@@ -42,7 +22,7 @@ export function LogoIcon({ className }: { className?: string }) {
   return <LogoMark className={cn("size-9 rounded-xl ring-1 ring-white/15", className)} />;
 }
 
-/** Crisp modern Sonevo wordmark with signature coral accent dot. */
+/** Crisp modern Sonevo wordmark with signature accent dot. */
 export function Wordmark({
   className,
   tone = "dark",
