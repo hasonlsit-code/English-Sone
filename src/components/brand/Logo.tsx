@@ -22,7 +22,7 @@ export function LogoIcon({ className }: { className?: string }) {
   return <LogoMark className={cn("size-9 rounded-xl ring-1 ring-white/15", className)} />;
 }
 
-/** Crisp modern Sonevo wordmark with signature accent dot. */
+/** Crisp modern Sonevo wordmark. */
 export function Wordmark({
   className,
   tone = "dark",
@@ -33,14 +33,13 @@ export function Wordmark({
   return (
     <span
       className={cn(
-        "inline-flex items-baseline font-display text-[1.35rem] font-extrabold tracking-[-0.04em]",
+        "inline-flex items-baseline font-display text-[1.65rem] font-black tracking-[-0.04em]",
         tone === "dark" ? "text-foreground" : "text-white",
         className,
       )}
       aria-label="Sonevo"
     >
-      sonevo
-      <span className="ml-0.5 inline-block size-1.5 rounded-full bg-accent" aria-hidden />
+      Sonevo
     </span>
   );
 }
@@ -56,7 +55,7 @@ export function Logo({
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      {tone === "light" ? <LogoIcon className="size-8" /> : <LogoMark className="size-8" />}
+      {tone === "light" ? <LogoIcon className="size-9" /> : <LogoMark className="size-9" />}
       <span className="leading-none">
         <Wordmark tone={tone} />
         {tagline && (

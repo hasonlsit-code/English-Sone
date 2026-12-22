@@ -17,8 +17,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Logo } from "@/components/brand/Logo";
-import { SonaAvatar } from "@/components/chat/SonaAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -107,13 +105,6 @@ function safeRedirect(r: string | undefined) {
   }
 }
 
-const BENEFITS = [
-  "7 lộ trình từ Gỡ gốc Phát âm (A0) đến IELTS & Chuyên ngành",
-  "60 bài học chuẩn 6 chặng: nghe không chữ, IPA & xóa bẫy Vietlish",
-  "3.000 từ vựng kèm collocations & 20 chủ điểm ngữ pháp ứng dụng",
-  "Trợ lý AI Sona nhập vai 60 giây cuối bài & đồng bộ mọi thiết bị",
-];
-
 function AuthPage() {
   const { user, loading } = useAuth();
   const search = Route.useSearch();
@@ -161,40 +152,19 @@ function AuthPage() {
 
   return (
     <div className="mx-auto grid max-w-5xl items-stretch gap-6 lg:grid-cols-[1.05fr_1fr]">
-      {/* Left Obsidian Showcase Panel */}
-      <aside className="bg-mesh relative hidden flex-col justify-between overflow-hidden rounded-[28px] p-10 text-white shadow-pop ring-1 ring-white/10 lg:flex">
-        <div className="bg-dots absolute inset-0 opacity-30" aria-hidden />
-        <div className="relative">
-          <Logo tone="light" tagline />
-          <h2 className="mt-10 font-display text-3xl font-extrabold leading-[1.12]">
-            Nói tiếng Anh tự nhiên
-            <br />
-            <span className="text-accent">chỉ 10 phút mỗi ngày.</span>
-          </h2>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
-            Thiết kế riêng cho người Việt: hiểu nhanh, hết dịch từng chữ và tự tin mở miệng nói
-            tiếng Anh thật mỗi ngày.
-          </p>
-          <ul className="mt-8 space-y-3.5">
-            {BENEFITS.map((b) => (
-              <li key={b} className="flex items-start gap-3 text-sm text-white/90">
-                <CheckCircle2 className="mt-0.5 size-4.5 shrink-0 text-accent" />
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="glass relative mt-8 flex items-center gap-3 rounded-2xl p-4 text-xs text-white/85">
-          <SonaAvatar className="size-9" pulse />
-          <p className="leading-relaxed">
-            <b className="text-white">Chẩn đoán 2 phút:</b> Ngay sau khi đăng ký, Sonevo sẽ gợi ý
-            đúng lộ trình và mục tiêu XP hằng ngày cho bạn.
+      <aside className="relative hidden flex-col justify-end overflow-hidden rounded-[28px] bg-[#e3f3ff] text-[#102347] lg:flex">
+        <div className="px-10 pt-10">
+          <h2 className="text-4xl leading-tight font-black">Hôm nay mình nói gì bằng tiếng Anh?</h2>
+          <p className="mt-4 text-lg font-semibold text-[#354e70]">
+            Bắt đầu bằng một lời chào, nghe Sona nói mẫu rồi thử đáp lại theo cách của bạn.
           </p>
         </div>
+        <img
+          src="/study/sona-london.webp"
+          alt=""
+          className="mt-3 h-72 w-full flex-1 object-cover object-right [mask-image:linear-gradient(transparent,black_17%)]"
+        />
       </aside>
-
-      {/* Right Crisp Floating Form Card */}
       <section className="mx-auto flex w-full max-w-md flex-col justify-center rounded-[28px] border border-border bg-card p-6 shadow-pop sm:p-8">
         {hasTokenLink ? (
           <LinkVerifier
@@ -302,9 +272,7 @@ function LinkVerifier({
       })
       .catch((err: unknown) => {
         setError(
-          err instanceof Error
-            ? err.message
-            : "Liên kết xác nhận không hợp lệ hoặc đã hết hạn.",
+          err instanceof Error ? err.message : "Liên kết xác nhận không hợp lệ hoặc đã hết hạn.",
         );
         setStatus("error");
       });
@@ -351,7 +319,9 @@ function LinkVerifier({
       <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-destructive-soft text-destructive">
         <MailCheck className="size-7" />
       </span>
-      <h1 className="mt-4 font-display text-xl font-extrabold">Chưa kích hoạt được bằng liên kết</h1>
+      <h1 className="mt-4 font-display text-xl font-extrabold">
+        Chưa kích hoạt được bằng liên kết
+      </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{error}</p>
       <Button className="mt-6 w-full" size="lg" onClick={onBack}>
         {type === "recovery" ? "Yêu cầu gửi lại mã khôi phục" : "Quay lại đăng nhập"}
@@ -386,7 +356,10 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+      <Label
+        htmlFor={id}
+        className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
+      >
         {icon} {label}
       </Label>
       {children}
@@ -534,7 +507,10 @@ function OtpConfirmBox({
         </p>
       </div>
 
-      <form onSubmit={verify} className="space-y-3 rounded-2xl border border-border bg-background p-4">
+      <form
+        onSubmit={verify}
+        className="space-y-3 rounded-2xl border border-border bg-background p-4"
+      >
         <Field
           id="otp-code"
           label={`Nhập mã ${OTP_LENGTH} số từ email`}
@@ -680,7 +656,12 @@ function SignupForm({ onMode }: { onMode: (m: Mode) => void }) {
         onVerified={() => toast.success("Kích hoạt tài khoản thành công!")}
         onResend={() => resendSignupConfirmation(sentTo)}
         footer={
-          <Button variant="outline" className="w-full" size="default" onClick={() => onMode("login")}>
+          <Button
+            variant="outline"
+            className="w-full"
+            size="default"
+            onClick={() => onMode("login")}
+          >
             Về trang đăng nhập
           </Button>
         }

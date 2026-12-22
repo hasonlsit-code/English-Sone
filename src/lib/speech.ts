@@ -69,6 +69,7 @@ export interface SpeakOptions {
   /** Use a second English voice when the device has one (for the other dialogue speaker). */
   alt?: boolean;
   onEnd?: () => void;
+  onError?: () => void;
 }
 
 /** Read English text aloud with the device's built-in speech. */
@@ -87,10 +88,11 @@ export function speak(text: string, rate = 0.9, opts: SpeakOptions = {}) {
   }
   // Same voice for both speakers: lower B slightly so the dialogue is easy to follow.
   if (opts.alt && v && v === a) u.pitch = 0.9;
-  if (opts.onEnd) {
-    u.onend = () => opts.onEnd?.();
-    u.onerror = () => opts.onEnd?.();
-  }
+  u.onend = () => opts.onEnd?.();
+  u.onerror = (event) => {
+    if (event.error !== "canceled" && event.error !== "interrupted") opts.onError?.();
+    opts.onEnd?.();
+  };
   synth.speak(u);
   return true;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  ArrowRight,
+  Menu,
   BookOpenText,
   CalendarClock,
   Dumbbell,
@@ -34,6 +34,7 @@ import { useAuth, useSignOut } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
 const PUBLIC_NAV = [
+  { to: "/", label: "Trang chủ" },
   { to: "/learn", label: "Lộ trình" },
   { to: "/lesson", label: "Từ vựng" },
   { to: "/grammar", label: "Ngữ pháp" },
@@ -43,7 +44,7 @@ const PUBLIC_NAV = [
 const SIDEBAR_CORE = [
   { to: "/", label: "Tổng quan", icon: Home },
   { to: "/learn", label: "Lộ trình học", icon: Map },
-  { to: "/review", label: "Ôn tập SRS", icon: CalendarClock },
+  { to: "/review", label: "Ôn tập", icon: CalendarClock },
 ] as const;
 
 const SIDEBAR_LIBRARY = [
@@ -59,7 +60,7 @@ const MOBILE_NAV_LEFT = [
 ] as const;
 
 const MOBILE_NAV_RIGHT = [
-  { to: "/lesson", label: "Từ vựng", icon: Layers },
+  { to: "/review", label: "Ôn tập", icon: CalendarClock },
   { to: "/account", label: "Cá nhân", icon: UserRound },
 ] as const;
 
@@ -111,7 +112,15 @@ function useThemeToggle() {
   return { dark, toggle };
 }
 
-function ThemeButton({ dark, onToggle, className }: { dark: boolean; onToggle: () => void; className?: string }) {
+function ThemeButton({
+  dark,
+  onToggle,
+  className,
+}: {
+  dark: boolean;
+  onToggle: () => void;
+  className?: string;
+}) {
   return (
     <button
       type="button"
@@ -176,7 +185,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return (
       <div className="min-h-screen bg-background lg:flex">
         {/* Desktop Left Sidebar Rail */}
-        <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-sidebar-border lg:bg-sidebar">
+        <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-sidebar-border lg:bg-sidebar">
           <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-5">
             <Link to="/" aria-label="Sonevo – Trang chủ">
               <Logo />
@@ -255,9 +264,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     Gọi thoại trực tiếp
                     <span className="size-1.5 rounded-full bg-[#A3E635]" />
                   </p>
-                  <p className="truncate text-[11px] text-slate-300">
-                    Bật mic nói chuyện cùng Sona
-                  </p>
+                  <p className="truncate text-[11px] text-slate-300">Nói chuyện cùng Sona</p>
                 </div>
               </button>
 
@@ -269,11 +276,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <SonaAvatar className="size-9" pulse />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1 text-xs font-bold text-foreground">
-                    Chat AI Sona <Sparkles className="size-3 text-accent" />
+                    Hỏi Sona <Sparkles className="size-3 text-accent" />
                   </p>
-                  <p className="truncate text-[11px] text-muted-foreground">
-                    Hỏi đáp &amp; sửa Vietlish
-                  </p>
+                  <p className="truncate text-[11px] text-muted-foreground">Hỏi đáp và sửa câu</p>
                 </div>
               </button>
             </div>
@@ -290,7 +295,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold text-foreground">{name}</span>
-                  <span className="block text-[11px] text-muted-foreground">Hồ sơ &amp; mục tiêu</span>
+                  <span className="block text-[11px] text-muted-foreground">
+                    Hồ sơ &amp; mục tiêu
+                  </span>
                 </span>
               </Link>
               <button
@@ -332,8 +339,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
+                  <Link to="/lesson">
+                    <Layers /> Từ vựng
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
                   <Link to="/grammar">
-                    <BookOpenText /> 20 Ngữ pháp ứng dụng
+                    <BookOpenText /> Ngữ pháp ứng dụng
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
@@ -345,6 +357,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Link to="/dictionary">
                     <Search /> Từ điển
                   </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => openTutor({ mode: "ask" })}>
+                  <Sparkles /> Hỏi Sona
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => void signOut()}>
@@ -360,7 +375,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <main
             className={cn(
               "mx-auto w-full px-4 pb-24 pt-6 sm:px-8 lg:pb-14 lg:pt-8",
-              wide ? "max-w-5xl" : "max-w-3xl",
+              wide ? "max-w-[1152px]" : "max-w-3xl",
             )}
           >
             {children}
@@ -402,13 +417,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => openVoiceCall()}
-              className="flex min-w-0 flex-col items-center gap-0.5 px-1 pb-1.5 text-[11px] font-extrabold text-[#1D63F4] dark:text-[#60A5FA]"
+              className="flex min-w-0 flex-col items-center gap-0.5 px-1 pb-1.5 text-[11px] font-extrabold text-primary"
               aria-label="Gọi thoại trực tiếp cùng AI Sona"
             >
-              <span className="-mt-4 inline-flex size-12 items-center justify-center rounded-full border-2 border-[#A3E635] bg-[#09122D] text-[#A3E635] shadow-lg shadow-[#1D63F4]/30 transition-transform active:scale-95">
+              <span className="-mt-4 inline-flex size-12 items-center justify-center rounded-full border-[3px] border-card bg-[#1859e8] text-white shadow-lg shadow-[#1D63F4]/30 transition-transform active:scale-95">
                 <Phone className="size-5" />
               </span>
-              <span className="truncate">Nói AI</span>
+              <span className="truncate">Nói với AI</span>
             </button>
 
             {MOBILE_NAV_RIGHT.map((n) => {
@@ -441,17 +456,16 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
-  /* ------------------------------------------------ 4. Public / Marketing Shell */
+  // Public catalog and home
   return (
-    <div className="bg-daylight-glow min-h-screen">
-      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full border border-border/80 bg-card/85 px-4 shadow-card backdrop-blur-xl sm:px-5">
-          <Link to="/" className="flex min-w-0 items-center" aria-label="Sonevo – Trang chủ">
+    <div className={cn("min-h-screen", path === "/" && "bg-card")}>
+      <header className="sticky top-0 z-30 border-b border-border/80 bg-card/95 backdrop-blur-lg">
+        <div className="mx-auto flex h-16 max-w-[1232px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[76px]">
+          <Link to="/" className="flex items-center" aria-label="Sonevo – Trang chủ">
             <Logo />
           </Link>
-
           <nav
-            className="hidden items-center gap-1 md:flex"
+            className="hidden h-full items-center gap-6 lg:flex xl:gap-9"
             aria-label="Điều hướng chính"
           >
             {PUBLIC_NAV.map((n) => (
@@ -459,45 +473,80 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={n.to}
                 to={n.to}
                 className={cn(
-                  "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                  "relative flex h-full items-center text-[15px] font-bold transition-colors hover:text-primary",
                   isActive(path, n.to)
-                    ? "bg-secondary font-semibold text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
+                    ? "text-primary after:absolute after:inset-x-1 after:bottom-0 after:h-[3px] after:rounded-t-md after:bg-primary"
+                    : "text-foreground/80",
                 )}
               >
                 {n.label}
               </Link>
             ))}
           </nav>
-
-          <div className="flex items-center gap-2">
-            <ThemeButton dark={theme.dark} onToggle={theme.toggle} className="size-8" />
-            <Button variant="ghost" size="sm" asChild className="hidden rounded-full sm:inline-flex">
-              <Link to="/auth">Đăng nhập</Link>
-            </Button>
+          <div className="flex items-center gap-2 sm:gap-4">
+            <ThemeButton dark={theme.dark} onToggle={theme.toggle} className="hidden sm:flex" />
+            <Link
+              to="/auth"
+              className="p-1 text-sm font-extrabold hover:text-primary sm:text-[15px]"
+            >
+              Đăng nhập
+            </Link>
             <Button
-              size="sm"
               asChild
-              className="rounded-full bg-[#111116] px-4 text-white hover:bg-[#111116]/90 dark:bg-primary dark:hover:bg-primary/90"
+              className="hidden rounded-full px-5 text-[15px] font-extrabold min-[440px]:inline-flex"
             >
               <Link to="/auth" search={{ mode: "signup" }}>
-                Học miễn phí <ArrowRight className="size-3.5" />
+                Đăng ký
               </Link>
             </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="rounded-full bg-secondary p-2.5 lg:hidden"
+                  aria-label="Mở menu"
+                >
+                  <Menu className="size-5" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
+                {PUBLIC_NAV.map((n) => (
+                  <DropdownMenuItem key={n.to} asChild>
+                    <Link to={n.to} className="py-3 font-bold">
+                      {n.label}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => openTutor({ mode: "ask" })} className="py-3">
+                  <Sparkles /> Hỏi Sona
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={theme.toggle} className="py-3">
+                  {theme.dark ? <Sun /> : <Moon />}{" "}
+                  {theme.dark ? "Giao diện sáng" : "Giao diện tối"}
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link
+                    to="/auth"
+                    search={{ mode: "signup" }}
+                    className="py-3 font-bold text-primary"
+                  >
+                    Đăng ký miễn phí
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
-
       <main
         className={cn(
-          "mx-auto w-full px-4 pt-6 sm:px-6",
-          wide ? "max-w-6xl" : "max-w-3xl",
-          "pb-20",
+          "mx-auto w-full px-4 pb-20 pt-5 sm:px-6 sm:pt-8",
+          wide ? "max-w-[1232px]" : "max-w-3xl",
         )}
       >
         {children}
       </main>
-
       <SiteFooter loggedIn={false} />
     </div>
   );
@@ -525,12 +574,11 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
 
   return (
     <footer className="border-t border-border bg-card/50">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-[1.6fr_1fr_1fr] sm:px-6">
+      <div className="mx-auto grid max-w-[1232px] gap-10 px-4 py-14 sm:grid-cols-[1.6fr_1fr_1fr] sm:px-6">
         <div>
           <Logo tagline />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-            Nền tảng học tiếng Anh giao tiếp thực tế dành riêng cho người Việt: luyện tai trước chữ,
-            xóa lỗi Vietlish và thực chiến cùng AI Sona.
+            Luyện nghe và nói tiếng Anh qua những tình huống thường ngày cùng Sona.
           </p>
         </div>
         {cols.map((c) => (
@@ -554,7 +602,7 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
         ))}
       </div>
       <div className="border-t border-border/70">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
+        <div className="mx-auto flex max-w-[1232px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
           <span>© {new Date().getFullYear()} Sonevo · Learn · Practice · Grow</span>
           <span>Thiết kế cho phản xạ nói tự nhiên của người Việt</span>
         </div>

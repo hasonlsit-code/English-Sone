@@ -131,10 +131,7 @@ export default function AuthScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          keyboardShouldPersistTaps="handled"
-        >
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {/* Brand Header */}
           <View style={styles.brandRow}>
             <Image
@@ -143,21 +140,31 @@ export default function AuthScreen() {
               accessibilityLabel="Sonevo logo"
             />
             <View>
-              <Text style={[styles.brandName, { color: t.text }]}>
-                sonevo<Text style={{ color: t.accent }}>.</Text>
-              </Text>
+              <Text style={[styles.brandName, { color: t.text }]}>Sonevo</Text>
               <Text style={[styles.brandTag, { color: t.muted }]}>
                 Học tiếng Anh giao tiếp thực tế
               </Text>
             </View>
           </View>
 
+          {mode === "login" && (
+            <Image
+              source={require("../assets/sona-london.jpg")}
+              resizeMode="cover"
+              style={{
+                width: "100%",
+                height: undefined,
+                aspectRatio: 2.09,
+                borderRadius: 24,
+                marginBottom: 16,
+              }}
+              accessibilityLabel="Sona chào bạn từ London"
+            />
+          )}
+
           {!isSupabaseConfigured && (
             <View
-              style={[
-                styles.alertBox,
-                { backgroundColor: t.accentSoft, borderColor: t.accent },
-              ]}
+              style={[styles.alertBox, { backgroundColor: t.accentSoft, borderColor: t.accent }]}
             >
               <Text style={{ color: t.text, fontSize: 13, lineHeight: 19 }}>
                 Chưa cấu hình <Text style={{ fontWeight: "700" }}>mobile/.env</Text>. Sao chép{" "}
@@ -186,17 +193,9 @@ export default function AuthScreen() {
                         setError(null);
                         setMode(tab.id);
                       }}
-                      style={[
-                        styles.segmentBtn,
-                        active && { backgroundColor: t.card },
-                      ]}
+                      style={[styles.segmentBtn, active && { backgroundColor: t.card }]}
                     >
-                      <Text
-                        style={[
-                          styles.segmentText,
-                          { color: active ? t.text : t.muted },
-                        ]}
-                      >
+                      <Text style={[styles.segmentText, { color: active ? t.text : t.muted }]}>
                         {tab.label}
                       </Text>
                     </Pressable>
@@ -221,7 +220,10 @@ export default function AuthScreen() {
                   autoComplete="email"
                   placeholder="ban@email.com"
                   placeholderTextColor={t.muted}
-                  style={[styles.input, { backgroundColor: t.bg, borderColor: t.border, color: t.text }]}
+                  style={[
+                    styles.input,
+                    { backgroundColor: t.bg, borderColor: t.border, color: t.text },
+                  ]}
                 />
 
                 <Text style={[styles.label, { color: t.text }]}>Mật khẩu</Text>
@@ -232,7 +234,10 @@ export default function AuthScreen() {
                   autoComplete="password"
                   placeholder="••••••••"
                   placeholderTextColor={t.muted}
-                  style={[styles.input, { backgroundColor: t.bg, borderColor: t.border, color: t.text }]}
+                  style={[
+                    styles.input,
+                    { backgroundColor: t.bg, borderColor: t.border, color: t.text },
+                  ]}
                 />
 
                 <Pressable
@@ -252,7 +257,10 @@ export default function AuthScreen() {
                 <Pressable
                   onPress={handleLogin}
                   disabled={busy}
-                  style={[styles.primaryBtn, { backgroundColor: t.primary, opacity: busy ? 0.6 : 1 }]}
+                  style={[
+                    styles.primaryBtn,
+                    { backgroundColor: t.primary, opacity: busy ? 0.6 : 1 },
+                  ]}
                 >
                   {busy ? (
                     <ActivityIndicator color="#FFFFFF" />
@@ -276,7 +284,10 @@ export default function AuthScreen() {
                   onChangeText={setName}
                   placeholder="Ví dụ: Nguyễn Minh Anh"
                   placeholderTextColor={t.muted}
-                  style={[styles.input, { backgroundColor: t.bg, borderColor: t.border, color: t.text }]}
+                  style={[
+                    styles.input,
+                    { backgroundColor: t.bg, borderColor: t.border, color: t.text },
+                  ]}
                 />
 
                 <Text style={[styles.label, { color: t.text }]}>Email</Text>
@@ -287,17 +298,25 @@ export default function AuthScreen() {
                   keyboardType="email-address"
                   placeholder="ban@email.com"
                   placeholderTextColor={t.muted}
-                  style={[styles.input, { backgroundColor: t.bg, borderColor: t.border, color: t.text }]}
+                  style={[
+                    styles.input,
+                    { backgroundColor: t.bg, borderColor: t.border, color: t.text },
+                  ]}
                 />
 
-                <Text style={[styles.label, { color: t.text }]}>Mật khẩu (≥ 8 ký tự, chữ &amp; số)</Text>
+                <Text style={[styles.label, { color: t.text }]}>
+                  Mật khẩu (≥ 8 ký tự, chữ &amp; số)
+                </Text>
                 <TextInput
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
                   placeholder="••••••••"
                   placeholderTextColor={t.muted}
-                  style={[styles.input, { backgroundColor: t.bg, borderColor: t.border, color: t.text }]}
+                  style={[
+                    styles.input,
+                    { backgroundColor: t.bg, borderColor: t.border, color: t.text },
+                  ]}
                 />
 
                 {error && <ErrorBanner text={error} bg={t.destructiveSoft} fg={t.destructive} />}
@@ -305,7 +324,10 @@ export default function AuthScreen() {
                 <Pressable
                   onPress={handleSignup}
                   disabled={busy}
-                  style={[styles.primaryBtn, { backgroundColor: t.primary, opacity: busy ? 0.6 : 1 }]}
+                  style={[
+                    styles.primaryBtn,
+                    { backgroundColor: t.primary, opacity: busy ? 0.6 : 1 },
+                  ]}
                 >
                   {busy ? (
                     <ActivityIndicator color="#FFFFFF" />
@@ -337,7 +359,10 @@ export default function AuthScreen() {
                   keyboardType="email-address"
                   placeholder="ban@email.com"
                   placeholderTextColor={t.muted}
-                  style={[styles.input, { backgroundColor: t.bg, borderColor: t.border, color: t.text }]}
+                  style={[
+                    styles.input,
+                    { backgroundColor: t.bg, borderColor: t.border, color: t.text },
+                  ]}
                 />
 
                 {error && <ErrorBanner text={error} bg={t.destructiveSoft} fg={t.destructive} />}
@@ -345,7 +370,10 @@ export default function AuthScreen() {
                 <Pressable
                   onPress={handleForgot}
                   disabled={busy}
-                  style={[styles.primaryBtn, { backgroundColor: t.primary, opacity: busy ? 0.6 : 1 }]}
+                  style={[
+                    styles.primaryBtn,
+                    { backgroundColor: t.primary, opacity: busy ? 0.6 : 1 },
+                  ]}
                 >
                   {busy ? (
                     <ActivityIndicator color="#FFFFFF" />
@@ -401,7 +429,13 @@ export default function AuthScreen() {
                   disabled={cooldown > 0 || busy}
                   style={styles.resendBtn}
                 >
-                  <Text style={{ color: cooldown > 0 ? t.muted : t.primary, fontSize: 13, fontWeight: "600" }}>
+                  <Text
+                    style={{
+                      color: cooldown > 0 ? t.muted : t.primary,
+                      fontSize: 13,
+                      fontWeight: "600",
+                    }}
+                  >
                     {cooldown > 0 ? `Gửi lại mã sau ${cooldown}s` : "Gửi lại mã xác nhận"}
                   </Text>
                 </Pressable>
@@ -420,7 +454,10 @@ export default function AuthScreen() {
                   secureTextEntry
                   placeholder="Mật khẩu mới"
                   placeholderTextColor={t.muted}
-                  style={[styles.input, { backgroundColor: t.bg, borderColor: t.border, color: t.text }]}
+                  style={[
+                    styles.input,
+                    { backgroundColor: t.bg, borderColor: t.border, color: t.text },
+                  ]}
                 />
                 {error && <ErrorBanner text={error} bg={t.destructiveSoft} fg={t.destructive} />}
                 <Pressable
@@ -452,8 +489,15 @@ function ErrorBanner({ text, bg, fg }: { text: string; bg: string; fg: string })
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, justifyContent: "center", padding: 20 },
-  brandRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 24 },
+  scroll: {
+    flexGrow: 1,
+    justifyContent: "center",
+    padding: 18,
+    width: "100%",
+    maxWidth: 500,
+    alignSelf: "center",
+  },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 },
   logoImg: {
     width: 46,
     height: 46,

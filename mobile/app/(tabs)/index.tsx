@@ -1,5 +1,13 @@
 import { useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
@@ -15,6 +23,7 @@ import {
   type ScoreMap,
   type SpeechAlignment,
 } from "@/lib/curriculum";
+import { dailyPlan } from "@/lib/study";
 import { GRAMMAR_LESSONS } from "@/lib/grammar";
 import { isMastered, saigonToday, type ProgressMap } from "@/lib/srs";
 import { ProgressRing } from "@mobile/components/ProgressRing";
@@ -72,7 +81,7 @@ function greeting(): string {
 export default function DashboardScreen() {
   const t = useTheme();
   const router = useRouter();
-  const today = useMemo(() => saigonToday(), []);
+  const today = saigonToday();
   const profile = useProfile().data;
   const prefs = usePrefs();
   const scores = (useLessonScores().data as ScoreMap | undefined) ?? EMPTY_SCORES;
@@ -135,14 +144,7 @@ export default function DashboardScreen() {
   const activeDays7 = weeklyDays.filter((d) => d.xp > 0).length;
   const weeklyXp = weeklyDays.reduce((sum, d) => sum + d.xp, 0);
   const todaySessions = sessions.filter((s) => saigonDateOf(s.created_at) === today);
-  const doneLessonToday = todaySessions.some((s) => s.mode === "conversation");
-  const doneReviewToday = todaySessions.some(
-    (s) => s.mode === "review" || s.mode === "lesson" || s.mode === "flashcards",
-  );
-  const doneCallToday = todaySessions.some((s) => s.label.startsWith("Gọi thoại:"));
-  const completedSteps = [doneReviewToday && duePhrases === 0, doneLessonToday, doneCallToday].filter(
-    Boolean,
-  ).length;
+  const plan = dailyPlan(todaySessions, duePhrases);
 
   const warmupPool = useMemo(() => {
     const ordered = [
@@ -190,7 +192,7 @@ export default function DashboardScreen() {
       if (voice.status === "recording") {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         const transcript = await voice.stopAndTranscribe("en-US");
-        setWarmupAlign(alignSpeech(targetEn, transcript));
+        setWarmupAlign(alignSpeech(transcript, targetEn));
       } else {
         setWarmupAlign(null);
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -228,32 +230,49 @@ export default function DashboardScreen() {
           </View>
         </View>
 
-        {/* TIER 1 ANCHOR: Midnight Navy Hero Card */}
-        <View style={[styles.heroCard, { backgroundColor: t.navyHero }, t.cardShadow]}>
+        <View
+          style={[
+            styles.heroCard,
+            { backgroundColor: t.card, borderColor: t.border },
+            t.cardShadow,
+          ]}
+        >
+          <Image
+            source={require("../../assets/sona-london.jpg")}
+            style={styles.heroArt}
+            resizeMode="cover"
+          />
           <View style={styles.heroTopRow}>
             <View style={{ flex: 1, gap: 6 }}>
               <Pressable
                 onPress={() => router.push("/(tabs)/learn")}
-                style={styles.trackChipDark}
+                style={[styles.trackChip, { backgroundColor: t.primarySoft }]}
               >
                 <View style={[styles.trackDot, { backgroundColor: tColor }]} />
-                <Text style={styles.trackChipText} numberOfLines={1}>
+                <Text style={[styles.trackChipText, { color: t.primary }]} numberOfLines={1}>
                   {track.title}
                 </Text>
-                <Ionicons name="chevron-forward" size={12} color="rgba(255,255,255,0.65)" />
+                <Ionicons name="chevron-forward" size={12} color={t.primary} />
               </Pressable>
 
               {prog.next ? (
                 <>
-                  <Text style={styles.heroLessonTitle}>{prog.next.titleVi}</Text>
-                  <Text style={styles.heroMeta}>
-                    Bài {prog.done + 1}/{prog.total} · {prog.next.level} · ~{prog.next.minutes} phút
+                  <Text style={[styles.heroLessonTitle, { color: t.text }]}>
+                    {prog.next.titleVi}
+                  </Text>
+                  <Text style={[styles.heroMeta, { color: t.muted }]}>
+                    {prog.next.level} · {prog.next.minutes} phút · {prog.next.phrases.length} mẫu
+                    câu
                   </Text>
                 </>
               ) : (
                 <>
-                  <Text style={styles.heroLessonTitle}>Xuất sắc! Hoàn thành lộ trình</Text>
-                  <Text style={styles.heroMeta}>Chọn lộ trình mới hoặc gọi thoại luyện phản xạ</Text>
+                  <Text style={[styles.heroLessonTitle, { color: t.text }]}>
+                    Xuất sắc! Hoàn thành lộ trình
+                  </Text>
+                  <Text style={[styles.heroMeta, { color: t.muted }]}>
+                    Chọn lộ trình mới hoặc gọi thoại luyện phản xạ
+                  </Text>
                 </>
               )}
             </View>
@@ -262,11 +281,11 @@ export default function DashboardScreen() {
               size={66}
               strokeWidth={6}
               progress={goalPct}
-              color={t.spark}
-              trackColor="rgba(255,255,255,0.14)"
+              color={goalPct === 100 ? t.success : t.primary}
+              trackColor={t.secondary}
             >
-              <Text style={styles.ringPct}>{goalPct}%</Text>
-              <Text style={styles.ringSub}>hôm nay</Text>
+              <Text style={[styles.ringPct, { color: t.text }]}>{goalPct}%</Text>
+              <Text style={[styles.ringSub, { color: t.muted }]}>hôm nay</Text>
             </ProgressRing>
           </View>
 
@@ -292,19 +311,22 @@ export default function DashboardScreen() {
               onPress={openQuickCall}
               style={({ pressed }) => [
                 styles.heroVoiceBtn,
+                { backgroundColor: t.primarySoft, borderColor: t.border },
                 { transform: [{ scale: pressed ? 0.97 : 1 }] },
               ]}
             >
-              <Ionicons name="mic" size={16} color={t.spark} />
-              <Text style={styles.heroVoiceText}>Nói 2 phút</Text>
+              <Ionicons name="mic" size={16} color={t.primary} />
+              <Text style={[styles.heroVoiceText, { color: t.primary }]}>Nói với Sona</Text>
             </Pressable>
           </View>
 
           <View style={styles.heroBarRow}>
-            <View style={styles.heroBarTrack}>
-              <View style={[styles.heroBarFill, { width: `${prog.pct}%`, backgroundColor: t.spark }]} />
+            <View style={[styles.heroBarTrack, { backgroundColor: t.secondary }]}>
+              <View
+                style={[styles.heroBarFill, { width: `${prog.pct}%`, backgroundColor: t.primary }]}
+              />
             </View>
-            <Text style={styles.heroBarLabel}>
+            <Text style={[styles.heroBarLabel, { color: t.muted }]}>
               {prog.done}/{prog.total} bài · {prog.stars}★
             </Text>
           </View>
@@ -313,46 +335,60 @@ export default function DashboardScreen() {
         {/* TIER 2: Compact 3-Step Daily Checklist */}
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: t.text }]}>Hôm nay làm 3 bước nhỏ</Text>
+            <Text style={[styles.sectionTitle, { color: t.text }]}>Kế hoạch hôm nay</Text>
             <View style={[styles.countPill, { backgroundColor: t.sparkSoft }]}>
               <Text style={{ color: t.sparkText, fontSize: 12, fontWeight: "800" }}>
-                {completedSteps}/3 xong
+                {plan.completed}/3
               </Text>
             </View>
           </View>
 
-          <View style={[styles.surfaceCard, { backgroundColor: t.card, borderColor: t.border }, t.cardShadow]}>
+          <View
+            style={[
+              styles.surfaceCard,
+              { backgroundColor: t.card, borderColor: t.border },
+              t.cardShadow,
+            ]}
+          >
             <ChecklistRow
-              done={doneReviewToday && duePhrases === 0}
+              done={plan.review}
               urgent={duePhrases > 0}
               icon="repeat"
-              title={
-                duePhrases > 0
-                  ? `Ôn ${duePhrases} mẫu câu đến hạn SRS`
-                  : "Ôn nhanh mẫu câu & từ vựng"
-              }
+              title={duePhrases > 0 ? `Ôn ${duePhrases} mẫu câu đến hạn` : "Ôn nhanh 3 mẫu câu"}
               meta="2 phút"
               theme={t}
               onPress={() => router.push("/review")}
             />
-            {prog.next && (
+            {prog.next ? (
               <>
                 <View style={[styles.divider, { backgroundColor: t.border }]} />
                 <ChecklistRow
-                  done={doneLessonToday}
+                  done={plan.lesson}
                   icon="play"
-                  title={doneLessonToday ? "Đã hoàn thành 1 bài hôm nay" : prog.next.titleVi}
+                  title={plan.lesson ? "Đã hoàn thành 1 bài hôm nay" : prog.next.titleVi}
                   meta={`${prog.next.minutes} phút`}
                   theme={t}
                   onPress={() => router.push(`/talk/${prog.next!.id}`)}
                 />
               </>
+            ) : (
+              <>
+                <View style={[styles.divider, { backgroundColor: t.border }]} />
+                <ChecklistRow
+                  done={plan.lesson}
+                  icon="play"
+                  title={plan.lesson ? "Đã học bài giao tiếp" : "Chọn bài giao tiếp"}
+                  meta=""
+                  theme={t}
+                  onPress={() => router.push("/(tabs)/learn")}
+                />
+              </>
             )}
             <View style={[styles.divider, { backgroundColor: t.border }]} />
             <ChecklistRow
-              done={doneCallToday}
+              done={plan.call}
               icon="call"
-              title="Gọi thoại trực tiếp cùng AI Sona"
+              title="Luyện nói cùng Sona"
               meta="2 phút"
               theme={t}
               onPress={openQuickCall}
@@ -364,8 +400,9 @@ export default function DashboardScreen() {
         {warmup && (
           <View style={styles.sectionBlock}>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: t.text }]}>Câu mở miệng 30 giây</Text>
+              <Text style={[styles.sectionTitle, { color: t.text }]}>Khởi động 30 giây</Text>
               <Pressable
+                disabled={voice.status === "recording" || voice.status === "transcribing"}
                 onPress={() => {
                   setPhraseOffset((n) => n + 1);
                   setWarmupAlign(null);
@@ -413,14 +450,20 @@ export default function DashboardScreen() {
 
               <View style={styles.audioRow}>
                 <Pressable
-                  onPress={() => void speak(warmup.phrase.en, prefs.voiceRate ?? 0.92, { alt: prefs.voiceGender === "male" })}
+                  onPress={() =>
+                    void speak(warmup.phrase.en, prefs.voiceRate ?? 0.92, {
+                      alt: prefs.voiceGender === "male",
+                    })
+                  }
                   style={[styles.actionChip, { backgroundColor: t.primary }]}
                 >
                   <Ionicons name="volume-high" size={15} color="#FFFFFF" />
                   <Text style={{ color: "#FFFFFF", fontSize: 13, fontWeight: "700" }}>Nghe</Text>
                 </Pressable>
                 <Pressable
-                  onPress={() => void speak(warmup.phrase.en, 0.62, { alt: prefs.voiceGender === "male" })}
+                  onPress={() =>
+                    void speak(warmup.phrase.en, 0.62, { alt: prefs.voiceGender === "male" })
+                  }
                   style={[styles.actionChip, { backgroundColor: t.secondary }]}
                 >
                   <Text style={{ color: t.text, fontSize: 13, fontWeight: "700" }}>🐢 0.6x</Text>
@@ -431,8 +474,7 @@ export default function DashboardScreen() {
                   style={[
                     styles.actionChip,
                     {
-                      backgroundColor:
-                        voice.status === "recording" ? t.destructive : t.primarySoft,
+                      backgroundColor: voice.status === "recording" ? t.destructive : t.primarySoft,
                     },
                   ]}
                 >
@@ -464,18 +506,22 @@ export default function DashboardScreen() {
               {warmupAlign && (
                 <Text
                   style={{
-                    color: warmupAlign.score >= 0.75 ? t.success : t.amber,
+                    color: !warmupAlign.missing.length ? t.success : t.muted,
                     fontSize: 12,
                     fontWeight: "700",
                     marginTop: 10,
                   }}
                 >
                   Khớp {Math.round(warmupAlign.score * 100)}% —{" "}
-                  {warmupAlign.score >= 0.8 ? "Phát âm rất rõ!" : "Thử nhấn rõ các từ gạch đỏ nhé."}
+                  {!warmupAlign.missing.length
+                    ? "Bạn đã đọc đủ câu!"
+                    : "Thử nhấn rõ các từ gạch đỏ nhé."}
                 </Text>
               )}
               {warmupErr && (
-                <Text style={{ color: t.destructive, fontSize: 12, marginTop: 8 }}>{warmupErr}</Text>
+                <Text style={{ color: t.destructive, fontSize: 12, marginTop: 8 }}>
+                  {warmupErr}
+                </Text>
               )}
 
               {warmup.phrase.vietlish && (
@@ -499,7 +545,14 @@ export default function DashboardScreen() {
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: t.text }]}>Nhịp học 7 ngày</Text>
-            <Text style={{ color: t.muted, fontSize: 13, fontWeight: "700", fontVariant: ["tabular-nums"] }}>
+            <Text
+              style={{
+                color: t.muted,
+                fontSize: 13,
+                fontWeight: "700",
+                fontVariant: ["tabular-nums"],
+              }}
+            >
               {activeDays7}/7 ngày · +{weeklyXp} XP
             </Text>
           </View>
@@ -551,8 +604,16 @@ export default function DashboardScreen() {
             </View>
 
             <View style={[styles.masteryRow, { borderTopColor: t.border }]}>
-              <MasteryCell label="Giao tiếp" value={`${totalLessonsDone}/${liveLessons.length}`} theme={t} />
-              <MasteryCell label="Ngữ pháp" value={`${grammarDone}/${GRAMMAR_LESSONS.length}`} theme={t} />
+              <MasteryCell
+                label="Giao tiếp"
+                value={`${totalLessonsDone}/${liveLessons.length}`}
+                theme={t}
+              />
+              <MasteryCell
+                label="Ngữ pháp"
+                value={`${grammarDone}/${GRAMMAR_LESSONS.length}`}
+                theme={t}
+              />
               <MasteryCell label="Từ vựng" value={`${wordsMastered}`} theme={t} />
               <MasteryCell label="Mẫu câu" value={`${phrasesLearned}`} theme={t} />
             </View>
@@ -600,11 +661,8 @@ function ChecklistRow({
         />
       </View>
       <Text
-        style={[
-          styles.checkTitle,
-          { color: t.text, opacity: done ? 0.65 : 1 },
-        ]}
-        numberOfLines={1}
+        style={[styles.checkTitle, { color: t.text, opacity: done ? 0.65 : 1 }]}
+        numberOfLines={2}
       >
         {title}
       </Text>
@@ -641,7 +699,15 @@ function MasteryCell({
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 34, gap: 20 },
+  scroll: {
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
+    paddingHorizontal: 18,
+    paddingTop: 10,
+    paddingBottom: 34,
+    gap: 20,
+  },
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   greetingSub: { fontSize: 13, fontWeight: "600" },
   name: { fontSize: 25, fontWeight: "800", letterSpacing: -0.6, marginTop: 1 },
@@ -655,14 +721,26 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   telemetryVal: { fontSize: 14, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  heroArt: {
+    aspectRatio: 2.09,
+    alignSelf: "stretch",
+    width: undefined,
+    height: undefined,
+    marginHorizontal: -16,
+    marginTop: -16,
+    borderTopLeftRadius: 23,
+    borderTopRightRadius: 23,
+  },
   heroCard: {
-    borderRadius: 28,
-    padding: 20,
-    gap: 16,
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 16,
+    gap: 14,
   },
   heroTopRow: { flexDirection: "row", alignItems: "center", gap: 14 },
-  trackChipDark: {
+  trackChip: {
     alignSelf: "flex-start",
+    maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -672,22 +750,20 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   trackDot: { width: 7, height: 7, borderRadius: 4 },
-  trackChipText: { color: "rgba(255,255,255,0.88)", fontSize: 12, fontWeight: "700" },
+  trackChipText: { flexShrink: 1, fontSize: 13, fontWeight: "700" },
   heroLessonTitle: {
-    color: "#FFFFFF",
     fontSize: 21,
     fontWeight: "800",
     letterSpacing: -0.4,
     lineHeight: 27,
   },
-  heroMeta: { color: "rgba(226, 232, 240, 0.72)", fontSize: 13, fontWeight: "600" },
+  heroMeta: { fontSize: 13, fontWeight: "600" },
   ringPct: {
-    color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "800",
     fontVariant: ["tabular-nums"],
   },
-  ringSub: { color: "rgba(255,255,255,0.6)", fontSize: 9, fontWeight: "700" },
+  ringSub: { fontSize: 9, fontWeight: "700" },
   heroCtaRow: { flexDirection: "row", gap: 10 },
   heroPrimaryBtn: {
     flex: 1.25,
@@ -703,26 +779,22 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 48,
     borderRadius: 15,
-    backgroundColor: "rgba(255,255,255,0.11)",
     borderWidth: 1,
-    borderColor: "rgba(163, 230, 53, 0.35)",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
   },
-  heroVoiceText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
+  heroVoiceText: { fontSize: 13, flexShrink: 1, fontWeight: "800" },
   heroBarRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   heroBarTrack: {
     flex: 1,
     height: 6,
     borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.14)",
     overflow: "hidden",
   },
   heroBarFill: { height: "100%", borderRadius: 999 },
   heroBarLabel: {
-    color: "rgba(226, 232, 240, 0.75)",
     fontSize: 12,
     fontWeight: "700",
     fontVariant: ["tabular-nums"],

@@ -3,7 +3,8 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Check, Clock, Loader2, Play, Sparkles, Target, Users } from "lucide-react";
 import { toast } from "sonner";
 
-import { LevelPill, Ring, Stars, TrackIcon, toneOf } from "@/components/learn/bits";
+import { TrialLesson } from "@/components/learn/TrialLesson";
+import { LevelPill, Ring, Stars, toneOf } from "@/components/learn/bits";
 import { Button } from "@/components/ui/button";
 import { getTrack, type Lesson, type Track } from "@/data/curriculum";
 import { useAuth } from "@/hooks/use-auth";
@@ -65,7 +66,7 @@ function TrackPage() {
         <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-card">
           <div className={cn("absolute inset-x-0 top-0 h-1", tone.bg)} aria-hidden />
           <div className="flex items-start justify-between">
-            <TrackIcon track={track} size="lg" />
+            <img src={`/study/${track.id}.png`} width={84} height={84} alt="" />
             <LevelPill level={track.levels} />
           </div>
           <h1 className="mt-4 font-display text-2xl font-extrabold text-foreground">
@@ -102,7 +103,11 @@ function TrackPage() {
               </div>
               <div className="mt-4 grid gap-2">
                 {prog.next ? (
-                  <Button size="lg" asChild>
+                  <Button
+                    size="lg"
+                    className="h-auto min-h-11 whitespace-normal text-center"
+                    asChild
+                  >
                     <Link to="/talk/$lessonId" params={{ lessonId: prog.next.id }}>
                       <Play className="size-3.5 fill-current" />{" "}
                       {prog.done ? "Học tiếp" : "Bắt đầu"}: {prog.next.titleVi}
@@ -114,7 +119,12 @@ function TrackPage() {
                   </p>
                 )}
                 {!isActive && (
-                  <Button variant="outline" size="sm" onClick={() => void follow()} disabled={saving}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void follow()}
+                    disabled={saving}
+                  >
                     {saving && <Loader2 className="animate-spin" />} Đặt làm lộ trình chính
                   </Button>
                 )}
@@ -193,6 +203,61 @@ function LessonRow({
 }) {
   const st = lessonState(lesson.id, scores);
   const tone = toneOf(track.id);
+  const row = cn(
+    "group flex w-full items-center gap-4 rounded-2xl border bg-card p-4 text-left shadow-xs transition-colors hover:border-primary/45",
+    isNext && signedIn ? "border-primary/50 ring-1 ring-primary/15" : "border-border",
+  );
+  const content = (
+    <>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <LevelPill level={lesson.level} />
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <Clock className="size-3" /> {lesson.minutes} phút
+          </span>
+          {lesson.kind === "pronunciation" && (
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-accent">
+              Phát âm
+            </span>
+          )}
+          {lesson.kind === "checkpoint" && (
+            <span className="rounded-full bg-lv-b2-soft px-2 py-0.5 text-[10px] font-bold text-[#7c3aed]">
+              Thử thách
+            </span>
+          )}
+          {lesson.aiMission && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary">
+              <Sparkles className="size-2.5" /> Sona AI
+            </span>
+          )}
+          {isNext && signedIn && (
+            <span className="rounded-full bg-[#111116] px-2.5 py-0.5 text-[10px] font-bold text-white dark:bg-primary">
+              Tiếp theo
+            </span>
+          )}
+        </div>
+        <p className="mt-1.5 font-display text-base font-extrabold text-foreground group-hover:text-primary">
+          {lesson.titleVi}
+        </p>
+        <p className="text-xs font-medium text-muted-foreground">{lesson.title}</p>
+        <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{lesson.goal}</p>
+      </div>
+
+      <div className="shrink-0 text-right">
+        {st.attempted ? (
+          <>
+            <Stars count={st.stars} />
+            <p className="mt-1 font-mono text-xs font-bold text-muted-foreground">{st.pct}%</p>
+          </>
+        ) : (
+          <span className="inline-flex size-9 items-center justify-center rounded-full bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+            <Play className="size-4 fill-current" />
+            {!signedIn && <span className="sr-only">Học thử</span>}
+          </span>
+        )}
+      </div>
+    </>
+  );
   return (
     <li className="relative">
       <span
@@ -215,65 +280,17 @@ function LessonRow({
         )}
       </span>
 
-      <Link
-        {...(signedIn
-          ? { to: "/talk/$lessonId" as const, params: { lessonId: lesson.id } }
-          : {
-              to: "/auth" as const,
-              search: { mode: "signup" as const, redirect: `/talk/${lesson.id}` },
-            })}
-        className={cn(
-          "group flex items-center gap-4 rounded-2xl border bg-card p-4 shadow-xs transition-all hover:border-primary/45 hover:shadow-card",
-          isNext ? "border-primary/50 ring-1 ring-primary/15" : "border-border",
-        )}
-      >
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <LevelPill level={lesson.level} />
-            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <Clock className="size-3" /> {lesson.minutes} phút
-            </span>
-            {lesson.kind === "pronunciation" && (
-              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-accent">
-                Phát âm
-              </span>
-            )}
-            {lesson.kind === "checkpoint" && (
-              <span className="rounded-full bg-lv-b2-soft px-2 py-0.5 text-[10px] font-bold text-[#7c3aed]">
-                Checkpoint
-              </span>
-            )}
-            {lesson.aiMission && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary">
-                <Sparkles className="size-2.5" /> Sona AI
-              </span>
-            )}
-            {isNext && (
-              <span className="rounded-full bg-[#111116] px-2.5 py-0.5 text-[10px] font-bold text-white dark:bg-primary">
-                Tiếp theo
-              </span>
-            )}
-          </div>
-          <p className="mt-1.5 font-display text-base font-extrabold text-foreground group-hover:text-primary">
-            {lesson.titleVi}
-          </p>
-          <p className="text-xs font-medium text-muted-foreground">{lesson.title}</p>
-          <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{lesson.goal}</p>
-        </div>
-
-        <div className="shrink-0 text-right">
-          {st.attempted ? (
-            <>
-              <Stars count={st.stars} />
-              <p className="mt-1 font-mono text-xs font-bold text-muted-foreground">{st.pct}%</p>
-            </>
-          ) : (
-            <span className="inline-flex size-9 items-center justify-center rounded-full bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-              <Play className="size-4 fill-current" />
-            </span>
-          )}
-        </div>
-      </Link>
+      {signedIn ? (
+        <Link to="/talk/$lessonId" params={{ lessonId: lesson.id }} className={row}>
+          {content}
+        </Link>
+      ) : (
+        <TrialLesson lesson={lesson}>
+          <button type="button" className={row}>
+            {content}
+          </button>
+        </TrialLesson>
+      )}
     </li>
   );
 }

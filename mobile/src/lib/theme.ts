@@ -31,14 +31,14 @@ export interface AppTheme {
 
 export const LIGHT_THEME: AppTheme = {
   dark: false,
-  bg: "#F4F6FB",
+  bg: "#F6F9FE",
   card: "#FFFFFF",
   secondary: "#EBF0F9",
-  text: "#0B1226",
-  muted: "#5B657E",
+  text: "#102347",
+  muted: "#546681",
   border: "rgba(9, 18, 45, 0.08)",
-  primary: "#1D63F4",
-  primarySoft: "#E8F0FF",
+  primary: "#1859E8",
+  primarySoft: "#E9F2FF",
   accent: "#FF5A36",
   accentSoft: "#FFF1EC",
   spark: "#A3E635",
@@ -57,7 +57,7 @@ export const LIGHT_THEME: AppTheme = {
   cardShadow: {
     shadowColor: "#09122D",
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.045,
     shadowRadius: 16,
     elevation: 3,
   },
@@ -65,11 +65,11 @@ export const LIGHT_THEME: AppTheme = {
 
 export const DARK_THEME: AppTheme = {
   dark: true,
-  bg: "#070B16",
-  card: "#101729",
+  bg: "#091327",
+  card: "#111F37",
   secondary: "#18233C",
   text: "#F4F7FF",
-  muted: "#95A2BE",
+  muted: "#AEC2DB",
   border: "rgba(255, 255, 255, 0.09)",
   primary: "#3B82F6",
   primarySoft: "rgba(59, 130, 246, 0.18)",
@@ -99,7 +99,7 @@ export const DARK_THEME: AppTheme = {
 
 export const TRACK_COLORS: Record<string, string> = {
   pronunciation: "#F97316",
-  core: "#1D63F4",
+  core: "#1859E8",
   ielts: "#7C3AED",
   banking: "#10B981",
   tech: "#0284C7",
@@ -118,7 +118,7 @@ export const TRACK_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
 };
 
 export function trackColor(trackId: string): string {
-  return TRACK_COLORS[trackId] ?? "#1D63F4";
+  return TRACK_COLORS[trackId] ?? "#1859E8";
 }
 
 export function trackIcon(trackId: string): keyof typeof Ionicons.glyphMap {

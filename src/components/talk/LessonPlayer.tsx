@@ -26,14 +26,14 @@ import { LevelPill, speakerInitials } from "@/components/learn/bits";
 import { Button } from "@/components/ui/button";
 import type { LessonRef, Register } from "@/data/curriculum";
 import { buildExercises, lessonKey } from "@/lib/curriculum";
+import { useAuth } from "@/hooks/use-auth";
+import { checkpointKey, readCheckpoint, stageLabels, type StudyStage } from "@/lib/study";
 import { canListen } from "@/lib/listen";
 import { useRecordSession, type RecordInput } from "@/lib/progress";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 import { ExerciseRunner, type TalkAnswer } from "./ExerciseRunner";
 import { TalkSummary } from "./TalkSummary";
-
-type StageId = "intro" | "gist" | "phrases" | "dialogue" | "practice" | "summary";
 
 const REGISTER_META: Record<Register, { label: string; cls: string }> = {
   casual: { label: "Thân mật", cls: "bg-lv-a2-soft text-[#0284c7]" },
@@ -70,13 +70,36 @@ export function LessonPlayer({
     [hasGist],
   );
 
-  const [stage, setStage] = useState<StageId>("intro");
+  const { user } = useAuth();
+  const key = user ? checkpointKey(user.id, lesson.id) : null;
+  const [stage, setStage] = useState<StudyStage>("intro");
+  const [canSave, setCanSave] = useState(true);
+  const saved = useMemo(() => {
+    try {
+      return key ? readCheckpoint(localStorage.getItem(key), lesson) : null;
+    } catch {
+      return null;
+    }
+  }, [key, lesson]);
   const [answers, setAnswers] = useState<TalkAnswer[]>([]);
   const exercises = useMemo(() => buildExercises(lesson, { speak: canListen() }), [lesson]);
   const record = useRecordSession();
   const lastInput = useRef<RecordInput | null>(null);
 
   useEffect(() => () => stopSpeaking(), []);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (!key || stage === "intro") return;
+    try {
+      if (stage === "summary") {
+        if (record.isSuccess) localStorage.removeItem(key);
+      } else {
+        localStorage.setItem(key, stage);
+      }
+    } catch {
+      setCanSave(false);
+    }
+  }, [key, stage, record.isSuccess]);
 
   const finish = (a: TalkAnswer[]) => {
     setAnswers(a);
@@ -120,7 +143,14 @@ export function LessonPlayer({
 
   return (
     <div>
-      <LeaveGuard when={stage !== "intro"} />
+      <LeaveGuard
+        when={stage === "practice" || (!canSave && stage !== "intro")}
+        description={
+          canSave
+            ? "Bạn có thể quay lại từ đầu chặng Luyện tập trên thiết bị này. Các câu trả lời của lượt hiện tại sẽ không được lưu."
+            : "Thiết bị không lưu được vị trí đang học."
+        }
+      />
       <div className="mb-5 flex items-center gap-3">
         <Link
           to="/learn/$trackId"
@@ -133,16 +163,16 @@ export function LessonPlayer({
         </Link>
         <ol className="flex flex-1 gap-1.5" aria-label="Các bước của bài học">
           {stages.map((s, i) => (
-            <li key={s.id} className="flex-1">
+            <li key={s.id} className="flex-1" aria-current={stageIdx === i ? "step" : undefined}>
               <div
                 className={cn(
                   "h-1.5 rounded-full transition-colors",
-                  i < stageIdx ? "bg-primary" : i === stageIdx ? "bg-accent" : "bg-muted",
+                  i < stageIdx ? "bg-success" : i === stageIdx ? "bg-primary" : "bg-border",
                 )}
               />
               <span
                 className={cn(
-                  "mt-1.5 hidden text-[11px] font-semibold sm:block",
+                  "mt-1.5 text-[12px] font-bold max-sm:sr-only",
                   i === stageIdx ? "text-foreground" : "text-muted-foreground",
                 )}
               >
@@ -151,6 +181,9 @@ export function LessonPlayer({
             </li>
           ))}
         </ol>
+        <span className="text-sm font-bold sm:hidden">
+          {stageIdx + 1}/{stages.length} · {stageLabels[stage]}
+        </span>
       </div>
 
       {stage === "intro" && (
@@ -164,7 +197,10 @@ export function LessonPlayer({
               <h1 className="mt-2 font-display text-3xl font-extrabold">{lesson.titleVi}</h1>
               <p className="mt-0.5 text-white/75">{lesson.title}</p>
               <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold">
-                <LevelPill level={lesson.level} className="border-white/15 bg-white/15 text-white" />
+                <LevelPill
+                  level={lesson.level}
+                  className="border-white/15 bg-white/15 text-white"
+                />
                 {lesson.kind === "pronunciation" && (
                   <span className="rounded-full bg-accent px-2.5 py-0.5 font-bold text-white">
                     Phát âm cốt lõi
@@ -175,7 +211,9 @@ export function LessonPlayer({
                     Thử thách cuối chủ đề
                   </span>
                 )}
-                <span className="rounded-full bg-white/12 px-2.5 py-0.5">~{lesson.minutes} phút</span>
+                <span className="rounded-full bg-white/12 px-2.5 py-0.5">
+                  ~{lesson.minutes} phút
+                </span>
                 <span className="rounded-full bg-white/12 px-2.5 py-0.5">
                   {lesson.phrases.length} mẫu câu
                 </span>
@@ -189,22 +227,37 @@ export function LessonPlayer({
             <p className="flex items-center gap-2 text-sm font-bold text-primary">
               <Target className="size-4" /> Sau bài này bạn có thể
             </p>
-            <p className="mt-1.5 font-display text-lg font-extrabold text-foreground">{lesson.goal}</p>
+            <p className="mt-1.5 font-display text-lg font-extrabold text-foreground">
+              {lesson.goal}
+            </p>
             <p className="mt-4 text-xs font-bold text-muted-foreground">Tình huống</p>
-            <p className="mt-0.5 text-sm leading-relaxed text-foreground">{lesson.dialogue.context}</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-foreground">
+              {lesson.dialogue.context}
+            </p>
             {lesson.aiMission && (
               <p className="mt-3.5 flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-xs font-semibold text-primary">
                 <Sparkles className="size-4 shrink-0" />
-                Có nhiệm vụ thực chiến cuối bài cùng trợ lý AI Sona!
+                Cuối bài, bạn sẽ nhập vai cùng Sona.
               </p>
             )}
           </div>
+          {saved && (
+            <div className="grid gap-2 text-center">
+              <Button size="xl" onClick={() => setStage(saved)}>
+                <Play className="fill-current" /> Học tiếp từ chặng {stageLabels[saved]}
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Bắt đầu từ đầu chặng đã lưu trên thiết bị này.
+              </p>
+            </div>
+          )}
           <Button
             size="xl"
+            variant={saved ? "outline" : "default"}
             className="w-full"
             onClick={() => setStage(hasGist ? "gist" : "phrases")}
           >
-            {hasGist ? "Bắt đầu nghe thử" : "Bắt đầu"} <ArrowRight />
+            {saved ? "Học lại từ đầu" : hasGist ? "Bắt đầu nghe thử" : "Bắt đầu"} <ArrowRight />
           </Button>
         </div>
       )}
@@ -227,13 +280,7 @@ export function LessonPlayer({
  * Stage 0: Blind Listening (Sound-to-Meaning).
  * Learners hear the dialogue once without seeing text and answer 1 gist question.
  */
-function BlindListeningStage({
-  lessonRef,
-  onNext,
-}: {
-  lessonRef: LessonRef;
-  onNext: () => void;
-}) {
+function BlindListeningStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNext: () => void }) {
   const { dialogue } = lessonRef.lesson;
   const gist = dialogue.gist!;
   const [playingLine, setPlayingLine] = useState<number | null>(null);
@@ -449,10 +496,7 @@ function PhraseStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNext: () =
                     </button>
                     {reg && (
                       <span
-                        className={cn(
-                          "rounded-full px-2 py-0.5 text-[10px] font-bold",
-                          reg.cls,
-                        )}
+                        className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", reg.cls)}
                       >
                         {reg.label}
                       </span>
@@ -467,9 +511,7 @@ function PhraseStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNext: () =
                       🐢 Chậm
                     </button>
                   </div>
-                  {p.ipa && (
-                    <p className="mt-0.5 font-mono text-xs text-primary/85">{p.ipa}</p>
-                  )}
+                  {p.ipa && <p className="mt-0.5 font-mono text-xs text-primary/85">{p.ipa}</p>}
                   <p className="mt-0.5 text-sm text-muted-foreground">{p.vi}</p>
 
                   {p.pronunciationTip && (
@@ -518,9 +560,7 @@ function PhraseStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNext: () =
               <BookText className="size-4" />
             </span>
             <div className="min-w-0 flex-1 text-sm">
-              <p className="text-xs font-bold text-primary">
-                Ngữ pháp ứng dụng 60 giây
-              </p>
+              <p className="text-xs font-bold text-primary">Ngữ pháp ứng dụng 60 giây</p>
               <p className="mt-0.5 font-extrabold text-foreground">{lesson.microGrammar.title}</p>
               <p className="mt-1 text-muted-foreground">{lesson.microGrammar.rule}</p>
               <p className="mt-1.5 rounded-xl bg-muted px-3 py-1.5 font-semibold text-foreground">

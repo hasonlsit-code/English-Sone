@@ -135,11 +135,7 @@ export function ChatWidget() {
               level: prefs.level,
               track: track?.title,
               scenario:
-                m === "mission"
-                  ? missionScenario
-                  : m === "roleplay"
-                    ? history[0]?.text
-                    : undefined,
+                m === "mission" ? missionScenario : m === "roleplay" ? history[0]?.text : undefined,
               name: (user?.user_metadata?.["display_name"] as string | undefined) ?? undefined,
               ...(m === "mission" && mission
                 ? {
@@ -266,16 +262,15 @@ export function ChatWidget() {
   return (
     <>
       {/* Launcher (hidden on focused study routes unless panel is open) */}
-      {!hideLauncher && (
+      {!hideLauncher && !user && (
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Đóng trợ lý Sona" : "Mở trợ lý AI Sona"}
           aria-expanded={open}
           className={cn(
-            "group fixed right-4 z-40 flex items-center gap-2 rounded-full bg-[#111116] py-1.5 pl-1.5 pr-4 text-sm font-bold text-white shadow-pop ring-1 ring-white/15 transition-transform hover:-translate-y-0.5 sm:right-6 dark:bg-primary",
-            user ? "bottom-24 lg:bottom-6" : "bottom-5 sm:bottom-6",
-            open && "max-sm:hidden",
+            "group fixed right-4 z-40 flex items-center gap-2.5 rounded-full bg-[#134cce] p-1.5 min-[1480px]:pr-4 text-sm font-bold text-white shadow-pop ring-1 ring-white/15 transition-transform hover:-translate-y-0.5 min-[1480px]:right-6",
+            "bottom-5 max-sm:hidden sm:bottom-6",
           )}
         >
           {open ? (
@@ -285,7 +280,7 @@ export function ChatWidget() {
           ) : (
             <SonaAvatar pulse />
           )}
-          <span>{open ? "Đóng" : "Hỏi Sona"}</span>
+          <span className="hidden min-[1480px]:inline">{open ? "Đóng" : "Hỏi Sona"}</span>
         </button>
       )}
 
@@ -306,9 +301,7 @@ export function ChatWidget() {
               <SonaAvatar className="size-10" />
               <div className="min-w-0 flex-1">
                 <p className="font-display font-extrabold leading-tight">
-                  {mode === "mission" && mission
-                    ? `Sona · Thực chiến`
-                    : "Sona · Trợ lý AI"}
+                  {mode === "mission" && mission ? `Sona · Thực chiến` : "Sona · Trợ lý AI"}
                 </p>
                 <p className="flex items-center gap-1.5 text-xs text-white/70">
                   <span className="size-1.5 rounded-full bg-accent" />

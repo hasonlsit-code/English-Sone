@@ -16,12 +16,14 @@ import {
   type Exercise,
   type SpeechAlignment,
 } from "@/lib/curriculum";
+import * as SecureStore from "expo-secure-store";
+import { useAuth } from "@mobile/lib/auth";
+import { OrderExercise } from "@mobile/components/OrderExercise";
+import { checkpointKey, readCheckpoint, stageLabels, type StudyStage } from "@/lib/study";
 import { useVoiceRecorder } from "@mobile/lib/listen";
 import { useRecordSession } from "@mobile/lib/progress";
 import { speak, stopSpeaking } from "@mobile/lib/speech";
 import { useTheme } from "@mobile/lib/theme";
-
-type Stage = "intro" | "gist" | "phrases" | "dialogue" | "practice" | "summary";
 
 interface Answer {
   key?: string;
@@ -34,7 +36,17 @@ export default function LessonPlayerScreen() {
   const t = useTheme();
   const router = useRouter();
   const ref = useMemo(() => (lessonId ? getLesson(lessonId) : undefined), [lessonId]);
-  const [stage, setStage] = useState<Stage>("intro");
+  const { user } = useAuth();
+  const key = user && ref ? checkpointKey(user.id, ref.lesson.id) : null;
+  const saved = useMemo(() => {
+    try {
+      return key && ref ? readCheckpoint(SecureStore.getItem(key), ref.lesson) : null;
+    } catch {
+      return null;
+    }
+  }, [key, ref]);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [stage, setStage] = useState<StudyStage>("intro");
   const [answers, setAnswers] = useState<Answer[]>([]);
   const record = useRecordSession();
 
@@ -48,14 +60,10 @@ export default function LessonPlayerScreen() {
   const [revealed, setRevealed] = useState(1);
 
   // Practice runner state (enable speaking exercises in BOTH Expo Go and TestFlight!)
-  const exercises = useMemo(
-    () => (ref ? buildExercises(ref.lesson, { speak: true }) : []),
-    [ref],
-  );
+  const exercises = useMemo(() => (ref ? buildExercises(ref.lesson, { speak: true }) : []), [ref]);
+  const [retries, setRetries] = useState<Exercise[]>([]);
   const [exIdx, setExIdx] = useState(0);
   const [exPicked, setExPicked] = useState<string | null>(null);
-  const [orderChosen, setOrderChosen] = useState<number[]>([]);
-  const [orderResult, setOrderResult] = useState<boolean | null>(null);
   const [alignment, setAlignment] = useState<SpeechAlignment | null>(null);
   const [heardText, setHeardText] = useState("");
   const [micErr, setMicErr] = useState<string | null>(null);
@@ -72,9 +80,28 @@ export default function LessonPlayerScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [stage, exIdx]);
+
+  useEffect(() => {
+    if (!key || stage === "intro") return;
+    if (stage === "summary") {
+      if (record.isSuccess) void SecureStore.deleteItemAsync(key).catch(() => {});
+      return;
+    }
+    try {
+      SecureStore.setItem(key, stage);
+    } catch {
+      // Practice remains available when the keychain is unavailable.
+    }
+  }, [key, stage, record.isSuccess]);
+
   if (!ref) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: t.bg, alignItems: "center", justifyContent: "center" }}>
+      <SafeAreaView
+        style={{ flex: 1, backgroundColor: t.bg, alignItems: "center", justifyContent: "center" }}
+      >
         <Text style={{ color: t.text }}>Không tìm thấy bài học.</Text>
       </SafeAreaView>
     );
@@ -82,7 +109,7 @@ export default function LessonPlayerScreen() {
 
   const { lesson, track, unit, next } = ref;
   const hasGist = Boolean(lesson.dialogue.gist);
-  const stageList: Stage[] = hasGist
+  const stageList: StudyStage[] = hasGist
     ? ["intro", "gist", "phrases", "dialogue", "practice"]
     : ["intro", "phrases", "dialogue", "practice"];
   const stageIdx = Math.max(0, stageList.indexOf(stage));
@@ -113,8 +140,6 @@ export default function LessonPlayerScreen() {
 
   const resetExUI = () => {
     setExPicked(null);
-    setOrderChosen([]);
-    setOrderResult(null);
     setAlignment(null);
     setHeardText("");
     setMicErr(null);
@@ -140,17 +165,20 @@ export default function LessonPlayerScreen() {
     setStage("summary");
   };
 
+  const isRetry = exIdx >= exercises.length;
+  const currentEx = isRetry ? retries[exIdx - exercises.length] : exercises[exIdx];
   const advanceExercise = (ans: Answer) => {
-    answersRef.current.push(ans);
+    if (!isRetry) answersRef.current.push(ans);
+    const repeat =
+      currentEx && !isRetry && ans.scored && !ans.correct && currentEx.kind !== "speak";
+    if (repeat) setRetries([...retries, currentEx]);
     resetExUI();
-    if (exIdx + 1 >= exercises.length) {
+    if (!repeat && exIdx + 1 >= exercises.length + retries.length) {
       finishPractice(answersRef.current);
     } else {
       setExIdx((n) => n + 1);
     }
   };
-
-  const currentEx: Exercise | undefined = exercises[exIdx];
 
   const handleRecordSpeak = async (targetEn: string) => {
     if (voice.status === "transcribing") return;
@@ -203,16 +231,23 @@ export default function LessonPlayerScreen() {
                   styles.segBar,
                   {
                     backgroundColor:
-                      i < stageIdx ? t.primary : i === stageIdx ? t.accent : t.secondary,
+                      i < stageIdx ? t.success : i === stageIdx ? t.primary : t.secondary,
                   },
                 ]}
               />
             ))}
           </View>
+          <Text style={{ color: t.text, fontSize: 13, fontWeight: "700" }}>
+            {stageIdx + 1}/{stageList.length} · {stageLabels[stage]}
+          </Text>
         </View>
       )}
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scroll}
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+      >
         {/* STAGE 1: INTRO */}
         {stage === "intro" && (
           <View style={{ gap: 16 }}>
@@ -242,7 +277,7 @@ export default function LessonPlayerScreen() {
 
             <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border }]}>
               <Text style={{ color: t.primary, fontSize: 12, fontWeight: "800" }}>
-                SAU BÀI NÀY BẠN CÓ THỂ
+                Sau bài này bạn có thể
               </Text>
               <Text style={{ color: t.text, fontSize: 18, fontWeight: "800", marginTop: 6 }}>
                 {lesson.goal}
@@ -256,14 +291,28 @@ export default function LessonPlayerScreen() {
             </View>
 
             <Pressable
-              onPress={() => setStage(hasGist ? "gist" : "phrases")}
+              onPress={() => setStage(saved ?? (hasGist ? "gist" : "phrases"))}
               style={[styles.primaryBtn, { backgroundColor: t.primary }]}
             >
               <Text style={styles.primaryBtnText}>
-                {hasGist ? "Bước 1: Nghe hiểu không chữ" : "Học mẫu câu cốt lõi"}
+                {saved
+                  ? `Học tiếp từ chặng ${stageLabels[saved]}`
+                  : hasGist
+                    ? "Bắt đầu nghe hiểu"
+                    : "Học mẫu câu"}
               </Text>
               <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
             </Pressable>
+            {saved && (
+              <Pressable
+                onPress={() => setStage(hasGist ? "gist" : "phrases")}
+                style={[styles.secondaryBtn, { borderColor: t.border }]}
+              >
+                <Text style={{ fontSize: 15, fontWeight: "700", color: t.text }}>
+                  Học lại từ đầu
+                </Text>
+              </Pressable>
+            )}
           </View>
         )}
 
@@ -273,9 +322,16 @@ export default function LessonPlayerScreen() {
             <Text style={{ color: t.primary, fontSize: 12, fontWeight: "800" }}>
               BƯỚC 1 · LUYỆN TAI TRƯỚC KHI NHÌN CHỮ
             </Text>
-            <Text style={{ color: t.text, fontSize: 22, fontWeight: "800" }}>Nghe hiểu ý chính</Text>
+            <Text style={{ color: t.text, fontSize: 22, fontWeight: "800" }}>
+              Nghe hiểu ý chính
+            </Text>
 
-            <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border, alignItems: "center" }]}>
+            <View
+              style={[
+                styles.card,
+                { backgroundColor: t.card, borderColor: t.border, alignItems: "center" },
+              ]}
+            >
               <Text style={{ color: t.muted, fontSize: 13, textAlign: "center" }}>
                 {lesson.dialogue.context}
               </Text>
@@ -295,7 +351,13 @@ export default function LessonPlayerScreen() {
                       { backgroundColor: gistRate === r ? t.primarySoft : t.secondary },
                     ]}
                   >
-                    <Text style={{ color: gistRate === r ? t.primary : t.muted, fontWeight: "700", fontSize: 12 }}>
+                    <Text
+                      style={{
+                        color: gistRate === r ? t.primary : t.muted,
+                        fontWeight: "700",
+                        fontSize: 12,
+                      }}
+                    >
                       {r === 0.8 ? "🐢 0.8x Chậm" : "⚡ 1.0x Tự nhiên"}
                     </Text>
                   </Pressable>
@@ -303,7 +365,9 @@ export default function LessonPlayerScreen() {
               </View>
             </View>
 
-            <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border, gap: 10 }]}>
+            <View
+              style={[styles.card, { backgroundColor: t.card, borderColor: t.border, gap: 10 }]}
+            >
               <Text style={{ color: t.text, fontSize: 15, fontWeight: "800" }}>
                 {lesson.dialogue.gist.q}
               </Text>
@@ -328,17 +392,9 @@ export default function LessonPlayerScreen() {
                       styles.optBtn,
                       {
                         backgroundColor:
-                          picked && isRight
-                            ? t.successSoft
-                            : isWrong
-                              ? t.destructiveSoft
-                              : t.bg,
+                          picked && isRight ? t.successSoft : isWrong ? t.destructiveSoft : t.bg,
                         borderColor:
-                          picked && isRight
-                            ? t.success
-                            : isWrong
-                              ? t.destructive
-                              : t.border,
+                          picked && isRight ? t.success : isWrong ? t.destructive : t.border,
                       },
                     ]}
                   >
@@ -370,10 +426,15 @@ export default function LessonPlayerScreen() {
               Mẫu câu cốt lõi &amp; Phát âm
             </Text>
             {lesson.phrases.map((p) => (
-              <View key={p.en} style={[styles.card, { backgroundColor: t.card, borderColor: t.border }]}>
+              <View
+                key={p.en}
+                style={[styles.card, { backgroundColor: t.card, borderColor: t.border }]}
+              >
                 <Text style={{ color: t.text, fontSize: 18, fontWeight: "800" }}>{p.en}</Text>
                 {p.ipa && (
-                  <Text style={{ color: t.primary, fontSize: 12, fontFamily: "Menlo", marginTop: 3 }}>
+                  <Text
+                    style={{ color: t.primary, fontSize: 12, fontFamily: "Menlo", marginTop: 3 }}
+                  >
                     {p.ipa}
                   </Text>
                 )}
@@ -406,9 +467,11 @@ export default function LessonPlayerScreen() {
                 {p.vietlish && (
                   <View style={[styles.noteBox, { backgroundColor: t.destructiveSoft }]}>
                     <Text style={{ color: t.text, fontSize: 12, lineHeight: 18 }}>
-                      <Text style={{ fontWeight: "800", color: t.destructive }}>Tránh Vietlish: </Text>
-                      <Text style={{ textDecorationLine: "line-through" }}>{p.vietlish.wrong}</Text> —{" "}
-                      {p.vietlish.why}
+                      <Text style={{ fontWeight: "800", color: t.destructive }}>
+                        Tránh Vietlish:{" "}
+                      </Text>
+                      <Text style={{ textDecorationLine: "line-through" }}>{p.vietlish.wrong}</Text>{" "}
+                      — {p.vietlish.why}
                     </Text>
                   </View>
                 )}
@@ -448,16 +511,22 @@ export default function LessonPlayerScreen() {
         {/* STAGE 4: DIALOGUE */}
         {stage === "dialogue" && (
           <View style={{ gap: 14 }}>
-            <Text style={{ color: t.text, fontSize: 22, fontWeight: "800" }}>Hội thoại thực tế</Text>
+            <Text style={{ color: t.text, fontSize: 22, fontWeight: "800" }}>
+              Hội thoại thực tế
+            </Text>
             <View style={{ flexDirection: "row", gap: 8 }}>
               <Pressable
                 onPress={() =>
                   setCaption((c) => (c === "both" ? "en" : c === "en" ? "hidden" : "both"))
                 }
-                style={[styles.smallPill, { backgroundColor: t.card, borderWidth: 1, borderColor: t.border }]}
+                style={[
+                  styles.smallPill,
+                  { backgroundColor: t.card, borderWidth: 1, borderColor: t.border },
+                ]}
               >
                 <Text style={{ color: t.text, fontSize: 12, fontWeight: "700" }}>
-                  Phụ đề: {caption === "both" ? "Anh + Việt" : caption === "en" ? "Chỉ Anh" : "Ẩn chữ"}
+                  Phụ đề:{" "}
+                  {caption === "both" ? "Anh + Việt" : caption === "en" ? "Chỉ Anh" : "Ẩn chữ"}
                 </Text>
               </Pressable>
               <Pressable
@@ -471,7 +540,9 @@ export default function LessonPlayerScreen() {
               </Pressable>
             </View>
 
-            <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border, gap: 10 }]}>
+            <View
+              style={[styles.card, { backgroundColor: t.card, borderColor: t.border, gap: 10 }]}
+            >
               {lesson.dialogue.lines.slice(0, revealed).map(([who, en, vi], idx) => {
                 const mine = who === lesson.dialogue.you;
                 return (
@@ -495,16 +566,35 @@ export default function LessonPlayerScreen() {
                       {lesson.dialogue.speakers[who]}
                     </Text>
                     {caption === "hidden" ? (
-                      <Text style={{ color: mine ? "#FFFFFF" : t.muted, fontStyle: "italic", marginTop: 2 }}>
+                      <Text
+                        style={{
+                          color: mine ? "#FFFFFF" : t.muted,
+                          fontStyle: "italic",
+                          marginTop: 2,
+                        }}
+                      >
                         (Chạm để nghe)
                       </Text>
                     ) : (
                       <>
-                        <Text style={{ color: mine ? "#FFFFFF" : t.text, fontSize: 15, fontWeight: "700", marginTop: 2 }}>
+                        <Text
+                          style={{
+                            color: mine ? "#FFFFFF" : t.text,
+                            fontSize: 15,
+                            fontWeight: "700",
+                            marginTop: 2,
+                          }}
+                        >
                           {en}
                         </Text>
                         {caption === "both" && (
-                          <Text style={{ color: mine ? "rgba(255,255,255,0.85)" : t.muted, fontSize: 13, marginTop: 2 }}>
+                          <Text
+                            style={{
+                              color: mine ? "rgba(255,255,255,0.85)" : t.muted,
+                              fontSize: 13,
+                              marginTop: 2,
+                            }}
+                          >
                             {vi}
                           </Text>
                         )}
@@ -539,7 +629,9 @@ export default function LessonPlayerScreen() {
                 }}
                 style={[styles.primaryBtn, { backgroundColor: t.primary }]}
               >
-                <Text style={styles.primaryBtnText}>Bắt đầu luyện tập ({exercises.length} câu)</Text>
+                <Text style={styles.primaryBtnText}>
+                  Bắt đầu luyện tập ({exercises.length} câu)
+                </Text>
                 <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
               </Pressable>
             )}
@@ -550,7 +642,8 @@ export default function LessonPlayerScreen() {
         {stage === "practice" && currentEx && (
           <View style={{ gap: 14 }}>
             <Text style={{ color: t.muted, fontSize: 12, fontWeight: "700" }}>
-              Câu {exIdx + 1}/{exercises.length} · {EXERCISE_LABELS[currentEx.kind]}
+              {isRetry ? "Làm lại câu sai" : "Câu"} {exIdx + 1}/{exercises.length + retries.length}{" "}
+              · {EXERCISE_LABELS[currentEx.kind]}
             </Text>
 
             {(currentEx.kind === "listen" ||
@@ -568,11 +661,20 @@ export default function LessonPlayerScreen() {
                       >
                         <Ionicons name="volume-high" size={32} color="#FFFFFF" />
                       </Pressable>
-                      <Text style={{ color: t.muted, fontSize: 13 }}>Bấm để nghe và chọn nghĩa đúng</Text>
+                      <Text style={{ color: t.muted, fontSize: 13 }}>
+                        Bấm để nghe và chọn nghĩa đúng
+                      </Text>
                     </View>
                   )}
                   {currentEx.kind === "translate" && (
-                    <Text style={{ color: t.text, fontSize: 20, fontWeight: "800", textAlign: "center" }}>
+                    <Text
+                      style={{
+                        color: t.text,
+                        fontSize: 20,
+                        fontWeight: "800",
+                        textAlign: "center",
+                      }}
+                    >
                       {currentEx.vi}
                     </Text>
                   )}
@@ -581,14 +683,28 @@ export default function LessonPlayerScreen() {
                       <Text style={{ color: t.destructive, fontSize: 12, fontWeight: "800" }}>
                         TRÁNH LỖI VIETLISH
                       </Text>
-                      <Text style={{ color: t.text, fontSize: 20, fontWeight: "800", textAlign: "center" }}>
+                      <Text
+                        style={{
+                          color: t.text,
+                          fontSize: 20,
+                          fontWeight: "800",
+                          textAlign: "center",
+                        }}
+                      >
                         {currentEx.vi}
                       </Text>
                     </View>
                   )}
                   {currentEx.kind === "cloze" && (
                     <View style={{ alignItems: "center", gap: 6 }}>
-                      <Text style={{ color: t.text, fontSize: 20, fontWeight: "800", textAlign: "center" }}>
+                      <Text
+                        style={{
+                          color: t.text,
+                          fontSize: 20,
+                          fontWeight: "800",
+                          textAlign: "center",
+                        }}
+                      >
                         {currentEx.before} _____ {currentEx.after}
                       </Text>
                       <Text style={{ color: t.muted, fontSize: 14 }}>{currentEx.vi}</Text>
@@ -624,7 +740,10 @@ export default function LessonPlayerScreen() {
                               : Haptics.NotificationFeedbackType.Error,
                           );
                           if (right && currentEx.kind !== "listen") {
-                            void speak(currentEx.kind === "cloze" ? currentEx.en : currentEx.answer, 0.92);
+                            void speak(
+                              currentEx.kind === "cloze" ? currentEx.en : currentEx.answer,
+                              0.92,
+                            );
                           }
                         }}
                         style={[
@@ -641,7 +760,9 @@ export default function LessonPlayerScreen() {
                           },
                         ]}
                       >
-                        <Text style={{ color: t.text, fontSize: 15, fontWeight: "600" }}>{opt}</Text>
+                        <Text style={{ color: t.text, fontSize: 15, fontWeight: "600" }}>
+                          {opt}
+                        </Text>
                       </Pressable>
                     );
                   })}
@@ -666,112 +787,34 @@ export default function LessonPlayerScreen() {
             )}
 
             {currentEx.kind === "order" && (
-              <>
-                <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border }]}>
-                  <Text style={{ color: t.muted, fontSize: 12, fontWeight: "700" }}>
-                    {currentEx.isChunks ? "GHÉP CỤM TỪ THEO TRẬT TỰ TỰ NHIÊN" : "SẮP XẾP CÂU"}
-                  </Text>
-                  <Text style={{ color: t.text, fontSize: 17, fontWeight: "800", marginTop: 6 }}>
-                    {currentEx.vi}
-                  </Text>
-                </View>
-
-                <View
-                  style={[
-                    styles.card,
-                    {
-                      backgroundColor:
-                        orderResult === true
-                          ? t.successSoft
-                          : orderResult === false
-                            ? t.destructiveSoft
-                            : t.bg,
-                      borderColor:
-                        orderResult === true
-                          ? t.success
-                          : orderResult === false
-                            ? t.destructive
-                            : t.border,
-                      flexDirection: "row",
-                      flexWrap: "wrap",
-                      gap: 8,
-                      minHeight: 72,
-                    },
-                  ]}
-                >
-                  {orderChosen.map((i) => (
-                    <Pressable
-                      key={i}
-                      disabled={orderResult !== null}
-                      onPress={() => setOrderChosen(orderChosen.filter((c) => c !== i))}
-                      style={[styles.tokenChip, { backgroundColor: t.primarySoft, borderColor: t.primary }]}
-                    >
-                      <Text style={{ color: t.text, fontWeight: "700" }}>{currentEx.tokens[i]}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                  {currentEx.order
-                    .filter((i) => !orderChosen.includes(i))
-                    .map((i) => (
-                      <Pressable
-                        key={i}
-                        disabled={orderResult !== null}
-                        onPress={() => setOrderChosen([...orderChosen, i])}
-                        style={[styles.tokenChip, { backgroundColor: t.card, borderColor: t.border }]}
-                      >
-                        <Text style={{ color: t.text, fontWeight: "700" }}>{currentEx.tokens[i]}</Text>
-                      </Pressable>
-                    ))}
-                </View>
-
-                {orderResult === null ? (
-                  <Pressable
-                    disabled={orderChosen.length !== currentEx.tokens.length}
-                    onPress={() => {
-                      const ok =
-                        orderChosen.map((i) => currentEx.tokens[i]).join(" ") ===
-                        currentEx.tokens.join(" ");
-                      setOrderResult(ok);
-                      void speak(currentEx.en, 0.92);
-                      void Haptics.notificationAsync(
-                        ok
-                          ? Haptics.NotificationFeedbackType.Success
-                          : Haptics.NotificationFeedbackType.Error,
-                      );
-                    }}
-                    style={[
-                      styles.primaryBtn,
-                      {
-                        backgroundColor: t.primary,
-                        opacity: orderChosen.length !== currentEx.tokens.length ? 0.5 : 1,
-                      },
-                    ]}
-                  >
-                    <Text style={styles.primaryBtnText}>Kiểm tra</Text>
-                  </Pressable>
-                ) : (
-                  <Pressable
-                    onPress={() =>
-                      advanceExercise({ key: currentEx.key, correct: orderResult, scored: true })
-                    }
-                    style={[styles.primaryBtn, { backgroundColor: t.primary }]}
-                  >
-                    <Text style={styles.primaryBtnText}>Tiếp tục</Text>
-                  </Pressable>
-                )}
-              </>
+              <OrderExercise
+                key={exIdx}
+                item={currentEx}
+                onNext={(correct) => advanceExercise({ key: currentEx.key, correct, scored: true })}
+              />
             )}
 
             {currentEx.kind === "speak" && (
               <>
-                <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border, alignItems: "center" }]}>
+                <View
+                  style={[
+                    styles.card,
+                    { backgroundColor: t.card, borderColor: t.border, alignItems: "center" },
+                  ]}
+                >
                   <Text style={{ color: t.muted, fontSize: 12, fontWeight: "700" }}>
                     NGHE MẪU RỒI ĐỌC TO THEO NGỮ ĐIỆU
                   </Text>
                   {alignment ? (
-                    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 12 }}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        flexWrap: "wrap",
+                        justifyContent: "center",
+                        gap: 6,
+                        marginTop: 12,
+                      }}
+                    >
                       {alignment.words.map((w, i) => (
                         <View
                           key={`${w.word}-${i}`}
@@ -795,12 +838,22 @@ export default function LessonPlayerScreen() {
                       ))}
                     </View>
                   ) : (
-                    <Text style={{ color: t.text, fontSize: 21, fontWeight: "800", textAlign: "center", marginTop: 10 }}>
+                    <Text
+                      style={{
+                        color: t.text,
+                        fontSize: 21,
+                        fontWeight: "800",
+                        textAlign: "center",
+                        marginTop: 10,
+                      }}
+                    >
                       {currentEx.en}
                     </Text>
                   )}
                   {currentEx.ipa && (
-                    <Text style={{ color: t.primary, fontFamily: "Menlo", fontSize: 12, marginTop: 6 }}>
+                    <Text
+                      style={{ color: t.primary, fontFamily: "Menlo", fontSize: 12, marginTop: 6 }}
+                    >
                       {currentEx.ipa}
                     </Text>
                   )}
@@ -809,7 +862,10 @@ export default function LessonPlayerScreen() {
                   <View style={{ flexDirection: "row", gap: 14, marginTop: 18 }}>
                     <Pressable
                       onPress={() => void speak(currentEx.en, 0.9)}
-                      style={[styles.bigRoundBtn, { backgroundColor: t.secondary, width: 58, height: 58 }]}
+                      style={[
+                        styles.bigRoundBtn,
+                        { backgroundColor: t.secondary, width: 58, height: 58 },
+                      ]}
                     >
                       <Ionicons name="volume-high" size={24} color={t.primary} />
                     </Pressable>
@@ -819,8 +875,7 @@ export default function LessonPlayerScreen() {
                       style={[
                         styles.bigRoundBtn,
                         {
-                          backgroundColor:
-                            voice.status === "recording" ? t.destructive : t.primary,
+                          backgroundColor: voice.status === "recording" ? t.destructive : t.primary,
                         },
                       ]}
                     >
@@ -845,7 +900,14 @@ export default function LessonPlayerScreen() {
                   </Text>
 
                   {micErr && (
-                    <Text style={{ color: t.destructive, fontSize: 12, textAlign: "center", marginTop: 10 }}>
+                    <Text
+                      style={{
+                        color: t.destructive,
+                        fontSize: 12,
+                        textAlign: "center",
+                        marginTop: 10,
+                      }}
+                    >
                       {micErr}
                     </Text>
                   )}
@@ -858,7 +920,9 @@ export default function LessonPlayerScreen() {
 
                 <View style={{ flexDirection: "row", gap: 10 }}>
                   <Pressable
-                    onPress={() => advanceExercise({ key: currentEx.key, correct: false, scored: false })}
+                    onPress={() =>
+                      advanceExercise({ key: currentEx.key, correct: false, scored: false })
+                    }
                     style={[styles.secondaryBtn, { borderColor: t.border, flex: 1 }]}
                   >
                     <Text style={{ color: t.muted, fontWeight: "700" }}>Bỏ qua</Text>
@@ -872,7 +936,10 @@ export default function LessonPlayerScreen() {
                         scored: true,
                       })
                     }
-                    style={[styles.primaryBtn, { backgroundColor: t.primary, flex: 1, opacity: alignment ? 1 : 0.45 }]}
+                    style={[
+                      styles.primaryBtn,
+                      { backgroundColor: t.primary, flex: 1, opacity: alignment ? 1 : 0.45 },
+                    ]}
                   >
                     <Text style={styles.primaryBtnText}>Tiếp tục</Text>
                   </Pressable>
@@ -891,7 +958,9 @@ export default function LessonPlayerScreen() {
                 {"★".repeat(starsFor(pct))}
                 {"☆".repeat(3 - starsFor(pct))}
               </Text>
-              <Text style={styles.heroTitle}>{passed ? "Hoàn thành bài học!" : "Thử lại thêm lượt nữa nhé!"}</Text>
+              <Text style={styles.heroTitle}>
+                {passed ? "Hoàn thành bài học!" : "Thử lại thêm lượt nữa nhé!"}
+              </Text>
               <Text style={{ color: "rgba(255,255,255,0.75)", fontSize: 13, marginTop: 4 }}>
                 {lesson.titleVi} · {correctTotal}/{scoredAnswers.length} câu đúng
               </Text>
@@ -906,6 +975,19 @@ export default function LessonPlayerScreen() {
               )}
             </View>
 
+            {record.isError && (
+              <View style={{ gap: 8 }}>
+                <Text style={{ color: t.destructive }}>
+                  Chưa lưu được kết quả. Hãy kiểm tra kết nối.
+                </Text>
+                <Pressable
+                  style={[styles.primaryBtn, { backgroundColor: t.primary }]}
+                  onPress={() => finishPractice(answers)}
+                >
+                  <Text style={styles.primaryBtnText}>Lưu lại kết quả</Text>
+                </Pressable>
+              </View>
+            )}
             {lesson.aiMission && (
               <View style={[styles.card, { backgroundColor: t.card, borderColor: t.primary }]}>
                 <Text style={{ color: t.primary, fontSize: 12, fontWeight: "800" }}>
@@ -933,7 +1015,10 @@ export default function LessonPlayerScreen() {
                         },
                       })
                     }
-                    style={[styles.primaryBtn, { backgroundColor: t.primary, flex: 1, marginTop: 0 }]}
+                    style={[
+                      styles.primaryBtn,
+                      { backgroundColor: t.primary, flex: 1, marginTop: 0 },
+                    ]}
                   >
                     <Ionicons name="call" size={16} color="#FFFFFF" />
                     <Text style={styles.primaryBtnText}>Gọi thoại thực chiến</Text>
@@ -961,6 +1046,14 @@ export default function LessonPlayerScreen() {
               </View>
             )}
 
+            <Pressable
+              onPress={() => router.replace(`/talk/${lesson.id}`)}
+              style={[styles.secondaryBtn, { borderColor: t.border }]}
+            >
+              <Text style={{ color: t.primary, fontSize: 15, fontWeight: "700" }}>
+                Luyện lại bài này
+              </Text>
+            </Pressable>
             {passed && next && (
               <Pressable
                 onPress={() => router.replace(`/talk/${next.id}`)}
@@ -984,7 +1077,13 @@ export default function LessonPlayerScreen() {
 }
 
 const styles = StyleSheet.create({
-  topBar: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 8 },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
   closeBtn: { padding: 6 },
   segRow: { flex: 1, flexDirection: "row", gap: 6 },
   segBar: { flex: 1, height: 6, borderRadius: 999 },
@@ -1034,5 +1133,4 @@ const styles = StyleSheet.create({
   optBtn: { borderWidth: 1.5, borderRadius: 16, padding: 14 },
   noteBox: { borderRadius: 12, padding: 10, marginTop: 10 },
   chatBubble: { maxWidth: "85%", borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
-  tokenChip: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
 });

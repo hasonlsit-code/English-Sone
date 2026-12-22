@@ -1,11 +1,13 @@
 import { StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Tabs } from "expo-router";
 
 import { useTheme } from "@mobile/lib/theme";
 
 export default function TabsLayout() {
   const t = useTheme();
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
@@ -16,9 +18,9 @@ export default function TabsLayout() {
           backgroundColor: t.card,
           borderTopColor: t.border,
           borderTopWidth: 1,
-          height: 84,
+          height: 60 + Math.max(8, bottom),
           paddingTop: 8,
-          paddingBottom: 22,
+          paddingBottom: Math.max(8, bottom),
           shadowColor: "#09122D",
           shadowOffset: { width: 0, height: -4 },
           shadowOpacity: t.dark ? 0.35 : 0.06,
@@ -61,18 +63,18 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="sona"
         options={{
-          title: "Nói AI",
+          title: "Sona",
           tabBarIcon: ({ focused }) => (
             <View
               style={[
                 styles.centerPill,
                 {
-                  backgroundColor: focused ? t.primary : t.navyHero,
-                  borderColor: focused ? t.spark : "rgba(29, 99, 244, 0.35)",
+                  backgroundColor: focused ? "#1040B4" : "#1859E8",
+                  borderColor: t.card,
                 },
               ]}
             >
-              <Ionicons name="mic" size={22} color={focused ? "#FFFFFF" : t.spark} />
+              <Ionicons name="mic" size={22} color="#FFFFFF" />
             </View>
           ),
         }}
@@ -113,7 +115,7 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     marginTop: -18,
-    borderWidth: 2,
+    borderWidth: 3,
     alignItems: "center",
     justifyContent: "center",
     shadowColor: "#1D63F4",

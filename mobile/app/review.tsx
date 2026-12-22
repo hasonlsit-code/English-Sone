@@ -1,50 +1,120 @@
-import { useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { EXERCISE_LABELS, buildReview, duePhraseKeys, type Exercise } from "@/lib/curriculum";
+import { EXERCISE_LABELS, type Exercise } from "@/lib/curriculum";
 import { saigonToday, type ProgressMap } from "@/lib/srs";
-import { useRecordSession, useWordProgress } from "@mobile/lib/progress";
-import { speak } from "@mobile/lib/speech";
+import { reviewRound } from "@/lib/study";
+import { OrderExercise } from "@mobile/components/OrderExercise";
+import { useRecordSession, useWordProgress, usePrefs } from "@mobile/lib/progress";
+import { speak, stopSpeaking } from "@mobile/lib/speech";
 import { useTheme } from "@mobile/lib/theme";
-
-const EMPTY_WORDS: ProgressMap = {};
 
 export default function ReviewScreen() {
   const t = useTheme();
-  const router = useRouter();
-  const today = useMemo(() => saigonToday(), []);
-  const progress = useWordProgress().data ?? EMPTY_WORDS;
-  const record = useRecordSession();
+  const progress = useWordProgress();
+  if (progress.isLoading) return <ActivityIndicator style={{ flex: 1 }} color={t.primary} />;
+  if (progress.isError && !progress.data)
+    return (
+      <SafeAreaView
+        style={{ flex: 1, padding: 18, justifyContent: "center", gap: 16, backgroundColor: t.bg }}
+      >
+        <Text style={{ color: t.text, textAlign: "center" }}>Không tải được lịch ôn.</Text>
+        <Pressable
+          style={[styles.primaryBtn, { backgroundColor: t.primary }]}
+          onPress={() => void progress.refetch()}
+        >
+          <Text style={styles.primaryBtnText}>Thử lại</Text>
+        </Pressable>
+        <BackButton />
+      </SafeAreaView>
+    );
+  return <ReviewSession progress={progress.data ?? {}} />;
+}
 
-  const items = useMemo(
-    () => buildReview(duePhraseKeys(progress, today, 10), progress, { speak: false }),
-    [progress, today],
+function BackButton() {
+  const router = useRouter();
+  const t = useTheme();
+  return (
+    <Pressable
+      style={[styles.primaryBtn, { backgroundColor: t.primarySoft }]}
+      onPress={() => router.back()}
+    >
+      <Text style={{ color: t.primary, fontWeight: "700" }}>Quay lại</Text>
+    </Pressable>
   );
+}
+
+function ReviewSession({ progress }: { progress: ProgressMap }) {
+  const t = useTheme();
+  const router = useRouter();
+  const prefs = usePrefs();
+  const record = useRecordSession();
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  // Freeze this round while React Query refreshes progress in the background.
+  const [{ items, extra }] = useState(() =>
+    reviewRound(progress, saigonToday(), prefs.track ?? "core", false),
+  );
+  const [retries, setRetries] = useState<Exercise[]>([]);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const resultsRef = useRef<{ id: string; correct: boolean }[]>([]);
 
-  const current: Exercise | undefined = items[idx];
+  const retry = idx >= items.length;
+  const current = retry ? retries[idx - items.length] : items[idx];
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+    return () => stopSpeaking();
+  }, [idx, done]);
 
-  if (items.length === 0) {
+  const save = () => {
+    const answers = resultsRef.current;
+    record.mutate({
+      mode: "review",
+      label: extra ? "Ôn nhanh mẫu câu" : "Ôn tập mẫu câu SRS",
+      correct: answers.filter((a) => a.correct).length,
+      total: answers.length,
+      // Early practice must not reschedule upcoming reviews or introduce new cards.
+      words: extra ? [] : answers,
+    });
+  };
+
+  if (done) {
+    const right = resultsRef.current.filter((r) => r.correct).length;
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: t.bg, padding: 20, justifyContent: "center" }}>
-        <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border, alignItems: "center" }]}>
-          <Ionicons name="checkmark-circle" size={48} color={t.success} />
-          <Text style={{ color: t.text, fontSize: 20, fontWeight: "800", marginTop: 12 }}>
-            Hôm nay không còn mẫu câu đến hạn!
+      <SafeAreaView
+        style={{ flex: 1, backgroundColor: t.bg, padding: 20, justifyContent: "center" }}
+      >
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: t.card, borderColor: t.border, alignItems: "center" },
+          ]}
+        >
+          <Ionicons name="sparkles" size={44} color={t.primary} />
+          <Text style={{ color: t.text, fontSize: 24, fontWeight: "800", marginTop: 10 }}>
+            Hoàn thành lượt ôn!
           </Text>
-          <Text style={{ color: t.muted, fontSize: 14, textAlign: "center", marginTop: 6 }}>
-            Hãy học thêm bài giao tiếp mới để bổ sung vào hộp trí nhớ SRS nhé.
+          <Text style={{ color: t.muted, fontSize: 15, marginTop: 6 }}>
+            Đúng {right}/{resultsRef.current.length} mẫu câu
           </Text>
+          {record.isError && (
+            <Pressable onPress={save} style={{ padding: 14 }}>
+              <Text style={{ color: t.destructive, fontWeight: "700" }}>
+                Chưa lưu được. Chạm để thử lại
+              </Text>
+            </Pressable>
+          )}
           <Pressable
             onPress={() => router.back()}
-            style={[styles.primaryBtn, { backgroundColor: t.primary, width: "100%", marginTop: 18 }]}
+            style={[
+              styles.primaryBtn,
+              { backgroundColor: t.primary, width: "100%", marginTop: 20 },
+            ]}
           >
             <Text style={styles.primaryBtnText}>Quay lại</Text>
           </Pressable>
@@ -53,42 +123,14 @@ export default function ReviewScreen() {
     );
   }
 
-  if (done) {
-    const right = resultsRef.current.filter((r) => r.correct).length;
-    return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: t.bg, padding: 20, justifyContent: "center" }}>
-        <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border, alignItems: "center" }]}>
-          <Ionicons name="sparkles" size={44} color={t.primary} />
-          <Text style={{ color: t.text, fontSize: 24, fontWeight: "800", marginTop: 10 }}>
-            Hoàn thành phiên ôn SRS!
-          </Text>
-          <Text style={{ color: t.muted, fontSize: 15, marginTop: 6 }}>
-            Đúng {right}/{resultsRef.current.length} mẫu câu
-          </Text>
-          <Pressable
-            onPress={() => router.back()}
-            style={[styles.primaryBtn, { backgroundColor: t.primary, width: "100%", marginTop: 20 }]}
-          >
-            <Text style={styles.primaryBtnText}>Về trang chính</Text>
-          </Pressable>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
   const nextStep = (ok: boolean) => {
     const key = current && "key" in current ? current.key : undefined;
-    if (key) resultsRef.current.push({ id: key, correct: ok });
+    if (key && !retry) resultsRef.current.push({ id: key, correct: ok });
+    const repeat = current && !retry && !ok;
+    if (repeat) setRetries([...retries, current]);
     setPicked(null);
-    if (idx + 1 >= items.length) {
-      const correct = resultsRef.current.filter((r) => r.correct).length;
-      record.mutate({
-        mode: "review",
-        label: "Ôn tập mẫu câu SRS",
-        correct,
-        total: resultsRef.current.length,
-        words: resultsRef.current,
-      });
+    if (!repeat && idx + 1 >= items.length + retries.length) {
+      save();
       setDone(true);
     } else {
       setIdx((n) => n + 1);
@@ -102,11 +144,18 @@ export default function ReviewScreen() {
           <Ionicons name="close" size={24} color={t.muted} />
         </Pressable>
         <Text style={{ color: t.text, fontWeight: "700", fontSize: 14 }}>
-          Ôn SRS · {idx + 1}/{items.length}
+          {retry ? "Thử lại câu sai" : extra ? "Ôn nhanh" : "Ôn tập"} · {idx + 1}/
+          {items.length + retries.length}
         </Text>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 18, gap: 14 }}>
+      <ScrollView ref={scroll} contentContainerStyle={{ padding: 18, gap: 14 }}>
+        {extra && idx === 0 && (
+          <Text style={{ fontSize: 14, color: t.muted }}>
+            Chưa có câu đến hạn. Lượt ôn nhanh này giữ nguyên lịch ôn của bạn.
+          </Text>
+        )}
+        {current?.kind === "order" && <OrderExercise key={idx} item={current} onNext={nextStep} />}
         {current &&
           (current.kind === "listen" ||
             current.kind === "translate" ||
@@ -125,11 +174,15 @@ export default function ReviewScreen() {
                     <Ionicons name="volume-high" size={28} color="#FFFFFF" />
                   </Pressable>
                 ) : current.kind === "cloze" ? (
-                  <Text style={{ color: t.text, fontSize: 19, fontWeight: "800", textAlign: "center" }}>
+                  <Text
+                    style={{ color: t.text, fontSize: 19, fontWeight: "800", textAlign: "center" }}
+                  >
                     {current.before} _____ {current.after}
                   </Text>
                 ) : (
-                  <Text style={{ color: t.text, fontSize: 19, fontWeight: "800", textAlign: "center" }}>
+                  <Text
+                    style={{ color: t.text, fontSize: 19, fontWeight: "800", textAlign: "center" }}
+                  >
                     {current.vi}
                   </Text>
                 )}
@@ -156,7 +209,8 @@ export default function ReviewScreen() {
                       {
                         backgroundColor:
                           answered && right ? t.successSoft : wrong ? t.destructiveSoft : t.card,
-                        borderColor: answered && right ? t.success : wrong ? t.destructive : t.border,
+                        borderColor:
+                          answered && right ? t.success : wrong ? t.destructive : t.border,
                       },
                     ]}
                   >
@@ -166,12 +220,34 @@ export default function ReviewScreen() {
               })}
 
               {picked !== null && (
-                <Pressable
-                  onPress={() => nextStep(picked === current.answer)}
-                  style={[styles.primaryBtn, { backgroundColor: t.primary }]}
-                >
-                  <Text style={styles.primaryBtnText}>Tiếp tục</Text>
-                </Pressable>
+                <View style={{ gap: 10 }}>
+                  <Text style={{ fontWeight: "700", color: t.text, fontSize: 16 }}>
+                    {picked === current.answer
+                      ? "Chính xác!"
+                      : `Đáp án đúng là “${current.answer}”`}
+                  </Text>
+                  <Pressable
+                    onPress={() => void speak(current.en, 0.7)}
+                    style={{ flexDirection: "row", gap: 8 }}
+                  >
+                    <Ionicons name="volume-high" color={t.primary} size={18} />
+                    <Text style={{ flex: 1, color: t.primary, fontSize: 16, fontWeight: "700" }}>
+                      {current.en}
+                    </Text>
+                  </Pressable>
+                  {current.kind === "cloze" && current.explain && (
+                    <Text style={{ color: t.muted }}>{current.explain}</Text>
+                  )}
+                  {current.kind === "vietlish" && (
+                    <Text style={{ color: t.muted }}>{current.why}</Text>
+                  )}
+                  <Pressable
+                    onPress={() => nextStep(picked === current.answer)}
+                    style={[styles.primaryBtn, { backgroundColor: t.primary }]}
+                  >
+                    <Text style={styles.primaryBtnText}>Tiếp tục</Text>
+                  </Pressable>
+                </View>
               )}
             </>
           )}
@@ -181,7 +257,13 @@ export default function ReviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  topBar: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 8 },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
   card: { borderWidth: 1, borderRadius: 22, padding: 20 },
   audioBtn: {
     width: 68,
