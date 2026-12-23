@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Volume2, AlertTriangle, Check, Mic, ArrowRight, Sparkles } from "lucide-react";
 
-import { PronunciationPractice } from "./PronunciationPractice";
+import { GuestSpeakingTrial } from "./GuestSpeakingTrial";
 import { LevelPill } from "./bits";
-import { SonaAvatar } from "@/components/chat/SonaAvatar";
 import { openTutor } from "@/components/chat/tutor-store";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-auth";
+import { GUEST_TRIAL_SCENARIOS } from "@/lib/guest-trial";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +33,8 @@ const VIET_QUIZ = [
 ] as const;
 
 export function StudioDemo() {
-  const [tab, setTab] = useState<DemoTab>("ipa");
+  const { user } = useAuth();
+  const [tab, setTab] = useState<DemoTab>("speak");
   const [quizIdx, setQuizIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [slowPlayed, setSlowPlayed] = useState(false);
@@ -52,9 +54,9 @@ export function StudioDemo() {
         >
           {(
             [
+              { id: "speak", label: "Nói thử AI", icon: Mic },
               { id: "ipa", label: "Nghe & IPA", icon: Volume2 },
-              { id: "vietlish", label: "Sửa lỗi", icon: AlertTriangle },
-              { id: "speak", label: "Phát âm", icon: Mic },
+              { id: "vietlish", label: "Sửa Vietlish", icon: AlertTriangle },
               { id: "sona", label: "Hội thoại AI", icon: Sparkles },
             ] as const
           ).map((item) => {
@@ -223,61 +225,46 @@ export function StudioDemo() {
         )}
 
         {tab === "speak" && (
-          <div className="grid items-center gap-6 md:grid-cols-[1.25fr_0.95fr]">
-            <PronunciationPractice text="I've worked in marketing for three years." />
-            <div className="rounded-2xl bg-primary-soft p-5">
-              <h3 className="text-xl font-extrabold">Nghe kỹ âm cuối của “worked”</h3>
-              <p className="mt-2 text-sm leading-relaxed">
-                Đọc /wɜːrkt/ trong một nhịp và bật nhẹ âm /t/ cuối. Khi bật mic, bạn sẽ thấy những
-                từ trình duyệt nhận ra trong câu mẫu.
-              </p>
-              <Button variant="link" className="mt-2 px-0" asChild>
+          <div className="animate-pop space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-lg font-extrabold text-foreground">
+                  Nói thử 10–15 giây và xem Sona AI chấm điểm thật
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Không cần tạo tài khoản — bấm micro đọc theo, nhận điểm 4 tiêu chí &amp; cách khắc
+                  phục từng lỗi phát âm.
+                </p>
+              </div>
+              <Button variant="link" className="px-0 text-xs font-bold" asChild>
                 <Link to="/learn/$trackId" params={{ trackId: "pronunciation" }}>
-                  Lộ trình phát âm <ArrowRight />
+                  Lộ trình phát âm <ArrowRight className="size-3.5" />
                 </Link>
               </Button>
             </div>
+            <GuestSpeakingTrial allowPicker initialScenario={GUEST_TRIAL_SCENARIOS[0]} />
           </div>
         )}
 
         {tab === "sona" && (
-          <div className="animate-pop grid gap-6 md:grid-cols-[1.15fr_0.95fr] md:items-center">
-            <div className="space-y-3 rounded-2xl border border-border bg-background p-4 text-sm">
-              <div className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2 text-primary-foreground">
-                  I very like reading books because it helps me relax.
-                </div>
+          <div className="animate-pop space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-lg font-extrabold text-foreground">
+                  Thử phản xạ 1 lượt hội thoại cùng AI Sona ngay tại đây
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Nghe câu hỏi của đối tác, bật micro đáp lại — Sona sẽ chấm độ tự nhiên, bắt lỗi
+                  Vietlish và gợi ý câu chuẩn bản xứ.
+                </p>
               </div>
-              <div className="flex items-start gap-2.5">
-                <SonaAvatar className="size-8" />
-                <div className="flex-1 space-y-2 rounded-2xl rounded-tl-sm bg-card p-3.5 ring-1 ring-border">
-                  <p className="font-medium text-foreground">
-                    Nice! Reading is such a great way to unwind.
-                  </p>
-                  <div className="rounded-xl bg-accent-soft px-3 py-2 text-xs text-foreground">
-                    <b className="text-accent">Gợi ý</b> Thay{" "}
-                    <span className="line-through opacity-75">I very like reading</span> bằng{" "}
-                    <b>“I really enjoy reading”</b> để câu tự nhiên hơn.
-                  </div>
-                  <p className="text-xs font-semibold text-primary">
-                    → What kind of books do you usually read?
-                  </p>
-                </div>
-              </div>
+              {user && (
+                <Button size="default" onClick={() => openTutor({ mode: "ielts" })}>
+                  <Sparkles className="size-4" /> Mở Sona đầy đủ
+                </Button>
+              )}
             </div>
-
-            <div>
-              <h3 className="font-display text-xl font-extrabold text-foreground">
-                Luyện hội thoại cùng Sona
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Chọn một chủ đề để bắt đầu. Sona sẽ gợi ý cách sửa câu và hỏi tiếp để bạn có thêm cơ
-                hội luyện nói.
-              </p>
-              <Button size="lg" className="mt-5" onClick={() => openTutor({ mode: "ielts" })}>
-                <Sparkles className="size-4" /> Mở Sona ngay
-              </Button>
-            </div>
+            <GuestSpeakingTrial allowPicker initialScenario={GUEST_TRIAL_SCENARIOS[4]} />
           </div>
         )}
       </div>

@@ -10,8 +10,8 @@ export const ieltsBridgeTrack: Track = {
   id: "ielts",
   kind: "bridge",
   title: "Cầu nối B1+ & IELTS Speaking",
-  subtitle: "Mở rộng ý, phản biện & nâng Band 6.5 → 7.5+",
-  desc: "Phá vỡ trần trung cấp cho người Việt: luyện khung mở ý A.R.E.A, kỹ năng diễn đạt vòng khi quên từ, kể chuyện Part 2 và lập luận hai chiều Part 3 cùng Sona IELTS Coach.",
+  subtitle: "Khung chiến lược cốt lõi & luyện đề cùng Sona AI",
+  desc: "Phá vỡ trần trung cấp cho người Việt: nắm chắc khung mở ý A.R.E.A, diễn đạt vòng khi quên từ, kể chuyện Part 2 và lập luận Part 3, kết hợp luyện đề Part 1–2–3 không giới hạn với Sona IELTS Coach.",
   icon: "GraduationCap",
   levels: "B1 → B2",
   audience:
@@ -35,20 +35,23 @@ export const ieltsBridgeTrack: Track = {
           microGrammar: {
             title: "Công thức A.R.E.A chấm dứt bệnh 'trả lời cụt'",
             rule: "Answer (Trả lời thẳng) → Reason (Lý do) → Example (Ví dụ cụ thể) → Alternative (So sánh/thói quen khác). Áp dụng công thức này tự động tăng điểm Fluency & Coherence.",
-            example: "I'm really into cooking (A) because it helps me unwind after work (R). For instance, I make pasta every Sunday (E).",
+            example:
+              "I'm really into cooking (A) because it helps me unwind after work (R). For instance, I make pasta every Sunday (E).",
           },
           phrases: [
             {
               en: "I'm really into photography these days.",
               vi: "Dạo này mình cực kỳ mê nhiếp ảnh.",
               ipa: "/aɪm ˈrɪəli ˈɪntə fəˈtɒɡrəfi ðiːz deɪz/",
-              pronunciationTip: "Nhấn 'REALLY' và 'TOG' (pho-TOG-raphy); thay thế hoàn hảo cho 'I very like'!",
+              pronunciationTip:
+                "Nhấn 'REALLY' và 'TOG' (pho-TOG-raphy); thay thế hoàn hảo cho 'I very like'!",
               register: "neutral",
               chunks: ["I'm really into", "photography", "these days."],
               cloze: {
                 target: "really into",
                 distractors: ["very like", "much enjoy", "interesting in"],
-                explain: "'be really into + N/V-ing' là cụm tự nhiên Band 7+ thay cho 'I very like' (sai ngữ pháp).",
+                explain:
+                  "'be really into + N/V-ing' là cụm tự nhiên Band 7+ thay cho 'I very like' (sai ngữ pháp).",
               },
               vietlish: {
                 wrong: "I very like photography.",
@@ -56,7 +59,10 @@ export const ieltsBridgeTrack: Track = {
               },
               pattern: {
                 template: "I'm really into [running / podcasts / cooking] these days.",
-                examples: ["I'm really into podcasts these days.", "I'm really into cooking Korean food."],
+                examples: [
+                  "I'm really into podcasts these days.",
+                  "I'm really into cooking Korean food.",
+                ],
               },
             },
             {
@@ -69,20 +75,23 @@ export const ieltsBridgeTrack: Track = {
               cloze: {
                 target: "unwind",
                 distractors: ["unwinding", "relaxed", "resting"],
-                explain: "Sau 'help + O' dùng V nguyên mẫu ('help me unwind' = giúp tôi xả hơi, Band 7.5 Lexical Resource).",
+                explain:
+                  "Sau 'help + O' dùng V nguyên mẫu ('help me unwind' = giúp tôi xả hơi, Band 7.5 Lexical Resource).",
               },
             },
             {
               en: "To give you an example, I go jogging every morning.",
               vi: "Lấy một ví dụ nhé, sáng nào mình cũng đi chạy bộ.",
               ipa: "/tə ɡɪv juː ən ɪɡˈzæmpl aɪ ɡoʊ ˈdʒɒɡɪŋ ˈevri ˈmɔːrnɪŋ/",
-              pronunciationTip: "Nối 'give‿you‿an‿example' mượt mà; cụm mở ví dụ tự nhiên hơn hẳn 'For example' cứng nhắc.",
+              pronunciationTip:
+                "Nối 'give‿you‿an‿example' mượt mà; cụm mở ví dụ tự nhiên hơn hẳn 'For example' cứng nhắc.",
               register: "neutral",
               chunks: ["To give you an example,", "I go jogging", "every morning."],
               cloze: {
                 target: "go jogging",
                 distractors: ["do jogging", "play jogging", "make jogging"],
-                explain: "Hoạt động thể thao đuôi -ing dùng với 'go': go jogging, go swimming, go cycling.",
+                explain:
+                  "Hoạt động thể thao đuôi -ing dùng với 'go': go jogging, go swimming, go cycling.",
               },
               vietlish: {
                 wrong: "I play jogging every morning.",
@@ -93,13 +102,15 @@ export const ieltsBridgeTrack: Track = {
               en: "It's a great way to recharge my batteries.",
               vi: "Đó là cách tuyệt vời để nạp lại năng lượng.",
               ipa: "/ɪts ə ɡreɪt weɪ tə ˌriːˈtʃɑːrdʒ maɪ ˈbætəriz/",
-              pronunciationTip: "Cụm ẩn dụ tự nhiên (idiomatic language) dùng được cho hầu hết chủ đề sở thích/cuối tuần/du lịch.",
+              pronunciationTip:
+                "Cụm ẩn dụ tự nhiên (idiomatic language) dùng được cho hầu hết chủ đề sở thích/cuối tuần/du lịch.",
               register: "neutral",
               chunks: ["It's a great way", "to recharge", "my batteries."],
               cloze: {
                 target: "recharge",
                 distractors: ["full", "refill", "reload"],
-                explain: "Collocation tự nhiên: 'recharge my batteries' (nạp lại năng lượng tinh thần).",
+                explain:
+                  "Collocation tự nhiên: 'recharge my batteries' (nạp lại năng lượng tinh thần).",
               },
             },
             {
@@ -119,18 +130,21 @@ export const ieltsBridgeTrack: Track = {
               en: "Whenever I have free time, I catch up with friends.",
               vi: "Bất cứ khi nào rảnh, mình đều gặp gỡ hàn huyên với bạn bè.",
               ipa: "/wenˈevər aɪ hæv friː taɪm aɪ kætʃ ʌp wɪð frendz/",
-              pronunciationTip: "'catch up with' là phrasal verb cực ăn điểm, tự nhiên hơn nhiều so với 'meet and talk to friends'.",
+              pronunciationTip:
+                "'catch up with' là phrasal verb cực ăn điểm, tự nhiên hơn nhiều so với 'meet and talk to friends'.",
               register: "neutral",
               chunks: ["Whenever I have free time,", "I catch up", "with friends."],
               cloze: {
                 target: "catch up with",
                 distractors: ["catch on with", "meet up to", "talk with up"],
-                explain: "'catch up with someone' = gặp gỡ, hỏi thăm chuyện gần đây của bạn bè/người thân.",
+                explain:
+                  "'catch up with someone' = gặp gỡ, hỏi thăm chuyện gần đây của bạn bè/người thân.",
               },
             },
           ],
           dialogue: {
-            context: "Buổi luyện IELTS Speaking Part 1: giám khảo hỏi về thói quen thư giãn cuối tuần.",
+            context:
+              "Buổi luyện IELTS Speaking Part 1: giám khảo hỏi về thói quen thư giãn cuối tuần.",
             speakers: { A: "Giám khảo", B: "Bạn" },
             you: "B",
             gist: {
@@ -143,12 +157,32 @@ export const ieltsBridgeTrack: Track = {
               answer: 1,
             },
             lines: [
-              ["A", "What do you usually do to relax on weekends?", "Cuối tuần bạn thường làm gì để thư giãn?"],
-              ["B", "I'm really into running these days because it helps me unwind after a long day.", "Dạo này mình rất mê chạy bộ vì nó giúp mình xả hơi sau ngày dài."],
-              ["A", "That sounds healthy! Do you run alone or with others?", "Nghe lành mạnh đấy! Bạn chạy một mình hay cùng người khác?"],
-              ["B", "To give you an example, I go jogging every Sunday morning with a local club.", "Lấy ví dụ nhé, sáng Chủ nhật nào mình cũng chạy cùng một câu lạc bộ gần nhà."],
+              [
+                "A",
+                "What do you usually do to relax on weekends?",
+                "Cuối tuần bạn thường làm gì để thư giãn?",
+              ],
+              [
+                "B",
+                "I'm really into running these days because it helps me unwind after a long day.",
+                "Dạo này mình rất mê chạy bộ vì nó giúp mình xả hơi sau ngày dài.",
+              ],
+              [
+                "A",
+                "That sounds healthy! Do you run alone or with others?",
+                "Nghe lành mạnh đấy! Bạn chạy một mình hay cùng người khác?",
+              ],
+              [
+                "B",
+                "To give you an example, I go jogging every Sunday morning with a local club.",
+                "Lấy ví dụ nhé, sáng Chủ nhật nào mình cũng chạy cùng một câu lạc bộ gần nhà.",
+              ],
               ["A", "And what about in the afternoon?", "Thế còn buổi chiều thì sao?"],
-              ["B", "Whenever I have free time, I catch up with friends over coffee. It's a great way to recharge my batteries.", "Mỗi khi rảnh mình thường gặp bạn bè uống cà phê. Đó là cách tuyệt vời để nạp lại năng lượng."],
+              [
+                "B",
+                "Whenever I have free time, I catch up with friends over coffee. It's a great way to recharge my batteries.",
+                "Mỗi khi rảnh mình thường gặp bạn bè uống cà phê. Đó là cách tuyệt vời để nạp lại năng lượng.",
+              ],
             ],
             contextualReplies: [
               {
@@ -156,7 +190,8 @@ export const ieltsBridgeTrack: Track = {
                 distractors: [
                   {
                     text: "I very like running. It is good.",
-                    whyWrong: "Sai 'very like' và câu quá ngắn/cụt, thiếu lý do theo khung A.R.E.A.",
+                    whyWrong:
+                      "Sai 'very like' và câu quá ngắn/cụt, thiếu lý do theo khung A.R.E.A.",
                   },
                   {
                     text: "Yes, I always relax.",
@@ -169,7 +204,8 @@ export const ieltsBridgeTrack: Track = {
                 distractors: [
                   {
                     text: "I play coffee with friends.",
-                    whyWrong: "Dịch thẳng từ tiếng Việt; phải dùng 'catch up with friends over coffee'.",
+                    whyWrong:
+                      "Dịch thẳng từ tiếng Việt; phải dùng 'catch up with friends over coffee'.",
                   },
                   {
                     text: "In the afternoon I sleep late.",
@@ -181,7 +217,8 @@ export const ieltsBridgeTrack: Track = {
           },
           tip: "Trong IELTS Speaking Part 1, độ dài đẹp nhất là 3–4 câu (~20–30 giây). Đừng chỉ nói 'Yes, I like it' — hãy luôn nối thêm 'because…' và một ví dụ thật của chính bạn.",
           aiMission: {
-            scenario: "Sona đóng vai giám khảo IELTS Speaking Part 1 hỏi về chủ đề Hobbies & Weekends.",
+            scenario:
+              "Sona đóng vai giám khảo IELTS Speaking Part 1 hỏi về chủ đề Hobbies & Weekends.",
             checklist: [
               "Mở đầu bằng 'I'm really into...' thay vì 'I like'",
               "Giải thích lý do dùng 'unwind' hoặc 'recharge my batteries'",
@@ -249,7 +286,8 @@ export const ieltsBridgeTrack: Track = {
               en: "How should I put it? It feels quite stressful.",
               vi: "Nên diễn đạt thế nào nhỉ? Cảm giác khá căng thẳng.",
               ipa: "/haʊ ʃʊd aɪ pʊt ɪt ɪt fiːlz kwaɪt ˈstresfl/",
-              pronunciationTip: "'How should I put it?' mua thêm 2 giây suy nghĩ mà nghe cực kỳ bản xứ.",
+              pronunciationTip:
+                "'How should I put it?' mua thêm 2 giây suy nghĩ mà nghe cực kỳ bản xứ.",
               register: "neutral",
               chunks: ["How should I put it?", "It feels", "quite stressful."],
               cloze: {
@@ -262,7 +300,8 @@ export const ieltsBridgeTrack: Track = {
               en: "In other words, quality matters more than speed.",
               vi: "Nói cách khác, chất lượng quan trọng hơn tốc độ.",
               ipa: "/ɪn ˈʌðər wɜːrdz ˈkwɒləti ˈmætərz mɔːr ðæn spiːd/",
-              pronunciationTip: "Động từ 'matters' = quan trọng (ngắn gọn và đẳng cấp hơn 'is more important').",
+              pronunciationTip:
+                "Động từ 'matters' = quan trọng (ngắn gọn và đẳng cấp hơn 'is more important').",
               register: "neutral",
               chunks: ["In other words,", "quality matters", "more than speed."],
               cloze: {
@@ -275,7 +314,8 @@ export const ieltsBridgeTrack: Track = {
               en: "Actually, what I'm trying to say is that it saves money.",
               vi: "Thật ra điều mình muốn nói là nó tiết kiệm tiền.",
               ipa: "/ˈæktʃuəli wʌt aɪm ˈtraɪɪŋ tə seɪ ɪz ðæt ɪt seɪvz ˈmʌni/",
-              pronunciationTip: "'Actually' đọc 3 âm /ˈæk-tʃu-li/, dùng để làm rõ hoặc chỉnh lại ý vừa nói.",
+              pronunciationTip:
+                "'Actually' đọc 3 âm /ˈæk-tʃu-li/, dùng để làm rõ hoặc chỉnh lại ý vừa nói.",
               register: "neutral",
               chunks: ["Actually,", "what I'm trying to say", "is that it saves money."],
               cloze: {
@@ -303,12 +343,28 @@ export const ieltsBridgeTrack: Track = {
               answer: 1,
             },
             lines: [
-              ["A", "What is one useful item in your kitchen?", "Một món đồ hữu ích trong bếp của bạn là gì?"],
-              ["B", "Oh, I can't think of the exact word, but it's something you use to cook food with hot air.", "Ồ, mình không nhớ chính xác từ đó, nhưng nó là thứ dùng khí nóng để nấu đồ ăn."],
+              [
+                "A",
+                "What is one useful item in your kitchen?",
+                "Một món đồ hữu ích trong bếp của bạn là gì?",
+              ],
+              [
+                "B",
+                "Oh, I can't think of the exact word, but it's something you use to cook food with hot air.",
+                "Ồ, mình không nhớ chính xác từ đó, nhưng nó là thứ dùng khí nóng để nấu đồ ăn.",
+              ],
               ["A", "Do you mean an air fryer?", "Ý bạn là nồi chiên không dầu à?"],
-              ["B", "Yes, an air fryer! How should I put it? It makes cooking effortless.", "Đúng rồi, nồi chiên không dầu! Diễn đạt sao nhỉ? Nó giúp việc nấu nướng nhẹ tênh."],
+              [
+                "B",
+                "Yes, an air fryer! How should I put it? It makes cooking effortless.",
+                "Đúng rồi, nồi chiên không dầu! Diễn đạt sao nhỉ? Nó giúp việc nấu nướng nhẹ tênh.",
+              ],
               ["A", "Why do you like it so much?", "Sao bạn thích nó đến vậy?"],
-              ["B", "In other words, it saves time and keeps the food healthy.", "Nói cách khác, nó tiết kiệm thời gian mà đồ ăn vẫn lành mạnh."],
+              [
+                "B",
+                "In other words, it saves time and keeps the food healthy.",
+                "Nói cách khác, nó tiết kiệm thời gian mà đồ ăn vẫn lành mạnh.",
+              ],
             ],
             contextualReplies: [
               {
@@ -316,7 +372,8 @@ export const ieltsBridgeTrack: Track = {
                 distractors: [
                   {
                     text: "Sorry, I forget the word. I don't know.",
-                    whyWrong: "Dừng hẳn mạch nói làm rớt điểm Fluency; hãy diễn tả công dụng bằng 'It's something you use to…'.",
+                    whyWrong:
+                      "Dừng hẳn mạch nói làm rớt điểm Fluency; hãy diễn tả công dụng bằng 'It's something you use to…'.",
                   },
                   {
                     text: "It is very economy for money.",
@@ -360,7 +417,8 @@ export const ieltsBridgeTrack: Track = {
               en: "I'd like to talk about a skill I picked up last year.",
               vi: "Mình muốn kể về một kỹ năng mình mới học được năm ngoái.",
               ipa: "/aɪd laɪk tə tɔːk əˈbaʊt ə skɪl aɪ pɪkt ʌp læst jɪr/",
-              pronunciationTip: "'pick up a skill' = tự học / tiếp thu một kỹ năng (tự nhiên hơn 'learn a skill').",
+              pronunciationTip:
+                "'pick up a skill' = tự học / tiếp thu một kỹ năng (tự nhiên hơn 'learn a skill').",
               register: "neutral",
               chunks: ["I'd like to talk about", "a skill I picked up", "last year."],
               cloze: {
@@ -379,7 +437,8 @@ export const ieltsBridgeTrack: Track = {
               cloze: {
                 target: "struggled to",
                 distractors: ["hard to", "difficult to", "struggling for"],
-                explain: "'struggle to + V' là động từ diễn tả việc gặp nhiều khó khăn rất sinh động.",
+                explain:
+                  "'struggle to + V' là động từ diễn tả việc gặp nhiều khó khăn rất sinh động.",
               },
               vietlish: {
                 wrong: "At first, I very difficult to follow.",
@@ -390,7 +449,8 @@ export const ieltsBridgeTrack: Track = {
               en: "However, after a few weeks, I got the hang of it.",
               vi: "Tuy nhiên, sau vài tuần mình đã nắm được bí quyết của nó.",
               ipa: "/haʊˈevər ˈæftər ə fjuː wiːks aɪ ɡɒt ðə hæŋ əv ɪt/",
-              pronunciationTip: "'get the hang of something' = bắt đầu làm thành thạo một việc gì đó (idiom cực tự nhiên!).",
+              pronunciationTip:
+                "'get the hang of something' = bắt đầu làm thành thạo một việc gì đó (idiom cực tự nhiên!).",
               register: "neutral",
               chunks: ["However,", "after a few weeks,", "I got the hang of it."],
               cloze: {
@@ -403,7 +463,8 @@ export const ieltsBridgeTrack: Track = {
               en: "What stood out to me was how supportive everyone was.",
               vi: "Điều khiến mình ấn tượng nhất là mọi người hỗ trợ nhau rất nhiệt tình.",
               ipa: "/wʌt stʊd aʊt tə miː wʌz haʊ səˈpɔːrtɪv ˈevriwʌn wʌz/",
-              pronunciationTip: "Cấu trúc mệnh đề danh ngữ 'What stood out to me was…' ghi điểm Grammatical Range cực mạnh!",
+              pronunciationTip:
+                "Cấu trúc mệnh đề danh ngữ 'What stood out to me was…' ghi điểm Grammatical Range cực mạnh!",
               register: "neutral",
               chunks: ["What stood out to me", "was how supportive", "everyone was."],
               cloze: {
@@ -416,7 +477,8 @@ export const ieltsBridgeTrack: Track = {
               en: "It turned out to be a rewarding experience.",
               vi: "Hóa ra đó lại là một trải nghiệm vô cùng xứng đáng.",
               ipa: "/ɪt tɜːrnd aʊt tə bi ə rɪˈwɔːrdɪŋ ɪkˈspɪriəns/",
-              pronunciationTip: "'turned out' (hóa ra là) + 'rewarding' (bổ ích, xứng đáng công sức).",
+              pronunciationTip:
+                "'turned out' (hóa ra là) + 'rewarding' (bổ ích, xứng đáng công sức).",
               register: "neutral",
               chunks: ["It turned out to be", "a rewarding", "experience."],
               cloze: {
@@ -429,13 +491,15 @@ export const ieltsBridgeTrack: Track = {
               en: "Looking back, I'm really glad I didn't give up.",
               vi: "Nhìn lại thì mình thực sự mừng vì đã không bỏ cuộc.",
               ipa: "/ˈlʊkɪŋ bæk aɪm ˈrɪəli ɡlæd aɪ ˈdɪdnt ɡɪv ʌp/",
-              pronunciationTip: "Câu kết Part 2 hoàn hảo: chuyển nhẹ từ quá khứ về cảm xúc hiện tại.",
+              pronunciationTip:
+                "Câu kết Part 2 hoàn hảo: chuyển nhẹ từ quá khứ về cảm xúc hiện tại.",
               register: "neutral",
               chunks: ["Looking back,", "I'm really glad", "I didn't give up."],
               cloze: {
                 target: "Looking back",
                 distractors: ["Seeing back", "Watch back", "Turning behind"],
-                explain: "'Looking back,' = Khi nhìn lại (cụm kết chuyện tự nhiên nhất của người bản xứ).",
+                explain:
+                  "'Looking back,' = Khi nhìn lại (cụm kết chuyện tự nhiên nhất của người bản xứ).",
               },
             },
           ],
@@ -453,12 +517,28 @@ export const ieltsBridgeTrack: Track = {
               answer: 1,
             },
             lines: [
-              ["A", "Have you learned any new skills recently?", "Gần đây bạn có học thêm kỹ năng mới nào không?"],
-              ["B", "Yes! I'd like to talk about public speaking, a skill I picked up last year.", "Có chứ! Mình muốn kể về kỹ năng thuyết trình mà mình học được năm ngoái."],
+              [
+                "A",
+                "Have you learned any new skills recently?",
+                "Gần đây bạn có học thêm kỹ năng mới nào không?",
+              ],
+              [
+                "B",
+                "Yes! I'd like to talk about public speaking, a skill I picked up last year.",
+                "Có chứ! Mình muốn kể về kỹ năng thuyết trình mà mình học được năm ngoái.",
+              ],
               ["A", "Wow, was it intimidating at the beginning?", "Ồ, lúc đầu có thấy khớp không?"],
-              ["B", "At first, I struggled to keep up. However, after a few weeks, I got the hang of it.", "Ban đầu mình chật vật lắm. Nhưng sau vài tuần thì mình bắt nhịp được."],
+              [
+                "B",
+                "At first, I struggled to keep up. However, after a few weeks, I got the hang of it.",
+                "Ban đầu mình chật vật lắm. Nhưng sau vài tuần thì mình bắt nhịp được.",
+              ],
               ["A", "What helped you improve the most?", "Điều gì giúp bạn tiến bộ nhiều nhất?"],
-              ["B", "What stood out to me was how supportive everyone was. Looking back, I'm really glad I didn't give up.", "Điều ấn tượng nhất là mọi người rất nhiệt tình hỗ trợ. Nhìn lại mình mừng vì đã không bỏ cuộc."],
+              [
+                "B",
+                "What stood out to me was how supportive everyone was. Looking back, I'm really glad I didn't give up.",
+                "Điều ấn tượng nhất là mọi người rất nhiệt tình hỗ trợ. Nhìn lại mình mừng vì đã không bỏ cuộc.",
+              ],
             ],
             contextualReplies: [
               {
@@ -466,7 +546,8 @@ export const ieltsBridgeTrack: Track = {
                 distractors: [
                   {
                     text: "At first, I very difficult. Then I know it.",
-                    whyWrong: "Sai cấu trúc 'I very difficult' và quên chia quá khứ 'knew'. Dùng 'I struggled to...' tự nhiên hơn nhiều.",
+                    whyWrong:
+                      "Sai cấu trúc 'I very difficult' và quên chia quá khứ 'knew'. Dùng 'I struggled to...' tự nhiên hơn nhiều.",
                   },
                   {
                     text: "It depends on the situation.",
@@ -491,14 +572,17 @@ export const ieltsBridgeTrack: Track = {
           },
           tip: "Trong IELTS Part 2, hãy dành 1 phút chuẩn bị ghi ra 4 cụm chuyển ý (At first → However → What stood out → Looking back) thay vì cố viết câu đầy đủ — bạn sẽ nói trơn tru đủ 2 phút!",
           aiMission: {
-            scenario: "Sona đóng vai giám khảo IELTS Part 2 yêu cầu bạn kể về một kỹ năng hữu ích bạn đã học.",
+            scenario:
+              "Sona đóng vai giám khảo IELTS Part 2 yêu cầu bạn kể về một kỹ năng hữu ích bạn đã học.",
             checklist: [
               "Giới thiệu kỹ năng dùng 'picked up'",
               "Kể khó khăn ban đầu & bước ngoặt bằng 'struggled to' và 'got the hang of it'",
               "Kết lại cảm xúc bằng 'Looking back, ...'",
             ],
-            openingEn: "Now I'd like you to describe a useful skill you learned recently. Take your time and tell me about it.",
-            openingVi: "Bây giờ hãy mô tả một kỹ năng hữu ích bạn học được gần đây. Cứ kể tự nhiên nhé.",
+            openingEn:
+              "Now I'd like you to describe a useful skill you learned recently. Take your time and tell me about it.",
+            openingVi:
+              "Bây giờ hãy mô tả một kỹ năng hữu ích bạn học được gần đây. Cứ kể tự nhiên nhé.",
           },
         },
       ],
@@ -520,20 +604,23 @@ export const ieltsBridgeTrack: Track = {
           microGrammar: {
             title: "Hedging — Chìa khóa phân biệt Band 6.0 và Band 7.5+",
             rule: "Người Việt hay nói khẳng định 100% ('All young people love phones' / 'Remote work is always good'). Trong giao tiếp học thuật và công sở quốc tế, hãy làm mềm bằng 'tend to', 'in most cases', 'to some extent'.",
-            example: "Young people use phones all the time → Young people tend to rely heavily on their phones.",
+            example:
+              "Young people use phones all the time → Young people tend to rely heavily on their phones.",
           },
           phrases: [
             {
               en: "I tend to think that balance is key.",
               vi: "Mình thiên về suy nghĩ rằng sự cân bằng mới là mấu chốt.",
               ipa: "/aɪ tend tə θɪŋk ðæt ˈbæləns ɪz kiː/",
-              pronunciationTip: "'I tend to think' tinh tế và tự nhiên hơn rất nhiều so với lặp đi lặp lại 'I think'.",
+              pronunciationTip:
+                "'I tend to think' tinh tế và tự nhiên hơn rất nhiều so với lặp đi lặp lại 'I think'.",
               register: "polite",
               chunks: ["I tend to think", "that balance", "is key."],
               cloze: {
                 target: "tend to",
                 distractors: ["intend to", "trend to", "want to"],
-                explain: "'tend to + V' = có xu hướng / thiên về (khác với 'intend to' = có ý định làm gì).",
+                explain:
+                  "'tend to + V' = có xu hướng / thiên về (khác với 'intend to' = có ý định làm gì).",
               },
               vietlish: {
                 wrong: "I trend to think balance is important.",
@@ -544,7 +631,8 @@ export const ieltsBridgeTrack: Track = {
               en: "I agree with that to some extent.",
               vi: "Mình đồng ý với quan điểm đó ở một mức độ nhất định.",
               ipa: "/aɪ əˈɡriː wɪð ðæt tə sʌm ɪkˈstent/",
-              pronunciationTip: "Tuyệt đối KHÔNG nói 'I am agree'! Dùng 'to some extent' mở đường rất khéo để nêu thêm góc nhìn thứ hai.",
+              pronunciationTip:
+                "Tuyệt đối KHÔNG nói 'I am agree'! Dùng 'to some extent' mở đường rất khéo để nêu thêm góc nhìn thứ hai.",
               register: "polite",
               chunks: ["I agree with that", "to some extent."],
               cloze: {
@@ -561,20 +649,23 @@ export const ieltsBridgeTrack: Track = {
               en: "Having said that, there are clear drawbacks.",
               vi: "Nói như vậy nhưng vẫn có những mặt hạn chế rõ ràng.",
               ipa: "/ˈhævɪŋ sed ðæt ðer ɑːr klɪr ˈdrɔːbæks/",
-              pronunciationTip: "'Having said that,' là cụm chuyển ý phản biện mềm mại cực ăn điểm trong họp & IELTS Part 3.",
+              pronunciationTip:
+                "'Having said that,' là cụm chuyển ý phản biện mềm mại cực ăn điểm trong họp & IELTS Part 3.",
               register: "formal",
               chunks: ["Having said that,", "there are", "clear drawbacks."],
               cloze: {
                 target: "drawbacks",
                 distractors: ["bad sides", "downsides of", "weakness"],
-                explain: "'clear drawbacks' = những nhược điểm rõ ràng (số nhiều khớp với 'there are').",
+                explain:
+                  "'clear drawbacks' = những nhược điểm rõ ràng (số nhiều khớp với 'there are').",
               },
             },
             {
               en: "It largely depends on the individual.",
               vi: "Điều đó phần lớn phụ thuộc vào từng cá nhân.",
               ipa: "/ɪt ˈlɑːrdʒli dɪˈpendz ɒn ði ˌɪndɪˈvɪdʒuəl/",
-              pronunciationTip: "Thêm trạng từ 'largely' trước 'depends on' nâng thẳng cấp độ diễn đạt từ A2 lên B2.",
+              pronunciationTip:
+                "Thêm trạng từ 'largely' trước 'depends on' nâng thẳng cấp độ diễn đạt từ A2 lên B2.",
               register: "formal",
               chunks: ["It largely depends", "on the individual."],
               cloze: {
@@ -587,26 +678,30 @@ export const ieltsBridgeTrack: Track = {
               en: "In most cases, remote work boosts productivity.",
               vi: "Trong hầu hết trường hợp, làm việc từ xa giúp tăng năng suất.",
               ipa: "/ɪn moʊst ˈkeɪsɪz rɪˈmoʊt wɜːrk buːsts ˌproʊdʌkˈtɪvəti/",
-              pronunciationTip: "Collocation đắt giá: 'boost productivity' (thúc đẩy năng suất) thay cho 'make work higher'.",
+              pronunciationTip:
+                "Collocation đắt giá: 'boost productivity' (thúc đẩy năng suất) thay cho 'make work higher'.",
               register: "formal",
               chunks: ["In most cases,", "remote work", "boosts productivity."],
               cloze: {
                 target: "boosts",
                 distractors: ["grows", "ups", "strongs"],
-                explain: "'boost productivity / confidence / morale' là collocation chuẩn học thuật và công sở.",
+                explain:
+                  "'boost productivity / confidence / morale' là collocation chuẩn học thuật và công sở.",
               },
             },
             {
               en: "I'm not entirely convinced that it works for everyone.",
               vi: "Mình không hoàn toàn bị thuyết phục rằng nó phù hợp với tất cả mọi người.",
               ipa: "/aɪm nɒt ɪnˈtaɪərli kənˈvɪnst ðæt ɪt wɜːrks fər ˈevriwʌn/",
-              pronunciationTip: "Cách bất đồng quan điểm đẳng cấp — lịch sự, điềm tĩnh và khách quan thay vì nói thẳng 'I disagree!'.",
+              pronunciationTip:
+                "Cách bất đồng quan điểm đẳng cấp — lịch sự, điềm tĩnh và khách quan thay vì nói thẳng 'I disagree!'.",
               register: "polite",
               chunks: ["I'm not entirely convinced", "that it works", "for everyone."],
               cloze: {
                 target: "convinced",
                 distractors: ["convincing", "believed", "surely"],
-                explain: "'be convinced that…' (bị thuyết phục rằng — dùng phân từ -ed cho cảm nhận của người).",
+                explain:
+                  "'be convinced that…' (bị thuyết phục rằng — dùng phân từ -ed cho cảm nhận của người).",
               },
             },
           ],
@@ -624,12 +719,32 @@ export const ieltsBridgeTrack: Track = {
               answer: 1,
             },
             lines: [
-              ["A", "Do you think working from home is better than working in an office?", "Bạn có nghĩ làm việc tại nhà tốt hơn ở văn phòng không?"],
-              ["B", "I agree with that to some extent. In most cases, remote work boosts productivity.", "Mình đồng ý ở một mức độ nào đó. Đa phần làm việc từ xa giúp tăng năng suất."],
+              [
+                "A",
+                "Do you think working from home is better than working in an office?",
+                "Bạn có nghĩ làm việc tại nhà tốt hơn ở văn phòng không?",
+              ],
+              [
+                "B",
+                "I agree with that to some extent. In most cases, remote work boosts productivity.",
+                "Mình đồng ý ở một mức độ nào đó. Đa phần làm việc từ xa giúp tăng năng suất.",
+              ],
               ["A", "Are there any downsides to it?", "Nó có nhược điểm nào không?"],
-              ["B", "Having said that, there are clear drawbacks, like feeling isolated from colleagues.", "Nói vậy nhưng cũng có hạn chế rõ ràng, như cảm giác bị tách biệt với đồng nghiệp."],
-              ["A", "So should companies let everyone work remotely?", "Vậy công ty có nên cho tất cả làm từ xa không?"],
-              ["B", "I'm not entirely convinced that it works for everyone. I tend to think that balance is key.", "Mình không hoàn toàn chắc nó hợp với tất cả. Mình nghiêng về việc giữ sự cân bằng."],
+              [
+                "B",
+                "Having said that, there are clear drawbacks, like feeling isolated from colleagues.",
+                "Nói vậy nhưng cũng có hạn chế rõ ràng, như cảm giác bị tách biệt với đồng nghiệp.",
+              ],
+              [
+                "A",
+                "So should companies let everyone work remotely?",
+                "Vậy công ty có nên cho tất cả làm từ xa không?",
+              ],
+              [
+                "B",
+                "I'm not entirely convinced that it works for everyone. I tend to think that balance is key.",
+                "Mình không hoàn toàn chắc nó hợp với tất cả. Mình nghiêng về việc giữ sự cân bằng.",
+              ],
             ],
             contextualReplies: [
               {
@@ -637,7 +752,8 @@ export const ieltsBridgeTrack: Track = {
                 distractors: [
                   {
                     text: "Yes, I am agree. Work at home is always best.",
-                    whyWrong: "Sai 'I am agree' và khẳng định tuyệt đối 'always best' thiếu khách quan.",
+                    whyWrong:
+                      "Sai 'I am agree' và khẳng định tuyệt đối 'always best' thiếu khách quan.",
                   },
                   {
                     text: "No, office is bad.",
@@ -650,11 +766,13 @@ export const ieltsBridgeTrack: Track = {
                 distractors: [
                   {
                     text: "I trend to think every people should go to office.",
-                    whyWrong: "Nhầm 'trend' với 'tend', và không nói 'every people' (dùng 'everyone').",
+                    whyWrong:
+                      "Nhầm 'trend' với 'tend', và không nói 'every people' (dùng 'everyone').",
                   },
                   {
                     text: "I'm really into working from home.",
-                    whyWrong: "Giám khảo đang hỏi ở tầm chính sách công ty (Part 3), không hỏi sở thích cá nhân.",
+                    whyWrong:
+                      "Giám khảo đang hỏi ở tầm chính sách công ty (Part 3), không hỏi sở thích cá nhân.",
                   },
                 ],
               },
@@ -662,14 +780,16 @@ export const ieltsBridgeTrack: Track = {
           },
           tip: "Trong IELTS Part 3, hãy tránh nói về bản thân quá nhiều ('I, me, my') — chuyển sang góc nhìn xã hội ('most people', 'companies', 'individuals') kết hợp hedging để đạt Band 7.5+!",
           aiMission: {
-            scenario: "Sona là giám khảo IELTS Speaking Part 3 thảo luận về Remote Work & Technology.",
+            scenario:
+              "Sona là giám khảo IELTS Speaking Part 3 thảo luận về Remote Work & Technology.",
             checklist: [
               "Tránh 'I am agree' — dùng 'I agree to some extent' hoặc 'I tend to think'",
               "Nêu cả 2 mặt dùng 'Having said that, ...'",
               "Dùng 1 collocation nâng Band ('boost productivity', 'clear drawbacks')",
             ],
             openingEn: "In your view, has technology made our work-life balance better or worse?",
-            openingVi: "Theo bạn, công nghệ đang giúp cân bằng công việc – cuộc sống tốt hơn hay tệ hơn?",
+            openingVi:
+              "Theo bạn, công nghệ đang giúp cân bằng công việc – cuộc sống tốt hơn hay tệ hơn?",
           },
         },
         {
@@ -684,14 +804,16 @@ export const ieltsBridgeTrack: Track = {
           microGrammar: {
             title: "So sánh sâu bằng 'used to' + 'whereas'",
             rule: "Câu hỏi Part 3 rất hay hỏi 'Xưa khác nay thế nào?'. Ghép quá khứ 'used to + V' với liên từ đối lập 'whereas' (trong khi đó) tạo ra câu phức tự nhiên chuẩn Band 7.5.",
-            example: "People used to read printed newspapers, whereas nowadays most rely on social media.",
+            example:
+              "People used to read printed newspapers, whereas nowadays most rely on social media.",
           },
           phrases: [
             {
               en: "People used to communicate face to face much more.",
               vi: "Trước đây mọi người thường giao tiếp trực tiếp nhiều hơn nhiều.",
               ipa: "/ˈpiːpl juːst tə kəˈmjuːnɪkeɪt feɪs tə feɪs mʌtʃ mɔːr/",
-              pronunciationTip: "'used to' đọc nối là /juːstə/ (âm /s/ vô thanh, không đọc thành /juːzd/).",
+              pronunciationTip:
+                "'used to' đọc nối là /juːstə/ (âm /s/ vô thanh, không đọc thành /juːzd/).",
               register: "neutral",
               chunks: ["People used to", "communicate face to face", "much more."],
               cloze: {
@@ -708,7 +830,8 @@ export const ieltsBridgeTrack: Track = {
               en: "Whereas nowadays, most people rely on messaging apps.",
               vi: "Trong khi ngày nay, hầu hết mọi người đều dựa vào ứng dụng nhắn tin.",
               ipa: "/werˈæz ˈnaʊədeɪz moʊst ˈpiːpl rɪˈlaɪ ɒn ˈmesɪdʒɪŋ æps/",
-              pronunciationTip: "'whereas' (/werˈæz/) là từ nối so sánh tương phản cực kỳ học thuật mà vẫn tự nhiên khi nói.",
+              pronunciationTip:
+                "'whereas' (/werˈæz/) là từ nối so sánh tương phản cực kỳ học thuật mà vẫn tự nhiên khi nói.",
               register: "formal",
               chunks: ["Whereas nowadays,", "most people rely on", "messaging apps."],
               cloze: {
@@ -721,7 +844,8 @@ export const ieltsBridgeTrack: Track = {
               en: "One major advantage is convenience.",
               vi: "Một lợi thế lớn là sự tiện lợi.",
               ipa: "/wʌn ˈmeɪdʒər ədˈvæntɪdʒ ɪz kənˈviːniəns/",
-              pronunciationTip: "'convenience' là danh từ (/kənˈviːniəns/), khác tính từ 'convenient' (/kənˈviːniənt/).",
+              pronunciationTip:
+                "'convenience' là danh từ (/kənˈviːniəns/), khác tính từ 'convenient' (/kənˈviːniənt/).",
               register: "formal",
               chunks: ["One major advantage", "is convenience."],
               cloze: {
@@ -738,26 +862,30 @@ export const ieltsBridgeTrack: Track = {
               en: "On the flip side, we lose a sense of connection.",
               vi: "Ở mặt trái của vấn đề, chúng ta đánh mất cảm giác gắn kết.",
               ipa: "/ɒn ðə flɪp saɪd wiː luːz ə sens əv kəˈnekʃn/",
-              pronunciationTip: "'On the flip side,' tự nhiên và bớt nhàm chán hơn 'On the other hand' trong văn nói.",
+              pronunciationTip:
+                "'On the flip side,' tự nhiên và bớt nhàm chán hơn 'On the other hand' trong văn nói.",
               register: "neutral",
               chunks: ["On the flip side,", "we lose", "a sense of connection."],
               cloze: {
                 target: "a sense of",
                 distractors: ["a feel of", "some feeling", "the mood of"],
-                explain: "'a sense of connection / community / belonging' là cụm danh từ siêu ăn điểm IELTS!",
+                explain:
+                  "'a sense of connection / community / belonging' là cụm danh từ siêu ăn điểm IELTS!",
               },
             },
             {
               en: "Compared to ten years ago, life is far more fast-paced.",
               vi: "So với mười năm trước, cuộc sống nhanh hơn rất nhiều.",
               ipa: "/kəmˈperd tə ten jɪrz əˈɡoʊ laɪf ɪz fɑːr mɔːr ˈfæst peɪst/",
-              pronunciationTip: "Dùng 'far more' thay cho 'very more' (sai ngữ pháp!) để nhấn mạnh so sánh hơn.",
+              pronunciationTip:
+                "Dùng 'far more' thay cho 'very more' (sai ngữ pháp!) để nhấn mạnh so sánh hơn.",
               register: "formal",
               chunks: ["Compared to ten years ago,", "life is far more", "fast-paced."],
               cloze: {
                 target: "far more",
                 distractors: ["very more", "many more", "too much"],
-                explain: "Nhấn mạnh tính từ so sánh hơn dùng 'much more / far more', TUYỆT ĐỐI không dùng 'very more'.",
+                explain:
+                  "Nhấn mạnh tính từ so sánh hơn dùng 'much more / far more', TUYỆT ĐỐI không dùng 'very more'.",
               },
               vietlish: {
                 wrong: "Life is very more fast than before.",
@@ -768,13 +896,15 @@ export const ieltsBridgeTrack: Track = {
               en: "Overall, I believe the benefits outweigh the risks.",
               vi: "Nhìn chung, mình tin lợi ích lớn hơn rủi ro.",
               ipa: "/ˌoʊvərˈɔːl aɪ bɪˈliːv ðə ˈbenɪfɪts aʊtˈweɪ ðə rɪsks/",
-              pronunciationTip: "'outweigh' (/aʊtˈweɪ/ = nặng ký hơn, vượt trội hơn) — từ đinh cho mọi bài Speaking & Writing!",
+              pronunciationTip:
+                "'outweigh' (/aʊtˈweɪ/ = nặng ký hơn, vượt trội hơn) — từ đinh cho mọi bài Speaking & Writing!",
               register: "formal",
               chunks: ["Overall, I believe", "the benefits outweigh", "the risks."],
               cloze: {
                 target: "outweigh",
                 distractors: ["overweight", "more heavy", "bigger than"],
-                explain: "'outweigh' là động từ (vượt trội hơn); đừng nhầm với tính từ 'overweight' (thừa cân)!",
+                explain:
+                  "'outweigh' là động từ (vượt trội hơn); đừng nhầm với tính từ 'overweight' (thừa cân)!",
               },
             },
           ],
@@ -792,12 +922,32 @@ export const ieltsBridgeTrack: Track = {
               answer: 1,
             },
             lines: [
-              ["A", "How has communication changed compared to the past?", "Cách giao tiếp đã thay đổi thế nào so với trước đây?"],
-              ["B", "People used to communicate face to face much more, whereas nowadays most rely on messaging apps.", "Trước đây mọi người giao tiếp trực tiếp nhiều hơn, trong khi nay hầu hết dựa vào ứng dụng nhắn tin."],
-              ["A", "Do you see that as a positive change?", "Bạn có thấy đó là thay đổi tích cực không?"],
-              ["B", "One major advantage is convenience. On the flip side, we sometimes lose a sense of connection.", "Một lợi thế lớn là sự tiện lợi. Ở mặt trái, đôi khi ta mất đi cảm giác gắn kết."],
+              [
+                "A",
+                "How has communication changed compared to the past?",
+                "Cách giao tiếp đã thay đổi thế nào so với trước đây?",
+              ],
+              [
+                "B",
+                "People used to communicate face to face much more, whereas nowadays most rely on messaging apps.",
+                "Trước đây mọi người giao tiếp trực tiếp nhiều hơn, trong khi nay hầu hết dựa vào ứng dụng nhắn tin.",
+              ],
+              [
+                "A",
+                "Do you see that as a positive change?",
+                "Bạn có thấy đó là thay đổi tích cực không?",
+              ],
+              [
+                "B",
+                "One major advantage is convenience. On the flip side, we sometimes lose a sense of connection.",
+                "Một lợi thế lớn là sự tiện lợi. Ở mặt trái, đôi khi ta mất đi cảm giác gắn kết.",
+              ],
               ["A", "So overall, is it better now?", "Vậy nhìn chung bây giờ có tốt hơn không?"],
-              ["B", "Overall, I believe the benefits outweigh the risks if we use technology mindfully.", "Nhìn chung mình tin lợi ích vượt trội hơn rủi ro nếu ta dùng công nghệ có chừng mực."],
+              [
+                "B",
+                "Overall, I believe the benefits outweigh the risks if we use technology mindfully.",
+                "Nhìn chung mình tin lợi ích vượt trội hơn rủi ro nếu ta dùng công nghệ có chừng mực.",
+              ],
             ],
             contextualReplies: [
               {
@@ -805,7 +955,8 @@ export const ieltsBridgeTrack: Track = {
                 distractors: [
                   {
                     text: "People are used to talk more before. Now is very more fast.",
-                    whyWrong: "Sai cả 'are used to talk' (phải là 'used to talk') và 'very more fast' (phải là 'much faster').",
+                    whyWrong:
+                      "Sai cả 'are used to talk' (phải là 'used to talk') và 'very more fast' (phải là 'much faster').",
                   },
                   {
                     text: "One big advantage is convenient.",
@@ -842,14 +993,16 @@ export const ieltsBridgeTrack: Track = {
           microGrammar: {
             title: "Nâng cấp từ nối 'because / so' lên cấp B2",
             rule: "Thay vì chỉ dùng 'because' và 'so', hãy luân phiên dùng 'be driven by' (xuất phát từ), 'lead to' (dẫn đến), 'as a result' và câu điều kiện loại 2 'If governments invested in…' để đề xuất giải pháp.",
-            example: "Heavy traffic leads to stress → If cities invested in public transport, air quality would improve.",
+            example:
+              "Heavy traffic leads to stress → If cities invested in public transport, air quality would improve.",
           },
           phrases: [
             {
               en: "This trend is mainly driven by rising living costs.",
               vi: "Xu hướng này chủ yếu xuất phát từ chi phí sinh hoạt tăng cao.",
               ipa: "/ðɪs trend ɪz ˈmeɪnli ˈdrɪvn baɪ ˈraɪzɪŋ ˈlɪvɪŋ kɒsts/",
-              pronunciationTip: "'be driven by' (được thúc đẩy bởi) + 'living costs' (chi phí sinh hoạt) — cụm vàng cho kinh tế/đô thị.",
+              pronunciationTip:
+                "'be driven by' (được thúc đẩy bởi) + 'living costs' (chi phí sinh hoạt) — cụm vàng cho kinh tế/đô thị.",
               register: "formal",
               chunks: ["This trend is", "mainly driven by", "rising living costs."],
               cloze: {
@@ -862,13 +1015,15 @@ export const ieltsBridgeTrack: Track = {
               en: "In the long run, this could lead to burnout.",
               vi: "Về lâu dài, điều này có thể dẫn đến kiệt sức.",
               ipa: "/ɪn ðə lɒŋ rʌn ðɪs kʊd liːd tə ˈbɜːrnaʊt/",
-              pronunciationTip: "'in the long run' (về lâu dài) kết hợp 'could lead to' (có thể dẫn đến — hedging hoàn hảo!).",
+              pronunciationTip:
+                "'in the long run' (về lâu dài) kết hợp 'could lead to' (có thể dẫn đến — hedging hoàn hảo!).",
               register: "formal",
               chunks: ["In the long run,", "this could lead to", "burnout."],
               cloze: {
                 target: "lead to",
                 distractors: ["lead for", "result to", "cause to"],
-                explain: "'lead to + N/V-ing' (dẫn đến) và 'result in + N', không dùng 'cause to + N'.",
+                explain:
+                  "'lead to + N/V-ing' (dẫn đến) và 'result in + N', không dùng 'cause to + N'.",
               },
               vietlish: {
                 wrong: "This can cause to many problems.",
@@ -879,7 +1034,8 @@ export const ieltsBridgeTrack: Track = {
               en: "One practical solution would be to improve public transport.",
               vi: "Một giải pháp thực tế sẽ là cải thiện giao thông công cộng.",
               ipa: "/wʌn ˈpræktɪkl səˈluːʃn wʊd bi tə ɪmˈpruːv ˈpʌblɪk ˈtrænspɔːrt/",
-              pronunciationTip: "'would be to + V' mang sắc thái đề xuất chín chắn, giả định lịch sự.",
+              pronunciationTip:
+                "'would be to + V' mang sắc thái đề xuất chín chắn, giả định lịch sự.",
               register: "formal",
               chunks: ["One practical solution", "would be to", "improve public transport."],
               cloze: {
@@ -892,20 +1048,23 @@ export const ieltsBridgeTrack: Track = {
               en: "If cities invested more in parks, residents would feel happier.",
               vi: "Nếu các thành phố đầu tư nhiều hơn vào công viên, cư dân sẽ thấy hạnh phúc hơn.",
               ipa: "/ɪf ˈsɪtiz ɪnˈvestɪd mɔːr ɪn pɑːrks ˈrezɪdənts wʊd fiːl ˈhæpiər/",
-              pronunciationTip: "Câu điều kiện loại 2 ('If + V-ed, S + would + V') là điểm cộng lớn cho tiêu chí Grammatical Range!",
+              pronunciationTip:
+                "Câu điều kiện loại 2 ('If + V-ed, S + would + V') là điểm cộng lớn cho tiêu chí Grammatical Range!",
               register: "formal",
               chunks: ["If cities invested", "more in parks,", "residents would feel happier."],
               cloze: {
                 target: "invested",
                 distractors: ["invest", "would invest", "investing"],
-                explain: "Câu điều kiện loại 2: mệnh đề 'If' chia quá khứ đơn ('invested'), mệnh đề chính dùng 'would + V'.",
+                explain:
+                  "Câu điều kiện loại 2: mệnh đề 'If' chia quá khứ đơn ('invested'), mệnh đề chính dùng 'would + V'.",
               },
             },
             {
               en: "Raising public awareness also plays a vital role.",
               vi: "Nâng cao nhận thức cộng đồng cũng đóng vai trò sống còn.",
               ipa: "/ˈreɪzɪŋ ˈpʌblɪk əˈwernəs ˈɔːlsoʊ pleɪz ə ˈvaɪtl roʊl/",
-              pronunciationTip: "Collocation chuẩn: 'raise awareness' (nâng cao nhận thức) + 'play a vital role' (đóng vai trò then chốt).",
+              pronunciationTip:
+                "Collocation chuẩn: 'raise awareness' (nâng cao nhận thức) + 'play a vital role' (đóng vai trò then chốt).",
               register: "formal",
               chunks: ["Raising public awareness", "also plays", "a vital role."],
               cloze: {
@@ -918,9 +1077,14 @@ export const ieltsBridgeTrack: Track = {
               en: "Ultimately, it takes joint effort from both individuals and governments.",
               vi: "Suy cho cùng, điều này đòi hỏi nỗ lực chung từ cả cá nhân lẫn chính phủ.",
               ipa: "/ˈʌltɪmətli ɪt teɪks dʒɔɪnt ˈefərt frəm boʊθ ˌɪndɪˈvɪdʒuəlz ənd ˈɡʌvərnmənts/",
-              pronunciationTip: "'joint effort' (nỗ lực chung) — câu chốt hoàn hảo cho mọi câu hỏi giải pháp xã hội!",
+              pronunciationTip:
+                "'joint effort' (nỗ lực chung) — câu chốt hoàn hảo cho mọi câu hỏi giải pháp xã hội!",
               register: "formal",
-              chunks: ["Ultimately, it takes", "joint effort from", "both individuals and governments."],
+              chunks: [
+                "Ultimately, it takes",
+                "joint effort from",
+                "both individuals and governments.",
+              ],
               cloze: {
                 target: "joint effort",
                 distractors: ["together try", "same working", "common power"],
@@ -942,12 +1106,36 @@ export const ieltsBridgeTrack: Track = {
               answer: 1,
             },
             lines: [
-              ["A", "Why do so many young people feel stressed in big cities?", "Vì sao nhiều người trẻ cảm thấy căng thẳng ở các thành phố lớn?"],
-              ["B", "This trend is mainly driven by rising living costs and heavy traffic.", "Xu hướng này chủ yếu xuất phát từ chi phí sinh hoạt tăng cao và kẹt xe."],
-              ["A", "What could happen if this continues?", "Điều gì có thể xảy ra nếu tình trạng này kéo dài?"],
-              ["B", "In the long run, this could lead to burnout and health issues.", "Về lâu dài, điều này có thể dẫn đến kiệt sức và các vấn đề sức khỏe."],
-              ["A", "What can be done to improve city life?", "Có thể làm gì để cải thiện cuộc sống đô thị?"],
-              ["B", "One practical solution would be to improve public transport. Ultimately, it takes joint effort from both individuals and governments.", "Một giải pháp thiết thực là cải thiện giao thông công cộng. Suy cho cùng, cần sự chung tay từ cả cá nhân lẫn chính phủ."],
+              [
+                "A",
+                "Why do so many young people feel stressed in big cities?",
+                "Vì sao nhiều người trẻ cảm thấy căng thẳng ở các thành phố lớn?",
+              ],
+              [
+                "B",
+                "This trend is mainly driven by rising living costs and heavy traffic.",
+                "Xu hướng này chủ yếu xuất phát từ chi phí sinh hoạt tăng cao và kẹt xe.",
+              ],
+              [
+                "A",
+                "What could happen if this continues?",
+                "Điều gì có thể xảy ra nếu tình trạng này kéo dài?",
+              ],
+              [
+                "B",
+                "In the long run, this could lead to burnout and health issues.",
+                "Về lâu dài, điều này có thể dẫn đến kiệt sức và các vấn đề sức khỏe.",
+              ],
+              [
+                "A",
+                "What can be done to improve city life?",
+                "Có thể làm gì để cải thiện cuộc sống đô thị?",
+              ],
+              [
+                "B",
+                "One practical solution would be to improve public transport. Ultimately, it takes joint effort from both individuals and governments.",
+                "Một giải pháp thiết thực là cải thiện giao thông công cộng. Suy cho cùng, cần sự chung tay từ cả cá nhân lẫn chính phủ.",
+              ],
             ],
             contextualReplies: [
               {
@@ -955,7 +1143,8 @@ export const ieltsBridgeTrack: Track = {
                 distractors: [
                   {
                     text: "This can cause to many stress.",
-                    whyWrong: "Không nói 'cause to' và 'stress' không đếm được (không dùng 'many stress').",
+                    whyWrong:
+                      "Không nói 'cause to' và 'stress' không đếm được (không dùng 'many stress').",
                   },
                   {
                     text: "I'm really into living in a big city.",
@@ -968,7 +1157,8 @@ export const ieltsBridgeTrack: Track = {
                 distractors: [
                   {
                     text: "Government should does a big role.",
-                    whyWrong: "Sau 'should' là động từ nguyên mẫu và cụm đúng là 'play a vital role', không dùng 'do a role'.",
+                    whyWrong:
+                      "Sau 'should' là động từ nguyên mẫu và cụm đúng là 'play a vital role', không dùng 'do a role'.",
                   },
                   {
                     text: "People used to live in villages.",
@@ -980,14 +1170,17 @@ export const ieltsBridgeTrack: Track = {
           },
           tip: "Khi gặp câu hỏi 'What solutions can you suggest?', luôn đi theo công thức 2 tầng: (1) Giải pháp từ chính phủ/công ty + (2) Trách nhiệm cá nhân → câu trả lời sâu sắc và đạt điểm Coherence cao nhất.",
           aiMission: {
-            scenario: "Sona là giám khảo IELTS Speaking Part 3 hỏi về các vấn đề đô thị & môi trường.",
+            scenario:
+              "Sona là giám khảo IELTS Speaking Part 3 hỏi về các vấn đề đô thị & môi trường.",
             checklist: [
               "Nêu nguyên nhân dùng 'driven by' hoặc hệ quả dùng 'lead to'",
               "Đề xuất giải pháp bằng câu điều kiện loại 2 ('If cities invested...') hoặc 'One practical solution would be...'",
               "Chốt ý bằng 'joint effort' hoặc 'plays a vital role'",
             ],
-            openingEn: "Many big cities face serious traffic congestion and air pollution. What do you think causes this, and how can it be solved?",
-            openingVi: "Nhiều thành phố lớn đối mặt với kẹt xe và ô nhiễm không khí nghiêm trọng. Theo bạn nguyên nhân là gì và giải quyết ra sao?",
+            openingEn:
+              "Many big cities face serious traffic congestion and air pollution. What do you think causes this, and how can it be solved?",
+            openingVi:
+              "Nhiều thành phố lớn đối mặt với kẹt xe và ô nhiễm không khí nghiêm trọng. Theo bạn nguyên nhân là gì và giải quyết ra sao?",
           },
         },
       ],

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { GUEST_TRIAL_SCENARIOS, getGuestTrial, pickGuestTrialForLesson } from "@/lib/guest-trial";
 import {
   PASS_SPEAKING_SCORE,
   aggregateDialogueReport,
@@ -240,5 +241,19 @@ describe("local fallback evaluation & dialogue report aggregation", () => {
     expect(report.topIssues).toHaveLength(2);
     expect(report.topIssues[0]?.title).toBe("Âm cuối /s/");
     expect(report.topIssues[1]?.category).toBe("vietlish");
+  });
+});
+
+describe("guest speaking trial allowlist", () => {
+  it("resolves curated trial scenarios safely and rejects unknown ids", () => {
+    expect(GUEST_TRIAL_SCENARIOS.length).toBeGreaterThanOrEqual(5);
+    for (const sc of GUEST_TRIAL_SCENARIOS) {
+      expect(getGuestTrial(sc.id)?.targetEn).toBe(sc.targetEn);
+      expect(sc.ipa).toMatch(/^\/.+\/$/);
+    }
+    expect(getGuestTrial("arbitrary-injection")).toBeUndefined();
+    expect(pickGuestTrialForLesson("ielts-u1-l1").id).toBe("ielts");
+    expect(pickGuestTrialForLesson("travel-u1-l1").id).toBe("travel");
+    expect(pickGuestTrialForLesson("core-u1-l1").id).toBe("greeting");
   });
 });

@@ -56,13 +56,16 @@ function friendlyAuthError(message: string): string {
     return "Mã xác nhận hoặc liên kết không đúng hoặc đã hết hạn. Hãy yêu cầu gửi lại.";
   if (/rate limit|too many|security purposes/i.test(message))
     return "Bạn thao tác quá nhanh. Vui lòng đợi khoảng 1 phút rồi thử lại.";
+  if (/provider is not enabled|unsupported provider/i.test(message))
+    return "Đăng nhập Google chưa được kích hoạt trong cài đặt Supabase. Bạn hãy dùng Email bên dưới nhé.";
   if (/weak|pwned|leaked/i.test(message))
     return "Mật khẩu quá dễ đoán. Hãy chọn mật khẩu mạnh hơn.";
   return "Có lỗi xảy ra. Vui lòng thử lại.";
 }
 
-const FALLBACK_PUBLIC_ORIGIN = "https://sonevo.vercel.app";
-const LOCAL_HOST = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/i;
+const FALLBACK_PUBLIC_ORIGIN = "https://sonevo.online";
+const LOCAL_HOST =
+  /^(localhost|127\.0\.0\.1|0\.0\.0\.0|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/i;
 
 /**
  * Always return a public HTTPS origin for email links so tapping from a phone never
@@ -92,7 +95,10 @@ export async function signUpWithEmail(
   const { data, error } = await supabase.auth.signUp({
     email: mail,
     password,
-    options: { data: { display_name: name, username }, emailRedirectTo: `${publicSiteOrigin()}/auth` },
+    options: {
+      data: { display_name: name, username },
+      emailRedirectTo: `${publicSiteOrigin()}/auth`,
+    },
   });
   if (error) throw new Error(friendlyAuthError(error.message));
   // With "confirm email" on, Supabase returns a user without session (and an empty identities
@@ -108,6 +114,21 @@ export async function signInWithEmail(email: string, password: string) {
   const { error } = await supabase.auth.signInWithPassword({
     email: email.trim().toLowerCase(),
     password,
+  });
+  if (error) throw new Error(friendlyAuthError(error.message));
+}
+
+export async function signInWithGoogle(redirectPath?: string) {
+  const target =
+    redirectPath && redirectPath.startsWith("/") && !redirectPath.startsWith("/auth")
+      ? `${publicSiteOrigin()}/auth?redirect=${encodeURIComponent(redirectPath)}`
+      : `${publicSiteOrigin()}/auth`;
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: target,
+      queryParams: { prompt: "select_account" },
+    },
   });
   if (error) throw new Error(friendlyAuthError(error.message));
 }

@@ -13,7 +13,7 @@ import {
 
 describe("account helpers & OTP validation", () => {
   it("never emits localhost in email redirect origin", () => {
-    expect(publicSiteOrigin()).toBe("https://sonevo.vercel.app");
+    expect(publicSiteOrigin()).toBe("https://sonevo.online");
   });
 
   it("accepts only eight digits for Sonevo email OTPs", () => {

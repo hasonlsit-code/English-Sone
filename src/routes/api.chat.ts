@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { getGuestTrial } from "@/lib/guest-trial";
 import {
   buildSpeakingEvalPrompt,
   sanitizeSpeakingEvalResponse,
@@ -21,6 +22,7 @@ const FALLBACK_MODELS = [
 ];
 
 const MAX_AUDIO_B64_CHARS = 2_200_000; // ~1.6 MB raw audio (~20s voice clip)
+const MAX_GUEST_AUDIO_B64_CHARS = 1_650_000; // ~1.2 MB raw audio (~15s voice clip)
 const ALLOWED_AUDIO_MIMES = new Set([
   "audio/mp4",
   "audio/m4a",
@@ -43,6 +45,31 @@ function rateLimited(uid: string, limit = TUTOR_LIMITS.perMinute) {
   recent.set(uid, hits);
   if (recent.size > 5000) recent.clear();
   return false;
+}
+
+const guestHits = new Map<string, number[]>();
+function guestRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const dayHits = (guestHits.get(ip) ?? []).filter((t) => now - t < 86_400_000);
+  const shortHits = dayHits.filter((t) => now - t < 600_000);
+  if (shortHits.length >= 3 || dayHits.length >= 8) return true;
+  dayHits.push(now);
+  guestHits.set(ip, dayHits);
+  if (guestHits.size > 5000) guestHits.clear();
+  return false;
+}
+
+function clientIp(request: Request): string {
+  const fwd = request.headers.get("x-forwarded-for");
+  if (fwd) {
+    const first = fwd.split(",")[0]?.trim();
+    if (first) return first.slice(0, 64);
+  }
+  return (
+    request.headers.get("x-real-ip")?.trim().slice(0, 64) ??
+    request.headers.get("cf-connecting-ip")?.trim().slice(0, 64) ??
+    "anon"
+  );
 }
 
 function fail(status: number, message: string) {
@@ -451,19 +478,142 @@ async function handleEvaluateSpeaking(
   });
 }
 
+async function handleGuestSpeakingTrial(
+  request: Request,
+  body: Record<string, unknown>,
+  apiKey: string,
+): Promise<Response> {
+  if (guestRateLimited(clientIp(request))) {
+    return fail(
+      429,
+      "Bạn đã dùng hết lượt nói thử miễn phí cho khách. Tạo tài khoản miễn phí để luyện nói AI không giới hạn nhé!",
+    );
+  }
+
+  const trialId = typeof body["trialId"] === "string" ? body["trialId"].trim() : "";
+  const scenario = getGuestTrial(trialId);
+  if (!scenario) {
+    return fail(400, "Tình huống nói thử không hợp lệ.");
+  }
+
+  const rawAudio = typeof body["audioBase64"] === "string" ? body["audioBase64"].trim() : "";
+  const rawMime =
+    typeof body["mimeType"] === "string"
+      ? (body["mimeType"].split(";")[0] ?? "audio/mp4").toLowerCase().trim()
+      : "audio/mp4";
+  const textInput = typeof body["text"] === "string" ? body["text"].trim().slice(0, 260) : "";
+
+  const mode: "audio" | "text" = rawAudio ? "audio" : "text";
+  if (mode === "audio") {
+    if (rawAudio.length < 100) return fail(400, "Không nhận được dữ liệu âm thanh.");
+    if (rawAudio.length > MAX_GUEST_AUDIO_B64_CHARS) {
+      return fail(413, "Đoạn nói thử hơi dài — hãy nói ngắn gọn trong khoảng 10–15 giây nhé.");
+    }
+  } else if (!textInput) {
+    return fail(400, "Hãy bấm micro nói thử hoặc nhập câu trả lời trước nhé.");
+  }
+
+  const mimeType = ALLOWED_AUDIO_MIMES.has(rawMime)
+    ? rawMime === "audio/x-m4a" || rawMime === "audio/m4a"
+      ? "audio/mp4"
+      : rawMime
+    : "audio/mp4";
+
+  const systemText = buildSpeakingEvalPrompt({
+    targetEn: scenario.targetEn,
+    targetVi: scenario.targetVi,
+    ipa: scenario.ipa,
+    pronunciationTip: scenario.pronunciationTip,
+    vietlishWrong: scenario.vietlishWrong,
+    vietlishWhy: scenario.vietlishWhy,
+    partnerPromptEn: scenario.partnerPromptEn,
+    context: scenario.context,
+    level: scenario.level,
+    practiceStyle: "shadow",
+    mode,
+  });
+
+  const userParts: Record<string, unknown>[] = [
+    {
+      text:
+        mode === "audio"
+          ? "Listen carefully to the learner's recorded English audio below and evaluate it strictly according to the JSON rubric."
+          : `Evaluate the learner's typed spoken response strictly according to the JSON rubric: "${textInput}"`,
+    },
+  ];
+  if (mode === "audio") {
+    userParts.push({ inlineData: { mimeType, data: rawAudio } });
+  }
+
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: systemText }] },
+    contents: [{ role: "user", parts: userParts }],
+    generationConfig: {
+      temperature: 0.25,
+      maxOutputTokens: 850,
+      responseMimeType: "application/json",
+    },
+  });
+
+  let upstream: Response | null = null;
+  for (const model of modelList()) {
+    upstream = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+        body: payload,
+      },
+    ).catch(() => null);
+    if (upstream?.status !== 404) break;
+  }
+
+  if (!upstream || !upstream.ok) {
+    const status = upstream?.status ?? 502;
+    return fail(
+      status === 429 ? 429 : 502,
+      status === 429
+        ? "AI chấm nói đang hơi bận, thử lại sau vài giây nhé."
+        : "Không kết nối được với AI chấm nói, thử lại nhé.",
+    );
+  }
+
+  const data = (await upstream.json().catch(() => ({}))) as {
+    candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+  };
+  const rawText = (data.candidates?.[0]?.content?.parts ?? [])
+    .filter((p) => !p.thought)
+    .map((p) => p.text ?? "")
+    .join("");
+
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(cleanJsonText(rawText));
+  } catch {
+    parsed = null;
+  }
+
+  if (!parsed) {
+    return fail(502, "AI chưa phân tích được lượt nói thử vừa rồi, bạn thử nói rõ hơn nhé.");
+  }
+
+  const result = sanitizeSpeakingEvalResponse(parsed, {
+    fallbackTranscript: textInput,
+    targetEn: scenario.targetEn,
+    mode,
+  });
+
+  return new Response(JSON.stringify(result), {
+    status: 200,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+}
+
 async function handle(request: Request): Promise<Response> {
   const apiKey = env("GEMINI_API_KEY");
   if (!apiKey) {
     return fail(503, "Trợ lý AI chưa được bật. Quản trị viên cần thêm GEMINI_API_KEY.");
   }
-
-  let uid: string | null = null;
-  try {
-    uid = await verifyUser(request);
-  } catch {
-    uid = null;
-  }
-  if (!uid) return fail(401, "Bạn cần đăng nhập để trò chuyện với Sona.");
 
   let body: unknown;
   try {
@@ -474,6 +624,20 @@ async function handle(request: Request): Promise<Response> {
 
   const action =
     body && typeof body === "object" ? (body as Record<string, unknown>)["action"] : undefined;
+
+  // Anonymous curated 10–15s speaking trial (strict allowlist + IP rate limit).
+  if (action === "guest_speaking_trial" && body && typeof body === "object") {
+    return handleGuestSpeakingTrial(request, body as Record<string, unknown>, apiKey);
+  }
+
+  let uid: string | null = null;
+  try {
+    uid = await verifyUser(request);
+  } catch {
+    uid = null;
+  }
+  if (!uid) return fail(401, "Bạn cần đăng nhập để trò chuyện với Sona.");
+
   const limit =
     action === "evaluate_speaking" || action === "transcribe" ? 24 : TUTOR_LIMITS.perMinute;
   if (rateLimited(uid, limit)) {

@@ -1,7 +1,7 @@
 import type { TutorContext, TutorMessage, TutorMode } from "@/lib/tutor";
 import { supabase } from "./supabase";
 
-const API_BASE = (process.env["EXPO_PUBLIC_API_BASE_URL"] ?? "https://sonevo.vercel.app").replace(
+const API_BASE = (process.env["EXPO_PUBLIC_API_BASE_URL"] ?? "https://sonevo.online").replace(
   /\/+$/,
   "",
 );

@@ -99,6 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Học tiếng Anh giao tiếp theo lộ trình: hội thoại thực tế, nhập vai, luyện nói và ôn tập ngắt quãng.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://sonevo.online" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#09122D" },
       { name: "apple-mobile-web-app-capable", content: "yes" },

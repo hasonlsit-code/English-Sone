@@ -483,7 +483,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => openTutor({ mode: "ask" })}
+              className="hidden items-center gap-1.5 rounded-full bg-primary-soft px-3.5 py-2 text-xs font-extrabold text-primary transition-colors hover:bg-primary hover:text-white md:inline-flex"
+            >
+              <Sparkles className="size-3.5" /> Thử Sona AI
+            </button>
             <ThemeButton dark={theme.dark} onToggle={theme.toggle} className="hidden sm:flex" />
             <Link
               to="/auth"

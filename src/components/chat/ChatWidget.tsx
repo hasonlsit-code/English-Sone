@@ -17,10 +17,12 @@ import {
   X,
 } from "lucide-react";
 
+import { GuestSpeakingTrial } from "@/components/learn/GuestSpeakingTrial";
 import { Button } from "@/components/ui/button";
 import { getTrack } from "@/data/curriculum";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { GUEST_TRIAL_SCENARIOS } from "@/lib/guest-trial";
 import { canListen, listenOnce } from "@/lib/listen";
 import { usePrefs } from "@/lib/preferences";
 import { canSpeak, speak, stopSpeaking } from "@/lib/speech";
@@ -274,7 +276,7 @@ export function ChatWidget() {
 
   return (
     <>
-      {/* Launcher (hidden on focused study routes unless panel is open) */}
+      {/* Floating launcher only on wide 2xl+ screens where side gutters exist (never overlaps cards on 1024–1440px); smaller screens use the top header Sona button. */}
       {!hideLauncher && !user && (
         <button
           type="button"
@@ -282,8 +284,7 @@ export function ChatWidget() {
           aria-label={open ? "Đóng trợ lý Sona" : "Mở trợ lý AI Sona"}
           aria-expanded={open}
           className={cn(
-            "group fixed right-4 z-40 flex items-center gap-2.5 rounded-full bg-[#134cce] p-1.5 min-[1480px]:pr-4 text-sm font-bold text-white shadow-pop ring-1 ring-white/15 transition-transform hover:-translate-y-0.5 min-[1480px]:right-6",
-            "bottom-5 max-sm:hidden sm:bottom-6",
+            "group fixed bottom-6 right-6 z-40 hidden items-center gap-2.5 rounded-full bg-[#134cce] p-1.5 pr-4 text-sm font-bold text-white shadow-pop ring-1 ring-white/15 transition-transform hover:-translate-y-0.5 2xl:flex",
           )}
         >
           {open ? (
@@ -293,7 +294,7 @@ export function ChatWidget() {
           ) : (
             <SonaAvatar pulse />
           )}
-          <span className="hidden min-[1480px]:inline">{open ? "Đóng" : "Hỏi Sona"}</span>
+          <span>{open ? "Đóng" : "Thử nói với Sona"}</span>
         </button>
       )}
 
@@ -395,23 +396,37 @@ export function ChatWidget() {
 
           <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-background px-4 py-4">
             {!user ? (
-              <div className="flex h-full flex-col items-center justify-center text-center">
-                <SonaAvatar className="size-16" />
-                <p className="mt-4 text-lg font-extrabold">Chào bạn, mình là Sona 👋</p>
-                <p className="mt-1 max-w-xs text-sm text-muted-foreground">
-                  Trợ lý AI giúp bạn hỏi đáp, chữa Vietlish, nhập vai và luyện IELTS Speaking. Đăng
-                  nhập miễn phí để bắt đầu trò chuyện.
-                </p>
-                <Button className="mt-5" asChild onClick={() => setOpen(false)}>
-                  <Link to="/auth" search={{ mode: "signup" }}>
-                    Tạo tài khoản miễn phí
-                  </Link>
-                </Button>
-                <Button variant="ghost" size="sm" className="mt-1" asChild>
-                  <Link to="/auth" onClick={() => setOpen(false)}>
-                    Đã có tài khoản? Đăng nhập
-                  </Link>
-                </Button>
+              <div className="space-y-4">
+                <div className="flex items-start gap-2.5 rounded-2xl bg-primary-soft/75 p-3.5">
+                  <SonaAvatar className="size-10 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-extrabold text-foreground">
+                      Chào bạn, thử nói 1 câu với Sona ngay nhé!
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Không cần đăng nhập — nói thử 10–15s để xem Sona chấm phát âm &amp; chỉ cách
+                      khắc phục.
+                    </p>
+                  </div>
+                </div>
+                <GuestSpeakingTrial compact initialScenario={GUEST_TRIAL_SCENARIOS[0]} />
+                <div className="rounded-2xl border border-border bg-card p-4 text-center">
+                  <p className="text-xs font-bold text-foreground">
+                    Muốn chat hỏi đáp, nhập vai nhiều lượt và luyện IELTS không giới hạn?
+                  </p>
+                  <div className="mt-3 flex flex-col gap-2">
+                    <Button asChild onClick={() => setOpen(false)}>
+                      <Link to="/auth" search={{ mode: "signup" }}>
+                        Tạo tài khoản miễn phí
+                      </Link>
+                    </Button>
+                    <Button variant="ghost" size="sm" asChild>
+                      <Link to="/auth" onClick={() => setOpen(false)}>
+                        Đã có tài khoản? Đăng nhập
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
               </div>
             ) : messages.length === 0 ? (
               <div className="pt-2">

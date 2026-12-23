@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 
 import { Onboarding } from "@/components/app/Onboarding";
+import { GuestPlacementDialog } from "@/components/learn/GuestPlacementDialog";
 import { StudioDemo } from "@/components/learn/StudioDemo";
 import { TrackTile } from "@/components/learn/TrackTile";
 import { TrialLesson } from "@/components/learn/TrialLesson";
@@ -52,6 +53,7 @@ import {
   type ScoreMap,
 } from "@/lib/curriculum";
 import { GRAMMAR_LESSONS } from "@/lib/grammar";
+import { readGuestDiagnosis } from "@/lib/guest-trial";
 import { DEFAULT_DAILY_XP, usePrefs } from "@/lib/preferences";
 import {
   sessionsQuery,
@@ -112,24 +114,26 @@ function HomePage() {
 const FAQ = [
   {
     q: "Mình có thể thử trước khi tạo tài khoản không?",
-    a: "Có. Chọn “Học thử” để luyện nghe, xem cách phát âm và làm lại các câu sai. Khi đã có tài khoản, bạn có thể học trọn bài và lưu kết quả.",
+    a: "Có. Bấm “Học thử ngay” để luyện nghe, nói thật 10–15 giây và nhận AI Sona chấm điểm + chỉ cách khắc phục ngay lập tức — không cần đăng ký.",
   },
   {
     q: "Mình mới bắt đầu thì nên chọn lộ trình nào?",
-    a: "Nếu chưa quen nghe tiếng Anh, hãy bắt đầu với Phát âm & phản xạ. Nếu bạn đã biết chào hỏi và giới thiệu bản thân, hãy thử Giao tiếp cơ bản. Bạn cũng có thể làm bài đánh giá khi tạo tài khoản.",
+    a: "Bạn có thể làm ngay bài Test xếp lớp 2 phút (6 câu) ngay trên trang chủ mà không cần tài khoản. Hệ thống sẽ đo đồng thời khả năng nghe và phản xạ để gợi ý đúng lộ trình.",
   },
   {
     q: "Mình có thể làm gì với Sona?",
-    a: "Bạn có thể nhập vai để gọi món, hỏi đường hoặc tập phỏng vấn. Hãy nhắn tin hoặc bật mic để luyện trả lời, rồi nhờ Sona sửa câu và gợi ý cách diễn đạt tự nhiên hơn.",
+    a: "Bạn có thể nhập vai tình huống thực tế, bấm micro luyện nói và nhận chấm điểm 4 tiêu chí (Phát âm, Trôi chảy, Chính xác, Tự nhiên) cùng hướng dẫn sửa lỗi Vietlish và luyện IELTS Speaking.",
   },
   {
     q: "Học trên điện thoại rồi chuyển sang máy tính được không?",
-    a: "Đăng nhập cùng một tài khoản để xem kết quả đã lưu và lịch ôn trên các thiết bị. Với bài đang học dở, bạn có thể tiếp tục từ đầu chặng trên thiết bị đó.",
+    a: "Đăng nhập cùng một tài khoản (Email hoặc Google) trên sonevo.online để đồng bộ kết quả, lịch ôn SRS và chuỗi ngày học trên mọi thiết bị.",
   },
 ];
 
 function Landing() {
   const first = getTrack("core")!.units[0]!.lessons[0]!;
+  const guestDiag = readGuestDiagnosis();
+  const diagTrack = guestDiag ? getTrack(guestDiag.result.track) : undefined;
   return (
     <div className="space-y-10 sm:space-y-11">
       <section className="welcome">
@@ -152,27 +156,61 @@ function Landing() {
             <span className="text-[#155be7]">tự tin mỗi ngày</span>
           </h1>
           <p className="mt-4 max-w-[27rem] text-[15px] leading-relaxed font-semibold text-[#354e70] sm:text-[17px]">
-            Mỗi ngày dành 10 phút luyện nghe, sửa phát âm và trò chuyện cùng Sona qua các tình huống
-            thực tế.
+            Mỗi ngày 10 phút nghe hội thoại, thực hành nói và nhận AI Sona chấm phát âm + hướng dẫn
+            khắc phục từng lỗi.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 sm:mt-7">
-            <Button
-              size="xl"
-              asChild
-              className="h-[50px] bg-[#1859e8] px-6 text-base font-extrabold text-white shadow-[0_5px_12px_#1d5ff526] hover:bg-[#104acd]"
-            >
-              <Link to="/auth" search={{ mode: "signup" }}>
-                Bắt đầu miễn phí <ArrowRight className="size-5" />
-              </Link>
-            </Button>
             <TrialLesson lesson={first}>
               <Button
                 size="xl"
-                className="h-[50px] border border-[#ccdeef] bg-white px-6 text-base font-extrabold text-[#102347] hover:bg-[#f6fbff]"
+                className="h-[50px] bg-[#1859e8] px-6 text-base font-extrabold text-white shadow-[0_5px_12px_#1d5ff526] hover:bg-[#104acd]"
               >
-                <Play className="size-4 fill-[#1859e8] text-[#1859e8]" /> Học thử
+                <Play className="size-4 fill-current" /> Học thử ngay — không cần tài khoản
               </Button>
             </TrialLesson>
+            <Button
+              size="xl"
+              asChild
+              className="h-[50px] border border-[#ccdeef] bg-white px-5 text-base font-extrabold text-[#102347] hover:bg-[#f6fbff]"
+            >
+              <Link to="/auth" search={{ mode: "signup" }}>
+                Tạo tài khoản miễn phí <ArrowRight className="size-4" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Public 2-Minute Diagnostic Placement Strip */}
+      <section className="rounded-3xl border border-primary/20 bg-primary-soft/65 p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3.5">
+            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-xs">
+              <GraduationCap className="size-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold text-primary">
+                Test xếp lớp 2 phút · Không cần đăng nhập
+              </p>
+              <h2 className="mt-0.5 text-lg font-black text-foreground sm:text-xl">
+                {diagTrack
+                  ? `Kết quả gần nhất: ${guestDiag!.result.score}/${guestDiag!.result.total} câu · Gợi ý lộ trình ${diagTrack.title}`
+                  : "Chưa biết nên bắt đầu từ đâu? Đo nhanh khả năng nghe & phản xạ của bạn"}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {diagTrack
+                  ? guestDiag!.result.summary
+                  : "Chỉ 6 câu thực tế: tách rõ điểm Nghe tốc độ thật và lỗi Vietlish để chọn đúng lộ trình ngay từ ngày đầu."}
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <GuestPlacementDialog>
+              <Button size="lg" className="w-full sm:w-auto">
+                <Sparkles className="size-4" />{" "}
+                {diagTrack ? "Xem lại kết quả / Test lại" : "Làm test xếp lớp 2 phút"}
+              </Button>
+            </GuestPlacementDialog>
           </div>
         </div>
       </section>

@@ -17,6 +17,7 @@ import { LogoMark } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { getTrack } from "@/data/curriculum";
+import { clearGuestDiagnosis, readGuestDiagnosis } from "@/lib/guest-trial";
 import {
   PLACEMENT_QUESTIONS,
   evaluatePlacement,
@@ -43,7 +44,12 @@ const GOALS: { id: GoalId; label: string; desc: string; icon: typeof MessagesSqu
   },
   { id: "work", label: "Công việc", desc: "Ngân hàng, IT, văn phòng…", icon: Briefcase },
   { id: "travel", label: "Du lịch", desc: "Tự tin đi nước ngoài", icon: Plane },
-  { id: "exam", label: "Học tập & IELTS", desc: "Cầu nối B1+ & IELTS Speaking", icon: GraduationCap },
+  {
+    id: "exam",
+    label: "Học tập & IELTS",
+    desc: "Cầu nối B1+ & IELTS Speaking",
+    icon: GraduationCap,
+  },
 ];
 
 const LEVELS: { id: SelfLevel; label: string; desc: string }[] = [
@@ -81,10 +87,13 @@ export function Onboarding({
   prefs: LearnerPrefs;
   onDone: () => void;
 }) {
-  const [step, setStep] = useState<0 | 1 | 2>(0);
-  const [goal, setGoal] = useState<GoalId | undefined>(prefs.goal);
-  const [level, setLevel] = useState<SelfLevel | undefined>(prefs.level);
-  const [work, setWork] = useState<string>("banking");
+  const savedGuest = readGuestDiagnosis();
+  const [step, setStep] = useState<0 | 1 | 2>(savedGuest ? 2 : 0);
+  const [goal, setGoal] = useState<GoalId | undefined>(prefs.goal ?? savedGuest?.goal);
+  const [level, setLevel] = useState<SelfLevel | undefined>(
+    prefs.level ?? savedGuest?.result.level,
+  );
+  const [work, setWork] = useState<string>(savedGuest?.workTrack ?? "banking");
   const [daily, setDaily] = useState<number>(prefs.dailyXp ?? DEFAULT_DAILY_XP);
   const [busy, setBusy] = useState(false);
 
@@ -92,7 +101,7 @@ export function Onboarding({
   const [testing, setTesting] = useState(false);
   const [qIdx, setQIdx] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState<number[]>([]);
-  const [diagnosis, setDiagnosis] = useState<PlacementResult | null>(null);
+  const [diagnosis, setDiagnosis] = useState<PlacementResult | null>(savedGuest?.result ?? null);
 
   useEffect(() => {
     if (!open) stopSpeaking();
@@ -134,6 +143,7 @@ export function Onboarding({
         track: suggestedTrackId,
         ...(diagnosis ? { placementScore: diagnosis.score } : {}),
       });
+      clearGuestDiagnosis();
       onDone();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Không lưu được");

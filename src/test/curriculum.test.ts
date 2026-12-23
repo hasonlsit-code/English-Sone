@@ -71,7 +71,10 @@ describe("curriculum content & Sonevo 2.0 QA gate", () => {
           expect(p.chunks.join(" "), `${l.id} chunks for "${p.en}"`).toBe(p.en);
         }
         if (p.cloze) {
-          expect(p.en.includes(p.cloze.target), `${l.id} cloze target "${p.cloze.target}" in "${p.en}"`).toBe(true);
+          expect(
+            p.en.includes(p.cloze.target),
+            `${l.id} cloze target "${p.cloze.target}" in "${p.en}"`,
+          ).toBe(true);
           const opts = [p.cloze.target, ...p.cloze.distractors].map((x) => x.toLowerCase());
           expect(new Set(opts).size, `${l.id} distinct cloze options`).toBe(4);
         }
@@ -95,9 +98,15 @@ describe("curriculum content & Sonevo 2.0 QA gate", () => {
     expect(lessons.length).toBeGreaterThanOrEqual(60);
     for (const l of lessons) {
       expect(l.dialogue.gist, `${l.id} missing gist`).toBeDefined();
-      expect(l.dialogue.contextualReplies?.length, `${l.id} missing contextualReplies`).toBeGreaterThanOrEqual(2);
+      expect(
+        l.dialogue.contextualReplies?.length,
+        `${l.id} missing contextualReplies`,
+      ).toBeGreaterThanOrEqual(2);
       expect(l.microGrammar, `${l.id} missing microGrammar`).toBeDefined();
-      expect(l.phrases.every((p) => !!p.ipa && !!p.cloze), `${l.id} missing ipa/cloze`).toBe(true);
+      expect(
+        l.phrases.every((p) => !!p.ipa && !!p.cloze),
+        `${l.id} missing ipa/cloze`,
+      ).toBe(true);
     }
   });
 });
@@ -135,6 +144,8 @@ describe("applied grammar & vocabulary QA gate", () => {
     expect(a1.at(-1)?.t).toBe("function");
     const enriched = data.words.filter((w) => w.ipa && w.col && w.col.length >= 2);
     expect(enriched.length).toBeGreaterThanOrEqual(140);
+    const withIpa = data.words.filter((w) => typeof w.ipa === "string" && /^\/.+\/$/.test(w.ipa));
+    expect(withIpa).toHaveLength(3000);
   });
 });
 
@@ -209,9 +220,9 @@ describe("scoring & speech alignment", () => {
     // Order awareness: reversed words should NOT score 1.0
     expect(similarity("morning good", "Good morning!")).toBeLessThan(0.7);
     // Contraction fairness: "I would like" matches "I'd like"
-    expect(similarity("I would like an iced coffee please", "I'd like an iced coffee, please.")).toBe(
-      1,
-    );
+    expect(
+      similarity("I would like an iced coffee please", "I'd like an iced coffee, please."),
+    ).toBe(1);
     const diff = alignSpeech("I like coffee", "She likes iced coffee.");
     expect(diff.missing).toContain("She");
     expect(diff.missing).toContain("iced");

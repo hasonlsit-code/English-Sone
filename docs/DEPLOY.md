@@ -6,10 +6,10 @@ Tài liệu này trả lời: **dữ liệu người học được lưu ở đ�
 
 | Thành phần | Giá trị |
 | --- | --- |
-| Website | https://sonevo.vercel.app (Vercel project `sonevo`, liên kết repo GitHub, nhánh production: `main`) |
+| Website | https://sonevo.online (Vercel project `sonevo`, alias dự phòng `https://sonevo.vercel.app`, liên kết repo GitHub, nhánh production: `main`) |
 | Database + Auth | Supabase project `oozgldubrddhcbhjinav` (đã chạy `database/supabase-setup.sql`) |
-| Biến môi trường Vercel | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (production, preview, development) |
-| Supabase Auth | Site URL `https://sonevo.vercel.app`; redirect: `sonevo.vercel.app/**`, preview `*-hasonlsit-codes-projects.vercel.app/**`, `localhost:5173/**`; mật khẩu tối thiểu 8 ký tự |
+| Biến môi trường Vercel | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_PUBLIC_SITE_URL=https://sonevo.online` |
+| Supabase Auth | Site URL `https://sonevo.online`; redirect: `https://sonevo.online/**`, `https://www.sonevo.online/**`, `https://sonevo.vercel.app/**`, `http://localhost:5173/**`; mật khẩu tối thiểu 8 ký tự; hỗ trợ Email + Google OAuth |
 
 **Trợ lý AI Sona (Gemini):** route server `POST /api/chat` (`src/routes/api.chat.ts`) gọi Google Gemini.
 Thêm biến môi trường trên Vercel (chỉ server, **không** có tiền tố `VITE_`):

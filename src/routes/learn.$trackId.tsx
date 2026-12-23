@@ -3,6 +3,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Check, Clock, Loader2, Play, Sparkles, Target, Users } from "lucide-react";
 import { toast } from "sonner";
 
+import { openTutor } from "@/components/chat/tutor-store";
 import { TrialLesson } from "@/components/learn/TrialLesson";
 import { LevelPill, Ring, Stars, toneOf } from "@/components/learn/bits";
 import { Button } from "@/components/ui/button";
@@ -85,6 +86,17 @@ function TrackPage() {
               <dd>{track.audience}</dd>
             </div>
           </dl>
+
+          {track.id === "ielts" && (
+            <Button
+              variant="secondary"
+              size="default"
+              className="mt-4 w-full font-bold text-primary"
+              onClick={() => openTutor({ mode: "ielts" })}
+            >
+              <Sparkles className="size-4" /> Luyện đề IELTS Part 1–2–3 cùng Sona
+            </Button>
+          )}
 
           {user ? (
             <>
