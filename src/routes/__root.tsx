@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/hooks/use-auth";
+import { useActivityTracker } from "@/hooks/use-activity-tracker";
 import { AppShell } from "@/components/app/AppShell";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { VoiceCallModal } from "@/components/chat/VoiceCallModal";
@@ -151,12 +152,18 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function ActivityTracker() {
+  useActivityTracker();
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <ActivityTracker />
         <AppShell>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DictionaryRouteImport } from './routes/dictionary'
 import { Route as PlayRouteImport } from './routes/play'
@@ -18,6 +19,8 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedLessonRouteImport } from './routes/_authenticated/lesson'
 import { Route as AuthenticatedReviewRouteImport } from './routes/_authenticated/review'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as ApiChatRouteImport } from './routes/api.chat'
 import { Route as ApplyLessonIdRouteImport } from './routes/apply.$lessonId'
 import { Route as GrammarIndexRouteImport } from './routes/grammar.index'
@@ -27,6 +30,10 @@ import { Route as LearnTrackIdRouteImport } from './routes/learn.$trackId'
 import { Route as AuthenticatedPracticeIndexRouteImport } from './routes/_authenticated/practice.index'
 import { Route as AuthenticatedPracticeModeRouteImport } from './routes/_authenticated/practice.$mode'
 import { Route as AuthenticatedTalkLessonIdRouteImport } from './routes/_authenticated/talk.$lessonId'
+import { Route as ApiAdminMeRouteImport } from './routes/api.admin.me'
+import { Route as ApiAdminOverviewRouteImport } from './routes/api.admin.overview'
+import { Route as ApiAdminUsersRouteImport } from './routes/api.admin.users'
+import { Route as ApiAdminUsersUserIdRouteImport } from './routes/api.admin.users.$userId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,6 +42,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRouteRoute = AdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -71,6 +83,16 @@ const AuthenticatedReviewRoute = AuthenticatedReviewRouteImport.update({
   id: '/review',
   path: '/review',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRouteRoute,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
@@ -120,9 +142,30 @@ const AuthenticatedTalkLessonIdRoute =
     path: '/talk/$lessonId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiAdminMeRoute = ApiAdminMeRouteImport.update({
+  id: '/api/admin/me',
+  path: '/api/admin/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminOverviewRoute = ApiAdminOverviewRouteImport.update({
+  id: '/api/admin/overview',
+  path: '/api/admin/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminUsersRoute = ApiAdminUsersRouteImport.update({
+  id: '/api/admin/users',
+  path: '/api/admin/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminUsersUserIdRoute = ApiAdminUsersUserIdRouteImport.update({
+  id: '/$userId',
+  path: '/$userId',
+  getParentRoute: () => ApiAdminUsersRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/dictionary': typeof DictionaryRoute
   '/play': typeof PlayRoute
@@ -130,15 +173,21 @@ export interface FileRoutesByFullPath {
   '/account': typeof AuthenticatedAccountRoute
   '/lesson': typeof AuthenticatedLessonRoute
   '/review': typeof AuthenticatedReviewRoute
+  '/admin/users': typeof AdminUsersRoute
   '/api/chat': typeof ApiChatRoute
   '/apply/$lessonId': typeof ApplyLessonIdRoute
   '/grammar/$id': typeof GrammarIdRoute
   '/learn/$trackId': typeof LearnTrackIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/grammar/': typeof GrammarIndexRoute
   '/learn/': typeof LearnIndexRoute
   '/practice/$mode': typeof AuthenticatedPracticeModeRoute
   '/talk/$lessonId': typeof AuthenticatedTalkLessonIdRoute
+  '/api/admin/me': typeof ApiAdminMeRoute
+  '/api/admin/overview': typeof ApiAdminOverviewRoute
+  '/api/admin/users': typeof ApiAdminUsersRouteWithChildren
   '/practice/': typeof AuthenticatedPracticeIndexRoute
+  '/api/admin/users/$userId': typeof ApiAdminUsersUserIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -149,20 +198,27 @@ export interface FileRoutesByTo {
   '/account': typeof AuthenticatedAccountRoute
   '/lesson': typeof AuthenticatedLessonRoute
   '/review': typeof AuthenticatedReviewRoute
+  '/admin/users': typeof AdminUsersRoute
   '/api/chat': typeof ApiChatRoute
   '/apply/$lessonId': typeof ApplyLessonIdRoute
   '/grammar/$id': typeof GrammarIdRoute
   '/learn/$trackId': typeof LearnTrackIdRoute
+  '/admin': typeof AdminIndexRoute
   '/grammar': typeof GrammarIndexRoute
   '/learn': typeof LearnIndexRoute
   '/practice/$mode': typeof AuthenticatedPracticeModeRoute
   '/talk/$lessonId': typeof AuthenticatedTalkLessonIdRoute
+  '/api/admin/me': typeof ApiAdminMeRoute
+  '/api/admin/overview': typeof ApiAdminOverviewRoute
+  '/api/admin/users': typeof ApiAdminUsersRouteWithChildren
   '/practice': typeof AuthenticatedPracticeIndexRoute
+  '/api/admin/users/$userId': typeof ApiAdminUsersUserIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/admin': typeof AdminRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/dictionary': typeof DictionaryRoute
   '/play': typeof PlayRoute
@@ -170,20 +226,27 @@ export interface FileRoutesById {
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/lesson': typeof AuthenticatedLessonRoute
   '/_authenticated/review': typeof AuthenticatedReviewRoute
+  '/admin/users': typeof AdminUsersRoute
   '/api/chat': typeof ApiChatRoute
   '/apply/$lessonId': typeof ApplyLessonIdRoute
   '/grammar/$id': typeof GrammarIdRoute
   '/learn/$trackId': typeof LearnTrackIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/grammar/': typeof GrammarIndexRoute
   '/learn/': typeof LearnIndexRoute
   '/_authenticated/practice/$mode': typeof AuthenticatedPracticeModeRoute
   '/_authenticated/talk/$lessonId': typeof AuthenticatedTalkLessonIdRoute
+  '/api/admin/me': typeof ApiAdminMeRoute
+  '/api/admin/overview': typeof ApiAdminOverviewRoute
+  '/api/admin/users': typeof ApiAdminUsersRouteWithChildren
   '/_authenticated/practice/': typeof AuthenticatedPracticeIndexRoute
+  '/api/admin/users/$userId': typeof ApiAdminUsersUserIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/auth'
     | '/dictionary'
     | '/play'
@@ -191,15 +254,21 @@ export interface FileRouteTypes {
     | '/account'
     | '/lesson'
     | '/review'
+    | '/admin/users'
     | '/api/chat'
     | '/apply/$lessonId'
     | '/grammar/$id'
     | '/learn/$trackId'
+    | '/admin/'
     | '/grammar/'
     | '/learn/'
     | '/practice/$mode'
     | '/talk/$lessonId'
+    | '/api/admin/me'
+    | '/api/admin/overview'
+    | '/api/admin/users'
     | '/practice/'
+    | '/api/admin/users/$userId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -210,19 +279,26 @@ export interface FileRouteTypes {
     | '/account'
     | '/lesson'
     | '/review'
+    | '/admin/users'
     | '/api/chat'
     | '/apply/$lessonId'
     | '/grammar/$id'
     | '/learn/$trackId'
+    | '/admin'
     | '/grammar'
     | '/learn'
     | '/practice/$mode'
     | '/talk/$lessonId'
+    | '/api/admin/me'
+    | '/api/admin/overview'
+    | '/api/admin/users'
     | '/practice'
+    | '/api/admin/users/$userId'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/admin'
     | '/auth'
     | '/dictionary'
     | '/play'
@@ -230,20 +306,27 @@ export interface FileRouteTypes {
     | '/_authenticated/account'
     | '/_authenticated/lesson'
     | '/_authenticated/review'
+    | '/admin/users'
     | '/api/chat'
     | '/apply/$lessonId'
     | '/grammar/$id'
     | '/learn/$trackId'
+    | '/admin/'
     | '/grammar/'
     | '/learn/'
     | '/_authenticated/practice/$mode'
     | '/_authenticated/talk/$lessonId'
+    | '/api/admin/me'
+    | '/api/admin/overview'
+    | '/api/admin/users'
     | '/_authenticated/practice/'
+    | '/api/admin/users/$userId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AdminRouteRoute: typeof AdminRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   DictionaryRoute: typeof DictionaryRoute
   PlayRoute: typeof PlayRoute
@@ -254,6 +337,9 @@ export interface RootRouteChildren {
   LearnTrackIdRoute: typeof LearnTrackIdRoute
   GrammarIndexRoute: typeof GrammarIndexRoute
   LearnIndexRoute: typeof LearnIndexRoute
+  ApiAdminMeRoute: typeof ApiAdminMeRoute
+  ApiAdminOverviewRoute: typeof ApiAdminOverviewRoute
+  ApiAdminUsersRoute: typeof ApiAdminUsersRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -270,6 +356,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -320,6 +413,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/review'
       preLoaderRoute: typeof AuthenticatedReviewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/api/chat': {
       id: '/api/chat'
@@ -384,6 +491,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTalkLessonIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/admin/me': {
+      id: '/api/admin/me'
+      path: '/api/admin/me'
+      fullPath: '/api/admin/me'
+      preLoaderRoute: typeof ApiAdminMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/overview': {
+      id: '/api/admin/overview'
+      path: '/api/admin/overview'
+      fullPath: '/api/admin/overview'
+      preLoaderRoute: typeof ApiAdminOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/users': {
+      id: '/api/admin/users'
+      path: '/api/admin/users'
+      fullPath: '/api/admin/users'
+      preLoaderRoute: typeof ApiAdminUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/users/$userId': {
+      id: '/api/admin/users/$userId'
+      path: '/$userId'
+      fullPath: '/api/admin/users/$userId'
+      preLoaderRoute: typeof ApiAdminUsersUserIdRouteImport
+      parentRoute: typeof ApiAdminUsersRoute
+    }
   }
 }
 
@@ -408,9 +543,36 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface AdminRouteRouteChildren {
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
+  AdminRouteRouteChildren,
+)
+
+interface ApiAdminUsersRouteChildren {
+  ApiAdminUsersUserIdRoute: typeof ApiAdminUsersUserIdRoute
+}
+
+const ApiAdminUsersRouteChildren: ApiAdminUsersRouteChildren = {
+  ApiAdminUsersUserIdRoute: ApiAdminUsersUserIdRoute,
+}
+
+const ApiAdminUsersRouteWithChildren = ApiAdminUsersRoute._addFileChildren(
+  ApiAdminUsersRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AdminRouteRoute: AdminRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   DictionaryRoute: DictionaryRoute,
   PlayRoute: PlayRoute,
@@ -421,6 +583,9 @@ const rootRouteChildren: RootRouteChildren = {
   LearnTrackIdRoute: LearnTrackIdRoute,
   GrammarIndexRoute: GrammarIndexRoute,
   LearnIndexRoute: LearnIndexRoute,
+  ApiAdminMeRoute: ApiAdminMeRoute,
+  ApiAdminOverviewRoute: ApiAdminOverviewRoute,
+  ApiAdminUsersRoute: ApiAdminUsersRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

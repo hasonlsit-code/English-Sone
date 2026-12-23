@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getTrack } from "@/data/curriculum";
 import { useAuth } from "@/hooks/use-auth";
+import { useAdminMe } from "@/lib/admin-api";
 import {
   NAME_MAX,
   OTP_LENGTH,
@@ -155,6 +156,7 @@ function redirectContextInfo(r: string | undefined): {
 
 function AuthPage() {
   const { user, loading } = useAuth();
+  const adminMe = useAdminMe();
   const search = Route.useSearch();
   const navigate = useNavigate();
   const mode: Mode = search.mode ?? "login";
@@ -190,8 +192,24 @@ function AuthPage() {
   useEffect(() => {
     // Let first-party link verification or recovery OTP handle its own target route.
     if (hasTokenLink || hasCodeLink || mode === "forgot") return;
-    if (!loading && user) void navigate({ to: safeRedirect(search.redirect), replace: true });
-  }, [user, loading, navigate, search.redirect, hasTokenLink, hasCodeLink, mode]);
+    if (loading || !user) return;
+    if (search.redirect) {
+      void navigate({ to: safeRedirect(search.redirect), replace: true });
+      return;
+    }
+    if (adminMe.isLoading) return;
+    void navigate({ to: adminMe.data?.isAdmin ? "/admin" : "/", replace: true });
+  }, [
+    user,
+    loading,
+    adminMe.isLoading,
+    adminMe.data?.isAdmin,
+    navigate,
+    search.redirect,
+    hasTokenLink,
+    hasCodeLink,
+    mode,
+  ]);
 
   const setMode = (m: Mode) =>
     void navigate({

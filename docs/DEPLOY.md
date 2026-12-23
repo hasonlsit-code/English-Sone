@@ -130,3 +130,28 @@ npx vite dev --port 5173
 - Sao lưu: Supabase Pro có Point-in-Time Recovery; gói Free nên `pg_dump` định kỳ.
 - Thay đổi schema khi còn dùng Lovable: **nhờ Lovable tạo migration** (không sửa tay `drizzle/` hay `supabase/migrations/`).
   Đề xuất schema v2 ở [PRODUCT-DESIGN.md](./PRODUCT-DESIGN.md#7-mô-hình-dữ-liệu).
+
+## 5. Bật trang Quản trị Admin (`/admin`) & đo lường thời gian / AI
+
+1. **Chạy SQL nâng cấp DB** (trên Supabase riêng `oozgldubrddhcbhjinav`):
+   - Mở **SQL Editor → New query**, dán toàn bộ [`database/admin-analytics.sql`](../database/admin-analytics.sql) → **Run**.
+   - Script tạo bảng `user_roles`, `user_activity_daily`, `ai_usage_logs`, `admin_audit_logs`, bổ sung cột `duration_seconds` / `platform` cho `study_sessions`, tạo RPC `ping_activity` và cập nhật `record_session`.
+2. **Biến môi trường server-only trên Vercel (tùy chọn)**:
+   - Admin Dashboard đã hoạt động **ngay lập tức** bằng JWT của tài khoản Admin thông qua các Postgres RPC bảo mật (`admin_check_me`, `admin_get_snapshot`, `admin_get_user_detail`, `admin_update_user`, `log_ai_usage_auth`).
+   - Tùy chọn thêm `SUPABASE_URL` và `SUPABASE_SERVICE_ROLE_KEY` (không có tiền tố `VITE_`) nếu muốn ghi thêm log cho khách chưa đăng nhập (`guest_speaking_trial`) và chặn chính xác hạn mức AI theo số lượt/ngày trên server.
+3. **Cấp quyền Admin đầu tiên** (chạy trong Supabase SQL Editor, thay bằng email đã đăng ký của bạn):
+
+   ```sql
+   insert into public.user_roles (user_id, role, status, note)
+   select id, 'admin', 'active', 'Owner account'
+   from auth.users
+   where email = 'you@example.com'
+   on conflict (user_id) do update set
+     role = 'admin',
+     status = 'active',
+     updated_at = now();
+   ```
+
+4. Truy cập `https://sonevo.online/admin` (hoặc mục **Quản trị** ở thanh bên trái sau khi đăng nhập bằng tài khoản admin).
+
+> Bảo mật: quyền admin được kiểm tra **hoàn toàn ở server** qua bảng `public.user_roles` (không lưu trong `user_metadata`). Người dùng thường không thấy menu Quản trị và mọi request tới `/api/admin/*` đều trả `403`.

@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -172,12 +173,15 @@ export interface RecordInput {
   total: number;
   words: { id: string; correct: boolean }[];
   grammar?: { lessonId: string; score: number; total: number };
+  durationSeconds?: number;
+  platform?: "web" | "ios" | "android";
 }
 
 /** Save a finished session on the server: XP, streak (Vietnam date), Leitner boxes, history. */
 export function useRecordSession() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const startedAtRef = useRef(Date.now());
   return useMutation({
     mutationFn: async (input: RecordInput): Promise<SessionResult> => {
       if (input.grammar) {
@@ -188,17 +192,46 @@ export function useRecordSession() {
         });
         if (gErr) throw gErr;
       }
-      const { data, error } = await supabase.rpc("record_session", {
-        p_mode: input.mode,
-        p_label: input.label,
-        p_correct: input.correct,
-        p_total: input.total,
-        p_words: input.words,
-      });
-      if (error) throw error;
-      return data as unknown as SessionResult;
+      const duration = Math.min(
+        3600,
+        Math.max(
+          0,
+          Math.round(input.durationSeconds ?? (Date.now() - startedAtRef.current) / 1000),
+        ),
+      );
+      const res = await supabase.rpc(
+        "record_session" as never,
+        {
+          p_mode: input.mode,
+          p_label: input.label,
+          p_correct: input.correct,
+          p_total: input.total,
+          p_words: input.words,
+          p_duration_seconds: duration,
+          p_platform: input.platform ?? "web",
+        } as never,
+      );
+      if (
+        res.error &&
+        (res.error.code === "PGRST202" ||
+          res.error.message?.includes("record_session"))
+      ) {
+        // Fallback for databases where database/admin-analytics.sql hasn't been executed yet.
+        const fallback = await supabase.rpc("record_session", {
+          p_mode: input.mode,
+          p_label: input.label,
+          p_correct: input.correct,
+          p_total: input.total,
+          p_words: input.words,
+        });
+        if (fallback.error) throw fallback.error;
+        return fallback.data as unknown as SessionResult;
+      }
+      if (res.error) throw res.error;
+      return res.data as unknown as SessionResult;
     },
     onSuccess: () => {
+      startedAtRef.current = Date.now();
       if (user) void queryClient.invalidateQueries({ queryKey: ["user", user.id] });
     },
   });

@@ -12,6 +12,7 @@ import {
   Map,
   Moon,
   Search,
+  ShieldCheck,
   Sparkles,
   Sun,
   UserRound,
@@ -30,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth, useSignOut } from "@/hooks/use-auth";
+import { useAdminMe } from "@/lib/admin-api";
 import { cn } from "@/lib/utils";
 
 const PUBLIC_NAV = [
@@ -142,6 +144,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const signOut = useSignOut();
   const theme = useThemeToggle();
+  const isAdminArea = isActive(path, "/admin");
+  const adminMe = useAdminMe();
+  const isAdmin = Boolean(adminMe.data?.isAdmin);
   const bare = BARE.some((p) => isActive(path, p));
   const focused = isActive(path, "/talk") || isActive(path, "/review");
   const isAuthRoute = isActive(path, "/auth") || isActive(path, "/reset-password");
@@ -150,6 +155,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     (user?.user_metadata?.["display_name"] as string | undefined) ??
     user?.email?.split("@")[0] ??
     "";
+
+  /* ------------------------------------------------ 0. Dedicated Admin Shell */
+  if (isAdminArea) {
+    return <>{children}</>;
+  }
 
   /* ------------------------------------------------ 1. Focused Study Studio */
   if (focused) {
@@ -283,6 +293,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="border-t border-sidebar-border p-3">
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="mb-2 flex items-center gap-2.5 rounded-xl bg-primary-soft px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/15"
+              >
+                <ShieldCheck className="size-4 shrink-0" />
+                <span>Quản trị hệ thống</span>
+              </Link>
+            )}
             <div className="flex items-center gap-2 rounded-xl p-1.5">
               <Link
                 to="/account"
@@ -356,6 +375,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <Search /> Từ điển
                   </Link>
                 </DropdownMenuItem>
+                {isAdmin && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/admin">
+                      <ShieldCheck /> Quản trị hệ thống
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onSelect={() => openTutor({ mode: "ask" })}>
                   <SonaAvatar className="size-6" /> Hỏi Sona
                 </DropdownMenuItem>

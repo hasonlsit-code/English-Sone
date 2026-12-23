@@ -97,7 +97,45 @@ function modelList(): string[] {
   return [...new Set([env("GEMINI_MODEL"), ...FALLBACK_MODELS].filter(Boolean))] as string[];
 }
 
-async function handleTranscribe(body: Record<string, unknown>, apiKey: string): Promise<Response> {
+async function safeLogAi(
+  entry: {
+    userId: string | null;
+    ipHash?: string | null;
+    action: string;
+    model: string;
+    promptTokens?: number;
+    outputTokens?: number;
+    latencyMs: number;
+    statusCode: number;
+    platform: "web" | "ios" | "android";
+  },
+  bearerToken?: string | null,
+) {
+  try {
+    const { logAiUsage } = await import("@/lib/admin.server");
+    await logAiUsage(entry, bearerToken);
+  } catch {
+    /* ignore */
+  }
+}
+
+function readPlatformHeader(request: Request): "web" | "ios" | "android" {
+  const raw = (request.headers.get("x-sonevo-platform") ?? "").toLowerCase().trim();
+  if (raw === "ios" || raw === "android" || raw === "web") return raw;
+  return "web";
+}
+
+interface UsageMeta {
+  promptTokenCount?: number;
+  candidatesTokenCount?: number;
+}
+
+async function handleTranscribe(
+  body: Record<string, unknown>,
+  apiKey: string,
+  meta: { userId: string; platform: "web" | "ios" | "android"; bearerToken: string | null },
+): Promise<Response> {
+  const startedAt = Date.now();
   const rawAudio = typeof body["audioBase64"] === "string" ? body["audioBase64"].trim() : "";
   const rawMime =
     typeof body["mimeType"] === "string"
@@ -133,7 +171,9 @@ async function handleTranscribe(body: Record<string, unknown>, apiKey: string): 
   });
 
   let upstream: Response | null = null;
+  let usedModel = modelList()[0] ?? "";
   for (const model of modelList()) {
+    usedModel = model;
     upstream = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
@@ -147,6 +187,17 @@ async function handleTranscribe(body: Record<string, unknown>, apiKey: string): 
 
   if (!upstream || !upstream.ok) {
     const status = upstream?.status ?? 502;
+    void safeLogAi(
+      {
+        userId: meta.userId,
+        action: "transcribe",
+        model: usedModel,
+        latencyMs: Date.now() - startedAt,
+        statusCode: status,
+        platform: meta.platform,
+      },
+      meta.bearerToken,
+    );
     return fail(
       status === 429 ? 429 : 502,
       status === 429
@@ -157,7 +208,21 @@ async function handleTranscribe(body: Record<string, unknown>, apiKey: string): 
 
   const data = (await upstream.json().catch(() => ({}))) as {
     candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+    usageMetadata?: UsageMeta;
   };
+  void safeLogAi(
+    {
+      userId: meta.userId,
+      action: "transcribe",
+      model: usedModel,
+      promptTokens: data.usageMetadata?.promptTokenCount ?? 0,
+      outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
+      latencyMs: Date.now() - startedAt,
+      statusCode: 200,
+      platform: meta.platform,
+    },
+    meta.bearerToken,
+  );
   const transcript = (data.candidates?.[0]?.content?.parts ?? [])
     .filter((p) => !p.thought)
     .map((p) => p.text ?? "")
@@ -190,7 +255,12 @@ function cleanJsonText(raw: string): string {
     .trim();
 }
 
-async function handleVoiceTurn(body: Record<string, unknown>, apiKey: string): Promise<Response> {
+async function handleVoiceTurn(
+  body: Record<string, unknown>,
+  apiKey: string,
+  meta: { userId: string; platform: "web" | "ios" | "android"; bearerToken: string | null },
+): Promise<Response> {
+  const startedAt = Date.now();
   const rawAudio = typeof body["audioBase64"] === "string" ? body["audioBase64"].trim() : "";
   const rawMime =
     typeof body["mimeType"] === "string"
@@ -272,7 +342,9 @@ Rules:
   });
 
   let upstream: Response | null = null;
+  let usedModel = modelList()[0] ?? "";
   for (const model of modelList()) {
+    usedModel = model;
     upstream = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
@@ -286,6 +358,17 @@ Rules:
 
   if (!upstream || !upstream.ok) {
     const status = upstream?.status ?? 502;
+    void safeLogAi(
+      {
+        userId: meta.userId,
+        action: "voice_turn",
+        model: usedModel,
+        latencyMs: Date.now() - startedAt,
+        statusCode: status,
+        platform: meta.platform,
+      },
+      meta.bearerToken,
+    );
     return fail(
       status === 429 ? 429 : 502,
       status === 429
@@ -296,7 +379,21 @@ Rules:
 
   const data = (await upstream.json().catch(() => ({}))) as {
     candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+    usageMetadata?: UsageMeta;
   };
+  void safeLogAi(
+    {
+      userId: meta.userId,
+      action: "voice_turn",
+      model: usedModel,
+      promptTokens: data.usageMetadata?.promptTokenCount ?? 0,
+      outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
+      latencyMs: Date.now() - startedAt,
+      statusCode: 200,
+      platform: meta.platform,
+    },
+    meta.bearerToken,
+  );
   const rawText = (data.candidates?.[0]?.content?.parts ?? [])
     .filter((p) => !p.thought)
     .map((p) => p.text ?? "")
@@ -352,7 +449,9 @@ const VALID_STYLES = new Set<SpeakingPracticeStyle>(["shadow", "recall", "person
 async function handleEvaluateSpeaking(
   body: Record<string, unknown>,
   apiKey: string,
+  meta: { userId: string; platform: "web" | "ios" | "android"; bearerToken: string | null },
 ): Promise<Response> {
+  const startedAt = Date.now();
   const rawAudio = typeof body["audioBase64"] === "string" ? body["audioBase64"].trim() : "";
   const rawMime =
     typeof body["mimeType"] === "string"
@@ -425,7 +524,9 @@ async function handleEvaluateSpeaking(
   });
 
   let upstream: Response | null = null;
+  let usedModel = modelList()[0] ?? "";
   for (const model of modelList()) {
+    usedModel = model;
     upstream = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
@@ -439,6 +540,17 @@ async function handleEvaluateSpeaking(
 
   if (!upstream || !upstream.ok) {
     const status = upstream?.status ?? 502;
+    void safeLogAi(
+      {
+        userId: meta.userId,
+        action: "evaluate_speaking",
+        model: usedModel,
+        latencyMs: Date.now() - startedAt,
+        statusCode: status,
+        platform: meta.platform,
+      },
+      meta.bearerToken,
+    );
     return fail(
       status === 429 ? 429 : 502,
       status === 429
@@ -449,7 +561,21 @@ async function handleEvaluateSpeaking(
 
   const data = (await upstream.json().catch(() => ({}))) as {
     candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+    usageMetadata?: UsageMeta;
   };
+  void safeLogAi(
+    {
+      userId: meta.userId,
+      action: "evaluate_speaking",
+      model: usedModel,
+      promptTokens: data.usageMetadata?.promptTokenCount ?? 0,
+      outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
+      latencyMs: Date.now() - startedAt,
+      statusCode: 200,
+      platform: meta.platform,
+    },
+    meta.bearerToken,
+  );
   const rawText = (data.candidates?.[0]?.content?.parts ?? [])
     .filter((p) => !p.thought)
     .map((p) => p.text ?? "")
@@ -482,8 +608,11 @@ async function handleGuestSpeakingTrial(
   request: Request,
   body: Record<string, unknown>,
   apiKey: string,
+  platform: "web" | "ios" | "android",
 ): Promise<Response> {
-  if (guestRateLimited(clientIp(request))) {
+  const startedAt = Date.now();
+  const ip = clientIp(request);
+  if (guestRateLimited(ip)) {
     return fail(
       429,
       "Bạn đã dùng hết lượt nói thử miễn phí cho khách. Tạo tài khoản miễn phí để luyện nói AI không giới hạn nhé!",
@@ -556,7 +685,9 @@ async function handleGuestSpeakingTrial(
   });
 
   let upstream: Response | null = null;
+  let usedModel = modelList()[0] ?? "";
   for (const model of modelList()) {
+    usedModel = model;
     upstream = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
@@ -568,8 +699,28 @@ async function handleGuestSpeakingTrial(
     if (upstream?.status !== 404) break;
   }
 
+  const getIpHash = async () => {
+    try {
+      const { hashIp } = await import("@/lib/admin.server");
+      return await hashIp(ip);
+    } catch {
+      return null;
+    }
+  };
+
   if (!upstream || !upstream.ok) {
     const status = upstream?.status ?? 502;
+    void getIpHash().then((ipHash) =>
+      safeLogAi({
+        userId: null,
+        ipHash,
+        action: "guest_speaking_trial",
+        model: usedModel,
+        latencyMs: Date.now() - startedAt,
+        statusCode: status,
+        platform,
+      }),
+    );
     return fail(
       status === 429 ? 429 : 502,
       status === 429
@@ -580,7 +731,21 @@ async function handleGuestSpeakingTrial(
 
   const data = (await upstream.json().catch(() => ({}))) as {
     candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+    usageMetadata?: UsageMeta;
   };
+  void getIpHash().then((ipHash) =>
+    safeLogAi({
+      userId: null,
+      ipHash,
+      action: "guest_speaking_trial",
+      model: usedModel,
+      promptTokens: data.usageMetadata?.promptTokenCount ?? 0,
+      outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
+      latencyMs: Date.now() - startedAt,
+      statusCode: 200,
+      platform,
+    }),
+  );
   const rawText = (data.candidates?.[0]?.content?.parts ?? [])
     .filter((p) => !p.thought)
     .map((p) => p.text ?? "")
@@ -622,12 +787,13 @@ async function handle(request: Request): Promise<Response> {
     return fail(400, "Yêu cầu không hợp lệ.");
   }
 
+  const platform = readPlatformHeader(request);
   const action =
     body && typeof body === "object" ? (body as Record<string, unknown>)["action"] : undefined;
 
   // Anonymous curated 10–15s speaking trial (strict allowlist + IP rate limit).
   if (action === "guest_speaking_trial" && body && typeof body === "object") {
-    return handleGuestSpeakingTrial(request, body as Record<string, unknown>, apiKey);
+    return handleGuestSpeakingTrial(request, body as Record<string, unknown>, apiKey, platform);
   }
 
   let uid: string | null = null;
@@ -638,6 +804,17 @@ async function handle(request: Request): Promise<Response> {
   }
   if (!uid) return fail(401, "Bạn cần đăng nhập để trò chuyện với Sona.");
 
+  const rawAuthHeader = request.headers.get("authorization") ?? "";
+  const bearerToken = rawAuthHeader.startsWith("Bearer ") ? rawAuthHeader.slice(7).trim() : null;
+
+  try {
+    const { checkUserAiAccess } = await import("@/lib/admin.server");
+    const access = await checkUserAiAccess(uid, bearerToken);
+    if (!access.allowed) return fail(access.status, access.message);
+  } catch {
+    /* fail open if admin module or DB schema is unavailable */
+  }
+
   const limit =
     action === "evaluate_speaking" || action === "transcribe" ? 24 : TUTOR_LIMITS.perMinute;
   if (rateLimited(uid, limit)) {
@@ -646,19 +823,32 @@ async function handle(request: Request): Promise<Response> {
 
   if (body && typeof body === "object") {
     if (action === "transcribe") {
-      return handleTranscribe(body as Record<string, unknown>, apiKey);
+      return handleTranscribe(body as Record<string, unknown>, apiKey, {
+        userId: uid,
+        platform,
+        bearerToken,
+      });
     }
     if (action === "voice_turn") {
-      return handleVoiceTurn(body as Record<string, unknown>, apiKey);
+      return handleVoiceTurn(body as Record<string, unknown>, apiKey, {
+        userId: uid,
+        platform,
+        bearerToken,
+      });
     }
     if (action === "evaluate_speaking") {
-      return handleEvaluateSpeaking(body as Record<string, unknown>, apiKey);
+      return handleEvaluateSpeaking(body as Record<string, unknown>, apiKey, {
+        userId: uid,
+        platform,
+        bearerToken,
+      });
     }
   }
 
   const req = sanitizeTutorRequest(body);
   if (typeof req === "string") return fail(400, req);
 
+  const startedAt = Date.now();
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: systemPrompt(req.mode, req.context) }] },
     contents: req.messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
@@ -669,7 +859,9 @@ async function handle(request: Request): Promise<Response> {
   });
   // Google retires model versions for new keys; fall back when one is not found.
   let upstream: Response | null = null;
+  let usedModel = modelList()[0] ?? "";
   for (const model of modelList()) {
+    usedModel = model;
     upstream = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
       {
@@ -684,6 +876,17 @@ async function handle(request: Request): Promise<Response> {
 
   if (!upstream || !upstream.ok || !upstream.body) {
     const status = upstream?.status ?? 502;
+    void safeLogAi(
+      {
+        userId: uid,
+        action: "chat",
+        model: usedModel,
+        latencyMs: Date.now() - startedAt,
+        statusCode: status,
+        platform,
+      },
+      bearerToken,
+    );
     if (upstream)
       console.error("[tutor] Gemini error", status, (await upstream.text()).slice(0, 500));
     return fail(
@@ -698,6 +901,26 @@ async function handle(request: Request): Promise<Response> {
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
   let buffer = "";
+  let promptTokens = 0;
+  let outputTokens = 0;
+  let logged = false;
+  const finishLog = () => {
+    if (logged) return;
+    logged = true;
+    void safeLogAi(
+      {
+        userId: uid,
+        action: "chat",
+        model: usedModel,
+        promptTokens,
+        outputTokens,
+        latencyMs: Date.now() - startedAt,
+        statusCode: 200,
+        platform,
+      },
+      bearerToken,
+    );
+  };
   const reader = upstream.body.getReader();
   const stream = new ReadableStream<Uint8Array>({
     async pull(controller) {
@@ -706,6 +929,7 @@ async function handle(request: Request): Promise<Response> {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) {
+          finishLog();
           controller.close();
           return;
         }
@@ -718,7 +942,16 @@ async function handle(request: Request): Promise<Response> {
           try {
             const data = JSON.parse(line.slice(5)) as {
               candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+              usageMetadata?: UsageMeta;
             };
+            if (data.usageMetadata) {
+              if (typeof data.usageMetadata.promptTokenCount === "number") {
+                promptTokens = data.usageMetadata.promptTokenCount;
+              }
+              if (typeof data.usageMetadata.candidatesTokenCount === "number") {
+                outputTokens = data.usageMetadata.candidatesTokenCount;
+              }
+            }
             const text = (data.candidates?.[0]?.content?.parts ?? [])
               .filter((p) => !p.thought)
               .map((p) => p.text ?? "")
@@ -735,6 +968,7 @@ async function handle(request: Request): Promise<Response> {
       }
     },
     cancel() {
+      finishLog();
       void reader.cancel();
     },
   });

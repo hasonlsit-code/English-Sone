@@ -46,6 +46,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TRACKS, allLessons, getTrack, trackLessons, type Phrase } from "@/data/curriculum";
 import { useAuth } from "@/hooks/use-auth";
 import { useLearner } from "@/hooks/use-learner";
+import { useAdminMe } from "@/lib/admin-api";
 import {
   countPhrases,
   duePhraseKeys,
@@ -330,6 +331,7 @@ function Dashboard({ uid }: { uid: string }) {
   const todayXp = useTodayXp(learner.today).data ?? 0;
   const sessions = useQuery(sessionsQuery(uid));
   const [onboardingClosed, setOnboardingClosed] = useState(false);
+  const adminMe = useAdminMe();
   const [phraseOffset, setPhraseOffset] = useState(0);
   const p = profile.data;
 
@@ -436,7 +438,13 @@ function Dashboard({ uid }: { uid: string }) {
   return (
     <div className="space-y-7">
       <Onboarding
-        open={!prefs.onboarded && !onboardingClosed && !profile.isLoading}
+        open={
+          !prefs.onboarded &&
+          !onboardingClosed &&
+          !profile.isLoading &&
+          !adminMe.isLoading &&
+          !adminMe.data?.isAdmin
+        }
         prefs={prefs}
         onDone={() => setOnboardingClosed(true)}
       />
