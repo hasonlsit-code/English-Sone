@@ -3,7 +3,17 @@ import { GUEST_TRIAL_SCENARIOS, type GuestTrialScenario } from "./guest-trial";
 
 export type RushMode = "daily" | "endless";
 export type RushTopic =
-  "all" | "core" | "pronunciation" | "ielts" | "office" | "travel" | "tech" | "banking";
+  | "all"
+  | "core"
+  | "pronunciation"
+  | "ielts"
+  | "office"
+  | "travel"
+  | "tech"
+  | "banking"
+  | "health"
+  | "sales"
+  | "fnb";
 
 export const RUSH_TOPICS: { id: RushTopic; label: string }[] = [
   { id: "all", label: "Tổng hợp" },
@@ -14,6 +24,9 @@ export const RUSH_TOPICS: { id: RushTopic; label: string }[] = [
   { id: "travel", label: "Du lịch" },
   { id: "tech", label: "Công nghệ & IT" },
   { id: "banking", label: "Ngân hàng" },
+  { id: "health", label: "Y tế & Sức khỏe" },
+  { id: "sales", label: "Bán hàng & CSKH" },
+  { id: "fnb", label: "Nhà hàng & F&B" },
 ];
 
 export type RushWave =

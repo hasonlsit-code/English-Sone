@@ -42,7 +42,12 @@ const GOALS: { id: GoalId; label: string; desc: string; icon: typeof MessagesSqu
     desc: "Nói chuyện, kết bạn, xem phim",
     icon: MessagesSquare,
   },
-  { id: "work", label: "Công việc", desc: "Ngân hàng, IT, văn phòng…", icon: Briefcase },
+  {
+    id: "work",
+    label: "Công việc",
+    desc: "Công sở, IT, ngân hàng, y tế, sales, F&B",
+    icon: Briefcase,
+  },
   { id: "travel", label: "Du lịch", desc: "Tự tin đi nước ngoài", icon: Plane },
   {
     id: "exam",
@@ -71,9 +76,12 @@ const LEVELS: { id: SelfLevel; label: string; desc: string }[] = [
 ];
 
 const WORK_TRACKS = [
+  { id: "office", label: "Công sở & Kinh doanh" },
   { id: "banking", label: "Ngân hàng & Tài chính" },
   { id: "tech", label: "Công nghệ & IT" },
-  { id: "office", label: "Công sở & Kinh doanh" },
+  { id: "health", label: "Y tế & Chăm sóc sức khỏe" },
+  { id: "sales", label: "Bán hàng & CSKH" },
+  { id: "fnb", label: "Nhà hàng & F&B" },
 ];
 
 export { recommendTrack };

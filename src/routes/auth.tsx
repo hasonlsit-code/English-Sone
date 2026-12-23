@@ -119,7 +119,7 @@ function redirectContextInfo(r: string | undefined): {
   if (path === "/") return null;
   if (path.startsWith("/lesson")) {
     return {
-      title: "Kho 3.000 từ vựng thông minh (SRS)",
+      title: "Kho từ vựng thông minh (SRS)",
       desc: "Tài khoản miễn phí giúp lưu tiến độ từng từ, nhắc ôn đúng thời điểm quên và cộng XP mỗi ngày.",
     };
   }

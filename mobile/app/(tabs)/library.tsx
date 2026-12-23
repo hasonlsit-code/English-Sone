@@ -50,7 +50,7 @@ export default function LibraryTabScreen() {
         <View>
           <Text style={[styles.heading, { color: t.text }]}>Kho ôn tập &amp; Tra cứu</Text>
           <Text style={{ color: t.muted, fontSize: 13, marginTop: 3 }}>
-            Ôn chủ động SRS, 20 chủ điểm ngữ pháp ứng dụng và 3.000 từ vựng
+            Ôn chủ động SRS, 20 chủ điểm ngữ pháp ứng dụng và kho từ vựng
           </Text>
         </View>
 
@@ -70,7 +70,7 @@ export default function LibraryTabScreen() {
           <View
             style={[
               styles.srsIcon,
-              { backgroundColor: dueCount > 0 ? t.primary : t.primarySoft },
+              { backgroundColor: dueCount > 0 ? t.button : t.primarySoft },
             ]}
           >
             <Ionicons
@@ -93,7 +93,7 @@ export default function LibraryTabScreen() {
             </Text>
             <Text
               style={{
-                color: dueCount > 0 ? "rgba(226,232,240,0.75)" : t.muted,
+                color: dueCount > 0 ? "rgba(255, 236, 219,0.75)" : t.muted,
                 fontSize: 12,
                 marginTop: 2,
               }}
@@ -109,7 +109,7 @@ export default function LibraryTabScreen() {
           >
             <Text
               style={{
-                color: dueCount > 0 ? "#09122D" : t.primary,
+                color: dueCount > 0 ? "#35231C" : t.primary,
                 fontSize: 12,
                 fontWeight: "800",
               }}
@@ -152,7 +152,7 @@ export default function LibraryTabScreen() {
                 fontSize: 13,
               }}
             >
-              Từ điển 3.000 từ
+              Từ điển Anh – Việt
             </Text>
           </Pressable>
         </View>
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   segment: { flexDirection: "row", borderRadius: 15, padding: 4, gap: 4 },
   segBtn: { flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: "center" },
   segBtnActive: {
-    shadowColor: "#09122D",
+    shadowColor: "#35231C",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,

@@ -41,6 +41,21 @@ const art: Record<string, { name: string; panel: string; badge: string }> = {
     panel: "bg-[#ffebe5] dark:bg-[#412830]",
     badge: "text-[#ad432a]",
   },
+  health: {
+    name: "Y tế &\nchăm sóc",
+    panel: "bg-[#dff5f0] dark:bg-[#173634]",
+    badge: "text-[#0f766e]",
+  },
+  sales: {
+    name: "Bán hàng\n& CSKH",
+    panel: "bg-[#ffe5ea] dark:bg-[#41232c]",
+    badge: "text-[#be123c]",
+  },
+  fnb: {
+    name: "Nhà hàng\n& F&B",
+    panel: "bg-[#ffecd8] dark:bg-[#442a1c]",
+    badge: "text-[#c2410c]",
+  },
 };
 
 export function TrackTile({

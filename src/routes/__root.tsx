@@ -90,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Sonevo: lộ trình tiếng Anh giao tiếp từ cơ bản đến chuyên ngành (ngân hàng, công nghệ, du lịch, công sở), kết hợp 3000 từ vựng và ngữ pháp.",
+          "Sonevo: 10 lộ trình tiếng Anh giao tiếp từ cơ bản đến chuyên ngành (ngân hàng, công nghệ, du lịch, công sở, y tế, bán hàng, F&B), kết hợp kho từ vựng SRS và ngữ pháp ứng dụng.",
       },
       { property: "og:title", content: "Sonevo – Learn · Practice · Grow" },
       {

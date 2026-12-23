@@ -48,7 +48,7 @@ const SIDEBAR_CORE = [
 ] as const;
 
 const SIDEBAR_LIBRARY = [
-  { to: "/lesson", label: "Từ vựng 3000", icon: Layers },
+  { to: "/lesson", label: "Kho từ vựng", icon: Layers },
   { to: "/grammar", label: "Ngữ pháp", icon: BookOpenText },
   { to: "/practice", label: "Phòng luyện", icon: Dumbbell },
   { to: "/dictionary", label: "Từ điển", icon: Search },
@@ -562,8 +562,8 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
     {
       title: "Lộ trình",
       links: [
-        { to: "/learn", label: "Tất cả 7 lộ trình" },
-        { to: "/lesson", label: "3000 từ vựng cốt lõi" },
+        { to: "/learn", label: "Tất cả 10 lộ trình" },
+        { to: "/lesson", label: "Kho từ vựng SRS" },
         { to: "/grammar", label: "20 chủ điểm ngữ pháp" },
       ],
     },

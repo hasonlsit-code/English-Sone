@@ -271,7 +271,7 @@ function Landing() {
           <img src="/study/books.png" width={80} height={80} alt="" loading="lazy" />
           <h2 className="mt-4 text-2xl font-black">Thư viện tiếng Anh</h2>
           <p className="mt-2 leading-relaxed text-muted-foreground">
-            Tra nghĩa, nghe cách đọc và xem các ví dụ trong bộ 3.000 từ vựng và{" "}
+            Tra nghĩa, nghe cách đọc và xem ví dụ trong kho từ vựng đa ngành cùng{" "}
             {GRAMMAR_LESSONS.length} chủ điểm ngữ pháp.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
@@ -771,7 +771,7 @@ function Dashboard({ uid }: { uid: string }) {
           <LibraryTile
             to="/lesson"
             icon={<Layers className="size-4.5" />}
-            title="Từ vựng 3000"
+            title="Kho từ vựng"
             sub={nextBatch ? batchLabel(nextBatch) : `${learner.mastered} từ đã thuộc`}
           />
           <LibraryTile
@@ -863,12 +863,24 @@ function Dashboard({ uid }: { uid: string }) {
                 pct={Math.round((grammarDone / GRAMMAR_LESSONS.length) * 100)}
                 barClass="bg-lv-b2"
               />
-              <MasteryRow
-                label="Từ vựng 3000"
-                value={`${learner.mastered}/3000`}
-                pct={Math.min(100, Math.round((learner.mastered / 3000) * 100))}
-                barClass="bg-success"
-              />
+              {(() => {
+                const vocabMilestone =
+                  learner.mastered < 50
+                    ? 50
+                    : learner.mastered < 200
+                      ? 200
+                      : learner.mastered < 500
+                        ? 500
+                        : Math.ceil((learner.mastered + 1) / 500) * 500;
+                return (
+                  <MasteryRow
+                    label="Từ vựng đã thuộc"
+                    value={`${learner.mastered} từ (mốc ${vocabMilestone})`}
+                    pct={Math.min(100, Math.round((learner.mastered / vocabMilestone) * 100))}
+                    barClass="bg-success"
+                  />
+                );
+              })()}
               <MasteryRow
                 label="Mẫu câu phản xạ"
                 value={`${phrasesLearned} mẫu câu`}

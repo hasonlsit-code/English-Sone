@@ -36,7 +36,12 @@ const GOALS: { id: GoalId; label: string; desc: string; icon: typeof MessagesSqu
     desc: "Tự tin trò chuyện, xem phim",
     icon: MessagesSquare,
   },
-  { id: "work", label: "Công việc", desc: "Công sở, IT, ngân hàng", icon: Briefcase },
+  {
+    id: "work",
+    label: "Công việc",
+    desc: "Công sở, IT, ngân hàng, y tế, sales, F&B",
+    icon: Briefcase,
+  },
   { id: "travel", label: "Du lịch", desc: "Sân bay, khách sạn, hỏi đường", icon: Plane },
   { id: "exam", label: "IELTS Speaking", desc: "Mở ý A.R.E.A, nâng Band", icon: GraduationCap },
 ];
@@ -45,6 +50,9 @@ const WORK_TRACKS = [
   { id: "office", label: "Công sở" },
   { id: "tech", label: "Công nghệ & IT" },
   { id: "banking", label: "Ngân hàng" },
+  { id: "health", label: "Y tế & Sức khỏe" },
+  { id: "sales", label: "Bán hàng & CSKH" },
+  { id: "fnb", label: "Nhà hàng & F&B" },
 ];
 
 export function GuestPlacementDialog({ children }: { children: ReactElement }) {

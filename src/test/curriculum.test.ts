@@ -86,16 +86,19 @@ describe("curriculum content & Sonevo 2.0 QA gate", () => {
     }
   });
 
-  it("puts the core track first and achieves 100% Sonevo 2.0 coverage across all 60 live lessons", () => {
+  it("puts the core track first and achieves 100% Sonevo 2.0 coverage across all 10 live tracks", () => {
     expect(TRACKS[0]?.id).toBe("core");
     expect(TRACKS.some((t) => t.id === "pronunciation" && t.status === "available")).toBe(true);
     expect(TRACKS.some((t) => t.id === "ielts" && t.status === "available")).toBe(true);
+    expect(TRACKS.some((t) => t.id === "health" && t.status === "available")).toBe(true);
+    expect(TRACKS.some((t) => t.id === "sales" && t.status === "available")).toBe(true);
+    expect(TRACKS.some((t) => t.id === "fnb" && t.status === "available")).toBe(true);
     const live = TRACKS.filter((x) => x.status !== "soon");
-    expect(live.length).toBeGreaterThanOrEqual(7);
+    expect(live.length).toBe(10);
     for (const t of live) expect(trackLessons(t).length).toBeGreaterThanOrEqual(6);
 
     const lessons = allLessons();
-    expect(lessons.length).toBeGreaterThanOrEqual(60);
+    expect(lessons.length).toBeGreaterThanOrEqual(84);
     for (const l of lessons) {
       expect(l.dialogue.gist, `${l.id} missing gist`).toBeDefined();
       expect(
@@ -131,10 +134,10 @@ describe("applied grammar & vocabulary QA gate", () => {
   it("keeps vocab.json lossless with concrete A1 batches first and enriched core words", () => {
     const raw = fs.readFileSync(path.resolve("public/data/vocab.json"), "utf8");
     const data = JSON.parse(raw) as { words: Word[]; batches: Batch[] };
-    expect(data.words).toHaveLength(3000);
-    expect(data.batches).toHaveLength(300);
+    expect(data.words.length).toBeGreaterThanOrEqual(3000);
+    expect(data.batches.length).toBeGreaterThanOrEqual(300);
     const wordIds = new Set(data.words.map((w) => w.id));
-    expect(wordIds.size).toBe(3000);
+    expect(wordIds.size).toBe(data.words.length);
     for (const b of data.batches) {
       for (const id of b.w) expect(wordIds.has(id), `batch ${b.id} missing ${id}`).toBe(true);
     }
@@ -145,7 +148,7 @@ describe("applied grammar & vocabulary QA gate", () => {
     const enriched = data.words.filter((w) => w.ipa && w.col && w.col.length >= 2);
     expect(enriched.length).toBeGreaterThanOrEqual(140);
     const withIpa = data.words.filter((w) => typeof w.ipa === "string" && /^\/.+\/$/.test(w.ipa));
-    expect(withIpa).toHaveLength(3000);
+    expect(withIpa).toHaveLength(data.words.length);
   });
 });
 

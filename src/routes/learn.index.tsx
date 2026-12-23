@@ -22,7 +22,7 @@ export const Route = createFileRoute("/learn/")({
       {
         name: "description",
         content:
-          "7 lộ trình tiếng Anh giao tiếp thực tế cho người Việt: gỡ gốc phát âm, giao tiếp cơ bản, IELTS Speaking và chuyên ngành.",
+          "10 lộ trình tiếng Anh giao tiếp thực tế cho người Việt: gỡ gốc phát âm, giao tiếp cơ bản, IELTS Speaking và 7 chuyên ngành.",
       },
       { property: "og:title", content: "Lộ trình học tiếng Anh giao tiếp · Sonevo" },
       {

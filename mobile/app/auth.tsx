@@ -149,12 +149,12 @@ export default function AuthScreen() {
 
           {mode === "login" && (
             <Image
-              source={require("../assets/sona-london.jpg")}
+              source={require("../assets/sona-desk.jpg")}
               resizeMode="cover"
               style={{
                 width: "100%",
                 height: undefined,
-                aspectRatio: 2.09,
+                aspectRatio: 1.5,
                 borderRadius: 24,
                 marginBottom: 16,
               }}
@@ -259,7 +259,7 @@ export default function AuthScreen() {
                   disabled={busy}
                   style={[
                     styles.primaryBtn,
-                    { backgroundColor: t.primary, opacity: busy ? 0.6 : 1 },
+                    { backgroundColor: t.button, opacity: busy ? 0.6 : 1 },
                   ]}
                 >
                   {busy ? (
@@ -275,7 +275,7 @@ export default function AuthScreen() {
               <>
                 <Text style={[styles.title, { color: t.text }]}>Bắt đầu miễn phí</Text>
                 <Text style={[styles.sub, { color: t.muted }]}>
-                  60 bài chuẩn 6 chặng, 3.000 từ vựng và trợ lý AI Sona.
+                  10 lộ trình chuẩn 6 chặng, kho từ vựng SRS và trợ lý AI Sona.
                 </Text>
 
                 <Text style={[styles.label, { color: t.text }]}>Tên hiển thị</Text>
@@ -326,7 +326,7 @@ export default function AuthScreen() {
                   disabled={busy}
                   style={[
                     styles.primaryBtn,
-                    { backgroundColor: t.primary, opacity: busy ? 0.6 : 1 },
+                    { backgroundColor: t.button, opacity: busy ? 0.6 : 1 },
                   ]}
                 >
                   {busy ? (
@@ -372,7 +372,7 @@ export default function AuthScreen() {
                   disabled={busy}
                   style={[
                     styles.primaryBtn,
-                    { backgroundColor: t.primary, opacity: busy ? 0.6 : 1 },
+                    { backgroundColor: t.button, opacity: busy ? 0.6 : 1 },
                   ]}
                 >
                   {busy ? (
@@ -414,7 +414,7 @@ export default function AuthScreen() {
                   disabled={busy || !isValidOtpCode(code)}
                   style={[
                     styles.primaryBtn,
-                    { backgroundColor: t.primary, opacity: busy || !isValidOtpCode(code) ? 0.55 : 1 },
+                    { backgroundColor: t.button, opacity: busy || !isValidOtpCode(code) ? 0.55 : 1 },
                   ]}
                 >
                   {busy ? (
@@ -463,7 +463,7 @@ export default function AuthScreen() {
                 <Pressable
                   onPress={handleNewPassword}
                   disabled={busy}
-                  style={[styles.primaryBtn, { backgroundColor: t.primary }]}
+                  style={[styles.primaryBtn, { backgroundColor: t.button }]}
                 >
                   {busy ? (
                     <ActivityIndicator color="#FFFFFF" />

@@ -1,5 +1,14 @@
 import { coreTrack } from "./core";
-import { bankingTrack, officeTrack, techTrack, travelTrack, upcomingTracks } from "./domains";
+import {
+  bankingTrack,
+  fnbTrack,
+  healthTrack,
+  officeTrack,
+  salesTrack,
+  techTrack,
+  travelTrack,
+  upcomingTracks,
+} from "./domains";
 import { ieltsBridgeTrack } from "./ielts";
 import { pronunciationTrack } from "./pronunciation";
 import type { Lesson, Track, Unit } from "./types";
@@ -11,7 +20,7 @@ export type * from "./types";
  * - coreTrack stays at index 0 for backward compatibility with existing links & tests
  * - pronunciationTrack (Track 0 foundation for beginners / lost basics)
  * - ieltsBridgeTrack (B1+ fluency & IELTS Speaking bridge)
- * - live ESP domain tracks, then upcoming tracks.
+ * - live ESP domain tracks (all 7 industry specializations), then any upcoming tracks.
  */
 export const TRACKS: Track[] = [
   coreTrack,
@@ -21,6 +30,9 @@ export const TRACKS: Track[] = [
   techTrack,
   travelTrack,
   officeTrack,
+  healthTrack,
+  salesTrack,
+  fnbTrack,
   ...upcomingTracks,
 ];
 

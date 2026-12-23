@@ -74,6 +74,24 @@ export const TRACK_TONE: Record<string, { bg: string; fg: string; soft: string; 
     soft: "bg-stone-500/12",
     ring: "stroke-ink",
   },
+  health: {
+    bg: "bg-[#0d9488]",
+    fg: "text-[#0f766e] dark:text-[#5eead4]",
+    soft: "bg-[#0d9488]/12",
+    ring: "stroke-[#0d9488]",
+  },
+  sales: {
+    bg: "bg-[#e11d48]",
+    fg: "text-[#be123c] dark:text-[#fda4af]",
+    soft: "bg-[#e11d48]/12",
+    ring: "stroke-[#e11d48]",
+  },
+  fnb: {
+    bg: "bg-[#ea580c]",
+    fg: "text-[#c2410c] dark:text-[#fdba74]",
+    soft: "bg-[#ea580c]/12",
+    ring: "stroke-[#ea580c]",
+  },
 };
 const DEFAULT_TONE = {
   bg: "bg-muted-foreground",
