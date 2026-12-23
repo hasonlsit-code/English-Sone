@@ -118,15 +118,46 @@ export async function signInWithEmail(email: string, password: string) {
   if (error) throw new Error(friendlyAuthError(error.message));
 }
 
+export function oauthRedirectUrl(redirectPath?: string): string {
+  const origin =
+    typeof window !== "undefined" && window.location.origin
+      ? window.location.origin.replace(/\/+$/, "")
+      : publicSiteOrigin();
+  return redirectPath && redirectPath.startsWith("/") && !redirectPath.startsWith("/auth")
+    ? `${origin}/auth?redirect=${encodeURIComponent(redirectPath)}`
+    : `${origin}/auth`;
+}
+
+/**
+ * Pre-flight check against Supabase Auth settings so clicking "Tiếp tục với Google"
+ * shows a friendly Vietnamese notice instead of navigating to a raw JSON 400 error page
+ * when Google OAuth isn't enabled yet in the Supabase Dashboard.
+ */
+export async function isGoogleProviderEnabled(): Promise<boolean | null> {
+  const url = (import.meta.env["VITE_SUPABASE_URL"] as string | undefined)?.replace(/\/+$/, "");
+  const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined;
+  if (!url || !key) return null;
+  try {
+    const res = await fetch(`${url}/auth/v1/settings`, {
+      headers: { apikey: key },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { external?: { google?: boolean } };
+    return typeof data.external?.google === "boolean" ? data.external.google : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function signInWithGoogle(redirectPath?: string) {
-  const target =
-    redirectPath && redirectPath.startsWith("/") && !redirectPath.startsWith("/auth")
-      ? `${publicSiteOrigin()}/auth?redirect=${encodeURIComponent(redirectPath)}`
-      : `${publicSiteOrigin()}/auth`;
+  const enabled = await isGoogleProviderEnabled();
+  if (enabled === false) {
+    throw new Error(friendlyAuthError("provider is not enabled"));
+  }
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: target,
+      redirectTo: oauthRedirectUrl(redirectPath),
       queryParams: { prompt: "select_account" },
     },
   });
@@ -169,10 +200,16 @@ export async function verifyEmailTokenHash(tokenHash: string, type: EmailOtpType
   if (error) throw new Error(friendlyAuthError(error.message));
 }
 
-/** Exchange a PKCE `?code=...` callback from Supabase email links. */
+/** Exchange a PKCE `?code=...` callback from Supabase email or OAuth links. */
 export async function exchangeAuthCode(code: string) {
+  // Supabase's `detectSessionInUrl` may already have exchanged the OAuth PKCE code.
+  const { data: existing } = await supabase.auth.getSession();
+  if (existing.session) return;
+
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
+    const { data: after } = await supabase.auth.getSession();
+    if (after.session) return;
     if (/verifier|pkce/i.test(error.message)) {
       throw new Error(
         `Liên kết này được tạo trên một thiết bị/trình duyệt khác. Hãy nhập mã ${OTP_LENGTH} chữ số trong email hoặc đăng nhập lại để nhận mã mới.`,

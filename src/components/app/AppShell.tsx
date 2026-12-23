@@ -154,6 +154,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const wide = WIDE.some((p) => (p === "/" ? path === "/" : isActive(path, p)));
   const name =
     (user?.user_metadata?.["display_name"] as string | undefined) ??
+    (user?.user_metadata?.["full_name"] as string | undefined) ??
+    (user?.user_metadata?.["name"] as string | undefined) ??
     user?.email?.split("@")[0] ??
     "";
 

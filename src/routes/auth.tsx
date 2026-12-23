@@ -336,6 +336,8 @@ function LinkVerifier({
   const [error, setError] = useState<string | null>(null);
   const startedRef = useRef(false);
 
+  const isOAuthCode = Boolean(code && !tokenHash);
+
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
@@ -353,6 +355,9 @@ function LinkVerifier({
         } else if (type === "email_change") {
           toast.success("Đã xác nhận email mới");
           void navigate({ to: "/account", replace: true });
+        } else if (isOAuthCode) {
+          toast.success("Đăng nhập Google thành công!");
+          void navigate({ to: safeRedirect(redirect), replace: true });
         } else {
           toast.success("Kích hoạt tài khoản thành công!");
           setStatus("success");
@@ -364,7 +369,7 @@ function LinkVerifier({
         );
         setStatus("error");
       });
-  }, [tokenHash, type, code, navigate]);
+  }, [tokenHash, type, code, isOAuthCode, redirect, navigate]);
 
   if (status === "verifying") {
     return (
@@ -372,9 +377,13 @@ function LinkVerifier({
         <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
           <Loader2 className="size-7 animate-spin" />
         </span>
-        <h1 className="mt-4 font-display text-xl font-extrabold">Đang kích hoạt tài khoản…</h1>
+        <h1 className="mt-4 font-display text-xl font-extrabold">
+          {isOAuthCode ? "Đang đăng nhập…" : "Đang kích hoạt tài khoản…"}
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Vui lòng chờ trong giây lát, Sonevo đang xác nhận email của bạn.
+          {isOAuthCode
+            ? "Vui lòng chờ trong giây lát, Sonevo đang hoàn tất đăng nhập Google của bạn."
+            : "Vui lòng chờ trong giây lát, Sonevo đang xác nhận email của bạn."}
         </p>
       </div>
     );

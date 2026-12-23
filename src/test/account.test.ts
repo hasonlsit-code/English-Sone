@@ -4,6 +4,7 @@ import {
   isValidOtpCode,
   isValidPin,
   normalizeOtpCode,
+  oauthRedirectUrl,
   publicSiteOrigin,
   usernameSlug,
   validateEmail,
@@ -36,5 +37,15 @@ describe("account helpers & OTP validation", () => {
     expect(validatePassword("short1")).not.toBeNull();
     expect(isValidPin("0429")).toBe(true);
     expect(isValidPin("123")).toBe(false);
+  });
+
+  it("builds safe OAuth redirect URLs and ignores /auth self-redirects", () => {
+    const origin = window.location.origin;
+    expect(oauthRedirectUrl()).toBe(`${origin}/auth`);
+    expect(oauthRedirectUrl("/auth")).toBe(`${origin}/auth`);
+    expect(oauthRedirectUrl("/auth?mode=login")).toBe(`${origin}/auth`);
+    expect(oauthRedirectUrl("/learn/core")).toBe(
+      `${origin}/auth?redirect=${encodeURIComponent("/learn/core")}`,
+    );
   });
 });
