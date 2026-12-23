@@ -709,6 +709,16 @@ function GoogleAuthButton({
         )}
         Tiếp tục với Google
       </Button>
+      <p className="text-center text-xs text-muted-foreground">
+        <a
+          href="/privacy.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-4 hover:text-foreground"
+        >
+          Chính sách quyền riêng tư
+        </a>
+      </p>
       <div className="flex items-center gap-3 text-[11px] font-semibold text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
         <span>hoặc dùng email</span>

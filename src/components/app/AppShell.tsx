@@ -642,6 +642,9 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
       <div className="border-t border-border/70">
         <div className="mx-auto flex max-w-[1232px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
           <span>© {new Date().getFullYear()} Sonevo · Learn · Practice · Grow</span>
+          <a href="/privacy.html" className="font-semibold underline-offset-4 hover:underline">
+            Chính sách quyền riêng tư
+          </a>
           <span>Thiết kế cho phản xạ nói tự nhiên của người Việt</span>
         </div>
       </div>
