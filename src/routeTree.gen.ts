@@ -19,6 +19,7 @@ import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedLessonRouteImport } from './routes/_authenticated/lesson'
 import { Route as AuthenticatedReviewRouteImport } from './routes/_authenticated/review'
 import { Route as ApiChatRouteImport } from './routes/api.chat'
+import { Route as ApplyLessonIdRouteImport } from './routes/apply.$lessonId'
 import { Route as GrammarIndexRouteImport } from './routes/grammar.index'
 import { Route as GrammarIdRouteImport } from './routes/grammar.$id'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
@@ -76,6 +77,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApplyLessonIdRoute = ApplyLessonIdRouteImport.update({
+  id: '/apply/$lessonId',
+  path: '/apply/$lessonId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GrammarIndexRoute = GrammarIndexRouteImport.update({
   id: '/grammar/',
   path: '/grammar/',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/lesson': typeof AuthenticatedLessonRoute
   '/review': typeof AuthenticatedReviewRoute
   '/api/chat': typeof ApiChatRoute
+  '/apply/$lessonId': typeof ApplyLessonIdRoute
   '/grammar/$id': typeof GrammarIdRoute
   '/learn/$trackId': typeof LearnTrackIdRoute
   '/grammar/': typeof GrammarIndexRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/lesson': typeof AuthenticatedLessonRoute
   '/review': typeof AuthenticatedReviewRoute
   '/api/chat': typeof ApiChatRoute
+  '/apply/$lessonId': typeof ApplyLessonIdRoute
   '/grammar/$id': typeof GrammarIdRoute
   '/learn/$trackId': typeof LearnTrackIdRoute
   '/grammar': typeof GrammarIndexRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/_authenticated/lesson': typeof AuthenticatedLessonRoute
   '/_authenticated/review': typeof AuthenticatedReviewRoute
   '/api/chat': typeof ApiChatRoute
+  '/apply/$lessonId': typeof ApplyLessonIdRoute
   '/grammar/$id': typeof GrammarIdRoute
   '/learn/$trackId': typeof LearnTrackIdRoute
   '/grammar/': typeof GrammarIndexRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
     | '/lesson'
     | '/review'
     | '/api/chat'
+    | '/apply/$lessonId'
     | '/grammar/$id'
     | '/learn/$trackId'
     | '/grammar/'
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
     | '/lesson'
     | '/review'
     | '/api/chat'
+    | '/apply/$lessonId'
     | '/grammar/$id'
     | '/learn/$trackId'
     | '/grammar'
@@ -220,6 +231,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lesson'
     | '/_authenticated/review'
     | '/api/chat'
+    | '/apply/$lessonId'
     | '/grammar/$id'
     | '/learn/$trackId'
     | '/grammar/'
@@ -237,6 +249,7 @@ export interface RootRouteChildren {
   PlayRoute: typeof PlayRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApplyLessonIdRoute: typeof ApplyLessonIdRoute
   GrammarIdRoute: typeof GrammarIdRoute
   LearnTrackIdRoute: typeof LearnTrackIdRoute
   GrammarIndexRoute: typeof GrammarIndexRoute
@@ -313,6 +326,13 @@ declare module '@tanstack/react-router' {
       path: '/api/chat'
       fullPath: '/api/chat'
       preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apply/$lessonId': {
+      id: '/apply/$lessonId'
+      path: '/apply/$lessonId'
+      fullPath: '/apply/$lessonId'
+      preLoaderRoute: typeof ApplyLessonIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/grammar/': {
@@ -396,6 +416,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlayRoute: PlayRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
+  ApplyLessonIdRoute: ApplyLessonIdRoute,
   GrammarIdRoute: GrammarIdRoute,
   LearnTrackIdRoute: LearnTrackIdRoute,
   GrammarIndexRoute: GrammarIndexRoute,

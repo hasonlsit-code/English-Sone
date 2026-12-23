@@ -1,6 +1,17 @@
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Check, Clock, Loader2, Play, Sparkles, Target, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Clock,
+  Gamepad2,
+  Layers,
+  Loader2,
+  Play,
+  Sparkles,
+  Target,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { openTutor } from "@/components/chat/tutor-store";
@@ -12,6 +23,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { lessonState, trackProgress, type ScoreMap } from "@/lib/curriculum";
 import { savePrefs, usePrefs } from "@/lib/preferences";
 import { useLessonScores } from "@/lib/progress";
+import type { RushTopic } from "@/lib/sona-rush";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/learn/$trackId")({
@@ -39,6 +51,7 @@ function TrackPage() {
   const prefs = usePrefs();
   const prog = trackProgress(track, scores);
   const tone = toneOf(track.id);
+  const firstLesson = track.units[0]?.lessons[0];
   const isActive = (prefs.track ?? "core") === track.id;
   const [saving, setSaving] = useState(false);
 
@@ -148,6 +161,37 @@ function TrackPage() {
                 Đăng ký để bắt đầu học
               </Link>
             </Button>
+          )}
+
+          {/* Track-wide Study Kit & Sona Rush Shortcuts */}
+          {firstLesson && (
+            <div className="mt-3 grid gap-2 border-t border-border/70 pt-3">
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-full justify-start font-bold"
+                asChild
+              >
+                <Link
+                  to="/apply/$lessonId"
+                  params={{ lessonId: firstLesson.id }}
+                  search={{ scope: "track", tab: "flashcards" }}
+                >
+                  <Layers className="size-4 text-primary" /> Bộ vận dụng &amp; Flashcard lộ trình
+                </Link>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full justify-start font-bold"
+                asChild
+              >
+                <Link to="/play" search={{ topic: track.id as RushTopic }}>
+                  <Gamepad2 className="size-4 text-amber-600 dark:text-amber-300" /> Chơi Sona Rush
+                  chủ đề này
+                </Link>
+              </Button>
+            </div>
           )}
         </div>
       </aside>
@@ -292,17 +336,30 @@ function LessonRow({
         )}
       </span>
 
-      {signedIn ? (
-        <Link to="/talk/$lessonId" params={{ lessonId: lesson.id }} className={row}>
-          {content}
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-stretch">
+        <div className="min-w-0 flex-1">
+          {signedIn ? (
+            <Link to="/talk/$lessonId" params={{ lessonId: lesson.id }} className={row}>
+              {content}
+            </Link>
+          ) : (
+            <TrialLesson lesson={lesson}>
+              <button type="button" className={row}>
+                {content}
+              </button>
+            </TrialLesson>
+          )}
+        </div>
+        <Link
+          to="/apply/$lessonId"
+          params={{ lessonId: lesson.id }}
+          title={`Mở bộ Flashcard & vận dụng cho bài ${lesson.titleVi}`}
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-border bg-card px-3.5 py-2.5 text-xs font-extrabold text-primary shadow-xs transition-colors hover:border-primary/50 hover:bg-primary-soft sm:flex-col sm:px-3"
+        >
+          <Layers className="size-4" />
+          <span>Ôn tập</span>
         </Link>
-      ) : (
-        <TrialLesson lesson={lesson}>
-          <button type="button" className={row}>
-            {content}
-          </button>
-        </TrialLesson>
-      )}
+      </div>
     </li>
   );
 }

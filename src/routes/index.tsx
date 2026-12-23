@@ -310,6 +310,7 @@ const MODE_LABELS: Record<string, string> = {
   review: "Ôn tập mẫu câu",
   lesson: "Bài học từ vựng",
   flashcards: "Thẻ ghi nhớ",
+  dictation: "Nghe chép chính tả",
   quiz: "Trắc nghiệm tốc độ",
   typing: "Gõ từ",
   matching: "Nối cặp",

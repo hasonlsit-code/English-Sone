@@ -43,8 +43,8 @@ const MODE_ICON = {
   mission: Sparkles,
 } as const;
 const TAB_MODES = TUTOR_MODES.filter((m) => !m.hiddenTab);
-/** Routes where the floating launcher button stays hidden (focused lesson, auth). */
-const HIDDEN_LAUNCHER = ["/talk", "/review", "/auth", "/reset-password"];
+/** Routes where the floating launcher button stays hidden (focused lesson, apply hub, auth). */
+const HIDDEN_LAUNCHER = ["/talk", "/review", "/apply", "/auth", "/reset-password"];
 
 type Threads = Record<TutorMode, TutorMessage[]>;
 const EMPTY: Threads = { ask: [], roleplay: [], correct: [], ielts: [], mission: [] };

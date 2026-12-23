@@ -135,6 +135,12 @@ function redirectContextInfo(r: string | undefined): {
       desc: "Đăng nhập để học đủ 5 chặng, luyện nói AI chấm 4 tiêu chí không giới hạn và lưu sao hoàn thành.",
     };
   }
+  if (path.startsWith("/apply/")) {
+    return {
+      title: "Bộ vận dụng 6 cách học & Sổ tay cá nhân",
+      desc: "Đăng nhập để mở trọn bộ Flashcard 3D, Nghe chép chính tả, Nối cặp 45s, Tự đặt câu AI chấm và Audio Loop rảnh tay.",
+    };
+  }
   if (path.startsWith("/review")) {
     return {
       title: "Ôn tập mẫu câu đến hạn (SRS)",

@@ -416,6 +416,13 @@ function Dictionary() {
                           >
                             {item.entry.lessonTitle}
                           </Link>
+                          <Link
+                            to="/apply/$lessonId"
+                            params={{ lessonId: item.entry.lessonId }}
+                            className="ml-auto text-[11px] font-extrabold text-primary hover:underline"
+                          >
+                            Ôn bộ này →
+                          </Link>
                         </div>
                         <p className="break-words text-base font-extrabold text-foreground">
                           {item.entry.phrase.en}

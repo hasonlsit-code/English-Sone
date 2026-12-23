@@ -85,7 +85,15 @@ import {
   type WebAudioCapture,
 } from "@/lib/web-voice";
 
+const VALID_TOPICS = new Set<string>(RUSH_TOPICS.map((t) => t.id));
+
 export const Route = createFileRoute("/play")({
+  validateSearch: (s: Record<string, unknown>): { topic?: RushTopic } => {
+    if (typeof s["topic"] === "string" && VALID_TOPICS.has(s["topic"])) {
+      return { topic: s["topic"] as RushTopic };
+    }
+    return {};
+  },
   head: () => ({
     meta: [
       { title: "Sona Rush – Game phản xạ tiếng Anh · Sonevo" },
@@ -114,12 +122,14 @@ interface FloatingCallout {
 
 function PlayPage() {
   const { user } = useAuth();
+  const search = Route.useSearch();
   const recordSession = useRecordSession();
   const today = useMemo(() => saigonToday(), []);
 
+  const initialTopic: RushTopic = search.topic ?? "all";
   const [screen, setScreen] = useState<"lobby" | "playing" | "gameover">("lobby");
-  const [mode, setMode] = useState<RushMode>("daily");
-  const [topic, setTopic] = useState<RushTopic>("all");
+  const [mode, setMode] = useState<RushMode>(initialTopic !== "all" ? "endless" : "daily");
+  const [topic, setTopic] = useState<RushTopic>(initialTopic);
   const [muted, setMuted] = useState(() => isSfxMuted());
   const [stats, setStats] = useState<RushStats>(() => readRushStats());
 

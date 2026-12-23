@@ -4,14 +4,20 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Award,
+  BookOpenText,
   CheckCircle2,
   Flame,
+  Gamepad2,
+  Headphones,
+  Layers,
   Loader2,
   Map,
   Mic,
+  PenLine,
   RotateCcw,
   Sparkles,
   Target,
+  Timer,
   Wrench,
   Zap,
 } from "lucide-react";
@@ -23,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import type { Lesson, Track } from "@/data/curriculum";
 import { PASS_PCT, starsFor } from "@/lib/curriculum";
 import type { SessionResult } from "@/lib/progress";
+import type { RushTopic } from "@/lib/sona-rush";
 import { VERDICT_META, type DialogueSpeakingReport } from "@/lib/speaking-eval";
 import { cn } from "@/lib/utils";
 
@@ -190,6 +197,103 @@ export function TalkSummary({
           </div>
         </div>
       )}
+
+      {/* Post-Lesson 6-Mode Study & Application Kit */}
+      <div className="rounded-3xl border border-border bg-card p-5 shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-extrabold text-primary">
+              Củng cố &amp; vận dụng ngay sau bài học
+            </p>
+            <h2 className="mt-0.5 font-display text-base font-extrabold text-foreground">
+              Bộ vận dụng 6 cách học để nhớ sâu bài này
+            </h2>
+          </div>
+          <Link
+            to="/apply/$lessonId"
+            params={{ lessonId: lesson.id }}
+            className="text-xs font-extrabold text-primary hover:underline"
+          >
+            Mở toàn bộ →
+          </Link>
+        </div>
+        <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {(
+            [
+              {
+                tab: "flashcards",
+                label: "Flashcard 3D",
+                sub: "Lật thẻ & SRS",
+                icon: Layers,
+              },
+              {
+                tab: "dictation",
+                label: "Nghe chép",
+                sub: "Điền từ & gõ câu",
+                icon: Headphones,
+              },
+              {
+                tab: "match",
+                label: "Nối cặp 45s",
+                sub: "Phản xạ nhanh",
+                icon: Timer,
+              },
+              {
+                tab: "personalize",
+                label: "Tự đặt câu AI",
+                sub: "Sổ tay cá nhân",
+                icon: PenLine,
+              },
+              {
+                tab: "cheatsheet",
+                label: "Sổ tay & Audio",
+                sub: "Nghe lặp rảnh tay",
+                icon: BookOpenText,
+              },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.tab}
+                to="/apply/$lessonId"
+                params={{ lessonId: lesson.id }}
+                search={{ tab: item.tab }}
+                className="flex items-center gap-2.5 rounded-2xl border border-border bg-background p-3 transition-colors hover:border-primary/50 hover:bg-primary-soft/60"
+              >
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <Icon className="size-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-extrabold text-foreground">
+                    {item.label}
+                  </span>
+                  <span className="block truncate text-[11px] text-muted-foreground">
+                    {item.sub}
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+          <Link
+            to="/play"
+            search={{ topic: track.id as RushTopic }}
+            className="flex items-center gap-2.5 rounded-2xl border border-amber-400/50 bg-amber-400/10 p-3 transition-colors hover:bg-amber-400/20"
+          >
+            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/25 text-amber-700 dark:text-amber-300">
+              <Gamepad2 className="size-4" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-xs font-extrabold text-foreground">
+                Sona Rush ⚡
+              </span>
+              <span className="block truncate text-[11px] text-muted-foreground">
+                Game chủ đề này
+              </span>
+            </span>
+          </Link>
+        </div>
+      </div>
 
       {/* Stage 5: Real-world Task-Based AI Mission with Sona */}
       <div className="rounded-3xl border border-primary/30 bg-card p-5 shadow-card">

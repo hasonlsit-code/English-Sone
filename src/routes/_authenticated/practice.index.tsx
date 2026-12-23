@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 
 import { LevelGrid } from "@/components/app/LevelGrid";
+import { TrackIcon } from "@/components/learn/bits";
+import { TRACKS, trackLessons } from "@/data/curriculum";
 import { useLearner } from "@/hooks/use-learner";
 import { batchTitle, type Level } from "@/lib/vocab";
 import { cn } from "@/lib/utils";
@@ -71,6 +73,42 @@ function PracticePage() {
         </div>
         <ArrowRight className="relative size-5 shrink-0 text-honey" />
       </Link>
+
+      {/* Track-wide 6-mode Study Kit launcher */}
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-extrabold">Bộ vận dụng theo 10 lộ trình giao tiếp</p>
+          <span className="text-xs font-semibold text-muted-foreground">
+            Flashcard · Nghe chép · Nối cặp · Đặt câu AI
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {TRACKS.filter((t) => t.status !== "soon").map((track) => {
+            const lessons = trackLessons(track);
+            const first = lessons[0];
+            if (!first) return null;
+            return (
+              <Link
+                key={track.id}
+                to="/apply/$lessonId"
+                params={{ lessonId: first.id }}
+                search={{ scope: "track", tab: "flashcards" }}
+                className="flex items-center gap-2.5 rounded-2xl border border-border bg-card p-3 shadow-xs transition-colors hover:border-primary/45 hover:bg-primary-soft/40"
+              >
+                <TrackIcon track={track} size="sm" />
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-extrabold text-foreground">
+                    {track.title}
+                  </span>
+                  <span className="block text-[11px] text-muted-foreground">
+                    {lessons.length} bài · 6 chế độ
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
       <section className="space-y-3">
         <p className="text-sm font-bold">1. Chọn nguồn từ</p>
         <button
