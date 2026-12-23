@@ -46,7 +46,7 @@ export function LeaveGuard({
     >
       <AlertDialogContent className="max-w-sm rounded-3xl">
         <AlertDialogHeader className="items-center text-center sm:text-center">
-          <span className="mb-1 inline-flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-navy">
+          <span className="mb-1 inline-flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
             <DoorOpen className="size-7" />
           </span>
           <AlertDialogTitle className="text-xl font-extrabold">{title}</AlertDialogTitle>

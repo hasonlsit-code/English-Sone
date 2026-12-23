@@ -233,7 +233,7 @@ function LessonRow({
             </span>
           )}
           {lesson.kind === "checkpoint" && (
-            <span className="rounded-full bg-lv-b2-soft px-2 py-0.5 text-[10px] font-bold text-[#7c3aed]">
+            <span className="rounded-full bg-lv-b2-soft px-2 py-0.5 text-[10px] font-bold text-lv-b2">
               Thử thách
             </span>
           )}
@@ -243,7 +243,7 @@ function LessonRow({
             </span>
           )}
           {isNext && signedIn && (
-            <span className="rounded-full bg-[#111116] px-2.5 py-0.5 text-[10px] font-bold text-white dark:bg-primary">
+            <span className="rounded-full bg-ink px-2.5 py-0.5 text-[10px] font-bold text-white dark:bg-primary dark:text-primary-foreground">
               Tiếp theo
             </span>
           )}
@@ -276,7 +276,7 @@ function LessonRow({
         className={cn(
           "absolute -left-[2.68rem] top-5 inline-flex size-7 items-center justify-center rounded-full border-[3px] border-background",
           st.done
-            ? "bg-success text-white"
+            ? "bg-success text-success-foreground"
             : isNext
               ? cn(tone.bg, "text-white ring-4 ring-primary/15")
               : "bg-secondary text-muted-foreground",

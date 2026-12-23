@@ -56,11 +56,11 @@ function PracticePage() {
       >
         <div className="bg-dots absolute inset-0 opacity-25" aria-hidden />
         <div className="relative flex items-center gap-3.5">
-          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#1D63F4] text-[#A3E635]">
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-tangerine text-honey">
             <Gamepad2 className="size-6" />
           </span>
           <div>
-            <p className="text-xs font-extrabold text-[#A3E635]">
+            <p className="text-xs font-extrabold text-honey">
               Game mới · Daily 10 màn &amp; Sinh tồn
             </p>
             <p className="font-display text-lg font-black">Sona Rush · Phản Xạ Sinh Tồn</p>
@@ -69,7 +69,7 @@ function PracticePage() {
             </p>
           </div>
         </div>
-        <ArrowRight className="relative size-5 shrink-0 text-[#A3E635]" />
+        <ArrowRight className="relative size-5 shrink-0 text-honey" />
       </Link>
       <section className="space-y-3">
         <p className="text-sm font-bold">1. Chọn nguồn từ</p>

@@ -43,10 +43,10 @@ interface Beam {
 }
 
 const PALETTES: Record<FxTone, string[]> = {
-  win: ["#A3E635", "#34D399", "#38BDF8", "#FFFFFF"],
-  crit: ["#FACC15", "#A3E635", "#38BDF8", "#FB7185", "#FFFFFF"],
+  win: ["#FFCE85", "#34D399", "#FFAB73", "#FFFFFF"],
+  crit: ["#FACC15", "#FFCE85", "#FFAB73", "#FB7185", "#FFFFFF"],
   miss: ["#FB7185", "#EF4444", "#F97316"],
-  fever: ["#FACC15", "#FF6B3D", "#A3E635", "#38BDF8"],
+  fever: ["#FACC15", "#FF6B3D", "#FFCE85", "#FFAB73"],
 };
 
 /**
@@ -106,7 +106,7 @@ export const RushFxCanvas = forwardRef<RushFxHandle, { fever: boolean }>(functio
         alpha: 0.85,
       });
     },
-    fireBeam(x1, y1, x2, y2, color = "#A3E635") {
+    fireBeam(x1, y1, x2, y2, color = "#FFCE85") {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);

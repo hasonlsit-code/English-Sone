@@ -18,6 +18,7 @@ import {
 
 import { openTutor, openVoiceCall } from "@/components/chat/tutor-store";
 import { Ring, Stars } from "@/components/learn/bits";
+import { SonaAvatar } from "@/components/chat/SonaAvatar";
 import { Button } from "@/components/ui/button";
 import type { Lesson, Track } from "@/data/curriculum";
 import { PASS_PCT, starsFor } from "@/lib/curriculum";
@@ -193,9 +194,7 @@ export function TalkSummary({
       {/* Stage 5: Real-world Task-Based AI Mission with Sona */}
       <div className="rounded-3xl border border-primary/30 bg-card p-5 shadow-card">
         <div className="flex items-start gap-3">
-          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#111116] text-accent dark:bg-primary/20">
-            <Sparkles className="size-5" />
-          </span>
+          <SonaAvatar className="size-12" />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold text-primary">Bước thực chiến cùng AI Sona</p>
             <h2 className="mt-0.5 font-display text-base font-extrabold">
@@ -219,10 +218,10 @@ export function TalkSummary({
             <div className="mt-3 flex flex-wrap gap-2">
               <Button
                 size="default"
-                className="w-full bg-[#09122D] text-white hover:bg-[#122048] sm:w-auto dark:bg-[#1D63F4]"
+                className="w-full bg-studio text-white hover:bg-studio-card sm:w-auto dark:bg-tangerine"
                 onClick={launchVoiceMission}
               >
-                <Mic className="size-4 text-[#A3E635]" /> Gọi thoại thực chiến
+                <Mic className="size-4 text-honey" /> Gọi thoại thực chiến
               </Button>
               <Button
                 size="default"

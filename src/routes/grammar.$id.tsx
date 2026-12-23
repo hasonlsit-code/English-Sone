@@ -22,8 +22,16 @@ export const Route = createFileRoute("/grammar/$id")({
     meta: [
       { title: loaderData ? `${loaderData.lesson.title} · Ngữ pháp tiếng Anh` : "Ngữ pháp" },
       { name: "description", content: loaderData?.lesson.summary ?? "Bài ngữ pháp tiếng Anh" },
-      { property: "og:title", content: loaderData ? `${loaderData.lesson.title} (${loaderData.lesson.titleEn})` : "Ngữ pháp" },
-      { property: "og:description", content: loaderData?.lesson.summary ?? "Bài ngữ pháp tiếng Anh" },
+      {
+        property: "og:title",
+        content: loaderData
+          ? `${loaderData.lesson.title} (${loaderData.lesson.titleEn})`
+          : "Ngữ pháp",
+      },
+      {
+        property: "og:description",
+        content: loaderData?.lesson.summary ?? "Bài ngữ pháp tiếng Anh",
+      },
     ],
   }),
   component: GrammarPage,
@@ -43,7 +51,14 @@ function GrammarPage() {
     setPhase("done");
     if (!user) return;
     const correct = a.filter((x) => x.correct).length;
-    const input: RecordInput = { mode: "grammar", label: lesson.title, correct, total: a.length, words: [], grammar: { lessonId: lesson.id, score: correct, total: a.length } };
+    const input: RecordInput = {
+      mode: "grammar",
+      label: lesson.title,
+      correct,
+      total: a.length,
+      words: [],
+      grammar: { lessonId: lesson.id, score: correct, total: a.length },
+    };
     lastInput.current = input;
     record.mutate(input);
   };
@@ -51,7 +66,10 @@ function GrammarPage() {
   if (phase === "quiz")
     return (
       <>
-        <LeaveGuard when description="Bạn đang làm dở bài tập ngữ pháp. Nếu thoát bây giờ, điểm của lượt này sẽ không được lưu." />
+        <LeaveGuard
+          when
+          description="Bạn đang làm dở bài tập ngữ pháp. Nếu thoát bây giờ, điểm của lượt này sẽ không được lưu."
+        />
         <GrammarQuiz key={run} exercises={lesson.exercises} title={lesson.title} onDone={finish} />
       </>
     );
@@ -66,27 +84,36 @@ function GrammarPage() {
         saving={record.isPending}
         error={record.error ? record.error.message : null}
         wordResults={[]}
-        onRetry={() => { record.reset(); setRun(run + 1); setPhase("quiz"); }}
+        onRetry={() => {
+          record.reset();
+          setRun(run + 1);
+          setPhase("quiz");
+        }}
         onSaveRetry={() => lastInput.current && record.mutate(lastInput.current)}
-        extra={!user && (
-          <p className="rounded-2xl bg-accent-soft p-3 text-sm">
-            <Link to="/auth" className="font-bold underline">Đăng nhập</Link> để lưu điểm và nhận XP.
-          </p>
-        )}
+        extra={
+          !user && (
+            <p className="rounded-2xl bg-accent-soft p-3 text-sm">
+              <Link to="/auth" className="font-bold underline">
+                Đăng nhập
+              </Link>{" "}
+              để lưu điểm và nhận XP.
+            </p>
+          )
+        }
       />
     );
   }
 
   return (
     <article className="space-y-5">
-      <header className="bg-hero rounded-3xl p-5 text-primary-foreground shadow-pop">
+      <header className="bg-hero rounded-3xl p-5 text-white shadow-pop">
         <p className="text-sm opacity-90">{lesson.titleEn}</p>
         <h1 className="text-2xl font-black">{lesson.title}</h1>
         <p className="mt-1 text-sm opacity-90">{lesson.summary}</p>
       </header>
       {lesson.spokenTip && (
         <section className="rounded-2xl border border-lime bg-accent-soft p-4 text-sm">
-          <p className="font-extrabold text-navy">🗣️ Mẹo dùng khi nói &amp; IELTS</p>
+          <p className="font-extrabold text-foreground">🗣️ Mẹo dùng khi nói &amp; IELTS</p>
           <p className="mt-1 text-foreground">{lesson.spokenTip}</p>
         </section>
       )}
@@ -103,7 +130,11 @@ function GrammarPage() {
       </section>
       <section>
         <h2 className="mb-2 font-extrabold">Giải thích</h2>
-        <ul className="list-disc space-y-1 pl-5 text-sm">{lesson.explanation.map((e) => <li key={e}>{e}</li>)}</ul>
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          {lesson.explanation.map((e) => (
+            <li key={e}>{e}</li>
+          ))}
+        </ul>
         {lesson.signals && <p className="mt-2 rounded-xl bg-muted p-3 text-sm">{lesson.signals}</p>}
       </section>
       <section>

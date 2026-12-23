@@ -46,6 +46,8 @@ import {
 } from "@/lib/web-voice";
 
 import { AcousticWaveCanvas } from "./AcousticWaveCanvas";
+import { sonaSpeechEvents } from "@/lib/sona-expression";
+import { SonaAvatar } from "./SonaAvatar";
 import { SonaBotMascot } from "./SonaBotMascot";
 import { onOpenVoiceCall, type VoiceCallDetail } from "./tutor-store";
 
@@ -98,6 +100,8 @@ export function VoiceCallModal() {
   const [altVoice, setAltVoice] = useState(false);
   const [handsFree, setHandsFree] = useState(false);
   const [draft, setDraft] = useState("");
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
   const [openingMic, setOpeningMic] = useState(false);
   const task = useRef<AbortController | null>(null);
   const [seconds, setSeconds] = useState(0);
@@ -529,12 +533,16 @@ export function VoiceCallModal() {
     }
   };
 
-  const preview = (text: string, speed: number) => {
+  const preview = (text: string, speed: number, id = "sample") => {
     if (phaseRef.current === "thinking") return;
     pauseCall();
     speak(text, speed, {
       alt: altVoice,
-      onError: () => setNotice("Chưa phát được giọng mẫu. Hãy thử lại."),
+      ...sonaSpeechEvents(setPreviewId, id, null),
+      onError: () => {
+        setPreviewId(null);
+        setNotice("Chưa phát được giọng mẫu. Hãy thử lại.");
+      },
     });
   };
   const sendText = (text: string) => {
@@ -562,6 +570,22 @@ export function VoiceCallModal() {
 
   if (!open) return null;
 
+  const voiceMood = previewId !== null ? "speaking" : phase;
+  const speakerLabel = (turn: CallTurn) => {
+    const active = previewId === turn.id || (phase === "speaking" && turn.id === latestBot?.id);
+    return (
+      <p className="flex items-center gap-1.5 text-xs font-extrabold text-orange-300">
+        {turn.role === "user" ? (
+          "Bạn"
+        ) : (
+          <>
+            <SonaAvatar className="size-7" still={!active} mood={active ? "speaking" : "idle"} />
+            Sona
+          </>
+        )}
+      </p>
+    );
+  };
   const freeTalk = WEB_VOICE_SCENARIOS[0]!;
   const scenarioGrid = WEB_VOICE_SCENARIOS.slice(1);
 
@@ -570,7 +594,7 @@ export function VoiceCallModal() {
       role="dialog"
       aria-modal="true"
       aria-label="Phòng hội thoại trực tiếp cùng AI Sona"
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#070E24] text-white"
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-studio text-white"
     >
       {/* Atmospheric Studio Backdrop */}
       <div
@@ -578,7 +602,7 @@ export function VoiceCallModal() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 65% 48% at 50% 10%, rgba(29, 99, 244, 0.28), transparent 72%), radial-gradient(ellipse 45% 40% at 85% 85%, rgba(163, 230, 53, 0.10), transparent 70%), linear-gradient(180deg, #09122D 0%, #060B1D 100%)",
+            "radial-gradient(ellipse 65% 48% at 50% 10%, rgba(203, 83, 19, 0.28), transparent 72%), radial-gradient(ellipse 45% 40% at 85% 85%, rgba(255, 206, 133, 0.10), transparent 70%), linear-gradient(180deg, #35231C 0%, #241810 100%)",
         }}
       />
       <div className="bg-dots pointer-events-none absolute inset-0 opacity-20" aria-hidden />
@@ -590,14 +614,14 @@ export function VoiceCallModal() {
         <div className="relative z-10 mx-auto flex h-full w-full max-w-5xl flex-col">
           <header className="flex items-center justify-between px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 lg:pt-6">
             <div className="flex items-center gap-3">
-              <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-[#1D63F4]/25 ring-1 ring-[#60A5FA]/35">
-                <Radio className="size-5 text-[#A3E635]" />
+              <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-tangerine/25 ring-1 ring-peach/35">
+                <Radio className="size-5 text-honey" />
               </span>
               <div>
                 <h2 className="font-display text-lg font-extrabold tracking-tight text-white sm:text-xl">
                   Phòng Hội Thoại Trực Tiếp · Sona AI
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-stone-400">
                   Giao tiếp bằng giọng nói hai chiều theo thời gian thực · nhận diện sóng âm trực
                   tiếp
                 </p>
@@ -622,7 +646,7 @@ export function VoiceCallModal() {
               <h3 className="mt-4 font-display text-2xl font-extrabold">
                 Trò chuyện trực tiếp cùng Sona
               </h3>
-              <p className="mt-2 max-w-sm text-sm text-slate-300">
+              <p className="mt-2 max-w-sm text-sm text-stone-300">
                 Đăng nhập miễn phí để bật micro giao tiếp hai chiều với Sona, nhận sửa lỗi tự nhiên
                 và lưu tiến độ XP mỗi ngày.
               </p>
@@ -630,27 +654,26 @@ export function VoiceCallModal() {
                 to="/auth"
                 search={{ mode: "signup" }}
                 onClick={handleClose}
-                className="mt-6 inline-flex h-12 items-center gap-2 rounded-2xl bg-[#1D63F4] px-6 text-sm font-extrabold text-white shadow-lg shadow-[#1D63F4]/35 transition-transform hover:scale-[1.02]"
+                className="mt-6 inline-flex h-12 items-center gap-2 rounded-2xl bg-tangerine px-6 text-sm font-extrabold text-white shadow-lg shadow-tangerine/35 transition-transform hover:scale-[1.02]"
               >
                 Tạo tài khoản miễn phí <ArrowRight className="size-4" />
               </Link>
             </div>
           ) : (
             <div className="studio-scroll flex-1 overflow-y-auto px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 sm:px-6">
-              {/* Studio Hero Showcase: Copy Left + Cute Animated Sona Robot & Live Wave Right */}
-              <div className="relative overflow-hidden rounded-[28px] border border-white/12 bg-gradient-to-br from-[#122252]/95 via-[#0D1A40]/95 to-[#09122D]/95 p-5 shadow-2xl sm:p-7">
+              <div className="relative overflow-hidden rounded-[28px] border border-white/12 bg-gradient-to-br from-[#78412a]/95 via-studio-card/95 to-studio/95 p-5 shadow-2xl sm:p-7">
                 <div className="grid items-center gap-6 lg:grid-cols-[1.15fr_0.85fr]">
                   {/* Left: Controls & Hero CTA */}
                   <div className="space-y-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-2 rounded-full border border-[#A3E635]/30 bg-[#A3E635]/12 px-3 py-1 text-xs font-bold text-[#D9F99D]">
-                        <span className="size-2 animate-pulse rounded-full bg-[#A3E635]" />
+                      <span className="inline-flex items-center gap-2 rounded-full border border-honey/30 bg-honey/12 px-3 py-1 text-xs font-bold text-orange-100">
+                        <span className="size-2 animate-pulse rounded-full bg-honey" />
                         Sona đang trực tuyến
                       </span>
                       <button
                         type="button"
                         onClick={() => setAltVoice((v) => !v)}
-                        className="rounded-full border border-white/12 bg-white/[0.08] px-3 py-1 text-xs font-bold text-slate-200 transition-colors hover:bg-white/15"
+                        className="rounded-full border border-white/12 bg-white/[0.08] px-3 py-1 text-xs font-bold text-stone-200 transition-colors hover:bg-white/15"
                       >
                         {altVoice ? "🎙️ Giọng Nam" : "🎙️ Giọng Nữ"}
                       </button>
@@ -660,8 +683,8 @@ export function VoiceCallModal() {
                         className={cn(
                           "rounded-full px-3 py-1 text-xs font-bold transition-colors",
                           handsFree
-                            ? "bg-[#A3E635] text-[#09122D]"
-                            : "border border-white/12 bg-white/[0.08] text-slate-200",
+                            ? "bg-honey text-studio"
+                            : "border border-white/12 bg-white/[0.08] text-stone-200",
                         )}
                       >
                         {handsFree ? "Rảnh tay · Tự bật mic" : "Chế độ: Thủ công"}
@@ -672,7 +695,7 @@ export function VoiceCallModal() {
                       <h3 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                         {freeTalk.title}
                       </h3>
-                      <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-300">
+                      <p className="mt-2 max-w-lg text-sm leading-relaxed text-stone-300">
                         Mở micro và trò chuyện tự nhiên bằng tiếng Anh như gọi điện với người bản
                         xứ. Sona lắng nghe theo sóng âm thực tế, đáp lại ngay và gợi ý câu khi bạn
                         bí ý.
@@ -683,25 +706,24 @@ export function VoiceCallModal() {
                       <button
                         type="button"
                         onClick={() => startScenario(freeTalk)}
-                        className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-[#1D63F4] px-6 text-sm font-extrabold text-white shadow-lg shadow-[#1D63F4]/40 transition-all hover:bg-[#2563EB] active:scale-[0.98] sm:w-auto"
+                        className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-tangerine px-6 text-sm font-extrabold text-white shadow-lg shadow-tangerine/40 transition-all hover:bg-[#a43b08] active:scale-[0.98] sm:w-auto"
                       >
-                        <Mic className="size-4 text-[#A3E635]" />
+                        <Mic className="size-4 text-honey" />
                         Bắt đầu gọi ngay
                         <ArrowRight className="size-4" />
                       </button>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-stone-400">
                         Chạm vào Sona hoặc chọn tình huống bên dưới
                       </span>
                     </div>
                   </div>
 
-                  {/* Right: Cute Floating Sona Robot + Continuous Live Wave Stage */}
-                  <div className="relative flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#070E24]/75 px-4 pb-3 pt-4">
+                  <div className="relative flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-studio/75 px-4 pb-3 pt-4">
                     <SonaBotMascot mood="idle" size="md" onClick={() => startScenario(freeTalk)} />
                     <div className="-mt-3 w-full">
                       <AcousticWaveCanvas mood="idle" height={68} />
                     </div>
-                    <p className="mt-0.5 text-[11px] font-semibold tracking-wide text-blue-200/80">
+                    <p className="mt-0.5 text-[11px] font-semibold tracking-wide text-orange-200/80">
                       Chạm vào Sona để bắt đầu trò chuyện ngay
                     </p>
                   </div>
@@ -711,8 +733,8 @@ export function VoiceCallModal() {
               {/* 6 Real-Life Scenarios Grid */}
               <div className="mt-6">
                 <div className="mb-3 flex items-center justify-between">
-                  <p className="text-sm font-extrabold text-slate-200">Chọn tình huống thực tế</p>
-                  <span className="text-xs text-slate-400">6 bối cảnh giao tiếp phổ biến</span>
+                  <p className="text-sm font-extrabold text-stone-200">Chọn tình huống thực tế</p>
+                  <span className="text-xs text-stone-400">6 bối cảnh giao tiếp phổ biến</span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
                   {scenarioGrid.map((sc) => {
@@ -722,7 +744,7 @@ export function VoiceCallModal() {
                         key={sc.id}
                         type="button"
                         onClick={() => startScenario(sc)}
-                        className="group relative flex flex-col items-start overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] p-4 text-left backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#38BDF8]/50 hover:bg-white/[0.085] active:scale-[0.98]"
+                        className="group relative flex flex-col items-start overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] p-4 text-left backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-peach/50 hover:bg-white/[0.085] active:scale-[0.98]"
                       >
                         <div className="flex w-full items-center justify-between gap-2">
                           <span
@@ -731,15 +753,15 @@ export function VoiceCallModal() {
                           >
                             <Icon className="size-5" />
                           </span>
-                          <span className="rounded-full border border-white/10 bg-white/[0.07] px-2.5 py-0.5 text-[10px] font-extrabold text-slate-300">
+                          <span className="rounded-full border border-white/10 bg-white/[0.07] px-2.5 py-0.5 text-[10px] font-extrabold text-stone-300">
                             {sc.level}
                           </span>
                         </div>
                         <p className="mt-3.5 text-sm font-extrabold text-white">{sc.title}</p>
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400">
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-stone-400">
                           {sc.subtitle}
                         </p>
-                        <span className="mt-3.5 inline-flex items-center gap-1 text-xs font-extrabold text-[#60A5FA] transition-colors group-hover:text-[#A3E635]">
+                        <span className="mt-3.5 inline-flex items-center gap-1 text-xs font-extrabold text-peach transition-colors group-hover:text-honey">
                           Gọi ngay{" "}
                           <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                         </span>
@@ -764,11 +786,11 @@ export function VoiceCallModal() {
               <span
                 className={cn(
                   "size-2 shrink-0 rounded-full",
-                  phase === "listening" ? "animate-pulse bg-[#A3E635]" : "bg-[#38BDF8]",
+                  phase === "listening" ? "animate-pulse bg-honey" : "bg-peach",
                 )}
               />
               <span className="truncate text-xs font-extrabold text-white">{scenario.title}</span>
-              <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-slate-300">
+              <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-stone-300">
                 {formatTimer(elapsedSec)}
               </span>
             </div>
@@ -777,14 +799,14 @@ export function VoiceCallModal() {
               <button
                 type="button"
                 onClick={() => setAltVoice((v) => !v)}
-                className="hidden rounded-full border border-white/10 bg-white/[0.08] px-3 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-white/15 sm:inline-flex"
+                className="hidden rounded-full border border-white/10 bg-white/[0.08] px-3 py-1.5 text-[11px] font-bold text-stone-200 hover:bg-white/15 sm:inline-flex"
               >
                 {altVoice ? "Giọng Nam" : "Giọng Nữ"}
               </button>
               <button
                 type="button"
                 onClick={cycleRate}
-                className="rounded-full border border-white/10 bg-white/[0.08] px-2.5 py-1.5 font-mono text-[11px] font-bold tabular-nums text-slate-200 hover:bg-white/15"
+                className="rounded-full border border-white/10 bg-white/[0.08] px-2.5 py-1.5 font-mono text-[11px] font-bold tabular-nums text-stone-200 hover:bg-white/15"
                 title="Đổi tốc độ nói"
               >
                 {rate}x
@@ -795,8 +817,8 @@ export function VoiceCallModal() {
                 className={cn(
                   "inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition-colors",
                   handsFree
-                    ? "bg-[#A3E635] text-[#09122D]"
-                    : "border border-white/10 bg-white/[0.08] text-slate-200",
+                    ? "bg-honey text-studio"
+                    : "border border-white/10 bg-white/[0.08] text-stone-200",
                 )}
               >
                 {handsFree ? <Radio className="size-3" /> : <Hand className="size-3" />}
@@ -805,21 +827,19 @@ export function VoiceCallModal() {
             </div>
           </header>
 
-          {/* Main Studio Grid: Acoustic Robot Stage (Left) + Live Transcript & Hints Rail (Right on Desktop) */}
           <div className="grid min-h-0 flex-1 lg:grid-cols-[1.25fr_0.85fr]">
-            {/* LEFT ARENA: Cute Sona Robot + Full-Width 60fps Acoustic Waveform + Captions + Controls */}
             <div className="flex min-h-0 flex-col justify-between px-4 sm:px-6">
               <div className="studio-scroll flex flex-1 flex-col items-center gap-3 overflow-y-auto py-3 [&>*]:shrink-0 [&>:first-child]:mt-auto [&>:last-child]:mb-auto">
-                {/* Sona Robot Mascot + Wide Acoustic Soundwave Visualizer */}
                 <div className="relative flex w-full flex-col items-center">
                   <SonaBotMascot
-                    mood={phase}
+                    mood={focused && voiceMood === "idle" ? "focused" : voiceMood}
+                    characters={draft.length}
                     level={level}
                     size="lg"
                     onClick={handlePrimaryOrbOrMic}
                   />
                   <div className="-mt-4 w-full max-w-xl">
-                    <AcousticWaveCanvas mood={phase} level={level} height={100} />
+                    <AcousticWaveCanvas mood={voiceMood} level={level} height={100} />
                   </div>
                 </div>
 
@@ -828,20 +848,20 @@ export function VoiceCallModal() {
                   className={cn(
                     "inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-bold",
                     phase === "listening"
-                      ? "border-[#A3E635]/40 bg-[#A3E635]/12 text-[#D9F99D]"
+                      ? "border-honey/40 bg-honey/12 text-orange-100"
                       : phase === "speaking"
-                        ? "border-[#38BDF8]/40 bg-[#38BDF8]/12 text-blue-200"
-                        : "border-white/10 bg-white/[0.06] text-slate-300",
+                        ? "border-peach/40 bg-peach/12 text-orange-200"
+                        : "border-white/10 bg-white/[0.06] text-stone-300",
                   )}
                 >
                   <span
                     className={cn(
                       "size-2 rounded-full",
                       phase === "listening"
-                        ? "animate-pulse bg-[#A3E635]"
+                        ? "animate-pulse bg-honey"
                         : phase === "speaking"
-                          ? "animate-pulse bg-[#38BDF8]"
-                          : "bg-slate-400",
+                          ? "animate-pulse bg-peach"
+                          : "bg-stone-400",
                     )}
                   />
                   {phase === "listening"
@@ -867,7 +887,7 @@ export function VoiceCallModal() {
                 {latestBot && (
                   <div className="w-full max-w-xl rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-slate-400">
+                      <span className="text-[11px] font-bold text-stone-400">
                         Sona · Lượt {Math.max(1, userTurnCount + 1)}
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -880,14 +900,14 @@ export function VoiceCallModal() {
                               speakSona(latestBot.textEn, false);
                             }
                           }}
-                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-blue-200 hover:bg-white/15"
+                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-orange-200 hover:bg-white/15"
                         >
                           <Volume2 className="size-3" /> Nghe lại
                         </button>
                         <button
                           type="button"
                           onClick={cycleCaption}
-                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:bg-white/15"
+                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-stone-200 hover:bg-white/15"
                         >
                           {captionMode === "hidden" ? (
                             <EyeOff className="size-3" />
@@ -907,7 +927,7 @@ export function VoiceCallModal() {
                       <button
                         type="button"
                         onClick={() => setCaptionMode("en")}
-                        className="w-full py-2 text-center text-sm text-slate-300"
+                        className="w-full py-2 text-center text-sm text-stone-300"
                       >
                         🎧 Đang ẩn phụ đề để luyện nghe thuần — chạm để hiện câu tiếng Anh
                       </button>
@@ -917,7 +937,7 @@ export function VoiceCallModal() {
                           {latestBot.textEn}
                         </p>
                         {captionMode === "both" && latestBot.textVi && (
-                          <p className="mt-1.5 text-sm leading-relaxed text-slate-300/80">
+                          <p className="mt-1.5 text-sm leading-relaxed text-stone-300/80">
                             {latestBot.textVi}
                           </p>
                         )}
@@ -928,24 +948,24 @@ export function VoiceCallModal() {
                       <button
                         type="button"
                         onClick={() => setTipExpanded((v) => !v)}
-                        className="mt-3 w-full rounded-2xl border border-[#A3E635]/30 bg-[#A3E635]/10 px-3 py-2 text-left"
+                        className="mt-3 w-full rounded-2xl border border-honey/30 bg-honey/10 px-3 py-2 text-left"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-xs font-bold text-[#D9F99D]">
+                          <span className="truncate text-xs font-bold text-orange-100">
                             💡{" "}
                             {latestUser.betterEn
                               ? `Tự nhiên hơn: “${latestUser.betterEn}”`
                               : latestUser.tipVi}
                           </span>
                           {tipExpanded ? (
-                            <ChevronUp className="size-3.5 shrink-0 text-[#BEF264]" />
+                            <ChevronUp className="size-3.5 shrink-0 text-orange-200" />
                           ) : (
-                            <ChevronDown className="size-3.5 shrink-0 text-[#BEF264]" />
+                            <ChevronDown className="size-3.5 shrink-0 text-orange-200" />
                           )}
                         </div>
                         {tipExpanded && (
-                          <div className="mt-1.5 space-y-1 text-xs text-slate-200">
-                            <p className="text-slate-300">Câu của bạn · “{latestUser.textEn}”</p>
+                          <div className="mt-1.5 space-y-1 text-xs text-stone-200">
+                            <p className="text-stone-300">Câu của bạn · “{latestUser.textEn}”</p>
                             <p>{latestUser.tipVi}</p>
                           </div>
                         )}
@@ -966,7 +986,7 @@ export function VoiceCallModal() {
                     <button
                       type="button"
                       onClick={() => setShowHints((v) => !v)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/12"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-xs font-bold text-stone-200 hover:bg-white/12"
                     >
                       <Lightbulb className="size-3.5 text-yellow-300" />
                       {showHints ? "Ẩn gợi ý trả lời" : "Xem gợi ý trả lời"}
@@ -977,7 +997,7 @@ export function VoiceCallModal() {
                         {suggestions.map((s) => (
                           <div
                             key={s}
-                            className="flex items-center gap-2 rounded-2xl border border-blue-400/30 bg-[#1D63F4]/20 px-3 py-2"
+                            className="flex items-center gap-2 rounded-2xl border border-orange-400/30 bg-tangerine/20 px-3 py-2"
                           >
                             <button
                               type="button"
@@ -986,7 +1006,7 @@ export function VoiceCallModal() {
                               }}
                               className="flex flex-1 items-center gap-2 text-left text-xs font-semibold text-white"
                             >
-                              <Volume2 className="size-4 shrink-0 text-blue-300" />
+                              <Volume2 className="size-4 shrink-0 text-orange-300" />
                               <span>{s}</span>
                             </button>
                             <button
@@ -996,7 +1016,7 @@ export function VoiceCallModal() {
                                 sendText(s);
                               }}
                               title="Gửi câu gợi ý này"
-                              className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#A3E635] text-[#09122D] disabled:opacity-40"
+                              className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-honey text-studio disabled:opacity-40"
                             >
                               <Send className="size-3.5" />
                             </button>
@@ -1019,10 +1039,12 @@ export function VoiceCallModal() {
                   lang="en"
                   aria-label="Gõ câu trả lời cho Sona"
                   placeholder="Gõ câu trả lời thay cho micro…"
-                  className="min-w-0 flex-1 bg-transparent px-2 text-base text-white placeholder:text-slate-400 sm:text-sm"
+                  className="min-w-0 flex-1 bg-transparent px-2 text-base text-white placeholder:text-stone-400 sm:text-sm"
                   disabled={phase === "thinking"}
                   value={draft}
+                  onBlur={() => setFocused(false)}
                   onFocus={() => {
+                    setFocused(true);
                     if (phaseRef.current !== "thinking") pauseCall();
                   }}
                   onChange={(e) => setDraft(e.target.value)}
@@ -1032,7 +1054,7 @@ export function VoiceCallModal() {
                   type="submit"
                   disabled={!draft.trim() || phase === "thinking"}
                   aria-label="Gửi câu trả lời"
-                  className="grid size-10 place-items-center rounded-xl bg-blue-600 disabled:opacity-40"
+                  className="grid size-10 place-items-center rounded-xl bg-orange-600 disabled:opacity-40"
                 >
                   <Send className="size-4" />
                 </button>
@@ -1047,15 +1069,15 @@ export function VoiceCallModal() {
                   }}
                   className="flex w-16 flex-col items-center gap-1.5 lg:hidden"
                 >
-                  <span className="relative inline-flex size-13 items-center justify-center rounded-full bg-white/12 text-slate-100 hover:bg-white/20">
+                  <span className="relative inline-flex size-13 items-center justify-center rounded-full bg-white/12 text-stone-100 hover:bg-white/20">
                     <MessageSquareText className="size-5" />
                     {turns.length > 1 && (
-                      <span className="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-[#1D63F4] px-1 text-[10px] font-extrabold text-white">
+                      <span className="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-tangerine px-1 text-[10px] font-extrabold text-white">
                         {turns.length}
                       </span>
                     )}
                   </span>
-                  <span className="text-[11px] font-bold text-slate-300">Nhật ký</span>
+                  <span className="text-[11px] font-bold text-stone-300">Nhật ký</span>
                 </button>
 
                 <button
@@ -1067,10 +1089,10 @@ export function VoiceCallModal() {
                   }}
                   className="hidden w-20 flex-col items-center gap-1.5 lg:flex"
                 >
-                  <span className="inline-flex size-13 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-slate-200 transition-colors hover:bg-white/15">
+                  <span className="inline-flex size-13 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-stone-200 transition-colors hover:bg-white/15">
                     <MessageCircle className="size-5" />
                   </span>
-                  <span className="text-[11px] font-bold text-slate-300">Đổi chủ đề</span>
+                  <span className="text-[11px] font-bold text-stone-300">Đổi chủ đề</span>
                 </button>
 
                 <div className="flex flex-col items-center gap-1.5">
@@ -1082,10 +1104,10 @@ export function VoiceCallModal() {
                     className={cn(
                       "flex size-[74px] items-center justify-center rounded-full shadow-xl transition-transform active:scale-95",
                       phase === "listening"
-                        ? "bg-[#A3E635] text-[#09122D] shadow-[#A3E635]/35"
+                        ? "bg-honey text-studio shadow-honey/35"
                         : phase === "thinking"
-                          ? "bg-slate-800 text-[#A3E635]"
-                          : "bg-[#1D63F4] text-white shadow-[#1D63F4]/45 hover:bg-[#2563EB]",
+                          ? "bg-stone-800 text-honey"
+                          : "bg-tangerine text-white shadow-tangerine/45 hover:bg-[#a43b08]",
                     )}
                   >
                     {phase === "thinking" ? (
@@ -1096,7 +1118,7 @@ export function VoiceCallModal() {
                       <Mic className="size-8" />
                     )}
                   </button>
-                  <span className="text-[11px] font-bold text-slate-200">
+                  <span className="text-[11px] font-bold text-stone-200">
                     {phase === "listening"
                       ? "Xong lượt nói"
                       : phase === "speaking"
@@ -1115,21 +1137,21 @@ export function VoiceCallModal() {
                   <span className="inline-flex size-13 items-center justify-center rounded-full bg-[#EF4444] text-white shadow-lg shadow-[#EF4444]/30 transition-colors hover:bg-[#DC2626]">
                     <PhoneOff className="size-5" />
                   </span>
-                  <span className="text-[11px] font-bold text-slate-300">Kết thúc</span>
+                  <span className="text-[11px] font-bold text-stone-300">Kết thúc</span>
                 </button>
               </footer>
             </div>
 
             {/* RIGHT DESKTOP PANEL: Live Transcript & Always-Ready Reply Hints */}
-            <aside className="hidden min-h-0 flex-col border-l border-white/[0.08] bg-[#060C1F]/65 backdrop-blur-md lg:flex">
+            <aside className="hidden min-h-0 flex-col border-l border-white/[0.08] bg-[#241911]/65 backdrop-blur-md lg:flex">
               <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
                 <div>
                   <p className="text-sm font-extrabold text-white">Nhật ký hội thoại trực tiếp</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-stone-400">
                     Nghe lại từng câu hoặc xem gợi ý nâng cấp tự nhiên
                   </p>
                 </div>
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-slate-300">
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-stone-300">
                   {turns.length} câu
                 </span>
               </div>
@@ -1141,23 +1163,21 @@ export function VoiceCallModal() {
                     className={cn(
                       "max-w-[92%] rounded-2xl p-3.5",
                       turn.role === "user"
-                        ? "ml-auto border border-[#3B82F6]/30 bg-[#1D63F4]/25"
+                        ? "ml-auto border border-peach/30 bg-tangerine/25"
                         : "mr-auto border border-white/[0.08] bg-white/[0.05]",
                     )}
                   >
-                    <p className="text-[11px] font-extrabold text-blue-300">
-                      {turn.role === "user" ? "Bạn" : "Sona"}
-                    </p>
+                    {speakerLabel(turn)}
                     <p className="mt-1 text-sm font-bold leading-relaxed text-white">
                       {turn.textEn}
                     </p>
-                    {turn.textVi && <p className="mt-1 text-xs text-slate-300/80">{turn.textVi}</p>}
+                    {turn.textVi && <p className="mt-1 text-xs text-stone-300/80">{turn.textVi}</p>}
                     {turn.tipVi && (
                       <div className="mt-2 border-t border-white/10 pt-2 text-xs">
                         {turn.betterEn && (
-                          <p className="font-bold text-[#BEF264]">✨ {turn.betterEn}</p>
+                          <p className="font-bold text-orange-200">✨ {turn.betterEn}</p>
                         )}
-                        <p className="mt-0.5 text-slate-200">💡 {turn.tipVi}</p>
+                        <p className="mt-0.5 text-stone-200">💡 {turn.tipVi}</p>
                       </div>
                     )}
                     {turn.role === "model" && (
@@ -1165,18 +1185,18 @@ export function VoiceCallModal() {
                         <button
                           type="button"
                           onClick={() => {
-                            preview(turn.textEn, 0.95);
+                            preview(turn.textEn, 0.95, turn.id);
                           }}
-                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-blue-200 hover:bg-white/15"
+                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-orange-200 hover:bg-white/15"
                         >
                           <Volume2 className="size-3" /> 1.0x
                         </button>
                         <button
                           type="button"
                           onClick={() => {
-                            preview(turn.textEn, 0.7);
+                            preview(turn.textEn, 0.7, turn.id);
                           }}
-                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:bg-white/15"
+                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-stone-200 hover:bg-white/15"
                         >
                           🐢 0.7x
                         </button>
@@ -1198,16 +1218,16 @@ export function VoiceCallModal() {
                     {suggestions.map((s) => (
                       <div
                         key={s}
-                        className="flex items-center gap-2 rounded-xl border border-blue-400/25 bg-[#1D63F4]/15 px-3 py-2"
+                        className="flex items-center gap-2 rounded-xl border border-orange-400/25 bg-tangerine/15 px-3 py-2"
                       >
                         <button
                           type="button"
                           onClick={() => {
                             preview(s, 0.88);
                           }}
-                          className="flex flex-1 items-center gap-2 text-left text-xs font-semibold text-white hover:text-blue-200"
+                          className="flex flex-1 items-center gap-2 text-left text-xs font-semibold text-white hover:text-orange-200"
                         >
-                          <Volume2 className="size-3.5 shrink-0 text-blue-300" />
+                          <Volume2 className="size-3.5 shrink-0 text-orange-300" />
                           <span>{s}</span>
                         </button>
                         <button
@@ -1217,7 +1237,7 @@ export function VoiceCallModal() {
                             sendText(s);
                           }}
                           title="Gửi câu gợi ý này"
-                          className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#A3E635] text-[#09122D] transition-transform hover:scale-105 disabled:opacity-40"
+                          className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-honey text-studio transition-transform hover:scale-105 disabled:opacity-40"
                         >
                           <Send className="size-3.5" />
                         </button>
@@ -1232,13 +1252,13 @@ export function VoiceCallModal() {
           {/* Mobile Slide-up Transcript Sheet */}
           {transcriptOpen && (
             <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/60 backdrop-blur-xs lg:hidden">
-              <div className="mx-auto flex max-h-[82vh] w-full max-w-xl flex-col rounded-t-3xl border-t border-white/15 bg-[#0B1535] text-white shadow-2xl">
+              <div className="mx-auto flex max-h-[82vh] w-full max-w-xl flex-col rounded-t-3xl border-t border-white/15 bg-studio text-white shadow-2xl">
                 <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
                   <div>
                     <h3 className="font-display text-base font-extrabold">
                       Nhật ký cuộc hội thoại
                     </h3>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-stone-400">
                       {scenario.title} · chạm nút loa để nghe lại
                     </p>
                   </div>
@@ -1258,25 +1278,23 @@ export function VoiceCallModal() {
                       className={cn(
                         "max-w-[90%] rounded-2xl p-3.5",
                         turn.role === "user"
-                          ? "ml-auto bg-[#1D63F4]/35"
+                          ? "ml-auto bg-tangerine/35"
                           : "mr-auto bg-white/[0.08]",
                       )}
                     >
-                      <p className="text-[11px] font-extrabold text-blue-300">
-                        {turn.role === "user" ? "Bạn" : "Sona"}
-                      </p>
+                      {speakerLabel(turn)}
                       <p className="mt-1 text-sm font-bold leading-relaxed text-white">
                         {turn.textEn}
                       </p>
                       {turn.textVi && (
-                        <p className="mt-1 text-xs text-slate-300/80">{turn.textVi}</p>
+                        <p className="mt-1 text-xs text-stone-300/80">{turn.textVi}</p>
                       )}
                       {turn.tipVi && (
                         <div className="mt-2 border-t border-white/10 pt-2 text-xs">
                           {turn.betterEn && (
-                            <p className="font-bold text-[#BEF264]">✨ {turn.betterEn}</p>
+                            <p className="font-bold text-orange-200">✨ {turn.betterEn}</p>
                           )}
-                          <p className="mt-0.5 text-slate-200">💡 {turn.tipVi}</p>
+                          <p className="mt-0.5 text-stone-200">💡 {turn.tipVi}</p>
                         </div>
                       )}
                       {turn.role === "model" && (
@@ -1284,18 +1302,18 @@ export function VoiceCallModal() {
                           <button
                             type="button"
                             onClick={() => {
-                              preview(turn.textEn, 0.95);
+                              preview(turn.textEn, 0.95, turn.id);
                             }}
-                            className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-blue-200"
+                            className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-orange-200"
                           >
                             <Volume2 className="size-3" /> 1.0x
                           </button>
                           <button
                             type="button"
                             onClick={() => {
-                              preview(turn.textEn, 0.7);
+                              preview(turn.textEn, 0.7, turn.id);
                             }}
-                            className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-200"
+                            className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-stone-200"
                           >
                             🐢 0.7x
                           </button>
@@ -1316,14 +1334,14 @@ export function VoiceCallModal() {
       {view === "summary" && (
         <div className="studio-scroll relative z-10 mx-auto flex h-full w-full max-w-lg flex-col overflow-y-auto px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
           <div className="flex flex-col items-center text-center">
-            <SonaBotMascot mood="happy" size="md" />
+            <SonaBotMascot mood={previewId ? "speaking" : "happy"} size="md" />
             <div className="-mt-3 w-full max-w-xs">
               <AcousticWaveCanvas mood="happy" height={52} />
             </div>
             <h2 className="mt-2 font-display text-2xl font-extrabold">
               {userTurnCount > 0 ? "Cuộc hội thoại tuyệt vời!" : "Đã kết thúc cuộc gọi"}
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-stone-400">
               {scenario.title} · {formatTimer(elapsedSec)}
             </p>
           </div>
@@ -1331,19 +1349,19 @@ export function VoiceCallModal() {
           <div className="mt-5 grid grid-cols-3 gap-2.5">
             <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 text-center">
               <p className="font-display text-2xl font-extrabold tabular-nums">{spokenCount}</p>
-              <p className="mt-0.5 text-[11px] font-semibold text-slate-400">Lượt bạn nói</p>
+              <p className="mt-0.5 text-[11px] font-semibold text-stone-400">Lượt bạn nói</p>
             </div>
-            <div className="rounded-2xl border border-[#A3E635]/25 bg-[#A3E635]/[0.08] p-3.5 text-center">
-              <p className="font-display text-2xl font-extrabold tabular-nums text-[#A3E635]">
+            <div className="rounded-2xl border border-honey/25 bg-honey/[0.08] p-3.5 text-center">
+              <p className="font-display text-2xl font-extrabold tabular-nums text-honey">
                 {savedXp !== null ? `+${savedXp}` : spokenCount > 0 && user ? "…" : "0"}
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold text-slate-300">XP nhận được</p>
+              <p className="mt-0.5 text-[11px] font-semibold text-stone-300">XP nhận được</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 text-center">
               <p className="font-display text-2xl font-extrabold tabular-nums">
                 {formatTimer(elapsedSec)}
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold text-slate-400">Thời lượng</p>
+              <p className="mt-0.5 text-[11px] font-semibold text-stone-400">Thời lượng</p>
             </div>
           </div>
 
@@ -1354,21 +1372,24 @@ export function VoiceCallModal() {
               </p>
               {coachedItems.map((item) => (
                 <div key={item.id} className="space-y-1 border-t border-white/10 pt-3 text-xs">
-                  <p className="text-slate-400">Bạn nói: “{item.textEn}”</p>
+                  <p className="text-stone-400">Bạn nói: “{item.textEn}”</p>
                   {item.betterEn && (
                     <button
                       type="button"
                       onClick={() => {
                         unlockWebSpeech();
-                        speak(item.betterEn!, 0.9, { alt: altVoice });
+                        speak(item.betterEn!, 0.9, {
+                          alt: altVoice,
+                          ...sonaSpeechEvents(setPreviewId, "summary", null),
+                        });
                       }}
-                      className="flex items-center gap-1.5 text-left text-sm font-bold text-[#A3E635]"
+                      className="flex items-center gap-1.5 text-left text-sm font-bold text-honey"
                     >
                       <Volume2 className="size-4 shrink-0" />
                       <span>{item.betterEn}</span>
                     </button>
                   )}
-                  <p className="text-slate-200">💡 {item.tipVi}</p>
+                  <p className="text-stone-200">💡 {item.tipVi}</p>
                 </div>
               ))}
             </div>
@@ -1378,21 +1399,24 @@ export function VoiceCallModal() {
             <button
               type="button"
               onClick={() => startScenario(scenario)}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1D63F4] text-sm font-extrabold text-white shadow-lg shadow-[#1D63F4]/35 hover:bg-[#2563EB]"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-tangerine text-sm font-extrabold text-white shadow-lg shadow-tangerine/35 hover:bg-[#a43b08]"
             >
               <Phone className="size-4" /> Gọi thêm lượt nữa
             </button>
             <button
               type="button"
-              onClick={() => setView("picker")}
-              className="flex h-11 w-full items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] text-sm font-bold text-slate-200 hover:bg-white/12"
+              onClick={() => {
+                stopSpeaking();
+                setView("picker");
+              }}
+              className="flex h-11 w-full items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] text-sm font-bold text-stone-200 hover:bg-white/12"
             >
               Chọn tình huống khác
             </button>
             <button
               type="button"
               onClick={handleClose}
-              className="flex h-11 w-full items-center justify-center rounded-2xl text-sm font-semibold text-slate-400 hover:text-white"
+              className="flex h-11 w-full items-center justify-center rounded-2xl text-sm font-semibold text-stone-400 hover:text-white"
             >
               Đóng
             </button>

@@ -335,7 +335,7 @@ export function DialogueSpeakingCoach({
                   <Award className="size-3.5 text-accent" /> Tổng kết nhập vai · {verdict.label}
                 </span>
                 {report.totalImprovement > 0 && (
-                  <span className="rounded-full bg-success px-2.5 py-0.5 text-xs font-extrabold text-white">
+                  <span className="rounded-full bg-success px-2.5 py-0.5 text-xs font-extrabold text-success-foreground">
                     +{report.totalImprovement} điểm sau khi sửa
                   </span>
                 )}
@@ -468,7 +468,7 @@ export function DialogueSpeakingCoach({
                             <button
                               type="button"
                               onClick={() => speak(issue.drillPhrase!, 0.72)}
-                              className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary hover:bg-primary hover:text-white"
+                              className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary hover:bg-primary hover:text-primary-foreground"
                             >
                               <Volume2 className="size-3" /> Nghe chậm
                             </button>
@@ -522,7 +522,7 @@ export function DialogueSpeakingCoach({
           <button
             type="button"
             onClick={switchRole}
-            className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary transition-colors hover:bg-primary hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             <ArrowLeftRight className="size-3.5" />
             Vai {dialogue.speakers[role]}
@@ -567,11 +567,11 @@ export function DialogueSpeakingCoach({
                 className={cn(
                   "inline-flex size-6 items-center justify-center rounded-full text-[11px] font-extrabold transition-all",
                   isCurrent
-                    ? "bg-primary text-white ring-4 ring-primary/20"
+                    ? "bg-primary text-primary-foreground ring-4 ring-primary/20"
                     : rec
                       ? rec.evaluation.overallScore >= PASS_SPEAKING_SCORE
-                        ? "bg-success text-white"
-                        : "bg-accent text-white"
+                        ? "bg-success text-success-foreground"
+                        : "bg-accent text-accent-foreground"
                       : "bg-secondary text-muted-foreground hover:bg-primary-soft hover:text-primary",
                 )}
               >
@@ -670,10 +670,10 @@ export function DialogueSpeakingCoach({
             return (
               <div key={idx} className="space-y-2">
                 <div className="flex flex-row-reverse items-end gap-2.5">
-                  <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
+                  <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground">
                     {speakerInitials(dialogue.speakers[who])}
                   </span>
-                  <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-3 text-white shadow-xs">
+                  <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-3 text-primary-foreground shadow-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[11px] font-bold text-white/80">
                         {dialogue.speakers[who]} (bạn)
@@ -740,7 +740,7 @@ export function DialogueSpeakingCoach({
                     type="button"
                     disabled={busy}
                     onClick={() => speak(en, 0.95, { alt: who === "B" })}
-                    className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary hover:bg-primary hover:text-white"
+                    className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground"
                   >
                     <Volume2 className="size-3.5" /> Nghe mẫu
                   </button>

@@ -19,7 +19,7 @@ export const WEB_VOICE_SCENARIOS: WebVoiceScenario[] = [
     subtitle: "Kể về ngày hôm nay & luyện phản xạ tự nhiên",
     level: "Mọi trình độ",
     emoji: "💬",
-    accent: "#1D63F4",
+    accent: "#C04B0F",
     role: "Warm, curious native English friend",
     scenarioPrompt:
       "Casual friendly everyday conversation in English. Ask easy follow-ups about the learner's day, hobbies, plans, or work.",
@@ -53,13 +53,14 @@ export const WEB_VOICE_SCENARIOS: WebVoiceScenario[] = [
     subtitle: "Giới thiệu bản thân, điểm mạnh & kinh nghiệm",
     level: "B1",
     emoji: "💼",
-    accent: "#7C3AED",
+    accent: "#AE5372",
     role: "Friendly hiring manager conducting a job interview",
     scenarioPrompt:
       "Job interview practice: self-introduction, past achievements, strengths, teamwork, and career goals.",
     openingEn:
       "Thanks for coming in today! To start off, could you tell me a little about yourself?",
-    openingVi: "Cảm ơn bạn đã đến hôm nay! Mở đầu, bạn có thể giới thiệu đôi nét về bản thân được không?",
+    openingVi:
+      "Cảm ơn bạn đã đến hôm nay! Mở đầu, bạn có thể giới thiệu đôi nét về bản thân được không?",
     initialSuggestions: [
       "Sure! I've been working in tech for about three years.",
       "I'd love to. I'm currently focusing on product development.",
@@ -71,13 +72,13 @@ export const WEB_VOICE_SCENARIOS: WebVoiceScenario[] = [
     subtitle: "Check-in, ký gửi hành lý & hỏi đường",
     level: "A2",
     emoji: "✈️",
-    accent: "#0284C7",
+    accent: "#B27115",
     role: "Polite airline check-in agent at the airport",
     scenarioPrompt:
       "Checking in at the airport: destination, passport check, seat preference (window or aisle), and luggage.",
-    openingEn:
-      "Good morning! Where are you flying to today, and may I see your passport please?",
-    openingVi: "Chào buổi sáng! Hôm nay bạn bay đi đâu và cho mình xem hộ chiếu của bạn được không?",
+    openingEn: "Good morning! Where are you flying to today, and may I see your passport please?",
+    openingVi:
+      "Chào buổi sáng! Hôm nay bạn bay đi đâu và cho mình xem hộ chiếu của bạn được không?",
     initialSuggestions: [
       "I'm flying to Singapore. Here is my passport.",
       "Hi, I'm heading to Tokyo. Could I get a window seat?",
@@ -89,13 +90,14 @@ export const WEB_VOICE_SCENARIOS: WebVoiceScenario[] = [
     subtitle: "Cập nhật tiến độ, báo vướng mắc & đề xuất",
     level: "B1",
     emoji: "🏢",
-    accent: "#475569",
+    accent: "#79564B",
     role: "Supportive team lead running a quick daily standup meeting",
     scenarioPrompt:
       "Workplace team standup meeting: giving a brief status update, mentioning blockers, and agreeing on next steps.",
     openingEn:
       "Morning! Before we wrap up, could you give us a quick update on your tasks this week?",
-    openingVi: "Chào buổi sáng! Trước khi kết thúc, bạn cập nhật nhanh tiến độ công việc tuần này nhé?",
+    openingVi:
+      "Chào buổi sáng! Trước khi kết thúc, bạn cập nhật nhanh tiến độ công việc tuần này nhé?",
     initialSuggestions: [
       "Sure, I finished the main design and I'm testing it now.",
       "Things are on track, though I need feedback on one item.",

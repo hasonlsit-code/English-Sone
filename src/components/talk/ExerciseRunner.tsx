@@ -242,7 +242,7 @@ function ChoiceItem({ item, onNext }: { item: ChoiceExercise; onNext: (a: TalkAn
         <span>
           <b>{item.answer}</b> <span className="text-muted-foreground">– {item.answerVi}</span>
           {fastReflex && (
-            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-extrabold text-white">
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-extrabold text-accent-foreground">
               <Zap className="size-3" /> Phản xạ nhanh!
             </span>
           )}
@@ -503,7 +503,7 @@ function SpeakItem({
               className={cn(
                 "rounded-full px-3 py-1 transition-colors",
                 practiceStyle === "personalize"
-                  ? "bg-primary text-white shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground",
               )}
             >

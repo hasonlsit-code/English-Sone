@@ -70,6 +70,7 @@ export function canSpeak() {
 }
 
 export interface SpeakOptions {
+  onStart?: () => void;
   alt?: boolean;
   onEnd?: () => void;
   onError?: () => void;
@@ -143,6 +144,9 @@ export function speak(text: string, rate = 0.9, opts: SpeakOptions = {}) {
     u.lang = voice?.lang || "en-US";
     u.rate = rate;
     if (opts.alt && voice && voice === a) u.pitch = 0.9;
+    u.onstart = () => {
+      if (active === session) opts.onStart?.();
+    };
     u.onend = () => finish(true);
     u.onerror = () => finish(false);
     // Some engines never emit an event when speech is blocked by autoplay policy.

@@ -1,6 +1,18 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Trophy, Target, Zap, BookCheck, Flame, Check, X, Loader2, ArrowRight, RotateCcw, Home } from "lucide-react";
+import {
+  Trophy,
+  Target,
+  Zap,
+  BookCheck,
+  Flame,
+  Check,
+  X,
+  Loader2,
+  ArrowRight,
+  RotateCcw,
+  Home,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import type { SessionResult } from "@/lib/progress";
@@ -23,10 +35,22 @@ interface SummaryProps {
   extra?: ReactNode;
 }
 
-function Stat({ icon, label, value, tone }: { icon: ReactNode; label: string; value: ReactNode; tone: string }) {
+function Stat({
+  icon,
+  label,
+  value,
+  tone,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: ReactNode;
+  tone: string;
+}) {
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-card">
-      <div className={cn("mb-2 inline-flex size-9 items-center justify-center rounded-xl", tone)}>{icon}</div>
+      <div className={cn("mb-2 inline-flex size-9 items-center justify-center rounded-xl", tone)}>
+        {icon}
+      </div>
       <p className="text-2xl font-extrabold text-foreground">{value}</p>
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
     </div>
@@ -50,23 +74,37 @@ export function Summary({
 }: SummaryProps) {
   const accuracy = total ? Math.round((correct / total) * 100) : 0;
   const learnedNow = wordResults.filter((w) => w.correct).length;
-  const headline = accuracy >= 90 ? "Xuất sắc!" : accuracy >= 70 ? "Làm tốt lắm!" : accuracy >= 50 ? "Cố lên nhé!" : "Ôn lại thêm một chút nhé!";
+  const headline =
+    accuracy >= 90
+      ? "Xuất sắc!"
+      : accuracy >= 70
+        ? "Làm tốt lắm!"
+        : accuracy >= 50
+          ? "Cố lên nhé!"
+          : "Ôn lại thêm một chút nhé!";
 
   return (
     <div className="space-y-4">
-      <div className="bg-hero overflow-hidden rounded-3xl p-6 text-primary-foreground shadow-pop">
-        <Trophy className="size-10 text-accent" />
+      <div className="bg-hero overflow-hidden rounded-3xl p-6 text-white shadow-pop">
+        <Trophy className="size-10 text-honey" />
         <h2 className="mt-2 text-2xl font-extrabold">{headline}</h2>
         <p className="text-sm opacity-90">{title}</p>
         {subtitle && <p className="text-xs opacity-75">{subtitle}</p>}
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Stat icon={<Target className="size-5" />} label="Độ chính xác" value={`${accuracy}%`} tone="bg-primary-soft text-primary" />
+        <Stat
+          icon={<Target className="size-5" />}
+          label="Độ chính xác"
+          value={`${accuracy}%`}
+          tone="bg-primary-soft text-primary"
+        />
         <Stat
           icon={<Zap className="size-5" />}
           label="XP nhận được"
-          value={saving ? <Loader2 className="size-6 animate-spin" /> : `+${result?.xp_gained ?? 0}`}
+          value={
+            saving ? <Loader2 className="size-6 animate-spin" /> : `+${result?.xp_gained ?? 0}`
+          }
           tone="bg-accent-soft text-accent-foreground"
         />
         <Stat
@@ -78,15 +116,18 @@ export function Summary({
         <Stat
           icon={<Flame className="size-5" />}
           label="Chuỗi ngày học"
-          value={saving ? <Loader2 className="size-6 animate-spin" /> : `${result?.streak ?? 0} ngày`}
+          value={
+            saving ? <Loader2 className="size-6 animate-spin" /> : `${result?.streak ?? 0} ngày`
+          }
           tone="bg-destructive-soft text-streak"
         />
       </div>
 
       {result && (
         <p className="rounded-2xl bg-muted p-3 text-center text-sm text-muted-foreground">
-          Cấp độ <b className="text-foreground">{result.level}</b> · Tổng <b className="text-foreground">{result.total_xp} XP</b> ·
-          Đã thuộc <b className="text-foreground">{result.total_mastered}</b> từ
+          Cấp độ <b className="text-foreground">{result.level}</b> · Tổng{" "}
+          <b className="text-foreground">{result.total_xp} XP</b> · Đã thuộc{" "}
+          <b className="text-foreground">{result.total_mastered}</b> từ
           {result.newly_mastered > 0 && <> (+{result.newly_mastered} từ mới thuộc)</>}
         </p>
       )}

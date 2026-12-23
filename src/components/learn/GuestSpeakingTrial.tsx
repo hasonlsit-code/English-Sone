@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Keyboard, Loader2, Mic, Send, Sparkles, Square, Turtle, Volume2 } from "lucide-react";
 
+import { SonaAvatar } from "@/components/chat/SonaAvatar";
+import { chatMood, relaxed, sonaSpeechEvents, type SonaExpression } from "@/lib/sona-expression";
 import { LiveMicBars, SpeakingScorecard } from "@/components/talk/SpeakingScorecard";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,10 +35,12 @@ export function GuestSpeakingTrial({
   allowPicker = false,
   compact = false,
   onScored,
+  onExpressionChange,
 }: {
   initialScenario?: GuestTrialScenario | undefined;
   allowPicker?: boolean;
   compact?: boolean;
+  onExpressionChange?: (expression: SonaExpression) => void;
   onScored?: (evaluation: SpeakingEvaluation) => void;
 }) {
   const [scenario, setScenario] = useState<GuestTrialScenario>(
@@ -52,6 +56,24 @@ export function GuestSpeakingTrial({
   const [error, setError] = useState<string | null>(null);
   const [textMode, setTextMode] = useState(false);
   const [typedAnswer, setTypedAnswer] = useState("");
+
+  const [focused, setFocused] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const mood = chatMood({
+    speaking,
+    listening: phase === "recording",
+    waiting: phase === "evaluating",
+    focused: textMode && focused,
+  });
+  useEffect(
+    () => onExpressionChange?.({ mood, characters: typedAnswer.length }),
+    [onExpressionChange, mood, typedAnswer.length],
+  );
+  useEffect(() => () => onExpressionChange?.(relaxed), [onExpressionChange]);
+
+  const playSample = (text: string, rate: number, alt = false) => {
+    speak(text, rate, { alt, ...sonaSpeechEvents(setSpeaking, true, false) });
+  };
 
   const captureRef = useRef<WebAudioCapture | null>(null);
   const speechStopRef = useRef<(() => void) | null>(null);
@@ -309,7 +331,7 @@ export function GuestSpeakingTrial({
               className={cn(
                 "rounded-full border px-3 py-1.5 text-xs font-bold transition-colors",
                 sc.id === scenario.id
-                  ? "border-primary bg-primary text-white"
+                  ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
               )}
             >
@@ -322,6 +344,9 @@ export function GuestSpeakingTrial({
       {/* Partner Prompt Bubble */}
       <div className="rounded-2xl border border-border bg-background/90 p-3.5">
         <div className="flex items-start justify-between gap-2">
+          {!onExpressionChange && (
+            <SonaAvatar mood={mood} characters={typedAnswer.length} className="size-11" />
+          )}
           <div className="min-w-0 flex-1">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary">
               <Sparkles className="size-3.5" /> {scenario.partnerName} nói với bạn ({scenario.level}
@@ -334,9 +359,9 @@ export function GuestSpeakingTrial({
           </div>
           <button
             type="button"
-            onClick={() => speak(scenario.partnerPromptEn, 0.92, { alt: true })}
+            onClick={() => playSample(scenario.partnerPromptEn, 0.92, true)}
             aria-label="Nghe câu hỏi của đối thoại"
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary hover:bg-primary hover:text-white"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary hover:bg-primary hover:text-primary-foreground"
           >
             <Volume2 className="size-4" />
           </button>
@@ -364,14 +389,14 @@ export function GuestSpeakingTrial({
         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
-            onClick={() => speak(scenario.targetEn, 0.95)}
-            className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary hover:bg-primary hover:text-white"
+            onClick={() => playSample(scenario.targetEn, 0.95)}
+            className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground"
           >
             <Volume2 className="size-3.5" /> Nghe mẫu
           </button>
           <button
             type="button"
-            onClick={() => speak(scenario.targetEn, 0.65)}
+            onClick={() => playSample(scenario.targetEn, 0.65)}
             className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-muted-foreground hover:text-foreground"
           >
             <Turtle className="size-3.5" /> Nghe chậm
@@ -434,6 +459,8 @@ export function GuestSpeakingTrial({
             <div className="flex gap-2">
               <input
                 value={typedAnswer}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
                 onChange={(e) => setTypedAnswer(e.target.value)}
                 placeholder="Gõ câu trả lời tiếng Anh của bạn…"
                 disabled={phase === "evaluating"}
@@ -472,6 +499,7 @@ export function GuestSpeakingTrial({
       {evaluation && (
         <SpeakingScorecard
           evaluation={evaluation}
+          playSample={playSample}
           targetEn={scenario.targetEn}
           userAudioUrl={audioUrl}
           previousScore={previousScore}

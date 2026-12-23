@@ -45,6 +45,7 @@ function scoreTextTone(score: number) {
 }
 
 interface ScorecardProps {
+  playSample?: (text: string, speed: number) => void;
   evaluation: SpeakingEvaluation;
   targetEn: string;
   /** Optional blob URL of the learner's own recording for side-by-side self-monitoring. */
@@ -57,6 +58,7 @@ interface ScorecardProps {
 }
 
 export function SpeakingScorecard({
+  playSample = speak,
   evaluation,
   targetEn,
   userAudioUrl,
@@ -202,7 +204,7 @@ export function SpeakingScorecard({
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors",
               playingUser
                 ? "bg-destructive text-white"
-                : "bg-primary-soft text-primary hover:bg-primary hover:text-white",
+                : "bg-primary-soft text-primary hover:bg-primary hover:text-primary-foreground",
             )}
           >
             {playingUser ? (
@@ -215,14 +217,14 @@ export function SpeakingScorecard({
         )}
         <button
           type="button"
-          onClick={() => speak(targetEn, 0.95)}
+          onClick={() => playSample(targetEn, 0.95)}
           className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
         >
           <Volume2 className="size-3.5 text-primary" /> Nghe giọng mẫu
         </button>
         <button
           type="button"
-          onClick={() => speak(targetEn, 0.65)}
+          onClick={() => playSample(targetEn, 0.65)}
           className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
         >
           <Turtle className="size-3.5" /> 0.65x Chậm
@@ -250,7 +252,7 @@ export function SpeakingScorecard({
                 <button
                   key={`${w.word}-${idx}`}
                   type="button"
-                  onClick={() => speak(w.word, 0.72)}
+                  onClick={() => playSample(w.word, 0.72)}
                   title="Chạm để nghe phát âm chậm từ này"
                   className={cn(
                     "rounded-lg px-2 py-0.5 text-sm font-extrabold transition-transform active:scale-95",
@@ -341,14 +343,14 @@ export function SpeakingScorecard({
                       <div className="ml-auto flex items-center gap-1">
                         <button
                           type="button"
-                          onClick={() => speak(issue.drillPhrase!, 0.92)}
-                          className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-bold text-primary hover:bg-primary hover:text-white"
+                          onClick={() => playSample(issue.drillPhrase!, 0.92)}
+                          className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-bold text-primary hover:bg-primary hover:text-primary-foreground"
                         >
                           <Volume2 className="size-3" /> Nghe
                         </button>
                         <button
                           type="button"
-                          onClick={() => speak(issue.drillPhrase!, 0.62)}
+                          onClick={() => playSample(issue.drillPhrase!, 0.62)}
                           className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-1 text-[11px] font-bold text-muted-foreground hover:text-foreground"
                         >
                           🐢 Chậm
@@ -378,9 +380,9 @@ export function SpeakingScorecard({
           </div>
           <button
             type="button"
-            onClick={() => speak(evaluation.betterVersion!, 0.92)}
+            onClick={() => playSample(evaluation.betterVersion!, 0.92)}
             aria-label="Nghe câu gợi ý tự nhiên hơn"
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-transform active:scale-95"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-95"
           >
             <Volume2 className="size-4" />
           </button>

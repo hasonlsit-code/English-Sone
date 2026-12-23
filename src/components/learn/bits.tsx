@@ -30,44 +30,49 @@ const ICONS: Record<Track["icon"], LucideIcon> = {
   Utensils,
 };
 
-/** Harmonized Daylight Precision track palette. */
+/** Harmonized track palette. */
 export const TRACK_TONE: Record<string, { bg: string; fg: string; soft: string; ring: string }> = {
   pronunciation: {
     bg: "bg-[#ff5a36]",
-    fg: "text-[#ff5a36]",
+    fg: "text-accent",
     soft: "bg-accent-soft",
     ring: "stroke-[#ff5a36]",
   },
-  core: { bg: "bg-primary", fg: "text-primary", soft: "bg-primary-soft", ring: "stroke-primary" },
+  core: {
+    bg: "bg-primary text-primary-foreground",
+    fg: "text-primary",
+    soft: "bg-primary-soft",
+    ring: "stroke-primary",
+  },
   ielts: {
-    bg: "bg-[#7c3aed]",
-    fg: "text-[#7c3aed]",
+    bg: "bg-lv-b2 dark:text-ink",
+    fg: "text-lv-b2",
     soft: "bg-lv-b2-soft",
-    ring: "stroke-[#7c3aed]",
+    ring: "stroke-lv-b2",
   },
   banking: {
     bg: "bg-[#059669]",
-    fg: "text-[#059669]",
+    fg: "text-success",
     soft: "bg-success-soft",
     ring: "stroke-[#059669]",
   },
   tech: {
-    bg: "bg-[#0284c7]",
-    fg: "text-[#0284c7]",
+    bg: "bg-lv-a2 dark:text-ink",
+    fg: "text-lv-a2",
     soft: "bg-lv-a2-soft",
-    ring: "stroke-[#0284c7]",
+    ring: "stroke-lv-a2",
   },
   travel: {
     bg: "bg-[#d97706]",
-    fg: "text-[#d97706]",
+    fg: "text-lv-a2",
     soft: "bg-amber-500/12",
     ring: "stroke-[#d97706]",
   },
   office: {
-    bg: "bg-[#334155]",
-    fg: "text-[#334155] dark:text-slate-300",
-    soft: "bg-slate-500/12",
-    ring: "stroke-[#334155]",
+    bg: "bg-ink",
+    fg: "text-ink dark:text-stone-300",
+    soft: "bg-stone-500/12",
+    ring: "stroke-ink",
   },
 };
 const DEFAULT_TONE = {

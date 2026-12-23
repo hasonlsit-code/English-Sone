@@ -1,9 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Official Sonevo brand icon (dark navy rounded squircle with blue-white S-book ribbon & lime spark),
- * matching the browser favicon and iOS app icon everywhere across the web UI.
- */
+/** Sonevo's book and spark, shared with the launcher icons. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <img

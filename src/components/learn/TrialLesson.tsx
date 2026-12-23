@@ -13,6 +13,8 @@ import {
   X,
 } from "lucide-react";
 
+import { relaxed, type SonaExpression } from "@/lib/sona-expression";
+import { SonaAvatar } from "@/components/chat/SonaAvatar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -31,6 +33,7 @@ import { GuestSpeakingTrial } from "./GuestSpeakingTrial";
 
 export function TrialLesson({ lesson, children }: { lesson: Lesson; children: ReactElement }) {
   const [activeLesson, setActiveLesson] = useState<Lesson>(lesson);
+  const [expression, setExpression] = useState(relaxed);
   const [runKey, setRunKey] = useState(0);
 
   useEffect(() => {
@@ -46,7 +49,7 @@ export function TrialLesson({ lesson, children }: { lesson: Lesson; children: Re
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl bg-card p-5 sm:max-w-xl sm:rounded-3xl sm:p-7">
         <div className="flex items-center gap-3 pr-6">
-          <img src="/study/sona.webp" alt="" className="size-11 rounded-full" />
+          <SonaAvatar className="size-12" {...expression} />
           <div className="min-w-0">
             <DialogTitle className="truncate font-extrabold">{activeLesson.titleVi}</DialogTitle>
             <DialogDescription className="mt-0.5 text-xs">
@@ -57,6 +60,7 @@ export function TrialLesson({ lesson, children }: { lesson: Lesson; children: Re
         <TrialRound
           key={`${activeLesson.id}:${runKey}`}
           lesson={activeLesson}
+          onExpressionChange={setExpression}
           onSwitchLesson={(nextLesson) => {
             stopSpeaking();
             setActiveLesson(nextLesson);
@@ -73,10 +77,12 @@ export function TrialLesson({ lesson, children }: { lesson: Lesson; children: Re
 }
 
 function TrialRound({
+  onExpressionChange,
   lesson,
   onSwitchLesson,
   onRestart,
 }: {
+  onExpressionChange: (expression: SonaExpression) => void;
   lesson: Lesson;
   onSwitchLesson: (nextLesson: Lesson) => void;
   onRestart: () => void;
@@ -125,7 +131,7 @@ function TrialRound({
           <div className="bg-dots absolute inset-0 opacity-30" aria-hidden />
           <div className="relative">
             <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold">
-              <Sparkles className="size-3.5 text-[#A3E635]" /> Hoàn thành học thử!
+              <Sparkles className="size-3.5 text-honey" /> Hoàn thành học thử!
             </span>
             <p className="mt-2.5 text-2xl font-black">
               Nghe hiểu {correctCount}/{questions.length}
@@ -190,6 +196,7 @@ function TrialRound({
 
         <GuestSpeakingTrial
           initialScenario={trialScenario}
+          onExpressionChange={onExpressionChange}
           compact
           onScored={(ev) => setSpeakingEval(ev)}
         />
@@ -211,7 +218,16 @@ function TrialRound({
   const { phrase, choices } = current!;
   const answered = picked !== null;
   const play = (speed: number) => {
-    if (!speak(phrase.en, speed, { onError: () => setAudio(false) })) setAudio(false);
+    const reset = () => onExpressionChange(relaxed);
+    speak(phrase.en, speed, {
+      onStart: () => onExpressionChange({ mood: "speaking", characters: 0 }),
+      onEnd: reset,
+      onCancel: reset,
+      onError: () => {
+        reset();
+        setAudio(false);
+      },
+    });
   };
 
   return (

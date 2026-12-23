@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
+import type { SonaMood } from "@/lib/sona-expression";
 
-export type WaveMood = "idle" | "speaking" | "listening" | "thinking" | "happy";
+type WaveMood = Exclude<SonaMood, "focused">;
 
 interface Props {
   mood: WaveMood;
@@ -49,6 +50,7 @@ export function AcousticWaveCanvas({ mood, level = 0, height = 112, className }:
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let rafId = 0;
     let t = 0;
     let smoothAmp = 0.22;
@@ -119,9 +121,9 @@ export function AcousticWaveCanvas({ mood, level = 0, height = 112, className }:
 
       // Subtle center acoustic axis line
       const axisGrad = ctx.createLinearGradient(0, 0, w, 0);
-      axisGrad.addColorStop(0, "rgba(148, 163, 184, 0)");
-      axisGrad.addColorStop(0.5, "rgba(148, 163, 184, 0.18)");
-      axisGrad.addColorStop(1, "rgba(148, 163, 184, 0)");
+      axisGrad.addColorStop(0, "rgba(203, 179, 162, 0)");
+      axisGrad.addColorStop(0.5, "rgba(203, 179, 162, 0.18)");
+      axisGrad.addColorStop(1, "rgba(203, 179, 162, 0)");
       ctx.beginPath();
       ctx.moveTo(0, midY);
       ctx.lineTo(w, midY);
@@ -132,24 +134,24 @@ export function AcousticWaveCanvas({ mood, level = 0, height = 112, className }:
       // Palette per mood
       const colors =
         curMood === "listening"
-          ? ["#34D399", "#A3E635", "#38BDF8"]
+          ? ["#34D399", "#FFCE85", "#FFAB73"]
           : curMood === "speaking"
-            ? ["#1D63F4", "#38BDF8", "#818CF8"]
+            ? ["#ff8844", "#FFAB73", "#FFDF92"]
             : curMood === "thinking"
-              ? ["#3B82F6", "#A3E635", "#38BDF8"]
+              ? ["#F38B44", "#FFCE85", "#FFAB73"]
               : curMood === "happy"
-                ? ["#A3E635", "#38BDF8", "#60A5FA"]
-                : ["#1D63F4", "#38BDF8", "#A3E635"];
+                ? ["#FFCE85", "#FFAB73", "#FFD2AD"]
+                : ["#ed772d", "#FFAB73", "#FFCE85"];
 
       // Draw translucent harmonic ribbons back-to-front
       for (let r = RIBBONS.length - 1; r >= 0; r--) {
         const spec = RIBBONS[r]!;
         const grad = ctx.createLinearGradient(0, 0, w, 0);
-        grad.addColorStop(0, "rgba(29, 99, 244, 0)");
+        grad.addColorStop(0, "rgba(203, 83, 19, 0)");
         grad.addColorStop(0.18, colors[0]!);
         grad.addColorStop(0.5, colors[1]!);
         grad.addColorStop(0.82, colors[2]!);
-        grad.addColorStop(1, "rgba(56, 189, 248, 0)");
+        grad.addColorStop(1, "rgba(255, 171, 115, 0)");
 
         ctx.save();
         ctx.globalAlpha = spec.alpha;
@@ -185,9 +187,9 @@ export function AcousticWaveCanvas({ mood, level = 0, height = 112, className }:
           const fillGrad = ctx.createLinearGradient(0, midY - maxAmp, 0, midY + maxAmp);
           fillGrad.addColorStop(
             0,
-            curMood === "listening" ? "rgba(163, 230, 53, 0.14)" : "rgba(56, 189, 248, 0.13)",
+            curMood === "listening" ? "rgba(255, 206, 133, 0.14)" : "rgba(255, 171, 115, 0.13)",
           );
-          fillGrad.addColorStop(1, "rgba(9, 18, 45, 0)");
+          fillGrad.addColorStop(1, "rgba(53, 35, 28, 0)");
           ctx.fillStyle = fillGrad;
           ctx.shadowBlur = 0;
           ctx.fill();
@@ -198,8 +200,14 @@ export function AcousticWaveCanvas({ mood, level = 0, height = 112, className }:
       rafId = window.requestAnimationFrame(draw);
     };
 
-    rafId = window.requestAnimationFrame(draw);
+    const updateMotion = () => {
+      window.cancelAnimationFrame(rafId);
+      if (!motion.matches) rafId = window.requestAnimationFrame(draw);
+    };
+    updateMotion();
+    motion.addEventListener("change", updateMotion);
     return () => {
+      motion.removeEventListener("change", updateMotion);
       window.cancelAnimationFrame(rafId);
       ro?.disconnect();
     };
@@ -207,7 +215,7 @@ export function AcousticWaveCanvas({ mood, level = 0, height = 112, className }:
 
   return (
     <div className={className} aria-hidden>
-      <canvas ref={canvasRef} className="block w-full" />
+      <canvas ref={canvasRef} className="block w-full motion-reduce:invisible" />
     </div>
   );
 }

@@ -250,7 +250,7 @@ function GuestPlacementFlow({ onClose }: { onClose: () => void }) {
         <div className="bg-dots absolute inset-0 opacity-25" aria-hidden />
         <div className="relative">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold">
-            <CheckCircle2 className="size-3.5 text-[#A3E635]" /> Kết quả xếp lớp của bạn
+            <CheckCircle2 className="size-3.5 text-honey" /> Kết quả xếp lớp của bạn
           </span>
           <DialogTitle className="mt-2.5 text-2xl font-black text-white">
             Đạt {diag.score}/{diag.total} câu · Lộ trình gợi ý: {recTrack.title}

@@ -93,8 +93,8 @@ export const ISSUE_CATEGORY_META: Record<
   },
   intonation: {
     label: "Ngữ điệu",
-    badgeCls: "bg-lv-b2-soft text-[#7c3aed]",
-    borderCls: "border-l-[#7c3aed]",
+    badgeCls: "bg-lv-b2-soft text-lv-b2",
+    borderCls: "border-l-lv-b2",
   },
   grammar: {
     label: "Ngữ pháp",

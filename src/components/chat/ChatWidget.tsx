@@ -25,6 +25,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { GUEST_TRIAL_SCENARIOS } from "@/lib/guest-trial";
 import { canListen, listenOnce } from "@/lib/listen";
 import { usePrefs } from "@/lib/preferences";
+import { chatMood, relaxed, sonaSpeechEvents } from "@/lib/sona-expression";
 import { canSpeak, speak, stopSpeaking } from "@/lib/speech";
 import { TUTOR_LIMITS, TUTOR_MODES, type TutorMessage, type TutorMode } from "@/lib/tutor";
 import { cn } from "@/lib/utils";
@@ -67,7 +68,10 @@ export function ChatWidget() {
   const [threads, setThreads] = useState<Threads>(EMPTY);
   const [mission, setMission] = useState<MissionPayload | null>(null);
   const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [pendingMode, setPendingMode] = useState<TutorMode | null>(null);
+  const busy = pendingMode !== null;
+  const [focused, setFocused] = useState(false);
+  const [guest, setGuest] = useState(relaxed);
   const [error, setError] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState<number | null>(null);
@@ -78,6 +82,15 @@ export function ChatWidget() {
   const pendingRef = useRef<{ mode: TutorMode; prompt: string } | null>(null);
 
   const messages = threads[mode];
+  const streaming = pendingMode === mode && !!messages.at(-1)?.text;
+  const mood = user
+    ? chatMood({
+        speaking: speaking !== null || streaming,
+        listening,
+        waiting: pendingMode === mode,
+        focused,
+      })
+    : guest.mood;
   const modeInfo = TUTOR_MODES.find((m) => m.id === mode) ?? TUTOR_MODES[0]!;
   const hideLauncher = HIDDEN_LAUNCHER.some((p) => path === p || path.startsWith(`${p}/`));
 
@@ -97,6 +110,7 @@ export function ChatWidget() {
     const timer = setTimeout(() => inputRef.current?.focus(), 150);
     return () => {
       clearTimeout(timer);
+      setFocused(false);
       stopListenRef.current?.();
       stopSpeaking();
     };
@@ -112,11 +126,12 @@ export function ChatWidget() {
     async (text: string, m: TutorMode = mode, base?: TutorMessage[]) => {
       const content = text.trim().slice(0, TUTOR_LIMITS.chars);
       if (!content || busy) return;
+      stopSpeaking();
       setError(null);
       setInput("");
       const history = [...(base ?? threads[m]), { role: "user" as const, text: content }];
       setThreads((t) => ({ ...t, [m]: [...history, { role: "model", text: "" }] }));
-      setBusy(true);
+      setPendingMode(m);
       const ctrl = new AbortController();
       abortRef.current = ctrl;
       let got = "";
@@ -185,7 +200,7 @@ export function ChatWidget() {
         });
         if (!aborted && !got.trim()) setInput(content);
       } finally {
-        setBusy(false);
+        setPendingMode(null);
         abortRef.current = null;
       }
     },
@@ -203,7 +218,7 @@ export function ChatWidget() {
           setError(null);
           const opener = `🎯 Nhiệm vụ bài **${d.mission.lessonTitle}** bắt đầu!\n**${d.mission.openingEn}**\n*(${d.mission.openingVi})*`;
           setThreads((t) => ({ ...t, mission: [{ role: "model", text: opener }] }));
-          if (canSpeak()) speak(d.mission.openingEn, 0.9);
+          if (canSpeak()) speak(d.mission.openingEn, 0.9, sonaSpeechEvents(setSpeaking, 0, null));
           return;
         }
         if (d.mode) setMode(d.mode);
@@ -220,6 +235,7 @@ export function ChatWidget() {
   }, [open, mode, busy, user, send]);
 
   const reset = () => {
+    stopSpeaking();
     abortRef.current?.abort();
     if (mode === "mission" && mission) {
       const opener = `🎯 Nhiệm vụ bài **${mission.lessonTitle}** bắt đầu lại!\n**${mission.openingEn}**\n*(${mission.openingVi})*`;
@@ -266,9 +282,7 @@ export function ChatWidget() {
     const en = speakableText(text);
     if (!en) return;
     stopListenRef.current?.();
-    setSpeaking(i);
-    const reset = () => setSpeaking(null);
-    speak(en, 0.9, { onEnd: reset, onError: reset, onCancel: reset });
+    speak(en, 0.9, sonaSpeechEvents(setSpeaking, i, null));
   };
 
   // Hide completely only when on a focused route AND the panel wasn't explicitly opened.
@@ -284,7 +298,7 @@ export function ChatWidget() {
           aria-label={open ? "Đóng trợ lý Sona" : "Mở trợ lý AI Sona"}
           aria-expanded={open}
           className={cn(
-            "group fixed bottom-6 right-6 z-40 hidden items-center gap-2.5 rounded-full bg-[#134cce] p-1.5 pr-4 text-sm font-bold text-white shadow-pop ring-1 ring-white/15 transition-transform hover:-translate-y-0.5 2xl:flex",
+            "group fixed bottom-6 right-6 z-40 hidden items-center gap-2.5 rounded-full bg-tangerine p-1.5 pr-4 text-sm font-bold text-white shadow-pop ring-1 ring-white/15 transition-transform hover:-translate-y-0.5 2xl:flex",
           )}
         >
           {open ? (
@@ -309,19 +323,29 @@ export function ChatWidget() {
             "animate-in fade-in slide-in-from-bottom-4 duration-200",
           )}
         >
-          <header className="bg-mesh relative overflow-hidden px-4 pb-3 pt-4 text-white">
+          <header className="bg-mesh relative shrink-0 overflow-hidden px-4 pb-3 pt-4 text-white">
             <div className="bg-dots absolute inset-0 opacity-30" aria-hidden />
-            <div className="relative flex items-center gap-3">
-              <SonaAvatar className="size-10" />
+            <div className="relative flex items-center gap-2 sm:gap-3">
+              <SonaAvatar
+                className="size-14 ring-2 ring-white/45"
+                mood={mood}
+                characters={user ? input.length : guest.characters}
+              />
               <div className="min-w-0 flex-1">
                 <p className="font-display font-extrabold leading-tight">
                   {mode === "mission" && mission ? `Sona · Thực chiến` : "Sona · Trợ lý AI"}
                 </p>
-                <p className="flex items-center gap-1.5 text-xs text-white/70">
-                  <span className="size-1.5 rounded-full bg-accent" />
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/85" role="status">
+                  <span className="size-1.5 rounded-full bg-honey" />
                   {mode === "mission" && mission
                     ? mission.lessonTitle
-                    : "Luyện hội thoại & sửa câu tự nhiên"}
+                    : mood === "listening"
+                      ? "Đang lắng nghe…"
+                      : mood === "thinking"
+                        ? "Đang suy nghĩ…"
+                        : mood === "speaking"
+                          ? "Đang trả lời…"
+                          : "Luyện hội thoại và sửa câu"}
                 </p>
               </div>
               <button
@@ -331,10 +355,10 @@ export function ChatWidget() {
                   setOpen(false);
                   openVoiceCall();
                 }}
-                className="inline-flex items-center gap-1 rounded-full bg-[#1D63F4] px-2.5 py-1.5 text-[11px] font-extrabold text-white shadow transition-colors hover:bg-[#1D63F4]/90"
+                className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1.5 text-xs font-extrabold text-white ring-1 ring-white/20 transition-colors hover:bg-white/25"
                 title="Chuyển sang gọi thoại trực tiếp"
               >
-                <Phone className="size-3 text-[#A3E635]" /> Gọi
+                <Phone className="size-3 text-honey" /> Gọi
               </button>
               {messages.length > 0 && (
                 <button
@@ -356,27 +380,29 @@ export function ChatWidget() {
                 <X className="size-5" />
               </button>
             </div>
-            <div className="relative mt-3 grid grid-cols-4 gap-1 rounded-2xl bg-white/10 p-1 text-[11px] font-bold">
-              {TAB_MODES.map((m) => {
-                const Icon = MODE_ICON[m.id];
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setMode(m.id)}
-                    className={cn(
-                      "flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 transition-colors",
-                      mode === m.id
-                        ? "bg-white text-navy shadow"
-                        : "text-white/80 hover:bg-white/10",
-                    )}
-                  >
-                    <Icon className="size-3.5 shrink-0" />
-                    <span className="truncate">{m.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {user && (
+              <div className="relative mt-3 grid grid-cols-4 gap-1 rounded-2xl bg-white/10 p-1 text-[11px] font-bold">
+                {TAB_MODES.map((m) => {
+                  const Icon = MODE_ICON[m.id];
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setMode(m.id)}
+                      className={cn(
+                        "flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 transition-colors",
+                        mode === m.id
+                          ? "bg-white text-navy shadow"
+                          : "text-white/80 hover:bg-white/10",
+                      )}
+                    >
+                      <Icon className="size-3.5 shrink-0" />
+                      <span className="truncate">{m.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </header>
 
           {/* Active Lesson Mission Checklist Banner */}
@@ -398,18 +424,21 @@ export function ChatWidget() {
             {!user ? (
               <div className="space-y-4">
                 <div className="flex items-start gap-2.5 rounded-2xl bg-primary-soft/75 p-3.5">
-                  <SonaAvatar className="size-10 shrink-0" />
                   <div className="min-w-0">
                     <p className="text-sm font-extrabold text-foreground">
-                      Chào bạn, thử nói 1 câu với Sona ngay nhé!
+                      Cùng Sona gọi món bằng tiếng Anh nhé!
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      Không cần đăng nhập — nói thử 10–15s để xem Sona chấm phát âm &amp; chỉ cách
-                      khắc phục.
+                      Bạn có thể nói thử trong 10–15 giây và nhận góp ý phát âm mà không cần đăng
+                      nhập.
                     </p>
                   </div>
                 </div>
-                <GuestSpeakingTrial compact initialScenario={GUEST_TRIAL_SCENARIOS[0]} />
+                <GuestSpeakingTrial
+                  compact
+                  onExpressionChange={setGuest}
+                  initialScenario={GUEST_TRIAL_SCENARIOS[0]}
+                />
                 <div className="rounded-2xl border border-border bg-card p-4 text-center">
                   <p className="text-xs font-bold text-foreground">
                     Muốn chat hỏi đáp, nhập vai nhiều lượt và luyện IELTS không giới hạn?
@@ -431,7 +460,7 @@ export function ChatWidget() {
             ) : messages.length === 0 ? (
               <div className="pt-2">
                 <div className="flex items-start gap-2">
-                  <SonaAvatar className="size-7" />
+                  <SonaAvatar className="size-9" mood={mood} characters={input.length} />
                   <div className="rounded-2xl rounded-tl-sm bg-card px-3.5 py-2.5 text-sm shadow-card ring-1 ring-black/5">
                     {modeInfo.hint}
                   </div>
@@ -464,13 +493,24 @@ export function ChatWidget() {
               messages.map((m, i) =>
                 m.role === "user" ? (
                   <div key={i} className="flex justify-end">
-                    <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-primary px-3.5 py-2.5 text-sm text-white">
+                    <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-primary px-3.5 py-2.5 text-sm text-primary-foreground">
                       {i === 0 && mode === "roleplay" ? `🎭 Tình huống: ${m.text}` : m.text}
                     </div>
                   </div>
                 ) : (
                   <div key={i} className="flex items-start gap-2">
-                    <SonaAvatar className="size-7" />
+                    <SonaAvatar
+                      className="size-9"
+                      still={speaking !== i && i !== messages.length - 1}
+                      mood={
+                        speaking === i
+                          ? "speaking"
+                          : i === messages.length - 1 && speaking === null
+                            ? mood
+                            : "idle"
+                      }
+                      characters={input.length}
+                    />
                     <div className="min-w-0 max-w-[88%] rounded-2xl rounded-tl-sm bg-card px-3.5 py-2.5 text-sm leading-relaxed shadow-card ring-1 ring-black/5">
                       {m.text ? (
                         <>
@@ -544,6 +584,8 @@ export function ChatWidget() {
                   ref={inputRef}
                   rows={1}
                   value={input}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
                   maxLength={TUTOR_LIMITS.chars}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -569,7 +611,7 @@ export function ChatWidget() {
                   <button
                     type="submit"
                     disabled={!input.trim()}
-                    className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white transition-opacity disabled:opacity-40"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-opacity disabled:opacity-40"
                     aria-label="Gửi"
                   >
                     <ArrowUp className="size-4" />

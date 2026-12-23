@@ -10,9 +10,7 @@ import {
   Layers,
   LogOut,
   Map,
-  Mic,
   Moon,
-  Phone,
   Search,
   Sparkles,
   Sun,
@@ -256,17 +254,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => openVoiceCall()}
-                className="group flex w-full items-center gap-3 rounded-2xl bg-[#09122D] p-3 text-left text-white shadow-card ring-1 ring-white/10 transition-all hover:bg-[#101E4A]"
+                className="group flex w-full items-center gap-3 rounded-2xl bg-studio p-3 text-left text-white shadow-card ring-1 ring-white/10 transition-all hover:bg-studio-card"
               >
-                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#1D63F4] text-[#A3E635] shadow">
-                  <Mic className="size-4.5" />
-                </span>
+                <SonaAvatar className="size-9" />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 text-xs font-extrabold text-white">
                     Gọi thoại trực tiếp
-                    <span className="size-1.5 rounded-full bg-[#A3E635]" />
+                    <span className="size-1.5 rounded-full bg-honey" />
                   </p>
-                  <p className="truncate text-[11px] text-slate-300">Nói chuyện cùng Sona</p>
+                  <p className="truncate text-[11px] text-stone-300">Nói chuyện cùng Sona</p>
                 </div>
               </button>
 
@@ -361,7 +357,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => openTutor({ mode: "ask" })}>
-                  <Sparkles /> Hỏi Sona
+                  <SonaAvatar className="size-6" /> Hỏi Sona
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => void signOut()}>
@@ -415,16 +411,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
 
-            {/* Center Raised Cobalt Studio Voice Call Button */}
+            {/* Voice call shortcut */}
             <button
               type="button"
               onClick={() => openVoiceCall()}
               className="flex min-w-0 flex-col items-center gap-0.5 px-1 pb-1.5 text-[11px] font-extrabold text-primary"
               aria-label="Gọi thoại trực tiếp cùng AI Sona"
             >
-              <span className="-mt-4 inline-flex size-12 items-center justify-center rounded-full border-[3px] border-card bg-[#1859e8] text-white shadow-lg shadow-[#1D63F4]/30 transition-transform active:scale-95">
-                <Phone className="size-5" />
-              </span>
+              <SonaAvatar className="-mt-4 size-12 border-[3px] border-card shadow-lg" />
               <span className="truncate">Nói với AI</span>
             </button>
 
@@ -460,7 +454,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // Public catalog and home
   return (
-    <div className={cn("min-h-screen", path === "/" && "bg-card")}>
+    <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-border/80 bg-card/95 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-[1232px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[76px]">
           <Link to="/" className="flex items-center" aria-label="Sonevo – Trang chủ">
@@ -489,9 +483,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => openTutor({ mode: "ask" })}
-              className="hidden items-center gap-1.5 rounded-full bg-primary-soft px-3.5 py-2 text-xs font-extrabold text-primary transition-colors hover:bg-primary hover:text-white md:inline-flex"
+              aria-label="Thử Sona AI"
+              className="hidden items-center gap-1.5 rounded-full bg-primary-soft p-1 text-sm font-extrabold text-primary transition-colors hover:bg-primary hover:text-primary-foreground min-[360px]:inline-flex md:pr-3.5"
             >
-              <Sparkles className="size-3.5" /> Thử Sona AI
+              <SonaAvatar className="size-8" />{" "}
+              <span className="hidden md:inline">Thử Sona AI</span>
             </button>
             <ThemeButton dark={theme.dark} onToggle={theme.toggle} className="hidden sm:flex" />
             <Link
@@ -502,7 +498,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
             <Button
               asChild
-              className="hidden rounded-full px-5 text-[15px] font-extrabold min-[440px]:inline-flex"
+              className="hidden rounded-full px-5 text-[15px] font-extrabold min-[500px]:inline-flex"
             >
               <Link to="/auth" search={{ mode: "signup" }}>
                 Đăng ký
@@ -528,7 +524,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 ))}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => openTutor({ mode: "ask" })} className="py-3">
-                  <Sparkles /> Hỏi Sona
+                  <SonaAvatar className="size-6" /> Hỏi Sona
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={theme.toggle} className="py-3">
                   {theme.dark ? <Sun /> : <Moon />}{" "}

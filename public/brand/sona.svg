@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="512" height="512">
+  <title>Sona</title>
+  <!-- #portrait is also used without the expression for the interactive face. -->
+  <g id="portrait" stroke="#281c15" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6">
+    <path fill="#fb8433" d="M15 204 Q20 175 40 165 C59 155 73 153 85 149 H115 C155 155 180 166 185 204Z"/>
+    <path fill="#e96121" stroke="none" d="M24 185 Q26 171 54 162 Q64 173 72 192 L67 179 Q100 198 128 181 L140 168 Q143 179 162 183 L158 172 Q175 178 182 204 H24Z" opacity=".56"/>
+    <path fill="#fff0d9" d="M82 137 L81 151 Q99 171 119 151 L117 137Z"/>
+    <path fill="#f8ba80" stroke="none" d="M83 150 Q98 157 117 151 L116 141 H84Z"/>
+    <path fill="none" stroke-width="1.7" d="M72 154 C77 174 119 178 129 154 M47 183 Q50 192 49 202 M154 184 L151 202"/>
+    <path fill="#ffefd7" d="M39 101 C14 81 12 124 42 125 M161 101 C187 81 187 124 158 125"/>
+    <path fill="none" stroke="#d38b5e" stroke-width="2" d="M29 105 Q34 105 35 113 M171 105 Q166 105 165 113"/>
+    <path fill="#fff0da" d="M38 100 C27 47 55 29 101 29 S172 52 162 102 C160 132 132 151 100 151 C66 151 41 135 38 100Z" stroke="none"/>
+    <path fill="#ffdfba" stroke="none" d="M40 102 Q44 57 60 51 L151 48 L160 95 Q128 84 117 57 Q108 78 74 83 L69 80 L52 86 L43 106Z"/>
+    <path fill="none" d="M38 110 C43 138 72 152 100 152 C130 152 155 137 162 110"/>
+    <g fill="#ffba86" stroke="none" opacity=".68">
+      <ellipse cx="59" cy="115" rx="11" ry="7" transform="rotate(-9 59 115)"/>
+      <ellipse cx="141" cy="115" rx="11" ry="7" transform="rotate(8 141 115)"/>
+    </g>
+    <path stroke="#ef9253" stroke-width="1.5" fill="none" d="M55 113 L53 117 M60 112 L58 117 M65 113 L63 116 M137 113 L135 117 M142 112 L140 117 M147 113 L145 117"/>
+    <g fill="#191613" stroke="#191613" stroke-width="1.5">
+      <path d="M42 106 C37 101 38 94 32 94 Q23 85 24 75 Q20 78 15 77 Q23 72 23 57 Q20 61 19 68 Q15 43 41 33 Q32 33 28 26 Q40 31 57 20 C76 7 98 12 111 20 Q109 12 96 5 Q112 7 115 20 Q121 12 131 14 Q121 16 119 22 C146 16 157 39 174 40 Q171 44 165 44 Q186 58 180 76 L176 66 Q175 77 181 85 Q177 86 173 83 Q172 89 167 94 Q162 94 158 105 Q159 89 155 79 Q134 70 126 55 Q130 67 138 74 Q120 68 114 51 Q103 75 79 78 Q87 70 89 60 Q73 76 58 79 L64 69 L46 83 Q42 92 42 106Z"/>
+      <path d="M46 26 Q77 0 107 18 M115 51 Q114 65 104 74 M135 22 Q157 25 164 37" fill="none"/>
+    </g>
+    <path d="M37 53 Q52 31 75 30 M72 24 Q82 20 91 21 M136 33 Q153 39 158 53" fill="none" stroke="#554136" opacity=".55" stroke-width="2"/>
+    <path d="M61 88 Q70 80 81 85 M119 85 Q130 80 139 88" stroke-width="3" fill="none"/>
+  </g>
+  <g id="expression" fill="#211813">
+    <g id="eyes">
+      <ellipse cx="72" cy="101" rx="5.2" ry="7.7"/>
+      <ellipse cx="128" cy="101" rx="5.2" ry="7.7"/>
+      <circle cx="70.5" cy="98" r="1.4" fill="white"/>
+      <circle cx="126.5" cy="98" r="1.4" fill="white"/>
+    </g>
+    <path id="smile" d="M89 120 Q99 129 111 120" stroke="#281c15" stroke-width="3.3" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

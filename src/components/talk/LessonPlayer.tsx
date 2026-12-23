@@ -35,10 +35,10 @@ import { ExerciseRunner, type TalkAnswer } from "./ExerciseRunner";
 import { TalkSummary } from "./TalkSummary";
 
 const REGISTER_META: Record<Register, { label: string; cls: string }> = {
-  casual: { label: "Thân mật", cls: "bg-lv-a2-soft text-[#0284c7]" },
+  casual: { label: "Thân mật", cls: "bg-lv-a2-soft text-lv-a2" },
   neutral: { label: "Tự nhiên", cls: "bg-secondary text-muted-foreground" },
   polite: { label: "Lịch sự", cls: "bg-primary-soft text-primary" },
-  formal: { label: "Trang trọng", cls: "bg-lv-b2-soft text-[#7c3aed]" },
+  formal: { label: "Trang trọng", cls: "bg-lv-b2-soft text-lv-b2" },
 };
 
 export function LessonPlayer({
@@ -203,12 +203,12 @@ export function LessonPlayer({
                   className="border-white/15 bg-white/15 text-white"
                 />
                 {lesson.kind === "pronunciation" && (
-                  <span className="rounded-full bg-accent px-2.5 py-0.5 font-bold text-white">
+                  <span className="rounded-full bg-accent px-2.5 py-0.5 font-bold text-accent-foreground">
                     Phát âm cốt lõi
                   </span>
                 )}
                 {lesson.kind === "checkpoint" && (
-                  <span className="rounded-full bg-accent px-2.5 py-0.5 font-bold text-white">
+                  <span className="rounded-full bg-accent px-2.5 py-0.5 font-bold text-accent-foreground">
                     Thử thách cuối chủ đề
                   </span>
                 )}
@@ -488,7 +488,9 @@ function PhraseStage({ lessonRef, onNext }: { lessonRef: LessonRef; onNext: () =
                   aria-label={`Nghe câu: ${p.en}`}
                   className={cn(
                     "inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95",
-                    heard.has(i) ? "bg-primary text-white" : "bg-primary-soft text-primary",
+                    heard.has(i)
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-primary-soft text-primary",
                   )}
                 >
                   <Play className="ml-0.5 size-4 fill-current" />

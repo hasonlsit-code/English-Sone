@@ -13,18 +13,18 @@ const art: Record<string, { name: string; panel: string; badge: string }> = {
   },
   core: {
     name: "Giao tiếp\ncơ bản",
-    panel: "bg-[#e2f0ff] dark:bg-[#162f55]",
-    badge: "text-[#175cca]",
+    panel: "bg-[#ffe1c5] dark:bg-[#492c1e]",
+    badge: "text-[#a63a08]",
   },
   ielts: {
     name: "IELTS\nSpeaking",
-    panel: "bg-[#efe9ff] dark:bg-[#2b2450]",
-    badge: "text-[#7341bc]",
+    panel: "bg-[#ffe7e5] dark:bg-[#432831]",
+    badge: "text-[#9a405e]",
   },
   travel: {
     name: "Tiếng Anh\ndu lịch",
-    panel: "bg-[#dcf8ef] dark:bg-[#123a3a]",
-    badge: "text-[#00765f]",
+    panel: "bg-[#f1f1d9] dark:bg-[#343323]",
+    badge: "text-[#536330]",
   },
   banking: {
     name: "Ngân hàng\n& tài chính",
@@ -33,8 +33,8 @@ const art: Record<string, { name: string; panel: string; badge: string }> = {
   },
   tech: {
     name: "Công nghệ\n& IT",
-    panel: "bg-[#e3f6ff] dark:bg-[#153345]",
-    badge: "text-[#036087]",
+    panel: "bg-[#fff1cb] dark:bg-[#46331f]",
+    badge: "text-[#8d530f]",
   },
   office: {
     name: "Tiếng Anh\ncông sở",

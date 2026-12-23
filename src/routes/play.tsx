@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import type { WaveMood } from "@/components/chat/AcousticWaveCanvas";
+import { sonaSpeechEvents, type SonaMood } from "@/lib/sona-expression";
 import { SonaBotMascot } from "@/components/chat/SonaBotMascot";
 import { RushFxCanvas, type RushFxHandle } from "@/components/game/RushFxCanvas";
 import { LiveMicBars, SpeakingScorecard } from "@/components/talk/SpeakingScorecard";
@@ -165,6 +165,7 @@ function PlayPage() {
   const [bossError, setBossError] = useState<string | null>(null);
   const [bossTextMode, setBossTextMode] = useState(false);
   const [bossTyped, setBossTyped] = useState("");
+  const [bossFocused, setBossFocused] = useState(false);
 
   const fxRef = useRef<RushFxHandle | null>(null);
   const captureRef = useRef<WebAudioCapture | null>(null);
@@ -292,7 +293,7 @@ function PlayPage() {
             heal = true;
           }
           sfxBossCrit();
-          fxRef.current?.fireBeam(0.22, 0.34, 0.78, 0.34, "#A3E635");
+          fxRef.current?.fireBeam(0.22, 0.34, 0.78, 0.34, "#FFCE85");
           fxRef.current?.burst(0.78, 0.34, "crit");
           spawnCallout(`CRIT -${opts.bossScore ?? 85} HP!`, 74, 28, "crit");
           if (heal) spawnCallout("+1 ❤️ HỒI TIM!", 25, 18, "heal");
@@ -382,6 +383,7 @@ function PlayPage() {
     setBossError(null);
     setBossTextMode(false);
     setBossTyped("");
+    setBossFocused(false);
     setTimeLeftMs((nextWave?.timeSec ?? 8) * 1000);
     lastTickSecRef.current = -1;
     setSonaCallout(
@@ -395,24 +397,21 @@ function PlayPage() {
     );
   }, []);
 
+  const playLine = useCallback((text: string, rate: number, alt = false) => {
+    speak(text, rate, { alt, ...sonaSpeechEvents(setPartnerSpeaking, true, false) });
+  }, []);
+
   // Auto-speak audio prompt when entering Reflex or Boss wave
   useEffect(() => {
     if (screen !== "playing" || !currentWave) return;
     if (currentWave.kind === "reflex" || currentWave.kind === "boss") {
-      setPartnerSpeaking(true);
-      const started = speak(currentWave.promptEn, 0.96, {
-        alt: true,
-        onEnd: () => setPartnerSpeaking(false),
-        onError: () => setPartnerSpeaking(false),
-        onCancel: () => setPartnerSpeaking(false),
-      });
-      if (!started) setPartnerSpeaking(false);
+      playLine(currentWave.promptEn, 0.96, true);
     }
     return () => {
       stopSpeaking();
       setPartnerSpeaking(false);
     };
-  }, [screen, waveIdx, currentWave]);
+  }, [screen, waveIdx, currentWave, playLine]);
 
   // Countdown loop for non-boss waves
   useEffect(() => {
@@ -512,8 +511,8 @@ function PlayPage() {
       const wrongX = sideIndex === 0 ? 0.72 : 0.28;
       if (isRight) {
         sfxLaser();
-        fxRef.current?.fireBeam(targetX, 0.62, wrongX, 0.62, "#38BDF8");
-        speak(currentWave.correctEn, 0.96);
+        fxRef.current?.fireBeam(targetX, 0.62, wrongX, 0.62, "#FFAB73");
+        playLine(currentWave.correctEn, 0.96);
       }
       resolveWave(
         isRight,
@@ -523,7 +522,7 @@ function PlayPage() {
         { fxX: targetX, fxY: 0.6 },
       );
     },
-    [currentWave, resolveWave, waveResult],
+    [currentWave, playLine, resolveWave, waveResult],
   );
 
   const pickReflex = useCallback(
@@ -533,8 +532,8 @@ function PlayPage() {
       setPickedOpt(opt);
       const fxY = 0.56 + optIdx * 0.12;
       if (isRight) {
-        fxRef.current?.fireBeam(0.5, fxY, 0.5, 0.36, "#A3E635");
-        speak(currentWave.answerEn, 0.96);
+        fxRef.current?.fireBeam(0.5, fxY, 0.5, 0.36, "#FFCE85");
+        playLine(currentWave.answerEn, 0.96);
       }
       const why = currentWave.whyWrongByOption[opt];
       resolveWave(
@@ -545,7 +544,7 @@ function PlayPage() {
         { fxX: 0.5, fxY },
       );
     },
-    [currentWave, resolveWave, waveResult],
+    [currentWave, playLine, resolveWave, waveResult],
   );
 
   const tapChunk = useCallback(
@@ -565,7 +564,7 @@ function PlayPage() {
         fxRef.current?.burst(slotX, 0.48, "win");
 
         if (next.length === currentWave.chunks.length) {
-          speak(currentWave.en, 0.96);
+          playLine(currentWave.en, 0.96);
           resolveWave(true, `Nạp 100% năng lượng! "${currentWave.en}"`, { fxX: 0.5, fxY: 0.45 });
         }
       } else {
@@ -578,7 +577,7 @@ function PlayPage() {
         window.setTimeout(() => setBouncedChunk(null), 380);
       }
     },
-    [chosenChunks, currentWave, resolveWave, spawnCallout, waveResult],
+    [chosenChunks, currentWave, playLine, resolveWave, spawnCallout, waveResult],
   );
 
   // Keyboard controls for snappy desktop arcade feel (←/→ for Vietlish, 1/2/3 for Reflex, Space/Enter for Next)
@@ -852,12 +851,12 @@ function PlayPage() {
     const dailyDoneToday = stats.dailyCompletedDate === today;
     return (
       <div className="space-y-6">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A1638] via-[#10245C] to-[#08102A] p-6 text-white shadow-pop ring-1 ring-white/15 sm:p-8">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-studio via-[#8a411e] to-studio p-6 text-white shadow-pop ring-1 ring-white/15 sm:p-8">
           <div className="bg-dots absolute inset-0 opacity-25" aria-hidden />
           <div className="relative grid items-center gap-5 sm:grid-cols-[1.25fr_auto]">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635]/15 px-3 py-1 text-xs font-extrabold text-[#A3E635] ring-1 ring-[#A3E635]/35">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-honey/15 px-3 py-1 text-xs font-extrabold text-honey ring-1 ring-honey/35">
                   <Gamepad2 className="size-3.5" /> Arcade Tương Tác · Miễn phí
                 </span>
                 <button
@@ -872,10 +871,10 @@ function PlayPage() {
               <h1 className="mt-3 font-display text-3xl font-black tracking-tight sm:text-4xl">
                 Sona Rush · Đấu Trường Phản Xạ
               </h1>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-stone-200 sm:text-base">
                 Không còn trắc nghiệm nhàm chán — <b>kéo gạt bắn laser triệt bẫy Vietlish</b>, bắt
                 sóng thoại tốc độ, nạp thanh năng lượng cụm từ theo nhịp nhạc và{" "}
-                <b>tung đòn giọng nói hạ Boss 100 HP</b> cùng robot Sona!
+                <b>tung đòn giọng nói hạ Boss 100 HP</b> cùng Sona!
               </p>
               <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
                 <span className="rounded-full bg-white/12 px-3 py-1">⚡ Kéo gạt / Phím ← →</span>
@@ -944,7 +943,7 @@ function PlayPage() {
                     className={cn(
                       "rounded-full border px-3 py-1 text-xs font-bold transition-colors",
                       topic === t.id
-                        ? "border-primary bg-primary text-white"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
                     )}
                   >
@@ -1008,7 +1007,7 @@ function PlayPage() {
     const clearedDaily = mode === "daily" && hearts > 0 && logs.length >= DAILY_WAVE_COUNT;
     return (
       <div className="animate-pop space-y-5">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A1638] via-[#13296B] to-[#08102A] p-6 text-center text-white shadow-pop sm:p-8">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-studio via-[#8a411e] to-studio p-6 text-center text-white shadow-pop sm:p-8">
           <div className="bg-dots absolute inset-0 opacity-30" aria-hidden />
           <div className="relative flex flex-col items-center">
             <SonaBotMascot
@@ -1016,7 +1015,7 @@ function PlayPage() {
               size="md"
               className="h-28 w-28"
             />
-            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-extrabold text-[#A3E635]">
+            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-extrabold text-honey">
               <Trophy className="size-3.5" />{" "}
               {clearedDaily ? "Hoàn thành Daily Rush hôm nay!" : "Kết thúc trận đấu"}
             </span>
@@ -1107,24 +1106,26 @@ function PlayPage() {
   const timerSecLeft = Math.ceil(timeLeftMs / 1000);
   const comboChargePct = Math.min(100, (combo / 5) * 100);
 
-  const sonaMood: WaveMood =
+  const sonaMood: SonaMood =
     bossPhase === "recording"
       ? "listening"
       : bossPhase === "evaluating"
         ? "thinking"
-        : waveResult?.ok
-          ? "happy"
-          : partnerSpeaking
-            ? "speaking"
-            : "idle";
+        : partnerSpeaking
+          ? "speaking"
+          : waveResult?.ok
+            ? "happy"
+            : bossFocused
+              ? "focused"
+              : "idle";
 
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[28px] border bg-[#08122E] p-3.5 text-white shadow-pop transition-shadow sm:p-5",
+        "relative overflow-hidden rounded-[28px] border bg-studio p-3.5 text-white shadow-pop transition-shadow sm:p-5",
         fever
           ? "border-[#FF6B3D]/70 ring-4 ring-[#FF6B3D]/25"
-          : "border-white/12 ring-1 ring-[#38BDF8]/15",
+          : "border-white/12 ring-1 ring-peach/15",
         arenaShake && "animate-arena-shake",
       )}
     >
@@ -1134,8 +1135,8 @@ function PlayPage() {
         className="pointer-events-none absolute inset-0"
         style={{
           background: fever
-            ? "radial-gradient(ellipse 75% 55% at 50% 0%, rgba(255,107,61,0.28), transparent 70%), radial-gradient(ellipse 55% 45% at 85% 95%, rgba(163,230,53,0.16), transparent 70%)"
-            : "radial-gradient(ellipse 75% 55% at 50% 0%, rgba(29,99,244,0.30), transparent 70%), radial-gradient(ellipse 55% 45% at 85% 95%, rgba(56,189,248,0.12), transparent 70%)",
+            ? "radial-gradient(ellipse 75% 55% at 50% 0%, rgba(255,107,61,0.28), transparent 70%), radial-gradient(ellipse 55% 45% at 85% 95%, rgba(255, 206, 133,0.16), transparent 70%)"
+            : "radial-gradient(ellipse 75% 55% at 50% 0%, rgba(203, 83, 19,0.30), transparent 70%), radial-gradient(ellipse 55% 45% at 85% 95%, rgba(255, 171, 115,0.12), transparent 70%)",
         }}
       />
       <div className="bg-dots pointer-events-none absolute inset-0 opacity-20" aria-hidden />
@@ -1158,8 +1159,8 @@ function PlayPage() {
             key={c.id}
             className={cn(
               "animate-rush-float absolute whitespace-nowrap rounded-full px-3 py-1 font-display text-sm font-black shadow-lg sm:text-base",
-              c.tone === "crit" && "bg-[#FACC15] text-[#09122D]",
-              c.tone === "win" && "bg-[#A3E635] text-[#09122D]",
+              c.tone === "crit" && "bg-[#FACC15] text-studio",
+              c.tone === "win" && "bg-honey text-studio",
               c.tone === "heal" && "bg-[#34D399] text-[#052E1E]",
               c.tone === "miss" && "bg-destructive text-white",
             )}
@@ -1189,7 +1190,7 @@ function PlayPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-slate-200">
+            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-stone-200">
               Màn {waveIdx + 1}
               {mode === "daily" ? `/${deck.length}` : ""}
             </span>
@@ -1197,15 +1198,15 @@ function PlayPage() {
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-black tabular-nums transition-transform",
                 fever
-                  ? "scale-105 bg-gradient-to-r from-[#FF6B3D] to-[#FACC15] text-[#09122D] shadow"
+                  ? "scale-105 bg-gradient-to-r from-[#FF6B3D] to-[#FACC15] text-studio shadow"
                   : combo >= 2
-                    ? "bg-[#1D63F4] text-white"
-                    : "bg-white/10 text-slate-300",
+                    ? "bg-tangerine text-white"
+                    : "bg-white/10 text-stone-300",
               )}
             >
               <Flame className="size-3.5" /> {fever ? `FEVER x${mult}` : `x${mult}`}
             </span>
-            <span className="font-display text-base font-black tabular-nums text-[#A3E635]">
+            <span className="font-display text-base font-black tabular-nums text-honey">
               {score.toLocaleString("vi-VN")}
             </span>
           </div>
@@ -1215,7 +1216,7 @@ function PlayPage() {
               type="button"
               onClick={toggleMute}
               aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
-              className="rounded-full p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+              className="rounded-full p-1.5 text-stone-300 hover:bg-white/10 hover:text-white"
             >
               {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
             </button>
@@ -1225,7 +1226,7 @@ function PlayPage() {
                 cleanupBossHardware();
                 setScreen("lobby");
               }}
-              className="rounded-full px-2 py-1 text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white"
+              className="rounded-full px-2 py-1 text-xs font-bold text-stone-300 hover:bg-white/10 hover:text-white"
             >
               Thoát
             </button>
@@ -1236,18 +1237,19 @@ function PlayPage() {
         <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2">
           <SonaBotMascot
             mood={sonaMood}
+            characters={bossTyped.length}
             level={bossLevel}
             size="md"
             className="h-14 w-14 shrink-0 sm:h-16 sm:w-16"
           />
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="truncate text-xs font-extrabold text-blue-100">{sonaCallout}</p>
+              <p className="truncate text-xs font-extrabold text-orange-100">{sonaCallout}</p>
               {wave.kind !== "boss" && (
                 <span
                   className={cn(
                     "shrink-0 font-mono text-xs font-black tabular-nums",
-                    timerSecLeft <= 3 ? "animate-pulse text-[#FB7185]" : "text-[#38BDF8]",
+                    timerSecLeft <= 3 ? "animate-pulse text-[#FB7185]" : "text-peach",
                   )}
                 >
                   {timerSecLeft}s
@@ -1261,7 +1263,7 @@ function PlayPage() {
                   className={cn(
                     "h-full rounded-full transition-all duration-100",
                     timerPct > 45
-                      ? "bg-gradient-to-r from-[#38BDF8] to-[#A3E635]"
+                      ? "bg-gradient-to-r from-peach to-honey"
                       : timerPct > 22
                         ? "bg-[#FACC15]"
                         : "bg-destructive",
@@ -1270,20 +1272,20 @@ function PlayPage() {
                 />
               </div>
             ) : (
-              <p className="text-[11px] font-bold text-[#A3E635]">
+              <p className="text-[11px] font-bold text-honey">
                 Không giới hạn giờ đọc — tập trung phát âm rõ để tung đòn CRIT!
               </p>
             )}
             {/* Combo Fever Charge Strip */}
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-slate-400">
+              <span className="text-[10px] font-bold text-stone-400">
                 {fever ? "🔥 FEVER ĐANG CHÁY" : `Nạp Fever (${combo}/5)`}
               </span>
               <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
                 <div
                   className={cn(
                     "h-full rounded-full transition-all duration-300",
-                    fever ? "bg-gradient-to-r from-[#FF6B3D] to-[#FACC15]" : "bg-[#60A5FA]",
+                    fever ? "bg-gradient-to-r from-[#FF6B3D] to-[#FACC15]" : "bg-peach",
                   )}
                   style={{ width: `${comboChargePct}%` }}
                 />
@@ -1307,25 +1309,25 @@ function PlayPage() {
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FB7185]/20 px-3 py-1 text-xs font-extrabold text-[#FDA4AF] ring-1 ring-[#FB7185]/35">
                 <Shield className="size-3.5" /> Triệt bẫy Vietlish · {wave.level}
               </span>
-              <span className="text-[11px] font-semibold text-slate-400">
+              <span className="text-[11px] font-semibold text-stone-400">
                 Vuốt ←/→ hoặc bấm lá chắn đúng
               </span>
             </div>
 
             {/* Draggable Prompt Core */}
             <div
-              className="mx-auto max-w-md rounded-2xl border border-white/15 bg-[#0D1C47] px-4 py-3.5 text-center shadow-lg transition-transform"
+              className="mx-auto max-w-md rounded-2xl border border-white/15 bg-studio-card px-4 py-3.5 text-center shadow-lg transition-transform"
               style={{
                 transform: `translateX(${dragX}px) rotate(${(dragX / 18).toFixed(1)}deg)`,
                 transitionDuration: dragging ? "0ms" : "200ms",
               }}
             >
-              <p className="text-[11px] font-bold text-[#60A5FA]">Ý nghĩa cần nói chuẩn bản xứ</p>
+              <p className="text-[11px] font-bold text-peach">Ý nghĩa cần nói chuẩn bản xứ</p>
               <p className="mt-1 font-display text-lg font-black text-white sm:text-xl">
                 “{wave.vi}”
               </p>
               {Math.abs(dragX) > 20 && !waveResult && (
-                <p className="mt-1.5 text-xs font-extrabold text-[#A3E635]">
+                <p className="mt-1.5 text-xs font-extrabold text-honey">
                   {dragX < 0 ? "← Thả để chọn lá chắn TRÁI" : "Thả để chọn lá chắn PHẢI →"}
                 </p>
               )}
@@ -1351,8 +1353,8 @@ function PlayPage() {
                       "group relative flex min-h-24 flex-col justify-between rounded-2xl border-2 p-4 text-left transition-all active:scale-[0.97]",
                       !answered &&
                         !dragAim &&
-                        "border-white/15 bg-white/[0.07] hover:-translate-y-0.5 hover:border-[#38BDF8] hover:bg-[#1D63F4]/25",
-                      dragAim && "scale-[1.03] border-[#A3E635] bg-[#A3E635]/20 shadow-lg",
+                        "border-white/15 bg-white/[0.07] hover:-translate-y-0.5 hover:border-peach hover:bg-tangerine/25",
+                      dragAim && "scale-[1.03] border-honey bg-honey/20 shadow-lg",
                       answered && isRight && "border-[#34D399] bg-[#34D399]/20 text-white",
                       answered &&
                         isWrong &&
@@ -1363,14 +1365,14 @@ function PlayPage() {
                         "scale-95 border-white/10 opacity-35 line-through",
                     )}
                   >
-                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-300">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-stone-300">
                       {sideIdx === 0 ? (
                         <>
-                          <ArrowLeft className="size-3.5 text-[#38BDF8]" /> Lá chắn A
+                          <ArrowLeft className="size-3.5 text-peach" /> Lá chắn A
                         </>
                       ) : (
                         <>
-                          Lá chắn B <ArrowRight className="size-3.5 text-[#38BDF8]" />
+                          Lá chắn B <ArrowRight className="size-3.5 text-peach" />
                         </>
                       )}
                     </span>
@@ -1393,36 +1395,29 @@ function PlayPage() {
         {wave.kind === "reflex" && (
           <div className="animate-pop space-y-3.5 rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#38BDF8]/20 px-3 py-1 text-xs font-extrabold text-[#7DD3FC] ring-1 ring-[#38BDF8]/35">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-peach/20 px-3 py-1 text-xs font-extrabold text-orange-200 ring-1 ring-peach/35">
                 <Radio className="size-3.5 animate-pulse" /> Bắt sóng hội thoại · {wave.level}
               </span>
               <button
                 type="button"
-                onClick={() => {
-                  setPartnerSpeaking(true);
-                  speak(wave.promptEn, 0.95, {
-                    alt: true,
-                    onEnd: () => setPartnerSpeaking(false),
-                    onError: () => setPartnerSpeaking(false),
-                  });
-                }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-[#A3E635] hover:bg-white/20"
+                onClick={() => playLine(wave.promptEn, 0.95, true)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-honey hover:bg-white/20"
               >
                 <Volume2 className="size-3.5" /> Nghe lại sóng
               </button>
             </div>
 
             {/* Incoming Audio Transmission Radar Box */}
-            <div className="flex items-start gap-3 rounded-2xl border border-[#38BDF8]/25 bg-[#0D1C47] p-4">
+            <div className="flex items-start gap-3 rounded-2xl border border-peach/25 bg-studio-card p-4">
               <div
-                className="flex h-10 shrink-0 items-end gap-0.5 rounded-xl bg-[#1D63F4]/25 px-2.5 py-2"
+                className="flex h-10 shrink-0 items-end gap-0.5 rounded-xl bg-tangerine/25 px-2.5 py-2"
                 aria-hidden
               >
                 {[0.5, 0.9, 0.65, 1, 0.7].map((h, i) => (
                   <span
                     key={i}
                     className={cn(
-                      "w-1 rounded-full bg-[#38BDF8]",
+                      "w-1 rounded-full bg-peach",
                       partnerSpeaking && "animate-rush-eq",
                     )}
                     style={{
@@ -1433,11 +1428,13 @@ function PlayPage() {
                 ))}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-bold text-[#7DD3FC]">{wave.who} đang nói với bạn…</p>
+                <p className="text-[11px] font-bold text-orange-200">
+                  {wave.who} đang nói với bạn…
+                </p>
                 <p lang="en" className="mt-0.5 text-base font-extrabold text-white sm:text-lg">
                   “{wave.promptEn}”
                 </p>
-                <p className="mt-0.5 text-xs text-slate-300">{wave.promptVi}</p>
+                <p className="mt-0.5 text-xs text-stone-300">{wave.promptVi}</p>
               </div>
             </div>
 
@@ -1455,7 +1452,7 @@ function PlayPage() {
                     className={cn(
                       "flex min-h-14 items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left transition-all active:scale-[0.98]",
                       !answered &&
-                        "border-white/15 bg-white/[0.07] hover:translate-x-1 hover:border-[#A3E635] hover:bg-[#1D63F4]/25",
+                        "border-white/15 bg-white/[0.07] hover:translate-x-1 hover:border-honey hover:bg-tangerine/25",
                       answered && isRight && "border-[#34D399] bg-[#34D399]/22 text-white",
                       answered &&
                         isWrong &&
@@ -1463,7 +1460,7 @@ function PlayPage() {
                       answered && !isRight && !isWrong && "border-white/10 opacity-40",
                     )}
                   >
-                    <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/12 font-mono text-xs font-black text-[#A3E635]">
+                    <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/12 font-mono text-xs font-black text-honey">
                       {idx + 1}
                     </span>
                     <span
@@ -1488,7 +1485,7 @@ function PlayPage() {
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FACC15]/20 px-3 py-1 text-xs font-extrabold text-[#FDE047] ring-1 ring-[#FACC15]/35">
                 <Zap className="size-3.5" /> Nạp năng lượng cụm từ · {wave.level}
               </span>
-              <span className="font-mono text-xs font-extrabold text-[#A3E635]">
+              <span className="font-mono text-xs font-extrabold text-honey">
                 {Math.round((chosenChunks.length / wave.chunks.length) * 100)}% CHARGE
               </span>
             </div>
@@ -1496,7 +1493,7 @@ function PlayPage() {
             <p className="font-display text-lg font-black text-white">“{wave.vi}”</p>
 
             {/* Magnetic Launch Rail Slots */}
-            <div className="flex flex-wrap gap-2 rounded-2xl border border-[#38BDF8]/30 bg-[#0D1C47] p-3">
+            <div className="flex flex-wrap gap-2 rounded-2xl border border-peach/30 bg-studio-card p-3">
               {wave.chunks.map((_, slotIdx) => {
                 const filledIdx = chosenChunks[slotIdx];
                 const isNext = slotIdx === chosenChunks.length && !waveResult;
@@ -1506,9 +1503,9 @@ function PlayPage() {
                     className={cn(
                       "min-h-10 min-w-20 flex-1 rounded-xl border-2 px-3 py-2 text-center text-sm font-extrabold transition-all",
                       filledIdx !== undefined
-                        ? "animate-pop border-[#A3E635] bg-[#A3E635]/20 text-[#ECFCCB] shadow-[0_0_12px_rgba(163,230,53,0.3)]"
+                        ? "animate-pop border-honey bg-honey/20 text-[#ECFCCB] shadow-[0_0_12px_rgba(255, 206, 133,0.3)]"
                         : isNext
-                          ? "border-dashed border-[#38BDF8] bg-[#38BDF8]/10 text-[#7DD3FC]"
+                          ? "border-dashed border-peach bg-peach/10 text-orange-200"
                           : "border-dashed border-white/15 bg-white/[0.03] text-white/30",
                     )}
                   >
@@ -1534,7 +1531,7 @@ function PlayPage() {
                         "rounded-xl border-2 px-4 py-2.5 text-sm font-extrabold transition-all active:scale-95",
                         isBounced
                           ? "animate-shake border-destructive bg-destructive/30 text-white"
-                          : "border-white/20 bg-white/10 text-white hover:-translate-y-0.5 hover:border-[#A3E635] hover:bg-[#1D63F4]/40",
+                          : "border-white/20 bg-white/10 text-white hover:-translate-y-0.5 hover:border-honey hover:bg-tangerine/40",
                       )}
                     >
                       {wave.chunks[idx]}
@@ -1550,7 +1547,7 @@ function PlayPage() {
         {/* ============================================================== */}
         {wave.kind === "boss" && (
           <div className="animate-pop space-y-3.5">
-            <div className="rounded-3xl border border-[#FF6B3D]/40 bg-gradient-to-br from-[#161B47] via-[#132258] to-[#0B1536] p-4 shadow-pop sm:p-5">
+            <div className="rounded-3xl border border-[#FF6B3D]/40 bg-gradient-to-br from-[#693326] via-studio-card to-studio p-4 shadow-pop sm:p-5">
               {/* Boss vs Player Battle Strip */}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/25 p-3">
                 <div className="flex items-center gap-2.5">
@@ -1559,7 +1556,7 @@ function PlayPage() {
                   </span>
                   <div>
                     <p className="text-xs font-black text-[#FF8A65]">BOSS · {wave.who}</p>
-                    <p className="text-[11px] font-semibold text-slate-300">
+                    <p className="text-[11px] font-semibold text-stone-300">
                       Đạt ≥ {PASS_SPEAKING_SCORE}đ để K.O. &amp; hồi 1 ❤️
                     </p>
                   </div>
@@ -1576,7 +1573,7 @@ function PlayPage() {
                       className={cn(
                         "h-full rounded-full transition-all duration-500",
                         bossHp === 0
-                          ? "bg-slate-500"
+                          ? "bg-stone-500"
                           : bossHp <= 40
                             ? "bg-[#FACC15]"
                             : "bg-gradient-to-r from-[#EF4444] to-[#FF6B3D]",
@@ -1590,16 +1587,16 @@ function PlayPage() {
               {/* Boss Taunt */}
               <div className="mt-3 flex items-start justify-between gap-2 rounded-2xl bg-white/[0.08] p-3.5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold text-[#7DD3FC]">{wave.who} thách đấu:</p>
+                  <p className="text-[11px] font-bold text-orange-200">{wave.who} thách đấu:</p>
                   <p lang="en" className="mt-0.5 text-base font-extrabold text-white">
                     “{wave.promptEn}”
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-300">{wave.promptVi}</p>
+                  <p className="mt-0.5 text-xs text-stone-300">{wave.promptVi}</p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => speak(wave.promptEn, 0.95, { alt: true })}
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-[#A3E635] hover:bg-white/25"
+                  onClick={() => playLine(wave.promptEn, 0.95, true)}
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-honey hover:bg-white/25"
                   aria-label="Nghe câu thách đấu của Boss"
                 >
                   <Volume2 className="size-4" />
@@ -1607,15 +1604,15 @@ function PlayPage() {
               </div>
 
               {/* Attack Command Card */}
-              <div className="mt-3 rounded-2xl bg-white p-4 text-center text-[#102347]">
-                <p className="text-xs font-extrabold text-[#546681]">
+              <div className="mt-3 rounded-2xl bg-white p-4 text-center text-ink">
+                <p className="text-xs font-extrabold text-[#755f52]">
                   Nói thật câu này để bắn tia laser hạ Boss:
                 </p>
-                <p lang="en" className="mt-1 font-display text-xl font-black text-[#1859e8]">
+                <p lang="en" className="mt-1 font-display text-xl font-black text-tangerine">
                   {wave.targetEn}
                 </p>
-                {wave.ipa && <p className="mt-0.5 font-mono text-xs text-[#354e70]">{wave.ipa}</p>}
-                <p className="mt-1 text-xs text-[#546681]">{wave.targetVi}</p>
+                {wave.ipa && <p className="mt-0.5 font-mono text-xs text-[#684b3a]">{wave.ipa}</p>}
+                <p className="mt-1 text-xs text-[#755f52]">{wave.targetVi}</p>
 
                 {!waveResult && (
                   <div className="mt-3.5">
@@ -1651,7 +1648,7 @@ function PlayPage() {
                         <button
                           type="button"
                           onClick={() => setBossTextMode(true)}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-[#1859e8] hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-tangerine hover:underline"
                         >
                           <Keyboard className="size-3.5" /> Không tiện bật mic? Gõ nhanh hạ Boss
                         </button>
@@ -1669,10 +1666,12 @@ function PlayPage() {
                         <div className="flex gap-2">
                           <input
                             value={bossTyped}
+                            onFocus={() => setBossFocused(true)}
+                            onBlur={() => setBossFocused(false)}
                             onChange={(e) => setBossTyped(e.target.value)}
                             placeholder="Gõ câu trả lời tiếng Anh…"
                             disabled={bossPhase === "evaluating"}
-                            className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-white px-3 text-sm font-semibold text-[#102347] outline-none focus:ring-2 focus:ring-[#1859e8]"
+                            className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-white px-3 text-sm font-semibold text-ink outline-none focus:ring-2 focus:ring-tangerine"
                           />
                           <Button
                             type="submit"
@@ -1689,7 +1688,7 @@ function PlayPage() {
                         <button
                           type="button"
                           onClick={() => setBossTextMode(false)}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-[#1859e8] hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-tangerine hover:underline"
                         >
                           <Mic className="size-3.5" /> Quay lại nói bằng micro
                         </button>
@@ -1708,6 +1707,7 @@ function PlayPage() {
             {bossEval && (
               <div className="text-foreground">
                 <SpeakingScorecard
+                  playSample={playLine}
                   evaluation={bossEval}
                   targetEn={wave.targetEn}
                   userAudioUrl={bossAudioUrl}
@@ -1731,7 +1731,7 @@ function PlayPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-1.5 text-sm font-black">
                 {waveResult.ok ? (
-                  <CheckCircle2 className="size-4 text-[#A3E635]" />
+                  <CheckCircle2 className="size-4 text-honey" />
                 ) : (
                   <AlertTriangle className="size-4 text-[#FDA4AF]" />
                 )}
@@ -1743,11 +1743,11 @@ function PlayPage() {
                 <Button
                   size="default"
                   onClick={advanceWave}
-                  className="bg-white font-extrabold text-[#09122D] hover:bg-white/90"
+                  className="bg-white font-extrabold text-studio hover:bg-white/90"
                 >
                   {mode === "daily" && waveIdx + 1 >= deck.length ? (
                     <>
-                      <Sparkles className="size-4 text-[#1859e8]" /> Xem kết quả Daily
+                      <Sparkles className="size-4 text-tangerine" /> Xem kết quả Daily
                     </>
                   ) : (
                     <>
