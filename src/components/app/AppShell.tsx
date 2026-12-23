@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   Menu,
+  MessageSquareText,
+  Mic,
   BookOpenText,
   CalendarClock,
   Dumbbell,
@@ -13,7 +15,6 @@ import {
   Moon,
   Search,
   ShieldCheck,
-  Sparkles,
   Sun,
   UserRound,
 } from "lucide-react";
@@ -260,35 +261,38 @@ export function AppShell({ children }: { children: ReactNode }) {
               </ul>
             </nav>
 
-            <div className="space-y-2 px-1">
-              <button
-                type="button"
-                onClick={() => openVoiceCall()}
-                className="group flex w-full items-center gap-3 rounded-2xl bg-studio p-3 text-left text-white shadow-card ring-1 ring-white/10 transition-all hover:bg-studio-card"
-              >
-                <SonaAvatar className="size-9" />
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 text-xs font-extrabold text-white">
-                    Gọi thoại trực tiếp
-                    <span className="size-1.5 rounded-full bg-honey" />
-                  </p>
-                  <p className="truncate text-[11px] text-stone-300">Nói chuyện cùng Sona</p>
+            <div className="px-1">
+              <div className="relative overflow-hidden rounded-2xl bg-studio p-3 text-white shadow-card ring-1 ring-white/10">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full bg-honey/12 blur-2xl"
+                />
+                <div className="relative flex items-center gap-2.5">
+                  <SonaAvatar className="size-10 shrink-0" pulse />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13px] font-extrabold leading-tight text-white">Sona</p>
+                    <p className="truncate text-[11px] text-stone-300/90">Trợ lý tiếng Anh</p>
+                  </div>
                 </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openTutor({ mode: "ask" })}
-                className="group flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left shadow-card transition-all hover:border-primary/40"
-              >
-                <SonaAvatar className="size-9" pulse />
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1 text-xs font-bold text-foreground">
-                    Hỏi Sona <Sparkles className="size-3 text-accent" />
-                  </p>
-                  <p className="truncate text-[11px] text-muted-foreground">Hỏi đáp và sửa câu</p>
+                <div className="relative mt-3 space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openVoiceCall()}
+                    className="bg-brand flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-extrabold text-white shadow-xs transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/70 active:scale-[0.99]"
+                  >
+                    <Mic className="size-3.5 shrink-0" />
+                    <span>Gọi thoại trực tiếp</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openTutor({ mode: "ask" })}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/8 px-3 py-2 text-xs font-semibold text-stone-100 ring-1 ring-white/8 transition-colors hover:bg-white/14 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/70"
+                  >
+                    <MessageSquareText className="size-3.5 shrink-0 text-honey" />
+                    <span>Hỏi đáp &amp; sửa câu</span>
+                  </button>
                 </div>
-              </button>
+              </div>
             </div>
           </div>
 
