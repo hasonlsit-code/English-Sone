@@ -11,6 +11,7 @@ import {
   Clock,
   Dumbbell,
   Flame,
+  Gamepad2,
   GraduationCap,
   History,
   Layers,
@@ -181,9 +182,9 @@ function Landing() {
         </div>
       </section>
 
-      {/* Public 2-Minute Diagnostic Placement Strip */}
-      <section className="rounded-3xl border border-primary/20 bg-primary-soft/65 p-5 sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Public 2-Minute Diagnostic Placement + Sona Rush Arcade Dual Strip */}
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="flex flex-col justify-between gap-4 rounded-3xl border border-primary/20 bg-primary-soft/65 p-5 sm:p-6">
           <div className="flex items-start gap-3.5">
             <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-xs">
               <GraduationCap className="size-5" />
@@ -192,25 +193,58 @@ function Landing() {
               <p className="text-xs font-extrabold text-primary">
                 Test xếp lớp 2 phút · Không cần đăng nhập
               </p>
-              <h2 className="mt-0.5 text-lg font-black text-foreground sm:text-xl">
+              <h2 className="mt-0.5 text-lg font-black text-foreground">
                 {diagTrack
-                  ? `Kết quả gần nhất: ${guestDiag!.result.score}/${guestDiag!.result.total} câu · Gợi ý lộ trình ${diagTrack.title}`
-                  : "Chưa biết nên bắt đầu từ đâu? Đo nhanh khả năng nghe & phản xạ của bạn"}
+                  ? `Kết quả: ${guestDiag!.result.score}/${guestDiag!.result.total} · Gợi ý ${diagTrack.title}`
+                  : "Đo nhanh khả năng nghe & phản xạ của bạn"}
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                 {diagTrack
                   ? guestDiag!.result.summary
-                  : "Chỉ 6 câu thực tế: tách rõ điểm Nghe tốc độ thật và lỗi Vietlish để chọn đúng lộ trình ngay từ ngày đầu."}
+                  : "6 câu thực tế tách rõ điểm Nghe tốc độ thật và lỗi Vietlish để chọn đúng lộ trình ngay từ ngày đầu."}
               </p>
             </div>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
+          <div>
             <GuestPlacementDialog>
               <Button size="lg" className="w-full sm:w-auto">
                 <Sparkles className="size-4" />{" "}
                 {diagTrack ? "Xem lại kết quả / Test lại" : "Làm test xếp lớp 2 phút"}
               </Button>
             </GuestPlacementDialog>
+          </div>
+        </div>
+
+        <div className="bg-mesh relative flex flex-col justify-between gap-4 overflow-hidden rounded-3xl p-5 text-white shadow-card ring-1 ring-white/10 sm:p-6">
+          <div className="bg-dots absolute inset-0 opacity-25" aria-hidden />
+          <div className="relative flex items-start gap-3.5">
+            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#1D63F4] text-[#A3E635] shadow-xs">
+              <Gamepad2 className="size-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold text-[#A3E635]">
+                Game mới · Chơi ngay không cần tài khoản
+              </p>
+              <h2 className="mt-0.5 text-lg font-black text-white">
+                Sona Rush · Phản Xạ Sinh Tồn (Daily 10 màn)
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-white/80 sm:text-sm">
+                Săn bẫy Vietlish, bắt nhịp hội thoại 8 giây, ghép cụm tốc độ và nói thật vượt Boss
+                cùng AI Sona để nhận thẻ thành tích hằng ngày.
+              </p>
+            </div>
+          </div>
+          <div className="relative">
+            <Button
+              size="lg"
+              asChild
+              className="w-full bg-white font-extrabold text-[#102347] hover:bg-white/90 sm:w-auto"
+            >
+              <Link to="/play">
+                <Gamepad2 className="size-4 text-[#1859e8]" /> Chơi Sona Rush ngay{" "}
+                <ArrowRight className="size-4" />
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -280,6 +314,7 @@ const MODE_LABELS: Record<string, string> = {
   matching: "Nối cặp",
   ordering: "Sắp xếp câu",
   grammar: "Ngữ pháp",
+  game: "Game Sona Rush",
 };
 
 const EMPTY_SCORES: ScoreMap = {};

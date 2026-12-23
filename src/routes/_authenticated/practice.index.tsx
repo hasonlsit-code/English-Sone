@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Layers, Zap, Keyboard, Shuffle, ListOrdered, BookOpenText, Search } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpenText,
+  Gamepad2,
+  Keyboard,
+  Layers,
+  ListOrdered,
+  Search,
+  Shuffle,
+  Zap,
+} from "lucide-react";
 
 import { LevelGrid } from "@/components/app/LevelGrid";
 import { useLearner } from "@/hooks/use-learner";
@@ -11,7 +21,11 @@ export const Route = createFileRoute("/_authenticated/practice/")({
   head: () => ({
     meta: [
       { title: "Luyện tập tự do · Sonevo" },
-      { name: "description", content: "7 chế độ luyện tập: thẻ ghi nhớ, trắc nghiệm tốc độ, gõ từ, nối cặp, sắp xếp câu, ngữ pháp, từ điển." },
+      {
+        name: "description",
+        content:
+          "7 chế độ luyện tập: thẻ ghi nhớ, trắc nghiệm tốc độ, gõ từ, nối cặp, sắp xếp câu, ngữ pháp, từ điển.",
+      },
       { property: "og:title", content: "Luyện tập tự do · Sonevo" },
       { property: "og:description", content: "Chọn nguồn từ và chế độ luyện tập yêu thích." },
     ],
@@ -36,16 +50,46 @@ function PracticePage() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-black">Luyện tập tự do</h1>
+      <Link
+        to="/play"
+        className="bg-mesh relative flex items-center justify-between gap-4 overflow-hidden rounded-3xl p-5 text-white shadow-card transition-transform hover:-translate-y-0.5"
+      >
+        <div className="bg-dots absolute inset-0 opacity-25" aria-hidden />
+        <div className="relative flex items-center gap-3.5">
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#1D63F4] text-[#A3E635]">
+            <Gamepad2 className="size-6" />
+          </span>
+          <div>
+            <p className="text-xs font-extrabold text-[#A3E635]">
+              Game mới · Daily 10 màn &amp; Sinh tồn
+            </p>
+            <p className="font-display text-lg font-black">Sona Rush · Phản Xạ Sinh Tồn</p>
+            <p className="text-xs text-white/80">
+              Săn bẫy Vietlish, bắt nhịp hội thoại &amp; vượt Boss nói cùng AI Sona.
+            </p>
+          </div>
+        </div>
+        <ArrowRight className="relative size-5 shrink-0 text-[#A3E635]" />
+      </Link>
       <section className="space-y-3">
         <p className="text-sm font-bold">1. Chọn nguồn từ</p>
         <button
           type="button"
           onClick={() => setSrc("due")}
-          className={cn("w-full rounded-2xl border-2 p-3 text-left font-semibold", src === "due" ? "border-accent bg-accent-soft" : "bg-card")}
+          className={cn(
+            "w-full rounded-2xl border-2 p-3 text-left font-semibold",
+            src === "due" ? "border-accent bg-accent-soft" : "bg-card",
+          )}
         >
           Từ đến hạn ôn ({L.due})
         </button>
-        <LevelGrid selected={src === level ? level : null} onPick={(lv) => { setLevel(lv); setSrc(lv); }} />
+        <LevelGrid
+          selected={src === level ? level : null}
+          onPick={(lv) => {
+            setLevel(lv);
+            setSrc(lv);
+          }}
+        />
         <select
           aria-label="Chọn bài"
           value={batches.some((b) => b.id === src) ? src : ""}
@@ -53,24 +97,41 @@ function PracticePage() {
           className="h-12 w-full rounded-2xl border-2 bg-card px-3 text-sm"
         >
           <option value="">Ngẫu nhiên trong {level}</option>
-          {batches.map((b) => <option key={b.id} value={b.id}>{batchTitle(b)}</option>)}
+          {batches.map((b) => (
+            <option key={b.id} value={b.id}>
+              {batchTitle(b)}
+            </option>
+          ))}
         </select>
       </section>
       <section className="space-y-3">
         <p className="text-sm font-bold">2. Chọn chế độ</p>
         <div className="grid grid-cols-2 gap-3">
           {MODES.map((m) => (
-            <Link key={m.mode} to="/practice/$mode" params={{ mode: m.mode }} search={{ src }}
-              className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border bg-card p-4 shadow-card hover:border-primary/50">
+            <Link
+              key={m.mode}
+              to="/practice/$mode"
+              params={{ mode: m.mode }}
+              search={{ src }}
+              className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border bg-card p-4 shadow-card hover:border-primary/50"
+            >
               <m.icon className="size-6 text-primary" />
               <span className="truncate font-bold">{m.label}</span>
             </Link>
           ))}
-          <Link to="/grammar" className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border bg-card p-4 shadow-card">
-            <BookOpenText className="size-6 text-primary" /><span className="truncate font-bold">Ngữ pháp</span>
+          <Link
+            to="/grammar"
+            className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border bg-card p-4 shadow-card"
+          >
+            <BookOpenText className="size-6 text-primary" />
+            <span className="truncate font-bold">Ngữ pháp</span>
           </Link>
-          <Link to="/dictionary" className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border bg-card p-4 shadow-card">
-            <Search className="size-6 text-primary" /><span className="truncate font-bold">Từ điển</span>
+          <Link
+            to="/dictionary"
+            className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border bg-card p-4 shadow-card"
+          >
+            <Search className="size-6 text-primary" />
+            <span className="truncate font-bold">Từ điển</span>
           </Link>
         </div>
       </section>

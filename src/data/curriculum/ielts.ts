@@ -1,3 +1,4 @@
+import { ieltsExtraUnits } from "./ielts-extra";
 import type { Track } from "./types";
 
 /**
@@ -10,8 +11,8 @@ export const ieltsBridgeTrack: Track = {
   id: "ielts",
   kind: "bridge",
   title: "Cầu nối B1+ & IELTS Speaking",
-  subtitle: "Khung chiến lược cốt lõi & luyện đề cùng Sona AI",
-  desc: "Phá vỡ trần trung cấp cho người Việt: nắm chắc khung mở ý A.R.E.A, diễn đạt vòng khi quên từ, kể chuyện Part 2 và lập luận Part 3, kết hợp luyện đề Part 1–2–3 không giới hạn với Sona IELTS Coach.",
+  subtitle: "12 bài chiến lược Part 1–2–3 & luyện đề cùng Sona AI",
+  desc: "Phá vỡ trần trung cấp cho người Việt: 4 chủ đề, 12 bài từ khung mở ý A.R.E.A, diễn đạt vòng, Part 2 Cue Cards đến lập luận đa chiều Part 3 và thi thử tổng hợp cùng Sona IELTS Coach.",
   icon: "GraduationCap",
   levels: "B1 → B2",
   audience:
@@ -1185,5 +1186,6 @@ export const ieltsBridgeTrack: Track = {
         },
       ],
     },
+    ...ieltsExtraUnits,
   ],
 };

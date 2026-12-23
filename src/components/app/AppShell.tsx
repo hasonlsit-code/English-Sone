@@ -5,6 +5,7 @@ import {
   BookOpenText,
   CalendarClock,
   Dumbbell,
+  Gamepad2,
   Home,
   Layers,
   LogOut,
@@ -36,7 +37,7 @@ import { cn } from "@/lib/utils";
 const PUBLIC_NAV = [
   { to: "/", label: "Trang chủ" },
   { to: "/learn", label: "Lộ trình" },
-  { to: "/lesson", label: "Từ vựng" },
+  { to: "/play", label: "Chơi game" },
   { to: "/grammar", label: "Ngữ pháp" },
   { to: "/dictionary", label: "Từ điển" },
 ] as const;
@@ -44,6 +45,7 @@ const PUBLIC_NAV = [
 const SIDEBAR_CORE = [
   { to: "/", label: "Tổng quan", icon: Home },
   { to: "/learn", label: "Lộ trình học", icon: Map },
+  { to: "/play", label: "Game Sona Rush", icon: Gamepad2 },
   { to: "/review", label: "Ôn tập", icon: CalendarClock },
 ] as const;
 
@@ -572,6 +574,7 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
     {
       title: "Công cụ",
       links: [
+        { to: "/play", label: "Game Sona Rush" },
         { to: "/practice", label: "Phòng luyện tập" },
         { to: "/dictionary", label: "Từ điển Anh – Việt" },
         { to: loggedIn ? "/account" : "/auth", label: loggedIn ? "Tài khoản" : "Đăng nhập" },
