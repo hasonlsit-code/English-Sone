@@ -104,3 +104,28 @@ export function sfxVictory() {
     tone(n, i === 3 ? 0.34 : 0.12, { type: "triangle", gain: 0.11, delay: i * 0.09 });
   });
 }
+
+const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+
+/** Ascending musical chime as each magnetic chunk locks into the sentence track. */
+export function sfxChunkSnap(stepIndex: number) {
+  const freq = PENTATONIC[Math.min(stepIndex, PENTATONIC.length - 1)] ?? 659.25;
+  tone(freq, 0.11, { type: "triangle", gain: 0.1 });
+  tone(freq * 1.5, 0.09, { type: "sine", gain: 0.05, delay: 0.04 });
+}
+
+/** Tactile rubbery bounce when tapping an out-of-order chunk. */
+export function sfxChunkBounce() {
+  tone(220, 0.1, { type: "sawtooth", gain: 0.06, slideTo: 155 });
+}
+
+/** Crisp laser zap when vaporizing a Vietlish trap or blasting a Boss. */
+export function sfxLaser() {
+  tone(980, 0.14, { type: "sawtooth", gain: 0.06, slideTo: 240 });
+  tone(1320, 0.1, { type: "sine", gain: 0.05, delay: 0.02, slideTo: 520 });
+}
+
+/** Subtle whoosh on drag/swipe release. */
+export function sfxSwipe() {
+  tone(320, 0.09, { type: "sine", gain: 0.05, slideTo: 620 });
+}

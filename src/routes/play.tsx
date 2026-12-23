@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   Calendar,
   Check,
@@ -14,19 +15,23 @@ import {
   Keyboard,
   Loader2,
   Mic,
+  Radio,
   RotateCcw,
   Send,
+  Shield,
   Sparkles,
   Square,
   Swords,
   Trophy,
-  Undo2,
   Volume2,
   VolumeX,
   Zap,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import type { WaveMood } from "@/components/chat/AcousticWaveCanvas";
+import { SonaBotMascot } from "@/components/chat/SonaBotMascot";
+import { RushFxCanvas, type RushFxHandle } from "@/components/game/RushFxCanvas";
 import { LiveMicBars, SpeakingScorecard } from "@/components/talk/SpeakingScorecard";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -34,8 +39,12 @@ import {
   isSfxMuted,
   setSfxMuted,
   sfxBossCrit,
+  sfxChunkBounce,
+  sfxChunkSnap,
   sfxCorrect,
   sfxFever,
+  sfxLaser,
+  sfxSwipe,
   sfxTick,
   sfxVictory,
   sfxWrong,
@@ -83,7 +92,7 @@ export const Route = createFileRoute("/play")({
       {
         name: "description",
         content:
-          "Chơi game phản xạ tiếng Anh miễn phí: săn bẫy Vietlish, nghe đối thoại tốc độ, ghép cụm và vượt Boss nói cùng AI Sona.",
+          "Chơi game phản xạ tiếng Anh tương tác: kéo gạt triệt bẫy Vietlish, bắt sóng hội thoại, nạp năng lượng cụm từ và đấu Boss HP bằng giọng nói cùng AI Sona.",
       },
       { property: "og:title", content: "Sona Rush – Game phản xạ tiếng Anh · Sonevo" },
       {
@@ -94,6 +103,14 @@ export const Route = createFileRoute("/play")({
   }),
   component: PlayPage,
 });
+
+interface FloatingCallout {
+  id: number;
+  text: string;
+  xPct: number;
+  yPct: number;
+  tone: "win" | "crit" | "miss" | "heal";
+}
 
 function PlayPage() {
   const { user } = useAuth();
@@ -119,29 +136,66 @@ function PlayPage() {
     points: number;
     note: string;
     heal?: boolean;
+    fast?: boolean;
   } | null>(null);
   const [savedXp, setSavedXp] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // Kinetic FX & mascot reaction state
+  const [arenaShake, setArenaShake] = useState(false);
+  const [damageFlash, setDamageFlash] = useState(false);
+  const [sonaCallout, setSonaCallout] = useState("Sẵn sàng bật phản xạ!");
+  const [callouts, setCallouts] = useState<FloatingCallout[]>([]);
+  const [partnerSpeaking, setPartnerSpeaking] = useState(false);
+
   // Interactive per-wave UI state
   const [pickedOpt, setPickedOpt] = useState<string | null>(null);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const [chosenChunks, setChosenChunks] = useState<number[]>([]);
+  const [bouncedChunk, setBouncedChunk] = useState<number | null>(null);
 
-  // Boss wave audio / AI state
+  // Boss wave audio / HP battle state
   const [bossPhase, setBossPhase] = useState<"idle" | "recording" | "evaluating">("idle");
   const [bossLevel, setBossLevel] = useState(0);
+  const [bossHp, setBossHp] = useState(100);
+  const [bossHitAnim, setBossHitAnim] = useState(false);
   const [bossEval, setBossEval] = useState<SpeakingEvaluation | null>(null);
   const [bossAudioUrl, setBossAudioUrl] = useState<string | null>(null);
   const [bossError, setBossError] = useState<string | null>(null);
   const [bossTextMode, setBossTextMode] = useState(false);
   const [bossTyped, setBossTyped] = useState("");
 
+  const fxRef = useRef<RushFxHandle | null>(null);
   const captureRef = useRef<WebAudioCapture | null>(null);
   const speechStopRef = useRef<(() => void) | null>(null);
   const bossAudioUrlRef = useRef<string | null>(null);
+  const dragStartRef = useRef<number | null>(null);
   const lastTickSecRef = useRef<number>(-1);
+  const calloutIdRef = useRef(0);
 
   const currentWave = screen === "playing" ? deck[waveIdx] : undefined;
+
+  const spawnCallout = useCallback(
+    (text: string, xPct: number, yPct: number, tone: FloatingCallout["tone"]) => {
+      const id = ++calloutIdRef.current;
+      setCallouts((prev) => [...prev.slice(-4), { id, text, xPct, yPct, tone }]);
+      window.setTimeout(() => {
+        setCallouts((prev) => prev.filter((c) => c.id !== id));
+      }, 980);
+    },
+    [],
+  );
+
+  const triggerShake = useCallback(() => {
+    setArenaShake(false);
+    setDamageFlash(true);
+    window.requestAnimationFrame(() => setArenaShake(true));
+    window.setTimeout(() => {
+      setArenaShake(false);
+      setDamageFlash(false);
+    }, 380);
+  }, []);
 
   const cleanupBossHardware = useCallback(() => {
     captureRef.current?.cancel();
@@ -149,6 +203,7 @@ function PlayPage() {
     speechStopRef.current?.();
     speechStopRef.current = null;
     stopSpeaking();
+    setPartnerSpeaking(false);
     setBossLevel(0);
   }, []);
 
@@ -201,10 +256,17 @@ function PlayPage() {
   );
 
   const resolveWave = useCallback(
-    (ok: boolean, note: string, opts?: { isBoss?: boolean }) => {
+    (
+      ok: boolean,
+      note: string,
+      opts?: { isBoss?: boolean; fxX?: number; fxY?: number; bossScore?: number },
+    ) => {
       if (!currentWave || waveResult) return;
       const totalMs = currentWave.timeSec * 1000;
       const ratio = totalMs > 0 ? timeLeftMs / totalMs : 0;
+      const fast = ok && !opts?.isBoss && ratio >= 0.58;
+      const fxX = opts?.fxX ?? 0.5;
+      const fxY = opts?.fxY ?? 0.55;
 
       let nextScore = score;
       let nextCombo = combo;
@@ -216,27 +278,58 @@ function PlayPage() {
       if (ok) {
         nextCombo = combo + 1;
         nextMaxCombo = Math.max(maxCombo, nextCombo);
-        gained = computeWavePoints({
-          kind: currentWave.kind,
-          combo: nextCombo,
-          remainingRatio: ratio,
-        });
+        gained =
+          computeWavePoints({
+            kind: currentWave.kind,
+            combo: nextCombo,
+            remainingRatio: ratio,
+          }) + (fast ? 40 : 0);
         nextScore = score + gained;
+
         if (opts?.isBoss) {
           if (hearts < MAX_HEARTS) {
             nextHearts = Math.min(MAX_HEARTS, hearts + 1);
             heal = true;
           }
           sfxBossCrit();
-        } else if (isFeverCombo(nextCombo) && !isFeverCombo(combo)) {
-          sfxFever();
+          fxRef.current?.fireBeam(0.22, 0.34, 0.78, 0.34, "#A3E635");
+          fxRef.current?.burst(0.78, 0.34, "crit");
+          spawnCallout(`CRIT -${opts.bossScore ?? 85} HP!`, 74, 28, "crit");
+          if (heal) spawnCallout("+1 ❤️ HỒI TIM!", 25, 18, "heal");
+          setSonaCallout("HẠ GỤC BOSS CỰC ĐỈNH! 💥");
         } else {
-          sfxCorrect(nextCombo);
+          const hitFever = isFeverCombo(nextCombo) && !isFeverCombo(combo);
+          if (hitFever) {
+            sfxFever();
+            fxRef.current?.burst(0.5, 0.35, "fever");
+            spawnCallout(`🔥 FEVER x${comboMultiplier(nextCombo)}!`, 50, 26, "crit");
+            setSonaCallout("FEVER MODE! BẮT NHỊP CỰC MƯỢT 🔥");
+          } else {
+            sfxCorrect(nextCombo);
+            fxRef.current?.burst(fxX, fxY, fast ? "crit" : "win");
+            setSonaCallout(
+              fast
+                ? "Phản xạ chớp nhoáng! ⚡"
+                : nextCombo >= 3
+                  ? `Chuỗi ${nextCombo} câu liên tiếp!`
+                  : "Chuẩn bản xứ!",
+            );
+          }
+          spawnCallout(
+            fast ? `+${gained} ⚡ SIÊU NHANH!` : `+${gained}`,
+            fxX * 100,
+            Math.max(24, fxY * 100 - 8),
+            fast ? "crit" : "win",
+          );
         }
       } else {
         nextCombo = 0;
         nextHearts = Math.max(0, hearts - 1);
         sfxWrong();
+        triggerShake();
+        fxRef.current?.burst(fxX, fxY, "miss");
+        spawnCallout("-1 ❤️", 50, 38, "miss");
+        setSonaCallout(opts?.isBoss ? "Boss phản đòn! Luyện phát âm lại nhé!" : "Coi chừng bẫy!");
       }
 
       const entry: WaveLogEntry = {
@@ -251,44 +344,80 @@ function PlayPage() {
       setMaxCombo(nextMaxCombo);
       setHearts(nextHearts);
       setLogs(nextLogs);
-      setWaveResult({ ok, points: gained, note, heal });
+      setWaveResult({ ok, points: gained, note, heal, fast });
 
-      // Check immediate game over on 0 hearts
       if (nextHearts <= 0) {
         window.setTimeout(() => {
           finishGame(nextScore, nextMaxCombo, nextLogs, mode);
         }, 1250);
       }
     },
-    [combo, currentWave, finishGame, hearts, logs, maxCombo, mode, score, timeLeftMs, waveResult],
+    [
+      combo,
+      currentWave,
+      finishGame,
+      hearts,
+      logs,
+      maxCombo,
+      mode,
+      score,
+      spawnCallout,
+      timeLeftMs,
+      triggerShake,
+      waveResult,
+    ],
   );
 
   const resetWaveUI = useCallback((nextWave?: RushWave) => {
     setPickedOpt(null);
+    setDragX(0);
+    setDragging(false);
     setChosenChunks([]);
+    setBouncedChunk(null);
     setWaveResult(null);
     setBossPhase("idle");
+    setBossHp(100);
+    setBossHitAnim(false);
     setBossEval(null);
     setBossError(null);
     setBossTextMode(false);
     setBossTyped("");
     setTimeLeftMs((nextWave?.timeSec ?? 8) * 1000);
     lastTickSecRef.current = -1;
+    setSonaCallout(
+      nextWave?.kind === "boss"
+        ? "BOSS XUẤT HIỆN! Nói thật để bắn hạ ⚔️"
+        : nextWave?.kind === "vietlish"
+          ? "Kéo hoặc bấm chọn câu chuẩn bản xứ!"
+          : nextWave?.kind === "chunks"
+            ? "Chạm lần lượt các cụm để nạp năng lượng!"
+            : "Lắng nghe sóng thoại và đáp ngay!",
+    );
   }, []);
 
   // Auto-speak audio prompt when entering Reflex or Boss wave
   useEffect(() => {
     if (screen !== "playing" || !currentWave) return;
     if (currentWave.kind === "reflex" || currentWave.kind === "boss") {
-      speak(currentWave.promptEn, 0.96, { alt: true });
+      setPartnerSpeaking(true);
+      const started = speak(currentWave.promptEn, 0.96, {
+        alt: true,
+        onEnd: () => setPartnerSpeaking(false),
+        onError: () => setPartnerSpeaking(false),
+        onCancel: () => setPartnerSpeaking(false),
+      });
+      if (!started) setPartnerSpeaking(false);
     }
-    return () => stopSpeaking();
+    return () => {
+      stopSpeaking();
+      setPartnerSpeaking(false);
+    };
   }, [screen, waveIdx, currentWave]);
 
-  // Countdown loop for non-boss waves (Boss wave gives relaxed untimed speaking once recording starts)
+  // Countdown loop for non-boss waves
   useEffect(() => {
     if (screen !== "playing" || !currentWave || waveResult) return;
-    if (currentWave.kind === "boss") return; // Boss wave lets learner speak without panic cutoff
+    if (currentWave.kind === "boss") return;
 
     const interval = window.setInterval(() => {
       setTimeLeftMs((prev) => {
@@ -343,7 +472,7 @@ function PlayPage() {
     setScreen("playing");
   };
 
-  const advanceWave = () => {
+  const advanceWave = useCallback(() => {
     if (hearts <= 0) return;
     const nextIdx = waveIdx + 1;
     if (mode === "daily" && nextIdx >= deck.length) {
@@ -351,7 +480,6 @@ function PlayPage() {
       return;
     }
     if (mode === "endless" && nextIdx >= deck.length) {
-      // Append more endless waves dynamically
       const more = buildRushDeck({
         mode: "endless",
         topic,
@@ -367,6 +495,148 @@ function PlayPage() {
     }
     setWaveIdx(nextIdx);
     resetWaveUI(deck[nextIdx]);
+  }, [deck, finishGame, hearts, logs, maxCombo, mode, resetWaveUI, score, topic, user, waveIdx]);
+
+  /* ------------------------------------------------------------------ Interactive wave handlers */
+
+  const pickVietlish = useCallback(
+    (sideIndex: 0 | 1) => {
+      if (!currentWave || currentWave.kind !== "vietlish" || waveResult) return;
+      const opt = currentWave.options[sideIndex];
+      const isRight = opt === currentWave.correctEn;
+      setPickedOpt(opt);
+      setDragX(0);
+      setDragging(false);
+
+      const targetX = sideIndex === 0 ? 0.28 : 0.72;
+      const wrongX = sideIndex === 0 ? 0.72 : 0.28;
+      if (isRight) {
+        sfxLaser();
+        fxRef.current?.fireBeam(targetX, 0.62, wrongX, 0.62, "#38BDF8");
+        speak(currentWave.correctEn, 0.96);
+      }
+      resolveWave(
+        isRight,
+        isRight
+          ? `Triệt bẫy thành công! Tránh "${currentWave.wrongEn}" — ${currentWave.why}`
+          : `Dính bẫy Vietlish! Câu đúng: "${currentWave.correctEn}" — ${currentWave.why}`,
+        { fxX: targetX, fxY: 0.6 },
+      );
+    },
+    [currentWave, resolveWave, waveResult],
+  );
+
+  const pickReflex = useCallback(
+    (opt: string, optIdx: number) => {
+      if (!currentWave || currentWave.kind !== "reflex" || waveResult) return;
+      const isRight = opt === currentWave.answerEn;
+      setPickedOpt(opt);
+      const fxY = 0.56 + optIdx * 0.12;
+      if (isRight) {
+        fxRef.current?.fireBeam(0.5, fxY, 0.5, 0.36, "#A3E635");
+        speak(currentWave.answerEn, 0.96);
+      }
+      const why = currentWave.whyWrongByOption[opt];
+      resolveWave(
+        isRight,
+        isRight
+          ? `Bắt sóng chuẩn xác! "${currentWave.answerEn}" (${currentWave.answerVi})`
+          : `${why ? `${why} · ` : ""}Câu tự nhiên: "${currentWave.answerEn}"`,
+        { fxX: 0.5, fxY },
+      );
+    },
+    [currentWave, resolveWave, waveResult],
+  );
+
+  const tapChunk = useCallback(
+    (chunkOriginalIdx: number) => {
+      if (!currentWave || currentWave.kind !== "chunks" || waveResult) return;
+      const expectedIdx = chosenChunks.length;
+
+      if (chunkOriginalIdx === expectedIdx) {
+        const next = [...chosenChunks, chunkOriginalIdx];
+        setChosenChunks(next);
+        setBouncedChunk(null);
+        sfxChunkSnap(expectedIdx);
+        const slotX = Math.min(
+          0.85,
+          0.2 + (expectedIdx / Math.max(1, currentWave.chunks.length)) * 0.6,
+        );
+        fxRef.current?.burst(slotX, 0.48, "win");
+
+        if (next.length === currentWave.chunks.length) {
+          speak(currentWave.en, 0.96);
+          resolveWave(true, `Nạp 100% năng lượng! "${currentWave.en}"`, { fxX: 0.5, fxY: 0.45 });
+        }
+      } else {
+        // Tactile arcade bounce-back + 1.5s time penalty instead of silent broken submission!
+        sfxChunkBounce();
+        setBouncedChunk(chunkOriginalIdx);
+        setTimeLeftMs((prev) => Math.max(300, prev - 1500));
+        spawnCallout("Sai nhịp! -1.5s", 50, 52, "miss");
+        setSonaCallout("Chưa đúng thứ tự — thử cụm tiếp theo nhé!");
+        window.setTimeout(() => setBouncedChunk(null), 380);
+      }
+    },
+    [chosenChunks, currentWave, resolveWave, spawnCallout, waveResult],
+  );
+
+  // Keyboard controls for snappy desktop arcade feel (←/→ for Vietlish, 1/2/3 for Reflex, Space/Enter for Next)
+  useEffect(() => {
+    if (screen !== "playing" || !currentWave) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+
+      if (waveResult) {
+        if ((e.key === "Enter" || e.key === " ") && hearts > 0) {
+          e.preventDefault();
+          advanceWave();
+        }
+        return;
+      }
+
+      if (currentWave.kind === "vietlish") {
+        if (e.key === "ArrowLeft" || e.key === "1") {
+          e.preventDefault();
+          pickVietlish(0);
+        } else if (e.key === "ArrowRight" || e.key === "2") {
+          e.preventDefault();
+          pickVietlish(1);
+        }
+      } else if (currentWave.kind === "reflex") {
+        const idx = e.key === "1" ? 0 : e.key === "2" ? 1 : e.key === "3" ? 2 : -1;
+        if (idx >= 0 && currentWave.options[idx]) {
+          e.preventDefault();
+          pickReflex(currentWave.options[idx]!, idx);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [advanceWave, currentWave, hearts, pickReflex, pickVietlish, screen, waveResult]);
+
+  // Swipe pointer handlers for Vietlish Duel
+  const onDuelPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (waveResult) return;
+    dragStartRef.current = e.clientX;
+    setDragging(true);
+  };
+  const onDuelPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!dragging || dragStartRef.current === null || waveResult) return;
+    const dx = Math.max(-130, Math.min(130, e.clientX - dragStartRef.current));
+    setDragX(dx);
+  };
+  const onDuelPointerUp = () => {
+    if (!dragging || waveResult) return;
+    const finalDx = dragX;
+    dragStartRef.current = null;
+    setDragging(false);
+    setDragX(0);
+    if (Math.abs(finalDx) >= 58) {
+      sfxSwipe();
+      pickVietlish(finalDx < 0 ? 0 : 1);
+    }
   };
 
   /* ------------------------------------------------------------------ Boss wave speaking */
@@ -380,6 +650,7 @@ function PlayPage() {
     if (!currentWave || currentWave.kind !== "boss") return;
     setBossPhase("evaluating");
     setBossError(null);
+    setSonaCallout("Đang phân tích lực sát thương giọng nói…");
 
     const finalizeBoss = (ev: SpeakingEvaluation, url?: string | null) => {
       if (bossAudioUrlRef.current && bossAudioUrlRef.current !== url) {
@@ -393,13 +664,20 @@ function PlayPage() {
       setBossAudioUrl(url ?? null);
       setBossEval(ev);
       setBossPhase("idle");
-      const ok = ev.overallScore >= PASS_SPEAKING_SCORE;
+
+      const dmg = ev.overallScore;
+      const ok = dmg >= PASS_SPEAKING_SCORE;
+      setBossHp(ok ? 0 : Math.max(15, 100 - dmg));
+      setBossHitAnim(true);
+      window.setTimeout(() => setBossHitAnim(false), 450);
+      if (dmg > 0) sfxLaser();
+
       resolveWave(
         ok,
         ok
-          ? `CRIT HIT! Đạt ${ev.overallScore}/100 điểm — ${ev.summaryVi}`
-          : `Đạt ${ev.overallScore}/100 (cần ≥ ${PASS_SPEAKING_SCORE}đ để hạ Boss) — ${ev.summaryVi}`,
-        { isBoss: true },
+          ? `K.O.! Gây ${dmg} sát thương (≥ ${PASS_SPEAKING_SCORE}đ) — ${ev.summaryVi}`
+          : `Gây ${dmg}/100 sát thương (cần ≥ ${PASS_SPEAKING_SCORE}đ để hạ Boss) — ${ev.summaryVi}`,
+        { isBoss: true, bossScore: dmg },
       );
     };
 
@@ -517,6 +795,7 @@ function PlayPage() {
         });
         captureRef.current = cap;
         setBossPhase("recording");
+        setSonaCallout("Đang nạp năng lượng giọng nói… 🎙️");
         return;
       } catch (e) {
         setBossError(e instanceof Error ? e.message : "Không mở được micro trên thiết bị này.");
@@ -541,7 +820,7 @@ function PlayPage() {
     }
 
     setBossTextMode(true);
-    setBossError("Thiết bị chưa hỗ trợ micro — hãy gõ câu trả lời để đánh Boss nhé!");
+    setBossError("Thiết bị chưa hỗ trợ micro — hãy gõ câu trả lời để bắn Boss nhé!");
   };
 
   const toggleMute = () => {
@@ -573,68 +852,74 @@ function PlayPage() {
     const dailyDoneToday = stats.dailyCompletedDate === today;
     return (
       <div className="space-y-6">
-        <div className="bg-mesh relative overflow-hidden rounded-3xl p-6 text-white shadow-pop ring-1 ring-white/10 sm:p-8">
-          <div className="bg-dots absolute inset-0 opacity-30" aria-hidden />
-          <div className="relative">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold text-[#A3E635]">
-                <Gamepad2 className="size-3.5" /> Game phản xạ tiếng Anh · Chơi ngay miễn phí
-              </span>
-              <button
-                type="button"
-                onClick={toggleMute}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white/85 hover:bg-white/20"
-              >
-                {muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
-                {muted ? "Âm thanh: Tắt" : "Âm thanh: Bật"}
-              </button>
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A1638] via-[#10245C] to-[#08102A] p-6 text-white shadow-pop ring-1 ring-white/15 sm:p-8">
+          <div className="bg-dots absolute inset-0 opacity-25" aria-hidden />
+          <div className="relative grid items-center gap-5 sm:grid-cols-[1.25fr_auto]">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635]/15 px-3 py-1 text-xs font-extrabold text-[#A3E635] ring-1 ring-[#A3E635]/35">
+                  <Gamepad2 className="size-3.5" /> Arcade Tương Tác · Miễn phí
+                </span>
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white/85 hover:bg-white/20"
+                >
+                  {muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
+                  {muted ? "Tắt tiếng" : "Âm thanh: Bật"}
+                </button>
+              </div>
+              <h1 className="mt-3 font-display text-3xl font-black tracking-tight sm:text-4xl">
+                Sona Rush · Đấu Trường Phản Xạ
+              </h1>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
+                Không còn trắc nghiệm nhàm chán — <b>kéo gạt bắn laser triệt bẫy Vietlish</b>, bắt
+                sóng thoại tốc độ, nạp thanh năng lượng cụm từ theo nhịp nhạc và{" "}
+                <b>tung đòn giọng nói hạ Boss 100 HP</b> cùng robot Sona!
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
+                <span className="rounded-full bg-white/12 px-3 py-1">⚡ Kéo gạt / Phím ← →</span>
+                <span className="rounded-full bg-white/12 px-3 py-1">🔥 Combo Fever x5</span>
+                <span className="rounded-full bg-white/12 px-3 py-1">⚔️ Boss Battle 100 HP</span>
+              </div>
             </div>
-            <h1 className="mt-3 font-display text-3xl font-black tracking-tight sm:text-4xl">
-              Sona Rush · Phản Xạ Sinh Tồn
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
-              Đánh bay thói quen dịch thầm trong 8 giây mỗi màn: săn bẫy Vietlish, bắt nhịp hội
-              thoại, ghép cụm tốc độ và <b>nói thật cùng AI Sona ở Boss Wave</b> để hồi tim!
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
-              <span className="rounded-full bg-white/12 px-3 py-1">❤️ 3 trái tim</span>
-              <span className="rounded-full bg-white/12 px-3 py-1">🔥 Combo tối đa x5 FEVER</span>
-              <span className="rounded-full bg-white/12 px-3 py-1">🎙️ Boss Wave nói thật</span>
+            <div className="hidden sm:flex sm:justify-center">
+              <SonaBotMascot mood="happy" size="md" className="h-36 w-36" />
             </div>
           </div>
         </div>
 
-        {/* Mode Cards: Daily Rush vs Endless Survival */}
+        {/* Mode Cards */}
         <div className="grid gap-4 md:grid-cols-2">
           <div className="flex flex-col justify-between rounded-3xl border-2 border-primary/35 bg-card p-5 shadow-card">
             <div>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary">
                   <Calendar className="size-3.5" /> Thử thách hôm nay · {today}
                 </span>
                 {dailyDoneToday && (
                   <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-[11px] font-extrabold text-success">
-                    Đã hoàn thành · {stats.dailyBestScore?.toLocaleString("vi-VN")}đ
+                    Đã chơi · {stats.dailyBestScore?.toLocaleString("vi-VN")}đ
                   </span>
                 )}
               </div>
               <h2 className="mt-3 font-display text-2xl font-black text-foreground">
-                Daily Rush (10 màn)
+                Daily Rush (10 màn + Boss)
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                Bộ 10 màn giống nhau cho toàn bộ người học hôm nay, kết thúc bằng 1 Boss Wave nói
-                thật và xuất thẻ thành tích để khoe bạn bè!
+                Bộ 10 màn giống nhau cho mọi người học hôm nay, kết thúc bằng trận đấu Boss nói thật
+                và thẻ thành tích khoe bạn bè!
               </p>
             </div>
             <Button size="xl" className="mt-5 w-full" onClick={() => startRun("daily", "all")}>
               <Zap className="size-4 fill-current" />{" "}
-              {dailyDoneToday ? "Chơi lại Daily Rush" : "Chơi Daily Rush ngay"}
+              {dailyDoneToday ? "Chơi lại Daily Rush" : "Vào Đấu Trường Daily ngay"}
             </Button>
           </div>
 
           <div className="flex flex-col justify-between rounded-3xl border border-border bg-card p-5 shadow-card">
             <div>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-extrabold text-accent">
                   <InfinityIcon className="size-3.5" /> Sinh tồn tăng tốc
                 </span>
@@ -648,7 +933,7 @@ function PlayPage() {
                 Sinh Tồn Vô Tận
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                Chọn chủ đề yêu thích, tốc độ tăng dần theo từng mốc và gặp Boss nói mỗi 5 màn.
+                Chọn chủ đề yêu thích, nhịp độ tăng dần theo chuỗi combo và gặp Boss mỗi 5 màn.
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {RUSH_TOPICS.map((t) => (
@@ -679,17 +964,29 @@ function PlayPage() {
           </div>
         </div>
 
-        {/* Mini Rules Strip */}
+        {/* 4 Interactive Mechanics Preview */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             {
-              icon: AlertTriangle,
-              title: "Săn bẫy Vietlish",
-              desc: "Phân biệt câu bản xứ vs dịch thẳng",
+              icon: Shield,
+              title: "Kéo gạt triệt bẫy",
+              desc: "Vuốt ←/→ hoặc bấm lá chắn bắn laser xóa Vietlish",
             },
-            { icon: Volume2, title: "Phản xạ hội thoại", desc: "Nghe câu thật, đáp đúng ngữ cảnh" },
-            { icon: Zap, title: "Ghép cụm tốc độ", desc: "Xếp chunks tự nhiên trong vài giây" },
-            { icon: Swords, title: "Boss Wave nói AI", desc: "Đạt ≥ 70đ để hạ Boss & hồi 1 tim" },
+            {
+              icon: Radio,
+              title: "Bắt sóng hội thoại",
+              desc: "Đáp trong < 3.5s nhận thưởng Phản Xạ Chớp Nhoáng",
+            },
+            {
+              icon: Zap,
+              title: "Thanh nạp cụm từ",
+              desc: "Chạm đúng nhịp phát nốt nhạc tăng dần, sai bị trừ giờ",
+            },
+            {
+              icon: Swords,
+              title: "Đấu Boss 100 HP",
+              desc: "Điểm nói AI gây sát thương laser & hồi tim ❤️",
+            },
           ].map((item) => (
             <div key={item.title} className="rounded-2xl border border-border bg-card p-3.5">
               <item.icon className="size-4 text-primary" />
@@ -711,18 +1008,23 @@ function PlayPage() {
     const clearedDaily = mode === "daily" && hearts > 0 && logs.length >= DAILY_WAVE_COUNT;
     return (
       <div className="animate-pop space-y-5">
-        <div className="bg-mesh relative overflow-hidden rounded-3xl p-6 text-center text-white shadow-pop sm:p-8">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A1638] via-[#13296B] to-[#08102A] p-6 text-center text-white shadow-pop sm:p-8">
           <div className="bg-dots absolute inset-0 opacity-30" aria-hidden />
-          <div className="relative">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-extrabold text-[#A3E635]">
+          <div className="relative flex flex-col items-center">
+            <SonaBotMascot
+              mood={wins >= Math.ceil(logs.length / 2) ? "happy" : "idle"}
+              size="md"
+              className="h-28 w-28"
+            />
+            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-extrabold text-[#A3E635]">
               <Trophy className="size-3.5" />{" "}
-              {clearedDaily ? "Hoàn thành Daily Rush hôm nay!" : "Kết thúc lượt chơi"}
+              {clearedDaily ? "Hoàn thành Daily Rush hôm nay!" : "Kết thúc trận đấu"}
             </span>
-            <p className="mt-3 font-display text-5xl font-black tabular-nums">
+            <p className="mt-2 font-display text-5xl font-black tabular-nums">
               {score.toLocaleString("vi-VN")}
             </p>
             <p className="mt-1 text-sm font-semibold text-white/80">
-              Đúng {wins}/{logs.length} màn · Combo tối đa x{Math.max(1, maxCombo)}
+              Thắng {wins}/{logs.length} màn · Combo tối đa x{Math.max(1, maxCombo)}
               {savedXp !== null ? ` · +${savedXp} XP đã lưu` : ""}
             </p>
             <div
@@ -744,7 +1046,7 @@ function PlayPage() {
             {copied ? "Đã sao chép thẻ thành tích" : "Sao chép thẻ khoe thành tích"}
           </Button>
           <Button size="lg" variant="outline" onClick={() => startRun(mode, topic)}>
-            <RotateCcw className="size-4" /> Chơi ván mới
+            <RotateCcw className="size-4" /> Chơi trận mới
           </Button>
         </div>
 
@@ -755,8 +1057,8 @@ function PlayPage() {
                 Lưu kỷ lục {score.toLocaleString("vi-VN")} điểm &amp; nhận XP mỗi ngày
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Tạo tài khoản miễn phí (Email hoặc Google) để đồng bộ chuỗi ngày học và mở Boss AI
-                không giới hạn.
+                Đăng nhập 1 chạm Google hoặc Email để đồng bộ chuỗi ngày học và mở Boss AI không
+                giới hạn.
               </p>
             </div>
             <Button asChild size="default">
@@ -770,7 +1072,7 @@ function PlayPage() {
         {missedLogs.length > 0 && (
           <div className="rounded-3xl border border-border bg-card p-5 shadow-card">
             <p className="text-sm font-extrabold text-foreground">
-              Ôn nhanh {missedLogs.length} điểm vừa lỡ để ván sau phá kỷ lục
+              Ôn nhanh {missedLogs.length} điểm vừa lỡ để trận sau phá kỷ lục
             </p>
             <ul className="mt-3 space-y-2.5">
               {missedLogs.map((entry, idx) => (
@@ -794,7 +1096,7 @@ function PlayPage() {
     );
   }
 
-  /* ------------------------------------------------------------------ VIEW 2: ACTIVE ARENA */
+  /* ------------------------------------------------------------------ VIEW 2: KINETIC ARCADE ARENA */
   const wave = currentWave!;
   const fever = isFeverCombo(combo);
   const mult = comboMultiplier(combo);
@@ -803,314 +1105,512 @@ function PlayPage() {
       ? 100
       : Math.max(0, Math.min(100, (timeLeftMs / (wave.timeSec * 1000)) * 100));
   const timerSecLeft = Math.ceil(timeLeftMs / 1000);
+  const comboChargePct = Math.min(100, (combo / 5) * 100);
+
+  const sonaMood: WaveMood =
+    bossPhase === "recording"
+      ? "listening"
+      : bossPhase === "evaluating"
+        ? "thinking"
+        : waveResult?.ok
+          ? "happy"
+          : partnerSpeaking
+            ? "speaking"
+            : "idle";
 
   return (
-    <div className="space-y-4">
-      {/* Arcade HUD */}
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-[28px] border bg-[#08122E] p-3.5 text-white shadow-pop transition-shadow sm:p-5",
+        fever
+          ? "border-[#FF6B3D]/70 ring-4 ring-[#FF6B3D]/25"
+          : "border-white/12 ring-1 ring-[#38BDF8]/15",
+        arenaShake && "animate-arena-shake",
+      )}
+    >
+      {/* Dynamic Studio Grid + Fever Aura */}
       <div
-        className={cn(
-          "flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 shadow-xs transition-colors",
-          fever ? "border-accent bg-accent-soft" : "border-border bg-card",
-        )}
-      >
-        <div className="flex items-center gap-1" aria-label={`Còn ${hearts} tim`}>
-          {Array.from({ length: MAX_HEARTS }).map((_, i) => (
-            <Heart
-              key={i}
-              className={cn(
-                "size-5 transition-all",
-                i < hearts ? "fill-destructive text-destructive" : "text-border",
-              )}
-            />
-          ))}
-        </div>
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: fever
+            ? "radial-gradient(ellipse 75% 55% at 50% 0%, rgba(255,107,61,0.28), transparent 70%), radial-gradient(ellipse 55% 45% at 85% 95%, rgba(163,230,53,0.16), transparent 70%)"
+            : "radial-gradient(ellipse 75% 55% at 50% 0%, rgba(29,99,244,0.30), transparent 70%), radial-gradient(ellipse 55% 45% at 85% 95%, rgba(56,189,248,0.12), transparent 70%)",
+        }}
+      />
+      <div className="bg-dots pointer-events-none absolute inset-0 opacity-20" aria-hidden />
 
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-extrabold tabular-nums text-foreground">
-            Màn {waveIdx + 1}
-            {mode === "daily" ? `/${deck.length}` : ""}
-          </span>
+      {/* Crimson damage flash */}
+      {damageFlash && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-20 bg-destructive/20 transition-opacity"
+        />
+      )}
+
+      {/* 60fps Canvas Particles & Laser Beams */}
+      <RushFxCanvas ref={fxRef} fever={fever} />
+
+      {/* Floating Kinetic Score / Impact Callouts */}
+      <div className="pointer-events-none absolute inset-0 z-40 overflow-hidden" aria-hidden>
+        {callouts.map((c) => (
           <span
+            key={c.id}
             className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold tabular-nums",
-              fever ? "bg-accent text-white" : "bg-primary-soft text-primary",
+              "animate-rush-float absolute whitespace-nowrap rounded-full px-3 py-1 font-display text-sm font-black shadow-lg sm:text-base",
+              c.tone === "crit" && "bg-[#FACC15] text-[#09122D]",
+              c.tone === "win" && "bg-[#A3E635] text-[#09122D]",
+              c.tone === "heal" && "bg-[#34D399] text-[#052E1E]",
+              c.tone === "miss" && "bg-destructive text-white",
             )}
+            style={{ left: `${c.xPct}%`, top: `${c.yPct}%` }}
           >
-            <Flame className="size-3.5" /> {fever ? `FEVER x${mult}` : `x${mult}`}
+            {c.text}
           </span>
-          <span className="font-display text-base font-black tabular-nums text-foreground">
-            {score.toLocaleString("vi-VN")}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
-            className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
-          >
-            {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              cleanupBossHardware();
-              setScreen("lobby");
-            }}
-            className="rounded-full px-2 py-1 text-xs font-bold text-muted-foreground hover:bg-secondary hover:text-foreground"
-          >
-            Thoát
-          </button>
-        </div>
+        ))}
       </div>
 
-      {/* Countdown Bar */}
-      {wave.kind !== "boss" && (
-        <div className="flex items-center gap-2.5">
-          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-secondary">
-            <div
-              className={cn(
-                "h-full rounded-full transition-all duration-100",
-                timerPct > 40 ? "bg-primary" : timerPct > 20 ? "bg-accent" : "bg-destructive",
-              )}
-              style={{ width: `${timerPct}%` }}
-            />
-          </div>
-          <span
-            className={cn(
-              "w-8 text-right font-mono text-xs font-extrabold tabular-nums",
-              timerSecLeft <= 3 ? "text-destructive" : "text-muted-foreground",
-            )}
-          >
-            {timerSecLeft}s
-          </span>
-        </div>
-      )}
-
-      {/* WAVE TYPE 1: VIETLISH TRAP DUEL */}
-      {wave.kind === "vietlish" && (
-        <div className="animate-pop space-y-3.5 rounded-3xl border bg-card p-5 shadow-card">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-destructive-soft px-3 py-1 text-xs font-extrabold text-destructive">
-              <AlertTriangle className="size-3.5" /> Săn bẫy Vietlish · {wave.level}
-            </span>
-            <span className="text-xs font-semibold text-muted-foreground">{wave.lessonTitle}</span>
-          </div>
-          <p className="text-center text-xs font-bold text-muted-foreground">
-            Chọn nhanh cách nói chuẩn bản xứ cho:
-          </p>
-          <p className="text-center font-display text-xl font-black text-foreground sm:text-2xl">
-            “{wave.vi}”
-          </p>
-          <div className="grid gap-2.5 pt-1">
-            {wave.options.map((opt) => {
-              const answered = waveResult !== null;
-              const isRight = opt === wave.correctEn;
-              const isWrong = pickedOpt === opt && !isRight;
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  disabled={answered}
-                  onClick={() => {
-                    setPickedOpt(opt);
-                    if (isRight) speak(wave.correctEn, 0.96);
-                    resolveWave(
-                      isRight,
-                      isRight
-                        ? `Chuẩn bản xứ! Tránh "${wave.wrongEn}" — ${wave.why}`
-                        : `Đó là bẫy Vietlish! Câu đúng: "${wave.correctEn}" — ${wave.why}`,
-                    );
-                  }}
-                  className={cn(
-                    "min-h-14 rounded-2xl border-2 px-4 py-3.5 text-left text-base font-bold transition-all",
-                    !answered &&
-                      "border-border bg-background hover:border-primary hover:bg-primary-soft/60",
-                    answered && isRight && "border-success bg-success-soft text-foreground",
-                    answered &&
-                      isWrong &&
-                      "animate-shake border-destructive bg-destructive-soft text-foreground",
-                    answered && !isRight && !isWrong && "border-border opacity-55",
-                  )}
-                >
-                  {opt}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* WAVE TYPE 2: AUDIO DIALOGUE REFLEX */}
-      {wave.kind === "reflex" && (
-        <div className="animate-pop space-y-3.5 rounded-3xl border bg-card p-5 shadow-card">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary">
-              <Volume2 className="size-3.5" /> Phản xạ hội thoại · {wave.level}
-            </span>
-            <button
-              type="button"
-              onClick={() => speak(wave.promptEn, 0.95, { alt: true })}
-              className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-primary hover:bg-primary-soft"
-            >
-              <Volume2 className="size-3.5" /> Nghe lại
-            </button>
-          </div>
-
-          <div className="rounded-2xl bg-background p-4">
-            <p className="text-xs font-bold text-muted-foreground">{wave.who} nói:</p>
-            <p lang="en" className="mt-1 text-lg font-extrabold text-foreground">
-              “{wave.promptEn}”
-            </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">{wave.promptVi}</p>
-          </div>
-
-          <div className="grid gap-2">
-            {wave.options.map((opt) => {
-              const answered = waveResult !== null;
-              const isRight = opt === wave.answerEn;
-              const isWrong = pickedOpt === opt && !isRight;
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  disabled={answered}
-                  onClick={() => {
-                    setPickedOpt(opt);
-                    if (isRight) speak(wave.answerEn, 0.96);
-                    const why = wave.whyWrongByOption[opt];
-                    resolveWave(
-                      isRight,
-                      isRight
-                        ? `Phản xạ chuẩn! "${wave.answerEn}" (${wave.answerVi})`
-                        : `${why ? `${why} · ` : ""}Câu tự nhiên: "${wave.answerEn}"`,
-                    );
-                  }}
-                  className={cn(
-                    "min-h-13 rounded-2xl border-2 px-4 py-3 text-left text-sm font-bold transition-all sm:text-base",
-                    !answered &&
-                      "border-border bg-background hover:border-primary hover:bg-primary-soft/60",
-                    answered && isRight && "border-success bg-success-soft text-foreground",
-                    answered &&
-                      isWrong &&
-                      "animate-shake border-destructive bg-destructive-soft text-foreground",
-                    answered && !isRight && !isWrong && "border-border opacity-55",
-                  )}
-                >
-                  {opt}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* WAVE TYPE 3: CHUNK BLITZ */}
-      {wave.kind === "chunks" && (
-        <div className="animate-pop space-y-3.5 rounded-3xl border bg-card p-5 shadow-card">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-3 py-1 text-xs font-extrabold text-accent">
-              <Zap className="size-3.5" /> Ghép cụm tốc độ · {wave.level}
-            </span>
-            <span className="text-xs font-semibold text-muted-foreground">{wave.lessonTitle}</span>
-          </div>
-          <p className="font-display text-lg font-extrabold text-foreground">“{wave.vi}”</p>
-
-          <div
-            className={cn(
-              "flex min-h-18 flex-wrap content-start gap-2 rounded-2xl border-2 border-dashed p-3",
-              waveResult?.ok === true && "border-success bg-success-soft",
-              waveResult?.ok === false && "border-destructive bg-destructive-soft",
-            )}
-          >
-            {chosenChunks.length === 0 && (
-              <span className="text-xs text-muted-foreground">
-                Bấm liên tiếp các cụm bên dưới theo đúng thứ tự tự nhiên…
-              </span>
-            )}
-            {chosenChunks.map((idx) => (
-              <button
-                key={idx}
-                type="button"
-                disabled={waveResult !== null}
-                onClick={() => setChosenChunks((prev) => prev.filter((c) => c !== idx))}
-                className="rounded-xl border-2 border-primary/40 bg-primary-soft px-3 py-1.5 text-sm font-extrabold text-foreground"
-              >
-                {wave.chunks[idx]}
-              </button>
+      {/* Arena Content */}
+      <div className="relative z-10 space-y-3.5">
+        {/* TOP HUD BAR */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.06] px-3 py-2 backdrop-blur-md">
+          <div className="flex items-center gap-1" aria-label={`Còn ${hearts} tim`}>
+            {Array.from({ length: MAX_HEARTS }).map((_, i) => (
+              <Heart
+                key={i}
+                className={cn(
+                  "size-5 transition-all duration-300",
+                  i < hearts
+                    ? "scale-100 fill-[#FB7185] text-[#FB7185] drop-shadow-[0_0_8px_rgba(251,113,133,0.6)]"
+                    : "scale-75 text-white/20",
+                )}
+              />
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {wave.scrambledOrder
-              .filter((idx) => !chosenChunks.includes(idx))
-              .map((idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  disabled={waveResult !== null}
-                  onClick={() => {
-                    const next = [...chosenChunks, idx];
-                    setChosenChunks(next);
-                    if (next.length === wave.chunks.length) {
-                      const assembled = next.map((k) => wave.chunks[k]).join(" ");
-                      const ok = assembled === wave.chunks.join(" ");
-                      speak(wave.en, 0.96);
-                      resolveWave(
-                        ok,
-                        ok
-                          ? `Ghép cực mượt! "${wave.en}"`
-                          : `Chưa đúng thứ tự — câu chuẩn: "${wave.en}"`,
-                      );
-                    }
-                  }}
-                  className="rounded-xl border-2 border-border bg-background px-3.5 py-2 text-sm font-bold text-foreground shadow-press hover:border-primary/60 hover:bg-primary-soft/60"
-                >
-                  {wave.chunks[idx]}
-                </button>
-              ))}
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-slate-200">
+              Màn {waveIdx + 1}
+              {mode === "daily" ? `/${deck.length}` : ""}
+            </span>
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-black tabular-nums transition-transform",
+                fever
+                  ? "scale-105 bg-gradient-to-r from-[#FF6B3D] to-[#FACC15] text-[#09122D] shadow"
+                  : combo >= 2
+                    ? "bg-[#1D63F4] text-white"
+                    : "bg-white/10 text-slate-300",
+              )}
+            >
+              <Flame className="size-3.5" /> {fever ? `FEVER x${mult}` : `x${mult}`}
+            </span>
+            <span className="font-display text-base font-black tabular-nums text-[#A3E635]">
+              {score.toLocaleString("vi-VN")}
+            </span>
           </div>
 
-          {waveResult === null && chosenChunks.length > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setChosenChunks((prev) => prev.slice(0, -1))}
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
+              className="rounded-full p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
             >
-              <Undo2 className="size-3.5" /> Hoàn tác cụm vừa chọn
-            </Button>
-          )}
+              {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                cleanupBossHardware();
+                setScreen("lobby");
+              }}
+              className="rounded-full px-2 py-1 text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white"
+            >
+              Thoát
+            </button>
+          </div>
         </div>
-      )}
 
-      {/* WAVE TYPE 4: BOSS WAVE — SPEAK TO CRIT */}
-      {wave.kind === "boss" && (
-        <div className="animate-pop space-y-4">
-          <div className="bg-mesh relative overflow-hidden rounded-3xl p-5 text-white shadow-pop ring-1 ring-white/15">
-            <div className="bg-dots absolute inset-0 opacity-30" aria-hidden />
-            <div className="relative space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-extrabold text-white">
-                  <Swords className="size-3.5" /> BOSS WAVE · Đạt ≥ 70đ để hồi 1 ❤️ &amp; thưởng x3
+        {/* LIVE SONA COMPANION + COMBO CHARGE + TIMER BAR */}
+        <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2">
+          <SonaBotMascot
+            mood={sonaMood}
+            level={bossLevel}
+            size="md"
+            className="h-14 w-14 shrink-0 sm:h-16 sm:w-16"
+          />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="truncate text-xs font-extrabold text-blue-100">{sonaCallout}</p>
+              {wave.kind !== "boss" && (
+                <span
+                  className={cn(
+                    "shrink-0 font-mono text-xs font-black tabular-nums",
+                    timerSecLeft <= 3 ? "animate-pulse text-[#FB7185]" : "text-[#38BDF8]",
+                  )}
+                >
+                  {timerSecLeft}s
                 </span>
+              )}
+            </div>
+            {/* Timer Bar */}
+            {wave.kind !== "boss" ? (
+              <div className="h-2 overflow-hidden rounded-full bg-white/12">
+                <div
+                  className={cn(
+                    "h-full rounded-full transition-all duration-100",
+                    timerPct > 45
+                      ? "bg-gradient-to-r from-[#38BDF8] to-[#A3E635]"
+                      : timerPct > 22
+                        ? "bg-[#FACC15]"
+                        : "bg-destructive",
+                  )}
+                  style={{ width: `${timerPct}%` }}
+                />
+              </div>
+            ) : (
+              <p className="text-[11px] font-bold text-[#A3E635]">
+                Không giới hạn giờ đọc — tập trung phát âm rõ để tung đòn CRIT!
+              </p>
+            )}
+            {/* Combo Fever Charge Strip */}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold text-slate-400">
+                {fever ? "🔥 FEVER ĐANG CHÁY" : `Nạp Fever (${combo}/5)`}
+              </span>
+              <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className={cn(
+                    "h-full rounded-full transition-all duration-300",
+                    fever ? "bg-gradient-to-r from-[#FF6B3D] to-[#FACC15]" : "bg-[#60A5FA]",
+                  )}
+                  style={{ width: `${comboChargePct}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ============================================================== */}
+        {/* WAVE 1: VIETLISH SWIPE / LASER ZAP DUEL                        */}
+        {/* ============================================================== */}
+        {wave.kind === "vietlish" && (
+          <div
+            className="animate-pop space-y-3.5 rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md select-none touch-pan-y sm:p-5"
+            onPointerDown={onDuelPointerDown}
+            onPointerMove={onDuelPointerMove}
+            onPointerUp={onDuelPointerUp}
+            onPointerCancel={onDuelPointerUp}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FB7185]/20 px-3 py-1 text-xs font-extrabold text-[#FDA4AF] ring-1 ring-[#FB7185]/35">
+                <Shield className="size-3.5" /> Triệt bẫy Vietlish · {wave.level}
+              </span>
+              <span className="text-[11px] font-semibold text-slate-400">
+                Vuốt ←/→ hoặc bấm lá chắn đúng
+              </span>
+            </div>
+
+            {/* Draggable Prompt Core */}
+            <div
+              className="mx-auto max-w-md rounded-2xl border border-white/15 bg-[#0D1C47] px-4 py-3.5 text-center shadow-lg transition-transform"
+              style={{
+                transform: `translateX(${dragX}px) rotate(${(dragX / 18).toFixed(1)}deg)`,
+                transitionDuration: dragging ? "0ms" : "200ms",
+              }}
+            >
+              <p className="text-[11px] font-bold text-[#60A5FA]">Ý nghĩa cần nói chuẩn bản xứ</p>
+              <p className="mt-1 font-display text-lg font-black text-white sm:text-xl">
+                “{wave.vi}”
+              </p>
+              {Math.abs(dragX) > 20 && !waveResult && (
+                <p className="mt-1.5 text-xs font-extrabold text-[#A3E635]">
+                  {dragX < 0 ? "← Thả để chọn lá chắn TRÁI" : "Thả để chọn lá chắn PHẢI →"}
+                </p>
+              )}
+            </div>
+
+            {/* Side-by-Side Neon Shields */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {wave.options.map((opt, idx) => {
+                const sideIdx = idx as 0 | 1;
+                const answered = waveResult !== null;
+                const isRight = opt === wave.correctEn;
+                const isWrong = pickedOpt === opt && !isRight;
+                const dragAim =
+                  !answered && ((sideIdx === 0 && dragX < -30) || (sideIdx === 1 && dragX > 30));
+
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={answered}
+                    onClick={() => pickVietlish(sideIdx)}
+                    className={cn(
+                      "group relative flex min-h-24 flex-col justify-between rounded-2xl border-2 p-4 text-left transition-all active:scale-[0.97]",
+                      !answered &&
+                        !dragAim &&
+                        "border-white/15 bg-white/[0.07] hover:-translate-y-0.5 hover:border-[#38BDF8] hover:bg-[#1D63F4]/25",
+                      dragAim && "scale-[1.03] border-[#A3E635] bg-[#A3E635]/20 shadow-lg",
+                      answered && isRight && "border-[#34D399] bg-[#34D399]/20 text-white",
+                      answered &&
+                        isWrong &&
+                        "animate-shake border-destructive bg-destructive/25 text-white",
+                      answered &&
+                        !isRight &&
+                        !isWrong &&
+                        "scale-95 border-white/10 opacity-35 line-through",
+                    )}
+                  >
+                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-300">
+                      {sideIdx === 0 ? (
+                        <>
+                          <ArrowLeft className="size-3.5 text-[#38BDF8]" /> Lá chắn A
+                        </>
+                      ) : (
+                        <>
+                          Lá chắn B <ArrowRight className="size-3.5 text-[#38BDF8]" />
+                        </>
+                      )}
+                    </span>
+                    <span
+                      lang="en"
+                      className="mt-2 block text-base font-extrabold leading-snug text-white"
+                    >
+                      {opt}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* WAVE 2: INCOMING AUDIO TRANSMISSION REFLEX                     */}
+        {/* ============================================================== */}
+        {wave.kind === "reflex" && (
+          <div className="animate-pop space-y-3.5 rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#38BDF8]/20 px-3 py-1 text-xs font-extrabold text-[#7DD3FC] ring-1 ring-[#38BDF8]/35">
+                <Radio className="size-3.5 animate-pulse" /> Bắt sóng hội thoại · {wave.level}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setPartnerSpeaking(true);
+                  speak(wave.promptEn, 0.95, {
+                    alt: true,
+                    onEnd: () => setPartnerSpeaking(false),
+                    onError: () => setPartnerSpeaking(false),
+                  });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-[#A3E635] hover:bg-white/20"
+              >
+                <Volume2 className="size-3.5" /> Nghe lại sóng
+              </button>
+            </div>
+
+            {/* Incoming Audio Transmission Radar Box */}
+            <div className="flex items-start gap-3 rounded-2xl border border-[#38BDF8]/25 bg-[#0D1C47] p-4">
+              <div
+                className="flex h-10 shrink-0 items-end gap-0.5 rounded-xl bg-[#1D63F4]/25 px-2.5 py-2"
+                aria-hidden
+              >
+                {[0.5, 0.9, 0.65, 1, 0.7].map((h, i) => (
+                  <span
+                    key={i}
+                    className={cn(
+                      "w-1 rounded-full bg-[#38BDF8]",
+                      partnerSpeaking && "animate-rush-eq",
+                    )}
+                    style={{
+                      height: `${Math.round(h * 22)}px`,
+                      animationDelay: `${i * 110}ms`,
+                    }}
+                  />
+                ))}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-bold text-[#7DD3FC]">{wave.who} đang nói với bạn…</p>
+                <p lang="en" className="mt-0.5 text-base font-extrabold text-white sm:text-lg">
+                  “{wave.promptEn}”
+                </p>
+                <p className="mt-0.5 text-xs text-slate-300">{wave.promptVi}</p>
+              </div>
+            </div>
+
+            <div className="grid gap-2.5">
+              {wave.options.map((opt, idx) => {
+                const answered = waveResult !== null;
+                const isRight = opt === wave.answerEn;
+                const isWrong = pickedOpt === opt && !isRight;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={answered}
+                    onClick={() => pickReflex(opt, idx)}
+                    className={cn(
+                      "flex min-h-14 items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left transition-all active:scale-[0.98]",
+                      !answered &&
+                        "border-white/15 bg-white/[0.07] hover:translate-x-1 hover:border-[#A3E635] hover:bg-[#1D63F4]/25",
+                      answered && isRight && "border-[#34D399] bg-[#34D399]/22 text-white",
+                      answered &&
+                        isWrong &&
+                        "animate-shake border-destructive bg-destructive/25 text-white",
+                      answered && !isRight && !isWrong && "border-white/10 opacity-40",
+                    )}
+                  >
+                    <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/12 font-mono text-xs font-black text-[#A3E635]">
+                      {idx + 1}
+                    </span>
+                    <span
+                      lang="en"
+                      className="text-sm font-bold leading-snug text-white sm:text-base"
+                    >
+                      {opt}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* WAVE 3: MAGNETIC SYNTH CHUNK RUNNER                            */}
+        {/* ============================================================== */}
+        {wave.kind === "chunks" && (
+          <div className="animate-pop space-y-3.5 rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FACC15]/20 px-3 py-1 text-xs font-extrabold text-[#FDE047] ring-1 ring-[#FACC15]/35">
+                <Zap className="size-3.5" /> Nạp năng lượng cụm từ · {wave.level}
+              </span>
+              <span className="font-mono text-xs font-extrabold text-[#A3E635]">
+                {Math.round((chosenChunks.length / wave.chunks.length) * 100)}% CHARGE
+              </span>
+            </div>
+
+            <p className="font-display text-lg font-black text-white">“{wave.vi}”</p>
+
+            {/* Magnetic Launch Rail Slots */}
+            <div className="flex flex-wrap gap-2 rounded-2xl border border-[#38BDF8]/30 bg-[#0D1C47] p-3">
+              {wave.chunks.map((_, slotIdx) => {
+                const filledIdx = chosenChunks[slotIdx];
+                const isNext = slotIdx === chosenChunks.length && !waveResult;
+                return (
+                  <div
+                    key={slotIdx}
+                    className={cn(
+                      "min-h-10 min-w-20 flex-1 rounded-xl border-2 px-3 py-2 text-center text-sm font-extrabold transition-all",
+                      filledIdx !== undefined
+                        ? "animate-pop border-[#A3E635] bg-[#A3E635]/20 text-[#ECFCCB] shadow-[0_0_12px_rgba(163,230,53,0.3)]"
+                        : isNext
+                          ? "border-dashed border-[#38BDF8] bg-[#38BDF8]/10 text-[#7DD3FC]"
+                          : "border-dashed border-white/15 bg-white/[0.03] text-white/30",
+                    )}
+                  >
+                    {filledIdx !== undefined ? wave.chunks[filledIdx] : `#${slotIdx + 1}`}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Energy Tile Deck */}
+            <div className="flex flex-wrap gap-2">
+              {wave.scrambledOrder
+                .filter((idx) => !chosenChunks.includes(idx))
+                .map((idx) => {
+                  const isBounced = bouncedChunk === idx;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      disabled={waveResult !== null}
+                      onClick={() => tapChunk(idx)}
+                      className={cn(
+                        "rounded-xl border-2 px-4 py-2.5 text-sm font-extrabold transition-all active:scale-95",
+                        isBounced
+                          ? "animate-shake border-destructive bg-destructive/30 text-white"
+                          : "border-white/20 bg-white/10 text-white hover:-translate-y-0.5 hover:border-[#A3E635] hover:bg-[#1D63F4]/40",
+                      )}
+                    >
+                      {wave.chunks[idx]}
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* WAVE 4: BOSS HP BATTLE ARENA                                   */}
+        {/* ============================================================== */}
+        {wave.kind === "boss" && (
+          <div className="animate-pop space-y-3.5">
+            <div className="rounded-3xl border border-[#FF6B3D]/40 bg-gradient-to-br from-[#161B47] via-[#132258] to-[#0B1536] p-4 shadow-pop sm:p-5">
+              {/* Boss vs Player Battle Strip */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/25 p-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-[#FF6B3D]/25 text-[#FF6B3D] ring-1 ring-[#FF6B3D]/45">
+                    <Swords className="size-6" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-black text-[#FF8A65]">BOSS · {wave.who}</p>
+                    <p className="text-[11px] font-semibold text-slate-300">
+                      Đạt ≥ {PASS_SPEAKING_SCORE}đ để K.O. &amp; hồi 1 ❤️
+                    </p>
+                  </div>
+                </div>
+
+                {/* Boss HP Bar */}
+                <div className={cn("w-full sm:w-52", bossHitAnim && "animate-boss-hit")}>
+                  <div className="flex items-center justify-between text-[11px] font-extrabold">
+                    <span className="text-[#FDA4AF]">BOSS HP</span>
+                    <span className="font-mono tabular-nums text-white">{bossHp}/100</span>
+                  </div>
+                  <div className="mt-1 h-3 overflow-hidden rounded-full bg-white/12 p-0.5">
+                    <div
+                      className={cn(
+                        "h-full rounded-full transition-all duration-500",
+                        bossHp === 0
+                          ? "bg-slate-500"
+                          : bossHp <= 40
+                            ? "bg-[#FACC15]"
+                            : "bg-gradient-to-r from-[#EF4444] to-[#FF6B3D]",
+                      )}
+                      style={{ width: `${bossHp}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Boss Taunt */}
+              <div className="mt-3 flex items-start justify-between gap-2 rounded-2xl bg-white/[0.08] p-3.5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-bold text-[#7DD3FC]">{wave.who} thách đấu:</p>
+                  <p lang="en" className="mt-0.5 text-base font-extrabold text-white">
+                    “{wave.promptEn}”
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-300">{wave.promptVi}</p>
+                </div>
                 <button
                   type="button"
                   onClick={() => speak(wave.promptEn, 0.95, { alt: true })}
-                  className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold text-white hover:bg-white/25"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-[#A3E635] hover:bg-white/25"
+                  aria-label="Nghe câu thách đấu của Boss"
                 >
-                  <Volume2 className="size-3.5" /> Nghe Boss
+                  <Volume2 className="size-4" />
                 </button>
               </div>
-              <div className="rounded-2xl bg-white/10 p-3.5">
-                <p className="text-[11px] font-bold text-white/75">{wave.who} thách thức bạn:</p>
-                <p lang="en" className="mt-0.5 text-base font-extrabold">
-                  “{wave.promptEn}”
+
+              {/* Attack Command Card */}
+              <div className="mt-3 rounded-2xl bg-white p-4 text-center text-[#102347]">
+                <p className="text-xs font-extrabold text-[#546681]">
+                  Nói thật câu này để bắn tia laser hạ Boss:
                 </p>
-                <p className="mt-0.5 text-xs text-white/75">{wave.promptVi}</p>
-              </div>
-              <div className="rounded-2xl bg-white/95 p-4 text-center text-[#102347]">
-                <p className="text-xs font-bold text-[#546681]">Nói câu này để hạ Boss:</p>
                 <p lang="en" className="mt-1 font-display text-xl font-black text-[#1859e8]">
                   {wave.targetEn}
                 </p>
@@ -1127,23 +1627,24 @@ function PlayPage() {
                           disabled={bossPhase === "evaluating"}
                           onClick={() => void toggleBossMic()}
                           className={cn(
-                            "inline-flex h-14 min-w-52 items-center justify-center gap-2 rounded-full px-6 text-sm font-extrabold text-white shadow-pop transition-all active:scale-95",
+                            "inline-flex h-14 min-w-56 items-center justify-center gap-2 rounded-full px-6 text-sm font-extrabold text-white shadow-pop transition-all active:scale-95",
                             bossPhase === "recording"
                               ? "bg-destructive ring-4 ring-destructive/25"
-                              : "bg-brand",
+                              : "bg-brand hover:brightness-105",
                           )}
                         >
                           {bossPhase === "evaluating" ? (
                             <>
-                              <Loader2 className="size-4 animate-spin" /> AI đang chấm đòn đánh…
+                              <Loader2 className="size-4 animate-spin" /> Đang tính lực sát thương
+                              AI…
                             </>
                           ) : bossPhase === "recording" ? (
                             <>
-                              <Square className="size-3.5 fill-current" /> Dừng &amp; Tung đòn!
+                              <Square className="size-3.5 fill-current" /> Dừng &amp; Bắn Laser!
                             </>
                           ) : (
                             <>
-                              <Mic className="size-4" /> Bấm micro nói hạ Boss
+                              <Mic className="size-4" /> Bấm micro tung đòn nói!
                             </>
                           )}
                         </button>
@@ -1182,7 +1683,7 @@ function PlayPage() {
                             ) : (
                               <Send className="size-4" />
                             )}
-                            Đánh Boss
+                            Bắn Boss
                           </Button>
                         </div>
                         <button
@@ -1203,57 +1704,63 @@ function PlayPage() {
                 )}
               </div>
             </div>
-          </div>
 
-          {bossEval && (
-            <SpeakingScorecard
-              evaluation={bossEval}
-              targetEn={wave.targetEn}
-              userAudioUrl={bossAudioUrl}
-              compact
-            />
-          )}
-        </div>
-      )}
-
-      {/* Wave Result Toast + Next Button */}
-      {waveResult && (
-        <div
-          className={cn(
-            "animate-pop rounded-2xl border-2 p-4",
-            waveResult.ok
-              ? "border-success bg-success-soft text-foreground"
-              : "border-destructive bg-destructive-soft text-foreground",
-          )}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="flex items-center gap-1.5 text-sm font-extrabold">
-              {waveResult.ok ? (
-                <CheckCircle2 className="size-4 text-success" />
-              ) : (
-                <AlertTriangle className="size-4 text-destructive" />
-              )}
-              {waveResult.ok
-                ? `+${waveResult.points} điểm${waveResult.heal ? " · +1 ❤️ Hồi tim!" : ""}`
-                : "Mất 1 ❤️"}
-            </p>
-            {hearts > 0 && (
-              <Button size="default" onClick={advanceWave}>
-                {mode === "daily" && waveIdx + 1 >= deck.length ? (
-                  <>
-                    <Sparkles className="size-4" /> Xem kết quả Daily Rush
-                  </>
-                ) : (
-                  <>
-                    Màn tiếp theo <ArrowRight className="size-4" />
-                  </>
-                )}
-              </Button>
+            {bossEval && (
+              <div className="text-foreground">
+                <SpeakingScorecard
+                  evaluation={bossEval}
+                  targetEn={wave.targetEn}
+                  userAudioUrl={bossAudioUrl}
+                  compact
+                />
+              </div>
             )}
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-foreground/90">{waveResult.note}</p>
-        </div>
-      )}
+        )}
+
+        {/* WAVE RESULT BANNER + NEXT ACTION */}
+        {waveResult && (
+          <div
+            className={cn(
+              "animate-pop rounded-2xl border-2 p-4",
+              waveResult.ok
+                ? "border-[#34D399]/70 bg-[#064E3B]/75 text-white"
+                : "border-destructive/70 bg-[#450A0A]/80 text-white",
+            )}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-1.5 text-sm font-black">
+                {waveResult.ok ? (
+                  <CheckCircle2 className="size-4 text-[#A3E635]" />
+                ) : (
+                  <AlertTriangle className="size-4 text-[#FDA4AF]" />
+                )}
+                {waveResult.ok
+                  ? `+${waveResult.points} điểm${waveResult.fast ? " · ⚡ SIÊU NHANH" : ""}${waveResult.heal ? " · +1 ❤️ HỒI TIM!" : ""}`
+                  : "Mất 1 ❤️ · Giữ bình tĩnh cho màn tiếp theo!"}
+              </p>
+              {hearts > 0 && (
+                <Button
+                  size="default"
+                  onClick={advanceWave}
+                  className="bg-white font-extrabold text-[#09122D] hover:bg-white/90"
+                >
+                  {mode === "daily" && waveIdx + 1 >= deck.length ? (
+                    <>
+                      <Sparkles className="size-4 text-[#1859e8]" /> Xem kết quả Daily
+                    </>
+                  ) : (
+                    <>
+                      Màn tiếp theo <ArrowRight className="size-4" />
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-white/90">{waveResult.note}</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

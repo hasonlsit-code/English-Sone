@@ -518,6 +518,92 @@
   animation: sona-talk-bar 0.52s ease-in-out infinite;
 }
 
+@keyframes rush-float-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -56px) scale(0.96);
+  }
+}
+
+@keyframes rush-arena-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    transform: translate3d(-7px, 2px, 0) rotate(-0.5deg);
+  }
+  30% {
+    transform: translate3d(7px, -2px, 0) rotate(0.5deg);
+  }
+  50% {
+    transform: translate3d(-5px, 1px, 0);
+  }
+  70% {
+    transform: translate3d(4px, -1px, 0);
+  }
+}
+
+@keyframes rush-boss-hit {
+  0%,
+  100% {
+    transform: translateX(0) scale(1);
+    filter: brightness(1);
+  }
+  20% {
+    transform: translateX(10px) scale(0.94);
+    filter: brightness(1.8);
+  }
+  50% {
+    transform: translateX(-6px) scale(1.03);
+    filter: brightness(1.3);
+  }
+}
+
+@keyframes rush-eq {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-rush-float {
+  animation: rush-float-up 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.animate-arena-shake {
+  animation: rush-arena-shake 0.36s ease-out;
+}
+
+.animate-boss-hit {
+  animation: rush-boss-hit 0.42s ease-out;
+}
+
+.animate-rush-eq {
+  transform-origin: bottom center;
+  animation: rush-eq 0.65s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rush-float,
+  .animate-arena-shake,
+  .animate-boss-hit,
+  .animate-rush-eq {
+    animation: none;
+  }
+}
+
 /* Sleek dark translucent scrollbar for the Live Voice Studio on Windows/macOS */
 .studio-scroll {
   scrollbar-width: thin;
