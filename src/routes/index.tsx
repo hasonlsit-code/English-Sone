@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -65,6 +65,7 @@ import {
   type SessionRow,
 } from "@/lib/progress";
 import { dailyPlan } from "@/lib/study";
+import { readRushStats, type RushStats } from "@/lib/sona-rush";
 import { PronunciationPractice } from "@/components/learn/PronunciationPractice";
 import { pickNextBatch, xpForLevel } from "@/lib/srs";
 import { LEVELS, batchLabel } from "@/lib/vocab";
@@ -333,6 +334,15 @@ function Dashboard({ uid }: { uid: string }) {
   const [onboardingClosed, setOnboardingClosed] = useState(false);
   const adminMe = useAdminMe();
   const [phraseOffset, setPhraseOffset] = useState(0);
+  const [rushStats, setRushStats] = useState<RushStats>({
+    bestEndlessScore: 0,
+    bestCombo: 0,
+    gamesPlayed: 0,
+  });
+  useEffect(() => {
+    setRushStats(readRushStats());
+  }, []);
+  const dailyRushDone = rushStats.dailyCompletedDate === learner.today;
   const p = profile.data;
 
   const track = getTrack(prefs.track ?? "core") ?? getTrack("core")!;
@@ -513,8 +523,8 @@ function Dashboard({ uid }: { uid: string }) {
         </div>
       </header>
 
-      <section className="grid gap-5 xl:grid-cols-[1.35fr_1fr]">
-        <div className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-3xl bg-[#fff4e3] p-5 text-ink dark:bg-studio dark:text-foreground sm:p-7">
+      <section className="grid gap-5 xl:grid-cols-12">
+        <div className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-3xl bg-[#fff4e3] p-5 text-ink shadow-card dark:bg-studio dark:text-foreground sm:p-7 xl:col-span-7">
           <img
             src="/study/sona-desk.webp"
             alt=""
@@ -562,7 +572,7 @@ function Dashboard({ uid }: { uid: string }) {
             </div>
           </div>
         </div>
-        <div className="flex flex-col justify-center rounded-3xl border bg-card px-5 py-4 shadow-card sm:px-6">
+        <div className="flex flex-col justify-center rounded-3xl border bg-card px-5 py-4 shadow-card sm:px-6 xl:col-span-5">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="text-xl font-black">Kế hoạch hôm nay</h2>
             <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-bold text-primary">
@@ -628,64 +638,113 @@ function Dashboard({ uid }: { uid: string }) {
         </div>
       </section>
 
-      {/* 30-Second Audio Warmup & Anti-Vietlish Coach */}
-      {warmup && (
-        <section className="rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
-                <Volume2 className="size-3.5" /> Khởi động 30 giây
-              </span>
-              <LevelPill level={warmup.level} />
-              <span className="text-xs text-muted-foreground">Từ bài: {warmup.lessonTitle}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setPhraseOffset((n) => n + 1)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              <RefreshCw className="size-3" /> Đổi câu khác
-            </button>
-          </div>
-
-          <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-            <div>
-              <PronunciationPractice key={warmup.phrase.en} text={warmup.phrase.en} />
-              {warmup.phrase.ipa && (
-                <p className="mt-2 text-sm text-primary">{warmup.phrase.ipa}</p>
-              )}
-              <p className="mt-1 text-muted-foreground">{warmup.phrase.vi}</p>
-              <Link
-                className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
-                to="/talk/$lessonId"
-                params={{ lessonId: warmup.lessonId }}
+      {/* Bento Row 2: 30-Second Warmup (7 col) + Sona Rush Daily Card (5 col) */}
+      <section className="grid gap-5 xl:grid-cols-12">
+        {warmup ? (
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6 xl:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
+                  <Volume2 className="size-3.5" /> Khởi động 30 giây
+                </span>
+                <LevelPill level={warmup.level} />
+                <span className="text-xs text-muted-foreground">Từ bài: {warmup.lessonTitle}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPhraseOffset((n) => n + 1)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
-                Vào bài này <ChevronRight className="size-4" />
-              </Link>
+                <RefreshCw className="size-3" /> Đổi câu khác
+              </button>
             </div>
 
-            <div className="space-y-2.5">
-              {warmup.phrase.vietlish && (
-                <div className="rounded-2xl border border-destructive/15 bg-destructive-soft/60 p-3.5 text-xs leading-relaxed">
-                  <p className="flex items-center gap-1.5 font-bold text-destructive">
-                    <AlertTriangle className="size-3.5 shrink-0" /> Tránh lỗi Vietlish
-                  </p>
-                  <p className="mt-1 text-foreground">
-                    <span className="line-through opacity-75">{warmup.phrase.vietlish.wrong}</span>{" "}
-                    — {warmup.phrase.vietlish.why}
-                  </p>
-                </div>
-              )}
-              {warmup.phrase.pronunciationTip && (
-                <div className="rounded-2xl border border-border bg-background p-3.5 text-xs leading-relaxed">
-                  <p className="font-bold text-primary">Mẹo phát âm</p>
-                  <p className="mt-1 text-muted-foreground">{warmup.phrase.pronunciationTip}</p>
-                </div>
-              )}
+            <div className="mt-4 grid gap-4 md:grid-cols-[1.15fr_1fr] md:items-center">
+              <div>
+                <PronunciationPractice key={warmup.phrase.en} text={warmup.phrase.en} />
+                {warmup.phrase.ipa && (
+                  <p className="mt-2 text-sm text-primary">{warmup.phrase.ipa}</p>
+                )}
+                <p className="mt-1 text-muted-foreground">{warmup.phrase.vi}</p>
+                <Link
+                  className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+                  to="/talk/$lessonId"
+                  params={{ lessonId: warmup.lessonId }}
+                >
+                  Vào bài này <ChevronRight className="size-4" />
+                </Link>
+              </div>
+
+              <div className="space-y-2.5">
+                {warmup.phrase.vietlish && (
+                  <div className="rounded-2xl border border-destructive/15 bg-destructive-soft/60 p-3.5 text-xs leading-relaxed">
+                    <p className="flex items-center gap-1.5 font-bold text-destructive">
+                      <AlertTriangle className="size-3.5 shrink-0" /> Tránh lỗi Vietlish
+                    </p>
+                    <p className="mt-1 text-foreground">
+                      <span className="line-through opacity-75">{warmup.phrase.vietlish.wrong}</span>{" "}
+                      — {warmup.phrase.vietlish.why}
+                    </p>
+                  </div>
+                )}
+                {warmup.phrase.pronunciationTip && (
+                  <div className="rounded-2xl border border-border bg-background p-3.5 text-xs leading-relaxed">
+                    <p className="font-bold text-primary">Mẹo phát âm</p>
+                    <p className="mt-1 text-muted-foreground">{warmup.phrase.pronunciationTip}</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </section>
-      )}
+        ) : (
+          <div className="hidden xl:col-span-7 xl:block" />
+        )}
+
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-studio via-[#7d3819] to-studio p-5 text-white shadow-card ring-1 ring-white/10 sm:p-6 xl:col-span-5">
+          <div className="bg-dots absolute inset-0 opacity-20" aria-hidden />
+          <div className="relative">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-honey/15 px-3 py-1 text-xs font-extrabold text-honey ring-1 ring-honey/35">
+                <Gamepad2 className="size-3.5" /> Sona Rush Daily
+              </span>
+              {dailyRushDone ? (
+                <span className="rounded-full bg-success/25 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-200">
+                  ✓ {rushStats.dailyBestScore?.toLocaleString("vi-VN")}đ hôm nay
+                </span>
+              ) : (
+                <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[11px] font-bold text-orange-100">
+                  10 màn + Boss
+                </span>
+              )}
+            </div>
+            <h2 className="mt-3 font-display text-xl font-black sm:text-2xl">
+              {dailyRushDone ? "Phá kỷ lục phản xạ hôm nay" : "Thử thách phản xạ & né bẫy"}
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-stone-200/90">
+              Chọn nhịp Thư giãn / Chuẩn / Siêu tốc, đóng băng thời gian +5s và đấu Boss giọng nói.
+            </p>
+          </div>
+          <div className="relative mt-5 flex flex-wrap items-center justify-between gap-3">
+            {rushStats.bestEndlessScore > 0 ? (
+              <span className="text-xs font-bold text-honey">
+                Kỷ lục sinh tồn: {rushStats.bestEndlessScore.toLocaleString("vi-VN")}đ
+              </span>
+            ) : (
+              <span className="text-xs font-semibold text-stone-300">Combo tối đa x5 · Khiên Fever</span>
+            )}
+            <Button
+              asChild
+              size="lg"
+              className="bg-white font-extrabold text-studio hover:bg-orange-50"
+            >
+              <Link to="/play">
+                <Play className="size-4 fill-current" />{" "}
+                {dailyRushDone ? "Chơi tiếp" : "Chơi ngay"}
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
 
       {/* ------------------------------------------------ Sona Quick Studio Strip */}
       <section className="bg-mesh relative overflow-hidden rounded-3xl p-5 text-white shadow-card ring-1 ring-white/10 sm:p-6">
@@ -805,9 +864,9 @@ function Dashboard({ uid }: { uid: string }) {
       </section>
 
       {/* ------------------------------------------------ Personal Progress & Recent Activity (No Leaderboard) */}
-      <section className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+      <section className="grid gap-6 xl:grid-cols-12">
         {/* Personal 7-Day Rhythm + Mastery Breakdown */}
-        <div>
+        <div className="xl:col-span-7">
           <h2 className="mb-3 flex items-center gap-2 font-display text-base font-extrabold">
             <TrendingUp className="size-4.5 text-primary" /> Nhịp học 7 ngày &amp; Tiến độ cá nhân
           </h2>
@@ -901,7 +960,7 @@ function Dashboard({ uid }: { uid: string }) {
         </div>
 
         {/* Recent Study Activity */}
-        <div>
+        <div className="xl:col-span-5">
           <h2 className="mb-3 flex items-center gap-2 font-display text-base font-extrabold">
             <History className="size-4.5 text-primary" /> Hoạt động gần đây
           </h2>

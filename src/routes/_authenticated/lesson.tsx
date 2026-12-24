@@ -117,7 +117,7 @@ function Picker() {
       <Button size="lg" className="w-full" onClick={() => void navigate({ to: "/lesson", search: { level } })}>
         Bắt đầu bài gợi ý {level}
       </Button>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {batches.slice(0, limit).map((b) => {
           const m = countMastered(b.w, L.progress);
           const seen = b.w.filter((id) => L.progress[id]).length;

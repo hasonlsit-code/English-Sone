@@ -25,7 +25,7 @@ function GrammarList() {
           Tập trung vào cách dùng thật khi giao tiếp &amp; chữa các lỗi người Việt mất điểm nhiều nhất.
         </p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {GRAMMAR_LESSONS.map((l, i) => {
           const s = scores.data?.[l.id];
           return (

@@ -183,7 +183,7 @@ function LearnPage() {
           </div>
           <section className="rounded-3xl border border-border bg-card p-5 sm:p-7">
             <h2 className="text-xl font-extrabold">Trong một bài học</h2>
-            <ol className="mt-5 grid gap-5 sm:grid-cols-2">
+            <ol className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {METHOD.map((m) => (
                 <li key={m.title} className="flex gap-3">
                   <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">

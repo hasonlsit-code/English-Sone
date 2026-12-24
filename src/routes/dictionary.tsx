@@ -197,101 +197,105 @@ function Dictionary() {
         ))}
       </div>
 
-      <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
-            setLimit(40);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setQ("");
-          }}
-          placeholder="Tìm từ tiếng Anh, mẫu câu chuyên ngành hoặc nghĩa tiếng Việt…"
-          className="h-12 rounded-2xl border-2 pl-11 pr-10 text-base"
-          aria-label="Tìm từ hoặc mẫu câu"
-        />
-        {q && (
-          <button
-            type="button"
-            onClick={() => setQ("")}
-            aria-label="Xóa từ tìm kiếm"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
-          >
-            <X className="size-4" />
-          </button>
-        )}
-      </div>
+      <div className="sticky top-0 z-10 -mx-1 space-y-2.5 bg-background/95 px-1 pb-3 pt-1 backdrop-blur-md">
+        <div className="grid gap-2.5 lg:grid-cols-[1.4fr_1fr]">
+          <div className="relative">
+            <Search className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setLimit(40);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setQ("");
+              }}
+              placeholder="Tìm từ tiếng Anh, mẫu câu chuyên ngành hoặc nghĩa tiếng Việt…"
+              className="h-12 rounded-2xl border-2 pl-11 pr-10 text-base"
+              aria-label="Tìm từ hoặc mẫu câu"
+            />
+            {q && (
+              <button
+                type="button"
+                onClick={() => setQ("")}
+                aria-label="Xóa từ tìm kiếm"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+              >
+                <X className="size-4" />
+              </button>
+            )}
+          </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <select
-          aria-label="Cấp độ"
-          value={level}
-          onChange={(e) => {
-            setLevel(e.target.value);
-            setBatch("");
-            setLimit(40);
-          }}
-          className="h-11 min-w-0 rounded-xl border-2 bg-card px-3 text-sm font-semibold"
-        >
-          <option value="">Tất cả cấp độ (A1–B2)</option>
-          {LEVELS.map((l) => (
-            <option key={l} value={l}>
-              Cấp độ {l}
-            </option>
-          ))}
-        </select>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <select
+              aria-label="Cấp độ"
+              value={level}
+              onChange={(e) => {
+                setLevel(e.target.value);
+                setBatch("");
+                setLimit(40);
+              }}
+              className="h-12 min-w-0 rounded-2xl border-2 bg-card px-3 text-sm font-semibold"
+            >
+              <option value="">Tất cả cấp độ (A1–B2)</option>
+              {LEVELS.map((l) => (
+                <option key={l} value={l}>
+                  Cấp độ {l}
+                </option>
+              ))}
+            </select>
 
-        {source === "domains" ? (
-          <select
-            aria-label="Lọc theo lộ trình chuyên ngành"
-            value={trackId}
-            onChange={(e) => {
-              setTrackId(e.target.value);
-              setLimit(40);
-            }}
-            className="h-11 min-w-0 rounded-xl border-2 bg-card px-3 text-sm font-semibold"
-          >
-            <option value="">Tất cả 10 lộ trình</option>
-            {LIVE_TRACKS.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.title} ({t.levels})
-              </option>
-            ))}
-          </select>
-        ) : (
-          <select
-            aria-label="Lọc theo bài học"
-            value={batch}
-            onChange={(e) => {
-              const val = e.target.value;
-              setBatch(val);
-              if (val) {
-                setTrackId("");
-                if (!level) {
-                  const found = vocab.data?.batches.find((b) => b.id === val);
-                  if (found) setLevel(found.lv);
-                }
-              }
-              setLimit(40);
-            }}
-            className="h-11 min-w-0 rounded-xl border-2 bg-card px-3 text-sm font-semibold"
-          >
-            <option value="">
-              {level ? `Tất cả bài từ vựng ${level}` : "Tất cả bài từ vựng (A1–B2)"}
-            </option>
-            {batchesByLevel.map((grp) => (
-              <optgroup key={grp.lv} label={`Cấp độ ${grp.lv}`}>
-                {grp.items.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {batchTitle(b)}
+            {source === "domains" ? (
+              <select
+                aria-label="Lọc theo lộ trình chuyên ngành"
+                value={trackId}
+                onChange={(e) => {
+                  setTrackId(e.target.value);
+                  setLimit(40);
+                }}
+                className="h-12 min-w-0 rounded-2xl border-2 bg-card px-3 text-sm font-semibold"
+              >
+                <option value="">Tất cả 10 lộ trình</option>
+                {LIVE_TRACKS.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.title} ({t.levels})
                   </option>
                 ))}
-              </optgroup>
-            ))}
-          </select>
-        )}
+              </select>
+            ) : (
+              <select
+                aria-label="Lọc theo bài học"
+                value={batch}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setBatch(val);
+                  if (val) {
+                    setTrackId("");
+                    if (!level) {
+                      const found = vocab.data?.batches.find((b) => b.id === val);
+                      if (found) setLevel(found.lv);
+                    }
+                  }
+                  setLimit(40);
+                }}
+                className="h-12 min-w-0 rounded-2xl border-2 bg-card px-3 text-sm font-semibold"
+              >
+                <option value="">
+                  {level ? `Tất cả bài từ vựng ${level}` : "Tất cả bài từ vựng (A1–B2)"}
+                </option>
+                {batchesByLevel.map((grp) => (
+                  <optgroup key={grp.lv} label={`Cấp độ ${grp.lv}`}>
+                    {grp.items.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {batchTitle(b)}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            )}
+          </div>
+        </div>
       </div>
 
       {vocab.isLoading && source !== "domains" ? (
@@ -355,7 +359,7 @@ function Dictionary() {
               </div>
             </div>
           ) : (
-            <ul className="space-y-2.5">
+            <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {results.slice(0, limit).map((item) =>
                 item.kind === "word" ? (
                   <li key={item.word.id} className="rounded-2xl border bg-card p-3.5 shadow-card">

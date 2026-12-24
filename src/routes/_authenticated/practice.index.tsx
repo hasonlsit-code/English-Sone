@@ -74,105 +74,113 @@ function PracticePage() {
         <ArrowRight className="relative size-5 shrink-0 text-honey" />
       </Link>
 
-      {/* Track-wide 6-mode Study Kit launcher */}
-      <section className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-extrabold">Bộ vận dụng theo 10 lộ trình giao tiếp</p>
-          <span className="text-xs font-semibold text-muted-foreground">
-            Flashcard · Nghe chép · Nối cặp · Đặt câu AI
-          </span>
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {TRACKS.filter((t) => t.status !== "soon").map((track) => {
-            const lessons = trackLessons(track);
-            const first = lessons[0];
-            if (!first) return null;
-            return (
-              <Link
-                key={track.id}
-                to="/apply/$lessonId"
-                params={{ lessonId: first.id }}
-                search={{ scope: "track", tab: "flashcards" }}
-                className="flex items-center gap-2.5 rounded-2xl border border-border bg-card p-3 shadow-xs transition-colors hover:border-primary/45 hover:bg-primary-soft/40"
-              >
-                <TrackIcon track={track} size="sm" />
-                <span className="min-w-0">
-                  <span className="block truncate text-xs font-extrabold text-foreground">
-                    {track.title}
+      {/* Balanced 2-Column Desktop Layout */}
+      <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        {/* Track-wide 6-mode Study Kit launcher */}
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <p className="text-sm font-extrabold">Bộ vận dụng theo 10 lộ trình giao tiếp</p>
+            <span className="text-xs font-semibold text-muted-foreground">
+              Flashcard · Nghe chép · Nối cặp · Đặt câu AI
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+            {TRACKS.filter((t) => t.status !== "soon").map((track) => {
+              const lessons = trackLessons(track);
+              const first = lessons[0];
+              if (!first) return null;
+              return (
+                <Link
+                  key={track.id}
+                  to="/apply/$lessonId"
+                  params={{ lessonId: first.id }}
+                  search={{ scope: "track", tab: "flashcards" }}
+                  className="flex items-center gap-2.5 rounded-2xl border border-border bg-card p-3 shadow-xs transition-colors hover:border-primary/45 hover:bg-primary-soft/40"
+                >
+                  <TrackIcon track={track} size="sm" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-extrabold text-foreground">
+                      {track.title}
+                    </span>
+                    <span className="block text-[11px] text-muted-foreground">
+                      {lessons.length} bài · 6 chế độ
+                    </span>
                   </span>
-                  <span className="block text-[11px] text-muted-foreground">
-                    {lessons.length} bài · 6 chế độ
-                  </span>
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-      <section className="space-y-3">
-        <p className="text-sm font-bold">1. Chọn nguồn từ</p>
-        <button
-          type="button"
-          onClick={() => setSrc("due")}
-          className={cn(
-            "w-full rounded-2xl border-2 p-3 text-left font-semibold",
-            src === "due" ? "border-accent bg-accent-soft" : "bg-card",
-          )}
-        >
-          Từ đến hạn ôn ({L.due})
-        </button>
-        <LevelGrid
-          selected={src === level ? level : null}
-          onPick={(lv) => {
-            setLevel(lv);
-            setSrc(lv);
-          }}
-        />
-        <select
-          aria-label="Chọn bài"
-          value={batches.some((b) => b.id === src) ? src : ""}
-          onChange={(e) => setSrc(e.target.value || level)}
-          className="h-12 w-full rounded-2xl border-2 bg-card px-3 text-sm"
-        >
-          <option value="">Ngẫu nhiên trong {level}</option>
-          {batches.map((b) => (
-            <option key={b.id} value={b.id}>
-              {batchTitle(b)}
-            </option>
-          ))}
-        </select>
-      </section>
-      <section className="space-y-3">
-        <p className="text-sm font-bold">2. Chọn chế độ</p>
-        <div className="grid grid-cols-2 gap-3">
-          {MODES.map((m) => (
-            <Link
-              key={m.mode}
-              to="/practice/$mode"
-              params={{ mode: m.mode }}
-              search={{ src }}
-              className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border bg-card p-4 shadow-card hover:border-primary/50"
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        <div className="space-y-5 rounded-3xl border border-border bg-card p-5 shadow-card">
+          <section className="space-y-3">
+            <p className="text-sm font-extrabold">1. Chọn nguồn từ vựng</p>
+            <button
+              type="button"
+              onClick={() => setSrc("due")}
+              className={cn(
+                "w-full rounded-2xl border-2 p-3 text-left font-semibold transition-colors",
+                src === "due"
+                  ? "border-accent bg-accent-soft"
+                  : "border-border bg-background hover:border-primary/40",
+              )}
             >
-              <m.icon className="size-6 text-primary" />
-              <span className="truncate font-bold">{m.label}</span>
-            </Link>
-          ))}
-          <Link
-            to="/grammar"
-            className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border bg-card p-4 shadow-card"
-          >
-            <BookOpenText className="size-6 text-primary" />
-            <span className="truncate font-bold">Ngữ pháp</span>
-          </Link>
-          <Link
-            to="/dictionary"
-            className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border bg-card p-4 shadow-card"
-          >
-            <Search className="size-6 text-primary" />
-            <span className="truncate font-bold">Từ điển</span>
-          </Link>
+              Từ đến hạn ôn ({L.due})
+            </button>
+            <LevelGrid
+              selected={src === level ? level : null}
+              onPick={(lv) => {
+                setLevel(lv);
+                setSrc(lv);
+              }}
+            />
+            <select
+              aria-label="Chọn bài"
+              value={batches.some((b) => b.id === src) ? src : ""}
+              onChange={(e) => setSrc(e.target.value || level)}
+              className="h-12 w-full rounded-2xl border-2 bg-background px-3 text-sm font-semibold"
+            >
+              <option value="">Ngẫu nhiên trong {level}</option>
+              {batches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {batchTitle(b)}
+                </option>
+              ))}
+            </select>
+          </section>
+          <section className="space-y-3 border-t border-border/70 pt-4">
+            <p className="text-sm font-extrabold">2. Chọn chế độ luyện</p>
+            <div className="grid grid-cols-2 gap-2.5">
+              {MODES.map((m) => (
+                <Link
+                  key={m.mode}
+                  to="/practice/$mode"
+                  params={{ mode: m.mode }}
+                  search={{ src }}
+                  className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-border bg-background p-3.5 transition-colors hover:border-primary/50 hover:bg-primary-soft/40"
+                >
+                  <m.icon className="size-5 shrink-0 text-primary" />
+                  <span className="truncate text-sm font-bold">{m.label}</span>
+                </Link>
+              ))}
+              <Link
+                to="/grammar"
+                className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-border bg-background p-3.5 transition-colors hover:border-primary/50 hover:bg-primary-soft/40"
+              >
+                <BookOpenText className="size-5 shrink-0 text-primary" />
+                <span className="truncate text-sm font-bold">Ngữ pháp</span>
+              </Link>
+              <Link
+                to="/dictionary"
+                className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-border bg-background p-3.5 transition-colors hover:border-primary/50 hover:bg-primary-soft/40"
+              >
+                <Search className="size-5 shrink-0 text-primary" />
+                <span className="truncate text-sm font-bold">Từ điển</span>
+              </Link>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

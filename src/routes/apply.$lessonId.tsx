@@ -371,7 +371,7 @@ function ApplyLessonPage() {
       </nav>
 
       {/* Active Study Mode Panel */}
-      <section aria-live="polite">
+      <section aria-live="polite" className={cn(activeTab !== "cheatsheet" && "mx-auto max-w-4xl")}>
         {activeTab === "flashcards" && (
           <LessonFlashcards
             items={items}

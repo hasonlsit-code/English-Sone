@@ -118,9 +118,9 @@ export function DialogueStage({
         <>
           <section
             aria-label="Trình phát hội thoại"
-            className="overflow-hidden rounded-3xl border bg-card shadow-card"
+            className="grid overflow-hidden rounded-3xl border border-border bg-card shadow-card lg:grid-cols-[360px_1fr]"
           >
-            <div className="space-y-3 px-4 py-4 sm:px-6">
+            <div className="flex flex-col justify-center space-y-4 px-5 py-5 sm:px-6 lg:border-r lg:border-border/80">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                 <span aria-live="polite" className="text-primary">
                   {player.phase === "echo"
@@ -285,7 +285,7 @@ export function DialogueStage({
             </div>
             {writing ? (
               <form
-                className="space-y-3 border-t p-4 sm:p-6"
+                className="space-y-3 border-t p-5 sm:p-6 lg:border-t-0"
                 onSubmit={(e) => {
                   e.preventDefault();
                   stop();
@@ -388,7 +388,7 @@ export function DialogueStage({
             ) : (
               <div
                 ref={list}
-                className="relative max-h-[40dvh] space-y-1 overflow-y-auto border-t p-2 sm:p-3"
+                className="relative max-h-[45dvh] space-y-1.5 overflow-y-auto border-t p-3 sm:p-4 lg:max-h-[56dvh] lg:border-t-0"
               >
                 {lines.map(([who, en, vi], i) => (
                   <button

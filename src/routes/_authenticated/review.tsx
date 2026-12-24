@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2, Loader2, RotateCcw, X } from "lucide-react";
 
+import { ThemeToggleButton } from "@/components/app/AppShell";
 import { ExerciseRunner, type TalkAnswer } from "@/components/talk/ExerciseRunner";
 import { Button } from "@/components/ui/button";
 import { reviewRound } from "@/lib/study";
@@ -80,15 +81,18 @@ function ReviewSession({
         when={start && items.length > 0 && !done}
         description="Bạn đang ôn dở. Nếu thoát bây giờ, kết quả lượt ôn này sẽ không được lưu."
       />
-      <div className="mb-5 flex items-center gap-3">
+      <div className="mx-auto mb-5 flex max-w-[820px] items-center gap-3 rounded-2xl border border-border/80 bg-card/85 px-3 py-2.5 shadow-xs backdrop-blur-md">
         <Link
           to="/"
           aria-label="Thoát"
-          className="rounded-full p-2 text-muted-foreground hover:bg-muted"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
         >
           <X className="size-5" />
         </Link>
-        <h1 className="text-lg font-extrabold">Ôn tập mẫu câu</h1>
+        <h1 className="min-w-0 flex-1 truncate text-base font-extrabold sm:text-lg">
+          Ôn tập mẫu câu
+        </h1>
+        <ThemeToggleButton className="size-8" />
       </div>
       {!start ? (
         <div className="rounded-3xl border bg-card p-8 text-center shadow-card">

@@ -228,7 +228,7 @@ export function LessonCheatSheet({
           </Button>
         </div>
 
-        <ul className="space-y-2.5">
+        <ul className="grid gap-3 md:grid-cols-2">
           {items.map((it, idx) => {
             const isNow = playing && activeIdx === idx;
             return (

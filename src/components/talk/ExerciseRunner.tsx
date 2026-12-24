@@ -62,7 +62,7 @@ export function ExerciseRunner({
     : EXERCISE_LABELS[item.kind];
 
   return (
-    <div>
+    <div className="mx-auto max-w-[820px]">
       <GameProgress current={idx} total={queue.length} label={label} />
       {item.kind === "listen" && <ChoiceItem key={idx} item={item} onNext={next} />}
       {item.kind === "translate" && <ChoiceItem key={idx} item={item} onNext={next} />}
@@ -213,6 +213,25 @@ function ChoiceItem({ item, onNext }: { item: ChoiceExercise; onNext: (a: TalkAn
       speak(item.kind === "cloze" ? item.en : item.answer);
   };
 
+  useEffect(() => {
+    if (picked !== null) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      const num = Number(e.key);
+      if (num >= 1 && num <= item.options.length && item.options[num - 1]) {
+        e.preventDefault();
+        choose(item.options[num - 1]!);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const useTwoColGrid =
+    item.kind === "cloze" ||
+    (item.options.length >= 3 && item.options.every((o) => o.length <= 54));
+
   const whyWrong =
     picked && !correct && item.kind === "reply" ? item.whyWrongByOption?.[picked] : undefined;
 
@@ -271,9 +290,12 @@ function ChoiceItem({ item, onNext }: { item: ChoiceExercise; onNext: (a: TalkAn
         <Prompt item={item} answered={picked !== null} />
       </div>
       <div
-        className={cn("mt-4 grid gap-2", item.kind === "cloze" ? "grid-cols-2" : "sm:grid-cols-1")}
+        className={cn(
+          "mt-4 grid gap-2.5",
+          useTwoColGrid ? "grid-cols-1 sm:grid-cols-2" : "sm:grid-cols-1",
+        )}
       >
-        {item.options.map((opt) => {
+        {item.options.map((opt, idx) => {
           const state =
             picked === null
               ? "idle"
@@ -289,8 +311,8 @@ function ChoiceItem({ item, onNext }: { item: ChoiceExercise; onNext: (a: TalkAn
               disabled={picked !== null}
               onClick={() => choose(opt)}
               className={cn(
-                "min-h-14 break-words rounded-2xl border px-4 py-3 text-left font-semibold shadow-xs transition-all",
-                item.kind === "cloze" && "text-center",
+                "flex min-h-14 items-center gap-3 break-words rounded-2xl border px-4 py-3 text-left font-semibold shadow-xs transition-all",
+                item.kind === "cloze" && "justify-center text-center",
                 state === "idle" &&
                   "border-border bg-card hover:border-primary/50 hover:bg-primary-soft/60",
                 state === "right" && "border-success bg-success-soft text-foreground",
@@ -299,7 +321,12 @@ function ChoiceItem({ item, onNext }: { item: ChoiceExercise; onNext: (a: TalkAn
                 state === "dim" && "border-border bg-card opacity-50",
               )}
             >
-              {opt}
+              {item.kind !== "cloze" && (
+                <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-secondary font-mono text-[11px] font-extrabold text-muted-foreground">
+                  {idx + 1}
+                </span>
+              )}
+              <span className="min-w-0 flex-1">{opt}</span>
             </button>
           );
         })}
