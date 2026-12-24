@@ -1,5 +1,6 @@
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import type { PetConfig } from "./pet";
 
 /**
  * Learner preferences live in Supabase Auth user metadata, so they follow the learner across
@@ -18,6 +19,10 @@ export interface LearnerPrefs {
   dailyXp?: number | undefined;
   /** Optional 0–6 diagnostic placement score. */
   placementScore?: number | undefined;
+  /** Learner's personalized 3D companion pet. */
+  pet?: PetConfig | undefined;
+  /** True once the learner has completed or skipped first-time pet setup. */
+  petSetupDone?: boolean | undefined;
 }
 
 export const DAILY_GOALS = [

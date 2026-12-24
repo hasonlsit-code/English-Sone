@@ -8,26 +8,29 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
+  ChevronRight,
   Clock,
   Dumbbell,
   Flame,
   Gamepad2,
   GraduationCap,
-  History,
   Layers,
   Mic,
+  Palette,
   PenLine,
   Play,
   RefreshCw,
   Search,
   Sparkles,
-  ChevronRight,
-  TrendingUp,
   Volume2,
   Zap,
 } from "lucide-react";
 
 import { Onboarding } from "@/components/app/Onboarding";
+import { TopPulseBar } from "@/components/dashboard/TopPulseBar";
+import { PetSetupDialog } from "@/components/pet/PetSetupDialog";
+import { GameCard3DCanvas } from "@/components/three/GameCard3DCanvas";
+import { Pet3DCanvas } from "@/components/three/Pet3DCanvas";
 import { GuestPlacementDialog } from "@/components/learn/GuestPlacementDialog";
 import { StudioDemo } from "@/components/learn/StudioDemo";
 import { TrackTile } from "@/components/learn/TrackTile";
@@ -56,6 +59,14 @@ import {
 } from "@/lib/curriculum";
 import { GRAMMAR_LESSONS } from "@/lib/grammar";
 import { readGuestDiagnosis } from "@/lib/guest-trial";
+import {
+  DEFAULT_PET,
+  isPetSetupDismissed,
+  normalizePetConfig,
+  petGreeting,
+  readLocalPet,
+  type PetConfig,
+} from "@/lib/pet";
 import { DEFAULT_DAILY_XP, usePrefs } from "@/lib/preferences";
 import {
   sessionsQuery,
@@ -334,6 +345,11 @@ function Dashboard({ uid }: { uid: string }) {
   const [onboardingClosed, setOnboardingClosed] = useState(false);
   const adminMe = useAdminMe();
   const [phraseOffset, setPhraseOffset] = useState(0);
+  const [gameHovered, setGameHovered] = useState(false);
+  const [petDialogOpen, setPetDialogOpen] = useState(false);
+  const [petDialogMode, setPetDialogMode] = useState<"first-time" | "edit">("first-time");
+  const [petOverride, setPetOverride] = useState<PetConfig | null>(null);
+  const [petDismissed, setPetDismissed] = useState(true);
   const [rushStats, setRushStats] = useState<RushStats>({
     bestEndlessScore: 0,
     bestCombo: 0,
@@ -341,9 +357,25 @@ function Dashboard({ uid }: { uid: string }) {
   });
   useEffect(() => {
     setRushStats(readRushStats());
-  }, []);
+    setPetOverride(readLocalPet(uid));
+    setPetDismissed(isPetSetupDismissed(uid));
+  }, [uid]);
   const dailyRushDone = rushStats.dailyCompletedDate === learner.today;
   const p = profile.data;
+
+  const activePet = useMemo(
+    () => normalizePetConfig(petOverride ?? prefs.pet ?? DEFAULT_PET),
+    [petOverride, prefs.pet],
+  );
+  const shouldAutoOpenPet =
+    Boolean(prefs.onboarded || onboardingClosed) &&
+    !prefs.petSetupDone &&
+    !prefs.pet &&
+    !petOverride &&
+    !petDismissed &&
+    !profile.isLoading &&
+    !adminMe.isLoading &&
+    !adminMe.data?.isAdmin;
 
   const track = getTrack(prefs.track ?? "core") ?? getTrack("core")!;
   const prog = trackProgress(track, scores);
@@ -376,6 +408,25 @@ function Dashboard({ uid }: { uid: string }) {
       t.status !== "soon" &&
       (t.id === track.id || trackLessons(t).some((l) => lessonState(l.id, scores).attempted)),
   );
+
+  // Recommended courses: live tracks NOT yet started, prioritized by user's goal
+  const recommendedTracks = useMemo(() => {
+    const activeIds = new Set(myTracks.map((t) => t.id));
+    const priorityByGoal: Record<string, string[]> = {
+      daily: ["pronunciation", "core", "travel", "fnb"],
+      work: ["office", "tech", "banking", "sales", "health", "fnb"],
+      travel: ["travel", "fnb", "core", "pronunciation"],
+      exam: ["ielts", "core", "pronunciation", "office"],
+    };
+    const priority = priorityByGoal[prefs.goal ?? ""] ?? ["pronunciation", "ielts", "travel", "office"];
+    return TRACKS.filter((t) => t.status !== "soon" && !activeIds.has(t.id))
+      .sort((a, b) => {
+        const ia = priority.indexOf(a.id);
+        const ib = priority.indexOf(b.id);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      })
+      .slice(0, 4);
+  }, [myTracks, prefs.goal]);
 
   const sonaScenarios = [
     ...new Set(
@@ -445,8 +496,55 @@ function Dashboard({ uid }: { uid: string }) {
     } else openVoiceCall();
   };
 
+  const vocabMilestone =
+    learner.mastered < 50
+      ? 50
+      : learner.mastered < 200
+        ? 200
+        : learner.mastered < 500
+          ? 500
+          : Math.ceil((learner.mastered + 1) / 500) * 500;
+
+  const masteryPillars = [
+    {
+      label: "Bài giao tiếp",
+      value: `${totalLessonsDone}/${liveLessons.length}`,
+      pct: liveLessons.length ? Math.round((totalLessonsDone / liveLessons.length) * 100) : 0,
+      barClass: "bg-primary",
+    },
+    {
+      label: "Ngữ pháp",
+      value: `${grammarDone}/${GRAMMAR_LESSONS.length}`,
+      pct: Math.round((grammarDone / GRAMMAR_LESSONS.length) * 100),
+      barClass: "bg-lv-b2",
+    },
+    {
+      label: "Từ vựng thuộc",
+      value: `${learner.mastered}/${vocabMilestone}`,
+      pct: Math.min(100, Math.round((learner.mastered / vocabMilestone) * 100)),
+      barClass: "bg-success",
+    },
+    {
+      label: "Mẫu câu",
+      value: `${phrasesLearned} câu`,
+      pct: Math.min(100, Math.round((phrasesLearned / 240) * 100)),
+      barClass: "bg-accent",
+    },
+  ];
+
+  const petLine = petGreeting(activePet, {
+    streak,
+    goalPct,
+    displayName: p?.display_name ?? undefined,
+  });
+
+  const openPetEditor = () => {
+    setPetDialogMode("edit");
+    setPetDialogOpen(true);
+  };
+
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <Onboarding
         open={
           !prefs.onboarded &&
@@ -457,6 +555,22 @@ function Dashboard({ uid }: { uid: string }) {
         }
         prefs={prefs}
         onDone={() => setOnboardingClosed(true)}
+      />
+
+      <PetSetupDialog
+        open={petDialogOpen || shouldAutoOpenPet}
+        mode={petDialogOpen ? petDialogMode : "first-time"}
+        uid={uid}
+        prefs={prefs}
+        initialPet={activePet}
+        onClose={() => {
+          setPetDialogOpen(false);
+          setPetDismissed(true);
+        }}
+        onSaved={(saved) => {
+          setPetOverride(saved);
+          setPetDismissed(true);
+        }}
       />
 
       {/* ------------------------------------------------ Workspace Header */}
@@ -523,59 +637,113 @@ function Dashboard({ uid }: { uid: string }) {
         </div>
       </header>
 
+      {/* ------------------------------------------------ Row 1: Compact 7-Day Rhythm + Unrolling Activity Scroll */}
+      <TopPulseBar
+        weeklyDays={weeklyDays}
+        goal={goal}
+        activeDays7={activeDays7}
+        weeklyXp={weeklyXp}
+        bestStreak={p?.best_streak ?? 0}
+        sessions={sessionList}
+        modeLabels={MODE_LABELS}
+        mastery={masteryPillars}
+      />
+
+      {/* ------------------------------------------------ Row 2: 3D Pet Companion Hero + Kế hoạch hôm nay */}
       <section className="grid gap-5 xl:grid-cols-12">
-        <div className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-3xl bg-[#fff4e3] p-5 text-ink shadow-card dark:bg-studio dark:text-foreground sm:p-7 xl:col-span-7">
-          <img
-            src="/study/sona-desk.webp"
-            alt=""
-            className="absolute right-0 bottom-0 max-h-40 w-[48%] object-contain object-right-bottom [mask-image:linear-gradient(to_right,transparent,black_24%),linear-gradient(transparent,black_13%)] [mask-composite:intersect] dark:brightness-[0.82] dark:sepia-15 sm:max-h-full sm:w-[54%]"
-          />
-          <div className="relative sm:max-w-[52%]">
-            <Link
-              to="/learn"
-              className="inline-flex items-center gap-2 rounded-xl bg-white/90 py-1 pr-3 pl-1 text-sm font-extrabold text-ink"
-            >
-              <TrackIcon track={track} size="xs" />
-              {track.title} <ChevronRight className="size-4 shrink-0" />
-            </Link>
-            <h2 className="mt-5 text-[26px] leading-tight font-black">
-              {prog.next?.titleVi ?? "Bạn đã hoàn thành lộ trình!"}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed font-semibold text-[#684b3a] dark:text-[#f5decc]">
-              {prog.next?.goal ?? "Chọn một chủ đề mới để tiếp tục luyện nói cùng Sona."}
-            </p>
-          </div>
-          <div className="relative">
-            {prog.next ? (
-              <>
-                <p className="mb-3 flex items-center gap-2 text-sm font-bold">
-                  {prog.next.level} <Clock className="ml-1 size-4" /> {prog.next.minutes} phút
+        <div className="relative overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-[#fff5e6] via-[#ffecd4] to-[#fbe0be] p-5 text-ink shadow-card dark:border-white/10 dark:from-[#3d281d] dark:via-[#2f1f17] dark:to-[#241913] dark:text-foreground sm:p-7 xl:col-span-8">
+          <div className="grid items-center gap-5 md:grid-cols-[1.15fr_0.85fr]">
+            <div className="flex flex-col justify-between gap-5">
+              <div>
+                <Link
+                  to="/learn"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/90 py-1 pr-3 pl-1 text-sm font-extrabold text-ink shadow-xs dark:bg-white/12 dark:text-white"
+                >
+                  <TrackIcon track={track} size="xs" />
+                  {track.title} <ChevronRight className="size-4 shrink-0" />
+                </Link>
+                <h2 className="mt-4 font-display text-[26px] font-black leading-tight sm:text-[30px]">
+                  {prog.next?.titleVi ?? "Bạn đã hoàn thành lộ trình!"}
+                </h2>
+                <p className="mt-2 text-sm font-semibold leading-relaxed text-[#684b3a] dark:text-[#f5decc]">
+                  {prog.next?.goal ?? "Chọn một chủ đề mới để tiếp tục luyện nói cùng Sona."}
                 </p>
-                <Button size="xl" asChild className="bg-tangerine text-white hover:bg-[#a13d0b]">
-                  <Link to="/talk/$lessonId" params={{ lessonId: prog.next.id }}>
-                    <Play className="fill-current" /> {prog.done ? "Học tiếp" : "Vào bài học"}
-                  </Link>
-                </Button>
-              </>
-            ) : (
-              <Button size="lg" asChild>
-                <Link to="/learn">Chọn lộ trình</Link>
-              </Button>
-            )}
-            <div className="mt-5 flex w-[54%] max-w-72 items-center gap-3">
-              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white">
-                <div className="h-full bg-tangerine" style={{ width: `${prog.pct}%` }} />
               </div>
-              <span className="rounded-full bg-white/80 px-2 text-xs font-bold text-ink">
-                {prog.done}/{prog.total} bài · {prog.stars} ★
-              </span>
+
+              <div>
+                {prog.next ? (
+                  <>
+                    <p className="mb-3 flex items-center gap-2 text-sm font-bold">
+                      <span className="rounded-md bg-white/80 px-2 py-0.5 text-xs font-extrabold text-ink">
+                        {prog.next.level}
+                      </span>
+                      <Clock className="size-4 opacity-75" /> {prog.next.minutes} phút
+                    </p>
+                    <Button
+                      size="xl"
+                      asChild
+                      className="bg-tangerine text-white shadow-[0_4px_0_#91390d] hover:bg-[#a13d0b]"
+                    >
+                      <Link to="/talk/$lessonId" params={{ lessonId: prog.next.id }}>
+                        <Play className="fill-current" /> {prog.done ? "Học tiếp" : "Vào bài học"}
+                      </Link>
+                    </Button>
+                  </>
+                ) : (
+                  <Button size="lg" asChild>
+                    <Link to="/learn">Chọn lộ trình</Link>
+                  </Button>
+                )}
+                <div className="mt-5 flex max-w-sm items-center gap-3">
+                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/85 dark:bg-white/15">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-tangerine to-amber-500 transition-all"
+                      style={{ width: `${Math.max(prog.pct, prog.done > 0 ? 6 : 0)}%` }}
+                    />
+                  </div>
+                  <span className="shrink-0 rounded-full bg-white/85 px-2.5 py-0.5 font-mono text-xs font-extrabold text-ink">
+                    {prog.done}/{prog.total} bài · {prog.stars}★
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive Three.js 3D Pet Stage (follows cursor smoothly) */}
+            <div className="relative flex flex-col items-center">
+              <div className="relative flex w-full flex-col items-center rounded-3xl border border-white/55 bg-white/35 px-3 pb-3 pt-2 backdrop-blur-xs dark:border-white/10 dark:bg-black/20">
+                <div className="flex w-full items-center justify-between gap-2 px-1">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-extrabold text-ink shadow-xs">
+                    <Sparkles className="size-3 text-tangerine" /> {activePet.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={openPetEditor}
+                    className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-extrabold text-primary shadow-xs transition-colors hover:bg-white"
+                  >
+                    <Palette className="size-3" /> Trang trí Pet
+                  </button>
+                </div>
+
+                <Pet3DCanvas
+                  pet={activePet}
+                  mood={goalPct >= 100 ? "excited" : streak >= 2 ? "happy" : "idle"}
+                  trackGlobalPointer
+                  interactive
+                  className="h-48 w-full sm:h-52"
+                />
+
+                <p className="w-full rounded-2xl bg-white/90 px-3 py-1.5 text-center text-[11px] font-bold leading-snug text-ink shadow-xs dark:bg-card dark:text-foreground">
+                  {petLine}
+                </p>
+              </div>
             </div>
           </div>
         </div>
-        <div className="flex flex-col justify-center rounded-3xl border bg-card px-5 py-4 shadow-card sm:px-6 xl:col-span-5">
+
+        <div className="flex flex-col justify-center rounded-3xl border border-border bg-card px-5 py-4 shadow-card sm:px-6 xl:col-span-4">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-xl font-black">Kế hoạch hôm nay</h2>
-            <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-bold text-primary">
+            <h2 className="font-display text-lg font-black">Kế hoạch hôm nay</h2>
+            <span className="rounded-full bg-primary-soft px-3 py-1 font-mono text-xs font-extrabold text-primary">
               {plan.completed}/3
             </span>
           </div>
@@ -638,113 +806,212 @@ function Dashboard({ uid }: { uid: string }) {
         </div>
       </section>
 
-      {/* Bento Row 2: 30-Second Warmup (7 col) + Sona Rush Daily Card (5 col) */}
-      <section className="grid gap-5 xl:grid-cols-12">
-        {warmup ? (
-          <div className="rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6 xl:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
-                  <Volume2 className="size-3.5" /> Khởi động 30 giây
-                </span>
-                <LevelPill level={warmup.level} />
-                <span className="text-xs text-muted-foreground">Từ bài: {warmup.lessonTitle}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPhraseOffset((n) => n + 1)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              >
-                <RefreshCw className="size-3" /> Đổi câu khác
-              </button>
+      {/* ------------------------------------------------ Row 3: Elevated Active Tracks + 3D Sona Rush Card */}
+      <section className="grid items-stretch gap-5 xl:grid-cols-12">
+        <div className="flex flex-col rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6 xl:col-span-7">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-black text-foreground">
+                Lộ trình đang theo học
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Nắm nhanh tiến độ các khóa bạn đang học dở
+              </p>
             </div>
-
-            <div className="mt-4 grid gap-4 md:grid-cols-[1.15fr_1fr] md:items-center">
-              <div>
-                <PronunciationPractice key={warmup.phrase.en} text={warmup.phrase.en} />
-                {warmup.phrase.ipa && (
-                  <p className="mt-2 text-sm text-primary">{warmup.phrase.ipa}</p>
-                )}
-                <p className="mt-1 text-muted-foreground">{warmup.phrase.vi}</p>
-                <Link
-                  className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
-                  to="/talk/$lessonId"
-                  params={{ lessonId: warmup.lessonId }}
-                >
-                  Vào bài này <ChevronRight className="size-4" />
-                </Link>
-              </div>
-
-              <div className="space-y-2.5">
-                {warmup.phrase.vietlish && (
-                  <div className="rounded-2xl border border-destructive/15 bg-destructive-soft/60 p-3.5 text-xs leading-relaxed">
-                    <p className="flex items-center gap-1.5 font-bold text-destructive">
-                      <AlertTriangle className="size-3.5 shrink-0" /> Tránh lỗi Vietlish
-                    </p>
-                    <p className="mt-1 text-foreground">
-                      <span className="line-through opacity-75">{warmup.phrase.vietlish.wrong}</span>{" "}
-                      — {warmup.phrase.vietlish.why}
-                    </p>
-                  </div>
-                )}
-                {warmup.phrase.pronunciationTip && (
-                  <div className="rounded-2xl border border-border bg-background p-3.5 text-xs leading-relaxed">
-                    <p className="font-bold text-primary">Mẹo phát âm</p>
-                    <p className="mt-1 text-muted-foreground">{warmup.phrase.pronunciationTip}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="hidden xl:col-span-7 xl:block" />
-        )}
-
-        <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-studio via-[#7d3819] to-studio p-5 text-white shadow-card ring-1 ring-white/10 sm:p-6 xl:col-span-5">
-          <div className="bg-dots absolute inset-0 opacity-20" aria-hidden />
-          <div className="relative">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-honey/15 px-3 py-1 text-xs font-extrabold text-honey ring-1 ring-honey/35">
-                <Gamepad2 className="size-3.5" /> Sona Rush Daily
-              </span>
-              {dailyRushDone ? (
-                <span className="rounded-full bg-success/25 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-200">
-                  ✓ {rushStats.dailyBestScore?.toLocaleString("vi-VN")}đ hôm nay
-                </span>
-              ) : (
-                <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[11px] font-bold text-orange-100">
-                  10 màn + Boss
-                </span>
-              )}
-            </div>
-            <h2 className="mt-3 font-display text-xl font-black sm:text-2xl">
-              {dailyRushDone ? "Phá kỷ lục phản xạ hôm nay" : "Thử thách phản xạ & né bẫy"}
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-stone-200/90">
-              Chọn nhịp Thư giãn / Chuẩn / Siêu tốc, đóng băng thời gian +5s và đấu Boss giọng nói.
-            </p>
-          </div>
-          <div className="relative mt-5 flex flex-wrap items-center justify-between gap-3">
-            {rushStats.bestEndlessScore > 0 ? (
-              <span className="text-xs font-bold text-honey">
-                Kỷ lục sinh tồn: {rushStats.bestEndlessScore.toLocaleString("vi-VN")}đ
-              </span>
-            ) : (
-              <span className="text-xs font-semibold text-stone-300">Combo tối đa x5 · Khiên Fever</span>
-            )}
-            <Button
-              asChild
-              size="lg"
-              className="bg-white font-extrabold text-studio hover:bg-orange-50"
+            <Link
+              to="/learn"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-extrabold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
             >
-              <Link to="/play">
-                <Play className="size-4 fill-current" />{" "}
-                {dailyRushDone ? "Chơi tiếp" : "Chơi ngay"}
-              </Link>
-            </Button>
+              Tất cả lộ trình <ChevronRight className="size-3.5" />
+            </Link>
+          </div>
+
+          <div
+            className={cn(
+              "grid flex-1 gap-3",
+              myTracks.length > 1 ? "sm:grid-cols-2" : "grid-cols-1",
+            )}
+          >
+            {myTracks.map((t) => {
+              const tp = trackProgress(t, scores);
+              const tone = toneOf(t.id);
+              const isPrimary = t.id === track.id;
+              return (
+                <Link
+                  key={t.id}
+                  to="/learn/$trackId"
+                  params={{ trackId: t.id }}
+                  className={cn(
+                    "group flex flex-col justify-between rounded-2xl border p-4 transition-all hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-card",
+                    isPrimary
+                      ? "border-primary/35 bg-primary-soft/35"
+                      : "border-border bg-background/80",
+                  )}
+                >
+                  <div className="flex items-start gap-3.5">
+                    <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl border border-border/70 bg-card p-1.5 shadow-xs transition-transform group-hover:scale-105">
+                      <img
+                        src={`/study/${t.id}.png`}
+                        alt=""
+                        width={48}
+                        height={48}
+                        className="object-contain"
+                      />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-md bg-card px-1.5 py-0.5 font-mono text-[10px] font-bold text-muted-foreground">
+                          {t.levels}
+                        </span>
+                        {isPrimary && (
+                          <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-extrabold text-primary-foreground">
+                            Chính
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 truncate font-display text-base font-black text-foreground group-hover:text-primary">
+                        {t.title}
+                      </p>
+                      <p className="truncate text-[11px] font-medium text-muted-foreground">
+                        {tp.next ? `Tiếp: ${tp.next.titleVi}` : "🎉 Đã hoàn thành toàn bộ!"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3.5 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-bold">
+                      <span className="text-muted-foreground">
+                        {tp.done}/{tp.total} bài · {tp.stars}★
+                      </span>
+                      <span className={cn("font-mono font-extrabold", tone.fg)}>{tp.pct}%</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-card ring-1 ring-border/60">
+                      <div
+                        className={cn("h-full rounded-full transition-all", tone.bg)}
+                        style={{ width: `${Math.max(tp.pct, tp.done > 0 ? 6 : 0)}%` }}
+                      />
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
+
+        {/* Interactive 3D Sona Rush Card */}
+        <Link
+          to="/play"
+          onMouseEnter={() => setGameHovered(true)}
+          onMouseLeave={() => setGameHovered(false)}
+          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#2d1c15] via-[#6e3115] to-[#2a1912] p-5 text-white shadow-pop ring-1 ring-peach/25 transition-transform hover:-translate-y-0.5 sm:p-6 xl:col-span-5"
+        >
+          <div className="bg-dots pointer-events-none absolute inset-0 opacity-25" aria-hidden />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full bg-honey/20 blur-3xl transition-opacity group-hover:opacity-90"
+          />
+
+          <div className="relative grid items-center gap-3 sm:grid-cols-[1.15fr_0.85fr]">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-honey/20 px-3 py-1 text-[11px] font-extrabold text-honey ring-1 ring-honey/35">
+                  <Gamepad2 className="size-3.5" /> Sona Rush 2.0
+                </span>
+                {dailyRushDone && (
+                  <span className="rounded-full bg-emerald-500/25 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-200">
+                    ✓ {rushStats.dailyBestScore?.toLocaleString("vi-VN")}đ
+                  </span>
+                )}
+              </div>
+              <h2 className="mt-3 font-display text-2xl font-black leading-tight">
+                {dailyRushDone ? "Phá kỷ lục phản xạ" : "Đấu trường phản xạ 3D"}
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-stone-200/90 sm:text-[13px]">
+                Đua 2 làn triệt bẫy Vietlish, chặn sóng 3 làn, kéo-thả cụm từ và đấu Boss giọng nói.
+              </p>
+            </div>
+
+            {/* Live Three.js 3D Arcade Emblem */}
+            <GameCard3DCanvas hovered={gameHovered} className="mx-auto h-36 w-full max-w-[170px]" />
+          </div>
+
+          <div className="relative mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-3.5">
+            <div className="text-xs">
+              {rushStats.bestEndlessScore > 0 ? (
+                <p className="font-bold text-honey">
+                  Kỷ lục: {rushStats.bestEndlessScore.toLocaleString("vi-VN")}đ
+                </p>
+              ) : (
+                <p className="font-bold text-stone-200">10 màn Daily · Boss HP</p>
+              )}
+              <p className="text-[11px] text-stone-300">Đóng băng +5s · Khiên Fever</p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-black text-studio shadow-lg transition-transform group-hover:scale-105">
+              <Play className="size-3.5 fill-current" />
+              {dailyRushDone ? "Chơi tiếp" : "Vào đấu trường"}
+            </span>
+          </div>
+        </Link>
       </section>
+
+      {/* ------------------------------------------------ Row 4: 30-Second Warmup */}
+      {warmup && (
+        <section className="rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
+                <Volume2 className="size-3.5" /> Khởi động 30 giây
+              </span>
+              <LevelPill level={warmup.level} />
+              <span className="text-xs text-muted-foreground">Từ bài: {warmup.lessonTitle}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPhraseOffset((n) => n + 1)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <RefreshCw className="size-3" /> Đổi câu khác
+            </button>
+          </div>
+
+          <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+            <div>
+              <PronunciationPractice key={warmup.phrase.en} text={warmup.phrase.en} />
+              {warmup.phrase.ipa && (
+                <p className="mt-2 text-sm text-primary">{warmup.phrase.ipa}</p>
+              )}
+              <p className="mt-1 text-muted-foreground">{warmup.phrase.vi}</p>
+              <Link
+                className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+                to="/talk/$lessonId"
+                params={{ lessonId: warmup.lessonId }}
+              >
+                Vào bài này <ChevronRight className="size-4" />
+              </Link>
+            </div>
+
+            <div className="space-y-2.5">
+              {warmup.phrase.vietlish && (
+                <div className="rounded-2xl border border-destructive/15 bg-destructive-soft/60 p-3.5 text-xs leading-relaxed">
+                  <p className="flex items-center gap-1.5 font-bold text-destructive">
+                    <AlertTriangle className="size-3.5 shrink-0" /> Tránh lỗi Vietlish
+                  </p>
+                  <p className="mt-1 text-foreground">
+                    <span className="line-through opacity-75">{warmup.phrase.vietlish.wrong}</span> —{" "}
+                    {warmup.phrase.vietlish.why}
+                  </p>
+                </div>
+              )}
+              {warmup.phrase.pronunciationTip && (
+                <div className="rounded-2xl border border-border bg-background p-3.5 text-xs leading-relaxed">
+                  <p className="font-bold text-primary">Mẹo phát âm</p>
+                  <p className="mt-1 text-muted-foreground">{warmup.phrase.pronunciationTip}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ------------------------------------------------ Sona Quick Studio Strip */}
       <section className="bg-mesh relative overflow-hidden rounded-3xl p-5 text-white shadow-card ring-1 ring-white/10 sm:p-6">
@@ -795,43 +1062,6 @@ function Dashboard({ uid }: { uid: string }) {
         </div>
       </section>
 
-      {/* ------------------------------------------------ Active Tracks */}
-      {myTracks.length > 1 && (
-        <section>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-base font-extrabold">Lộ trình đang theo học</h2>
-            <Link to="/learn" className="text-xs font-semibold text-primary hover:underline">
-              Tất cả lộ trình
-            </Link>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {myTracks.map((t) => {
-              const tp = trackProgress(t, scores);
-              return (
-                <Link
-                  key={t.id}
-                  to="/learn/$trackId"
-                  params={{ trackId: t.id }}
-                  className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-xs transition-colors hover:border-primary/40"
-                >
-                  <Ring value={tp.pct} size={42} stroke={4.5} barClass={toneOf(t.id).ring}>
-                    <span className="font-mono text-[10px] font-bold">{tp.pct}%</span>
-                  </Ring>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-bold text-foreground">
-                      {t.title}
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      {tp.done}/{tp.total} bài · {tp.stars}★
-                    </span>
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
       {/* ------------------------------------------------ Quick Study Library */}
       <section>
         <h2 className="mb-3 font-display text-base font-extrabold">Công cụ học tập</h2>
@@ -863,141 +1093,33 @@ function Dashboard({ uid }: { uid: string }) {
         </div>
       </section>
 
-      {/* ------------------------------------------------ Personal Progress & Recent Activity (No Leaderboard) */}
-      <section className="grid gap-6 xl:grid-cols-12">
-        {/* Personal 7-Day Rhythm + Mastery Breakdown */}
-        <div className="xl:col-span-7">
-          <h2 className="mb-3 flex items-center gap-2 font-display text-base font-extrabold">
-            <TrendingUp className="size-4.5 text-primary" /> Nhịp học 7 ngày &amp; Tiến độ cá nhân
-          </h2>
-          <div className="space-y-5 rounded-3xl border border-border bg-card p-5 shadow-xs">
-            {/* 7-day consistency bars */}
+      {/* ------------------------------------------------ Row 5: Recommended Courses (Below Active Progress) */}
+      {recommendedTracks.length > 0 && (
+        <section>
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-muted-foreground">
-                  Hoạt động <b className="text-foreground">{activeDays7}/7 ngày</b> ·{" "}
-                  <b className="text-primary">+{weeklyXp} XP</b> tuần này
-                </span>
-                {p && p.best_streak > 0 && (
-                  <span className="rounded-full bg-secondary px-2.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">
-                    Kỷ lục chuỗi: {p.best_streak} ngày
-                  </span>
-                )}
-              </div>
-
-              <div className="mt-4 grid grid-cols-7 gap-2">
-                {weeklyDays.map((d) => {
-                  const pct =
-                    d.xp > 0 ? Math.max(18, Math.min(100, Math.round((d.xp / goal) * 100))) : 8;
-                  return (
-                    <div key={d.date} className="flex flex-col items-center gap-1.5">
-                      <div className="flex h-20 w-full items-end justify-center rounded-xl bg-secondary/60 p-1.5">
-                        <div
-                          className={cn(
-                            "w-full rounded-lg transition-all",
-                            d.xp >= goal ? "bg-success" : d.xp > 0 ? "bg-primary" : "bg-border/70",
-                          )}
-                          style={{ height: `${pct}%` }}
-                          title={`${d.label}: ${d.xp} XP`}
-                        />
-                      </div>
-                      <span
-                        className={cn(
-                          "font-mono text-[10px] font-semibold",
-                          d.isToday ? "text-primary" : "text-muted-foreground",
-                        )}
-                      >
-                        {d.isToday ? "Nay" : d.label}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+              <h2 className="font-display text-lg font-black text-foreground">
+                Đề xuất khóa học thêm
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Gợi ý mở rộng kỹ năng sau khi vững lộ trình hiện tại
+              </p>
             </div>
-
-            {/* 4-pillar personal mastery summary */}
-            <div className="grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-2">
-              <MasteryRow
-                label="Bài giao tiếp"
-                value={`${totalLessonsDone}/${liveLessons.length}`}
-                pct={
-                  liveLessons.length ? Math.round((totalLessonsDone / liveLessons.length) * 100) : 0
-                }
-                barClass="bg-primary"
-              />
-              <MasteryRow
-                label="Ngữ pháp ứng dụng"
-                value={`${grammarDone}/${GRAMMAR_LESSONS.length}`}
-                pct={Math.round((grammarDone / GRAMMAR_LESSONS.length) * 100)}
-                barClass="bg-lv-b2"
-              />
-              {(() => {
-                const vocabMilestone =
-                  learner.mastered < 50
-                    ? 50
-                    : learner.mastered < 200
-                      ? 200
-                      : learner.mastered < 500
-                        ? 500
-                        : Math.ceil((learner.mastered + 1) / 500) * 500;
-                return (
-                  <MasteryRow
-                    label="Từ vựng đã thuộc"
-                    value={`${learner.mastered} từ (mốc ${vocabMilestone})`}
-                    pct={Math.min(100, Math.round((learner.mastered / vocabMilestone) * 100))}
-                    barClass="bg-success"
-                  />
-                );
-              })()}
-              <MasteryRow
-                label="Mẫu câu phản xạ"
-                value={`${phrasesLearned} mẫu câu`}
-                pct={Math.min(100, Math.round((phrasesLearned / 240) * 100))}
-                barClass="bg-accent"
-              />
-            </div>
+            <Link
+              to="/learn"
+              className="inline-flex items-center gap-1 text-xs font-extrabold text-primary hover:underline"
+            >
+              Xem tất cả {TRACKS.filter((t) => t.status !== "soon").length} lộ trình{" "}
+              <ChevronRight className="size-3.5" />
+            </Link>
           </div>
-        </div>
-
-        {/* Recent Study Activity */}
-        <div className="xl:col-span-5">
-          <h2 className="mb-3 flex items-center gap-2 font-display text-base font-extrabold">
-            <History className="size-4.5 text-primary" /> Hoạt động gần đây
-          </h2>
-          {sessionList.length > 0 ? (
-            <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
-              {sessionList.slice(0, 6).map((s) => (
-                <li key={s.id} className="flex items-center gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-foreground">
-                      {MODE_LABELS[s.mode] ?? s.mode}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {s.label} ·{" "}
-                      {new Date(s.created_at).toLocaleString("vi-VN", {
-                        timeZone: "Asia/Ho_Chi_Minh",
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      })}
-                    </p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="font-mono text-sm font-bold text-foreground">
-                      {s.total ? Math.round((s.correct / s.total) * 100) : 0}%
-                    </p>
-                    <p className="font-mono text-xs text-primary">+{s.xp} XP</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="rounded-3xl border border-dashed border-border bg-card/50 p-5 text-sm text-muted-foreground">
-              Chưa có buổi học nào. Hãy bấm <b>Nghe 1.0x</b> ở câu khởi động hoặc bắt đầu bài đầu
-              tiên ngay phía trên nhé!
-            </div>
-          )}
-        </div>
-      </section>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {recommendedTracks.map((t) => (
+              <TrackTile key={t.id} track={t} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
@@ -1029,33 +1151,6 @@ function PlanStep({
       </span>
       <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
     </span>
-  );
-}
-
-function MasteryRow({
-  label,
-  value,
-  pct,
-  barClass,
-}: {
-  label: string;
-  value: string;
-  pct: number;
-  barClass: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-border/80 bg-background p-3">
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-muted-foreground">{label}</span>
-        <span className="font-mono font-bold text-foreground">{value}</span>
-      </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-        <div
-          className={cn("h-full rounded-full transition-all", barClass)}
-          style={{ width: `${Math.max(pct, pct > 0 ? 4 : 0)}%` }}
-        />
-      </div>
-    </div>
   );
 }
 
