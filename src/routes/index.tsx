@@ -7,16 +7,13 @@ import {
   BookOpenText,
   CalendarClock,
   Check,
-  CheckCircle2,
   ChevronRight,
-  Clock,
   Dumbbell,
   Flame,
   Gamepad2,
   GraduationCap,
   Layers,
   Mic,
-  Palette,
   PenLine,
   Play,
   RefreshCw,
@@ -30,14 +27,15 @@ import { Onboarding } from "@/components/app/Onboarding";
 import { TopPulseBar } from "@/components/dashboard/TopPulseBar";
 import { PetSetupDialog } from "@/components/pet/PetSetupDialog";
 import { GameCard3DCanvas } from "@/components/three/GameCard3DCanvas";
-import { Pet3DCanvas } from "@/components/three/Pet3DCanvas";
+import { LessonGarden } from "@/components/dashboard/LessonGarden";
+import gardenStyles from "@/components/dashboard/garden.css?url";
 import { GuestPlacementDialog } from "@/components/learn/GuestPlacementDialog";
 import { StudioDemo } from "@/components/learn/StudioDemo";
 import { TrackTile } from "@/components/learn/TrackTile";
 import { TrialLesson } from "@/components/learn/TrialLesson";
 import { SonaAvatar } from "@/components/chat/SonaAvatar";
 import { openTutor, openVoiceCall } from "@/components/chat/tutor-store";
-import { LevelPill, Ring, TrackIcon, toneOf } from "@/components/learn/bits";
+import { LevelPill, Ring, toneOf } from "@/components/learn/bits";
 import {
   Accordion,
   AccordionContent,
@@ -63,7 +61,6 @@ import {
   DEFAULT_PET,
   isPetSetupDismissed,
   normalizePetConfig,
-  petGreeting,
   readLocalPet,
   type PetConfig,
 } from "@/lib/pet";
@@ -84,6 +81,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "stylesheet", href: gardenStyles }],
     meta: [
       { title: "Sonevo – Học tiếng Anh giao tiếp theo lộ trình" },
       {
@@ -341,7 +339,7 @@ function Dashboard({ uid }: { uid: string }) {
   const prefs = usePrefs();
   const scores = (useLessonScores().data as ScoreMap | undefined) ?? EMPTY_SCORES;
   const todayXp = useTodayXp(learner.today).data ?? 0;
-  const sessions = useQuery(sessionsQuery(uid));
+  const sessions = useQuery(sessionsQuery(uid, learner.today));
   const [onboardingClosed, setOnboardingClosed] = useState(false);
   const adminMe = useAdminMe();
   const [phraseOffset, setPhraseOffset] = useState(0);
@@ -408,7 +406,7 @@ function Dashboard({ uid }: { uid: string }) {
     (t) =>
       t.status !== "soon" &&
       (t.id === track.id || trackLessons(t).some((l) => lessonState(l.id, scores).attempted)),
-  );
+  ).sort((a, b) => Number(b.id === track.id) - Number(a.id === track.id));
 
   // Recommended courses: live tracks NOT yet started, prioritized by user's goal
   const recommendedTracks = useMemo(() => {
@@ -463,7 +461,7 @@ function Dashboard({ uid }: { uid: string }) {
   );
   const activeDays7 = weeklyDays.filter((d) => d.xp > 0).length;
   const weeklyXp = weeklyDays.reduce((sum, d) => sum + d.xp, 0);
-  const todaySessions = sessionList.filter((s) => saigonDateOf(s.created_at) === learner.today);
+  const todaySessions = weeklyDays.find((d) => d.isToday)?.sessions ?? EMPTY_SESSIONS;
   const plan = dailyPlan(todaySessions, duePhrases);
 
   // Curate rich phrases (with IPA / Vietlish / Pronunciation tip) from active track for the 30s warmup card.
@@ -484,8 +482,12 @@ function Dashboard({ uid }: { uid: string }) {
   }, [prog.next, track]);
 
   const daySeed = Number(learner.today.replace(/-/g, "")) || 0;
+  // Start with a phrase from the featured lesson when it has pronunciation material.
+  const lessonPoolSize = warmupPool.filter((item) => item.lessonId === prog.next?.id).length;
   const warmup = warmupPool.length
-    ? warmupPool[(daySeed + phraseOffset) % warmupPool.length]
+    ? warmupPool[
+        ((daySeed % (lessonPoolSize || warmupPool.length)) + phraseOffset) % warmupPool.length
+      ]
     : undefined;
 
   const startCall = () => {
@@ -538,19 +540,13 @@ function Dashboard({ uid }: { uid: string }) {
     },
   ];
 
-  const petLine = petGreeting(activePet, {
-    streak,
-    goalPct,
-    displayName: p?.display_name ?? undefined,
-  });
-
   const openPetEditor = () => {
     setPetDialogMode("edit");
     setPetDialogOpen(true);
   };
 
   return (
-    <div className="space-y-6">
+    <div className="learner-home space-y-5">
       <Onboarding
         open={
           !prefs.onboarded &&
@@ -579,182 +575,91 @@ function Dashboard({ uid }: { uid: string }) {
         }}
       />
 
-      {/* ------------------------------------------------ Workspace Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="garden-header">
         <div className="min-w-0">
-          <p className="text-sm font-bold text-muted-foreground">{greeting()}</p>
-          <h1 className="mt-1 truncate font-display text-2xl font-extrabold text-foreground sm:text-3xl">
-            {p?.display_name ?? "Người học Sonevo"}
+          <h1 className="text-balance font-display text-[clamp(1.3rem,2vw,1.75rem)] font-black leading-tight tracking-tight [overflow-wrap:anywhere]">
+            {greeting()}, {p?.display_name || "bạn"}!
           </h1>
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold">
-            <div className="flex w-52 items-center gap-2">
-              <span className="rounded-md bg-primary-soft px-2 py-0.5 font-mono text-primary">
-                Lv.{level}
-              </span>
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-primary transition-all"
-                  style={{ width: `${lvPct}%` }}
-                />
-              </div>
-              <span className="font-mono text-muted-foreground">{p ? `${p.xp}/${lvTo}` : ""}</span>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-muted-foreground">
+            <span className="rounded-md bg-primary-soft px-2 py-0.5 font-black text-primary">
+              Lv. {level}
+            </span>
+            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-border sm:w-28">
+              <div
+                className="h-full rounded-full bg-primary transition-all"
+                style={{ width: lvPct + "%" }}
+              />
             </div>
-            {accuracy !== null && (
-              <span className="text-muted-foreground">
-                · Độ chính xác <b className="text-foreground">{accuracy}%</b>
+            {p && (
+              <span className="tabular-nums">
+                {p.xp}/{lvTo} XP
               </span>
             )}
+            {accuracy !== null && <span>Độ chính xác {accuracy}%</span>}
           </div>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 max-sm:gap-2">
+        <div className="garden-stats">
           <MetricPill
-            icon={<Flame className="size-4 text-streak" />}
-            value={`${streak}`}
+            icon={<Flame className="size-5 fill-orange-300 text-orange-600" />}
+            value={streak}
             label="ngày liên tiếp"
           />
-          <div className="hidden sm:block">
-            <MetricPill
-              icon={<CheckCircle2 className="size-4 text-success" />}
-              value={`${phrasesLearned}`}
-              label="mẫu câu đã học"
-            />
-          </div>
-          <div className="flex items-center gap-2 rounded-2xl border border-border bg-card px-2.5 py-2 shadow-xs">
-            <Ring
-              value={goalPct}
-              size={40}
-              stroke={5}
-              trackClass="stroke-muted"
-              barClass={goalPct >= 100 ? "stroke-success" : "stroke-primary"}
-            >
-              <Zap className="size-3.5 text-primary" />
-            </Ring>
-            <div>
-              <p className="font-display text-sm font-extrabold leading-none text-foreground">
+          <MetricPill
+            icon={<BookOpenText className="size-5 text-emerald-700 dark:text-emerald-300" />}
+            value={phrasesLearned}
+            label="mẫu câu đã học"
+          />
+          <MetricPill
+            icon={
+              <Ring
+                value={goalPct}
+                size={38}
+                stroke={4}
+                trackClass="stroke-amber-200/60"
+                barClass={goalPct >= 100 ? "stroke-success" : "stroke-amber-500"}
+              >
+                <Zap className="size-4 fill-amber-300 text-amber-600 dark:text-amber-300" />
+              </Ring>
+            }
+            value={
+              <>
                 {todayXp}
-                <span className="font-normal text-muted-foreground">/{goal} XP</span>
-              </p>
-              <p className="mt-1 text-[11px] font-medium text-muted-foreground">
-                {goalPct >= 100 ? "Đạt mục tiêu hôm nay" : "Mục tiêu hôm nay"}
-              </p>
-            </div>
-          </div>
+                <span className="text-xs font-bold text-muted-foreground">/{goal} XP</span>
+              </>
+            }
+            label={goalPct >= 100 ? "Đã đạt mục tiêu" : "Mục tiêu hôm nay"}
+          />
         </div>
       </header>
 
-      {/* ------------------------------------------------ Row 1: Compact 7-Day Rhythm + Unrolling Activity Scroll */}
-      <TopPulseBar
-        weeklyDays={weeklyDays}
-        goal={goal}
-        activeDays7={activeDays7}
-        weeklyXp={weeklyXp}
-        bestStreak={p?.best_streak ?? 0}
-        sessions={sessionList}
-        modeLabels={MODE_LABELS}
-        mastery={masteryPillars}
-      />
-
-      {/* ------------------------------------------------ Row 2: 3D Pet Companion Hero + Kế hoạch hôm nay */}
-      <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <div className="relative overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-[#fff5e6] via-[#ffecd4] to-[#fbe0be] p-5 text-ink shadow-card dark:border-white/10 dark:from-[#3d281d] dark:via-[#2f1f17] dark:to-[#241913] dark:text-foreground sm:p-7 xl:col-span-8">
-          <div className="grid h-full grid-cols-1 items-center gap-5 md:grid-cols-[1.15fr_0.85fr]">
-            <div className="flex flex-col justify-between gap-5">
-              <div>
-                <Link
-                  to="/learn"
-                  className="inline-flex items-center gap-2 rounded-xl bg-white/90 py-1 pr-3 pl-1 text-sm font-extrabold text-ink shadow-xs dark:bg-white/12 dark:text-white"
-                >
-                  <TrackIcon track={track} size="xs" />
-                  {track.title} <ChevronRight className="size-4 shrink-0" />
-                </Link>
-                <h2 className="mt-4 font-display text-[26px] font-black leading-tight sm:text-[30px]">
-                  {prog.next?.titleVi ?? "Bạn đã hoàn thành lộ trình!"}
-                </h2>
-                <p className="mt-2 text-sm font-semibold leading-relaxed text-[#684b3a] dark:text-[#f5decc]">
-                  {prog.next?.goal ?? "Chọn một chủ đề mới để tiếp tục luyện nói cùng Sona."}
-                </p>
-              </div>
-
-              <div>
-                {prog.next ? (
-                  <>
-                    <p className="mb-3 flex items-center gap-2 text-sm font-bold">
-                      <span className="rounded-md bg-white/80 px-2 py-0.5 text-xs font-extrabold text-ink">
-                        {prog.next.level}
-                      </span>
-                      <Clock className="size-4 opacity-75" /> {prog.next.minutes} phút
-                    </p>
-                    <Button
-                      size="xl"
-                      asChild
-                      className="bg-tangerine text-white shadow-[0_4px_0_#91390d] hover:bg-[#a13d0b]"
-                    >
-                      <Link to="/talk/$lessonId" params={{ lessonId: prog.next.id }}>
-                        <Play className="fill-current" /> {prog.done ? "Học tiếp" : "Vào bài học"}
-                      </Link>
-                    </Button>
-                  </>
-                ) : (
-                  <Button size="lg" asChild>
-                    <Link to="/learn">Chọn lộ trình</Link>
-                  </Button>
-                )}
-                <div className="mt-5 flex max-w-sm items-center gap-3">
-                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/85 dark:bg-white/15">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-tangerine to-amber-500 transition-all"
-                      style={{ width: `${Math.max(prog.pct, prog.done > 0 ? 6 : 0)}%` }}
-                    />
-                  </div>
-                  <span className="shrink-0 rounded-full bg-white/85 px-2.5 py-0.5 font-mono text-xs font-extrabold text-ink">
-                    {prog.done}/{prog.total} bài · {prog.stars}★
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pet-stage flex min-w-0 flex-col items-center rounded-3xl border border-white/80 p-2.5 dark:border-white/15">
-              <div className="flex w-full items-center justify-between gap-1.5">
-                <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-extrabold text-ink shadow-xs">
-                  <Sparkles className="size-3.5 shrink-0 text-tangerine" />
-                  <span className="truncate" title={activePet.name}>
-                    {activePet.name}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={openPetEditor}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-white/95 px-2.5 py-1.5 text-xs font-extrabold text-tangerine shadow-xs transition-colors hover:bg-white hover:text-ink"
-                >
-                  <Palette className="size-3.5" /> Trang trí Pet
-                </button>
-              </div>
-
-              <Pet3DCanvas
-                pet={activePet}
-                paused={petStudioOpen}
-                mood={goalPct >= 100 ? "excited" : streak >= 2 ? "happy" : "idle"}
-                trackGlobalPointer
-                interactive
-                className="h-56 w-full"
-              />
-
-              <p className="pet-bubble w-full rounded-2xl bg-card px-3 py-2 text-center text-xs font-bold leading-snug text-foreground shadow-xs">
-                {petLine}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-center rounded-3xl border border-border bg-card px-5 py-4 shadow-card sm:px-6 xl:col-span-4">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-display text-lg font-black">Kế hoạch hôm nay</h2>
-            <span className="rounded-full bg-primary-soft px-3 py-1 font-mono text-xs font-extrabold text-primary">
+      <section className="garden-board">
+        <LessonGarden
+          key={activePet.name}
+          pet={activePet}
+          track={track}
+          progress={prog}
+          displayName={p?.display_name ?? undefined}
+          streak={streak}
+          goalPct={goalPct}
+          paused={petStudioOpen}
+          onEdit={openPetEditor}
+        />
+        {/* Today's plan */}
+        <div className="garden-plan">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-black">Kế hoạch hôm nay</h2>
+            <span
+              className={cn(
+                "rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums",
+                plan.completed === 3
+                  ? "bg-success-soft text-success"
+                  : "bg-primary-soft text-primary",
+              )}
+            >
               {plan.completed}/3
             </span>
           </div>
-          <div className="divide-y">
+          <div className="garden-steps">
             <Link
               {...(duePhrases
                 ? { to: "/review" as const }
@@ -796,9 +701,15 @@ function Dashboard({ uid }: { uid: string }) {
                 title={
                   plan.lesson
                     ? "Đã học bài giao tiếp"
-                    : (prog.next?.titleVi ?? "Chọn bài giao tiếp")
+                    : prog.next
+                      ? "Học bài giao tiếp"
+                      : "Chọn bài giao tiếp"
                 }
-                note="Nghe và luyện hội thoại"
+                note={
+                  plan.lesson
+                    ? "Đã hoàn thành hôm nay"
+                    : (prog.next?.titleVi ?? "Nghe và luyện hội thoại")
+                }
               />
             </Link>
             <button type="button" onClick={startCall} className="block w-full text-left">
@@ -806,222 +717,199 @@ function Dashboard({ uid }: { uid: string }) {
                 done={plan.call}
                 icon={<Mic />}
                 title={plan.call ? "Đã luyện nói cùng Sona" : "Gọi thoại cùng Sona"}
-                note={prog.next?.titleVi ?? "Trò chuyện tự do"}
+                note={prog.next?.aiMission ? "Luyện nói theo bài học" : "Trò chuyện tự do"}
               />
             </button>
           </div>
         </div>
       </section>
 
-      {/* ------------------------------------------------ Row 3: Elevated Active Tracks + 3D Sona Rush Card */}
-      <section className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-12">
-        <div className="flex flex-col rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6 xl:col-span-7">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <div>
-              <h2 className="font-display text-lg font-black text-foreground">
-                Lộ trình đang theo học
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Nắm nhanh tiến độ các khóa bạn đang học dở
-              </p>
-            </div>
+      <div className="garden-columns">
+        <section className="garden-panel garden-paths">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 className="text-lg font-black">Lộ trình đang học</h2>
             <Link
               to="/learn"
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-extrabold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold text-primary hover:underline"
             >
               Tất cả lộ trình <ChevronRight className="size-3.5" />
             </Link>
           </div>
-
-          <div
-            className={cn("grid flex-1 grid-cols-1 gap-3", myTracks.length > 1 && "sm:grid-cols-2")}
-          >
+          <div className={cn("garden-path-list", myTracks.length > 2 && "has-more")}>
             {myTracks.map((t) => {
               const tp = trackProgress(t, scores);
               const tone = toneOf(t.id);
-              const isPrimary = t.id === track.id;
               return (
                 <Link
                   key={t.id}
                   to="/learn/$trackId"
                   params={{ trackId: t.id }}
-                  className={cn(
-                    "group flex flex-col justify-between rounded-2xl border p-4 transition-all hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-card",
-                    isPrimary
-                      ? "border-primary/35 bg-primary-soft/35"
-                      : "border-border bg-background/80",
-                  )}
+                  className="garden-path group"
                 >
-                  <div className="flex items-start gap-3.5">
-                    <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl border border-border/70 bg-card p-1.5 shadow-xs transition-transform group-hover:scale-105">
-                      <img
-                        src={`/study/${t.id}.png`}
-                        alt=""
-                        width={48}
-                        height={48}
-                        className="object-contain"
-                      />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-md bg-card px-1.5 py-0.5 font-mono text-[10px] font-bold text-muted-foreground">
-                          {t.levels}
+                  <img
+                    src={`/study/${t.id}.png`}
+                    alt=""
+                    width={60}
+                    height={60}
+                    className="rounded-2xl object-contain motion-safe:transition-transform motion-safe:group-hover:scale-105"
+                  />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold text-muted-foreground">
+                      {t.levels}
+                      {t.id === track.id && (
+                        <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-extrabold text-primary">
+                          Chính
                         </span>
-                        {isPrimary && (
-                          <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-extrabold text-primary-foreground">
-                            Chính
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 truncate font-display text-base font-black text-foreground group-hover:text-primary">
-                        {t.title}
-                      </p>
-                      <p className="truncate text-[11px] font-medium text-muted-foreground">
-                        {tp.next ? `Tiếp: ${tp.next.titleVi}` : "🎉 Đã hoàn thành toàn bộ!"}
-                      </p>
+                      )}
                     </div>
-                  </div>
-
-                  <div className="mt-3.5 space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-bold">
-                      <span className="text-muted-foreground">
+                    <h3 className="mt-0.5 text-sm font-black leading-tight group-hover:text-primary sm:text-base">
+                      {t.title}
+                    </h3>
+                    <p
+                      className="mt-1 truncate text-xs font-semibold text-muted-foreground"
+                      title={tp.next?.titleVi}
+                    >
+                      {tp.next ? `Tiếp theo · ${tp.next.titleVi}` : "Đã hoàn thành toàn bộ!"}
+                    </p>
+                    <div className="mt-2.5 flex items-center gap-2 text-[11px] font-bold tabular-nums text-muted-foreground">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
+                        <div
+                          className={cn("h-full rounded-full transition-all", tone.bg)}
+                          style={{ width: tp.pct + "%" }}
+                        />
+                      </div>
+                      <span>
                         {tp.done}/{tp.total} bài · {tp.stars}★
                       </span>
-                      <span className={cn("font-mono font-extrabold", tone.fg)}>{tp.pct}%</span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-card ring-1 ring-border/60">
-                      <div
-                        className={cn("h-full rounded-full transition-all", tone.bg)}
-                        style={{ width: `${Math.max(tp.pct, tp.done > 0 ? 6 : 0)}%` }}
-                      />
                     </div>
                   </div>
+                  <Ring
+                    value={tp.pct}
+                    size={48}
+                    stroke={4}
+                    trackClass="stroke-secondary"
+                    barClass="stroke-primary"
+                  >
+                    <span className="text-xs font-black">{tp.pct}%</span>
+                  </Ring>
                 </Link>
               );
             })}
           </div>
-        </div>
+        </section>
+        <TopPulseBar
+          weeklyDays={weeklyDays}
+          goal={goal}
+          activeDays7={activeDays7}
+          weeklyXp={weeklyXp}
+          bestStreak={p?.best_streak ?? 0}
+          sessions={sessionList}
+          modeLabels={MODE_LABELS}
+          mastery={masteryPillars}
+        />
+      </div>
 
-        {/* Interactive 3D Sona Rush Card */}
+      <div className="garden-columns">
+        {warmup && (
+          <section className="garden-panel garden-warmup">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
+                  <Volume2 className="size-3.5" /> Khởi động 30 giây
+                </span>
+                <LevelPill level={warmup.level} />
+                <span className="text-xs text-muted-foreground">Bài · {warmup.lessonTitle}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPhraseOffset((n) => n + 1)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <RefreshCw className="size-3" /> Đổi câu khác
+              </button>
+            </div>
+
+            <div className="mt-4 grid gap-3">
+              <div>
+                <PronunciationPractice key={warmup.phrase.en} text={warmup.phrase.en} />
+                {warmup.phrase.ipa && (
+                  <p className="mt-2 text-sm text-primary">{warmup.phrase.ipa}</p>
+                )}
+                <p className="mt-1 text-muted-foreground">{warmup.phrase.vi}</p>
+                <Link
+                  className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+                  to="/talk/$lessonId"
+                  params={{ lessonId: warmup.lessonId }}
+                >
+                  Vào bài này <ChevronRight className="size-4" />
+                </Link>
+              </div>
+
+              <div className="space-y-2.5">
+                {warmup.phrase.vietlish && (
+                  <div className="rounded-2xl border border-destructive/15 bg-destructive-soft/60 p-3.5 text-xs leading-relaxed">
+                    <p className="flex items-center gap-1.5 font-bold text-destructive">
+                      <AlertTriangle className="size-3.5 shrink-0" /> Tránh lỗi Vietlish
+                    </p>
+                    <p className="mt-1 text-foreground">
+                      <span className="line-through opacity-75">
+                        {warmup.phrase.vietlish.wrong}
+                      </span>{" "}
+                      — {warmup.phrase.vietlish.why}
+                    </p>
+                  </div>
+                )}
+                {warmup.phrase.pronunciationTip && (
+                  <div className="rounded-2xl border border-border bg-background p-3.5 text-xs leading-relaxed">
+                    <p className="font-bold text-primary">Mẹo phát âm</p>
+                    <p className="mt-1 text-muted-foreground">{warmup.phrase.pronunciationTip}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
         <Link
           to="/play"
           onMouseEnter={() => setGameHovered(true)}
           onMouseLeave={() => setGameHovered(false)}
           onFocus={() => setGameHovered(true)}
           onBlur={() => setGameHovered(false)}
-          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#321921] via-[#602919] to-[#26141a] p-5 text-white shadow-pop ring-1 ring-peach/25 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 sm:p-6 xl:col-span-5"
+          className={cn(
+            "garden-game group rounded-3xl text-white shadow-card",
+            !warmup && "col-span-full",
+          )}
         >
-          <div className="bg-dots pointer-events-none absolute inset-0 opacity-25" aria-hidden />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_77%_37%,#ff773633,transparent_57%)]"
-          />
-
-          <div className="relative grid flex-1 grid-cols-1 items-center gap-2 sm:grid-cols-[1.12fr_0.88fr]">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-honey/20 px-3 py-1 text-[11px] font-extrabold text-honey ring-1 ring-honey/35">
-                  <Gamepad2 className="size-3.5" /> Sona Rush 2.0
-                </span>
-                {dailyRushDone && (
-                  <span className="rounded-full bg-emerald-500/25 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-200">
-                    ✓ {rushStats.dailyBestScore?.toLocaleString("vi-VN")}đ
-                  </span>
-                )}
-              </div>
-              <h2 className="mt-3 font-display text-2xl font-black leading-tight">
-                {dailyRushDone ? "Phá kỷ lục phản xạ" : "Đấu trường phản xạ 3D"}
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-stone-200/90 sm:text-[13px]">
-                Đua 2 làn triệt bẫy Vietlish, chặn sóng 3 làn, kéo-thả cụm từ và đấu Boss giọng nói.
+          <div className="relative z-10">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black tracking-wide text-[#ffda96]">
+              <Gamepad2 className="size-4" /> Sona Rush 2.0
+            </span>
+            <h2 className="mt-2 text-balance text-2xl font-black leading-tight">
+              {dailyRushDone ? "Phá kỷ lục phản xạ" : "Đấu trường phản xạ"}
+            </h2>
+            <p className="mt-2 text-[13px] font-semibold leading-relaxed text-[#ece6ff]">
+              {dailyRushDone
+                ? `Hôm nay · ${(rushStats.dailyBestScore ?? 0).toLocaleString("vi-VN")} điểm`
+                : "Vượt 10 màn thử thách tiếng Anh cùng Sona."}
+            </p>
+            {rushStats.bestEndlessScore > 0 && (
+              <p className="mt-1 text-xs font-bold text-honey">
+                Kỷ lục sinh tồn · {rushStats.bestEndlessScore.toLocaleString("vi-VN")} điểm
               </p>
-            </div>
-
-            {/* Live Three.js 3D Arcade Emblem */}
-            <GameCard3DCanvas
-              hovered={gameHovered}
-              paused={petStudioOpen}
-              className="h-44 w-full max-w-[232px] justify-self-center sm:w-[115%] sm:translate-x-1"
-            />
-          </div>
-
-          <div className="relative mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-3.5">
-            <div className="text-xs">
-              {rushStats.bestEndlessScore > 0 ? (
-                <p className="font-bold text-honey">
-                  Kỷ lục: {rushStats.bestEndlessScore.toLocaleString("vi-VN")}đ
-                </p>
-              ) : (
-                <p className="font-bold text-stone-200">10 màn Daily · Boss HP</p>
-              )}
-              <p className="text-[11px] text-stone-300">Đóng băng +5s · Khiên Fever</p>
-            </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-black text-studio shadow-lg transition-transform group-hover:scale-105">
-              <Play className="size-3.5 fill-current" />
+            )}
+            <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-black text-[#2b1a44] motion-safe:transition-transform motion-safe:group-hover:scale-105">
+              <Play className="size-3.5 fill-current" />{" "}
               {dailyRushDone ? "Chơi tiếp" : "Vào đấu trường"}
             </span>
           </div>
+          <GameCard3DCanvas
+            hovered={gameHovered}
+            paused={petStudioOpen}
+            className="garden-controller"
+          />
         </Link>
-      </section>
-
-      {/* ------------------------------------------------ Row 4: 30-Second Warmup */}
-      {warmup && (
-        <section className="rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
-                <Volume2 className="size-3.5" /> Khởi động 30 giây
-              </span>
-              <LevelPill level={warmup.level} />
-              <span className="text-xs text-muted-foreground">Từ bài: {warmup.lessonTitle}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setPhraseOffset((n) => n + 1)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              <RefreshCw className="size-3" /> Đổi câu khác
-            </button>
-          </div>
-
-          <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-            <div>
-              <PronunciationPractice key={warmup.phrase.en} text={warmup.phrase.en} />
-              {warmup.phrase.ipa && (
-                <p className="mt-2 text-sm text-primary">{warmup.phrase.ipa}</p>
-              )}
-              <p className="mt-1 text-muted-foreground">{warmup.phrase.vi}</p>
-              <Link
-                className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
-                to="/talk/$lessonId"
-                params={{ lessonId: warmup.lessonId }}
-              >
-                Vào bài này <ChevronRight className="size-4" />
-              </Link>
-            </div>
-
-            <div className="space-y-2.5">
-              {warmup.phrase.vietlish && (
-                <div className="rounded-2xl border border-destructive/15 bg-destructive-soft/60 p-3.5 text-xs leading-relaxed">
-                  <p className="flex items-center gap-1.5 font-bold text-destructive">
-                    <AlertTriangle className="size-3.5 shrink-0" /> Tránh lỗi Vietlish
-                  </p>
-                  <p className="mt-1 text-foreground">
-                    <span className="line-through opacity-75">{warmup.phrase.vietlish.wrong}</span>{" "}
-                    — {warmup.phrase.vietlish.why}
-                  </p>
-                </div>
-              )}
-              {warmup.phrase.pronunciationTip && (
-                <div className="rounded-2xl border border-border bg-background p-3.5 text-xs leading-relaxed">
-                  <p className="font-bold text-primary">Mẹo phát âm</p>
-                  <p className="mt-1 text-muted-foreground">{warmup.phrase.pronunciationTip}</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
+      </div>
 
       {/* ------------------------------------------------ Sona Quick Studio Strip */}
       <section className="bg-mesh relative overflow-hidden rounded-3xl p-5 text-white shadow-card ring-1 ring-white/10 sm:p-6">
@@ -1146,18 +1034,11 @@ function PlanStep({
   note: string;
 }) {
   return (
-    <span className="flex items-center gap-3 py-3.5 hover:text-primary">
-      <span
-        className={cn(
-          "grid size-10 shrink-0 place-items-center rounded-xl [&_svg]:size-5",
-          done ? "bg-success-soft text-success" : "bg-primary-soft text-primary",
-        )}
-      >
-        {done ? <Check /> : icon}
-      </span>
+    <span className="garden-step" data-done={done}>
+      <span className="step-icon">{done ? <Check /> : icon}</span>
       <span className="min-w-0 flex-1">
-        <span className="block font-extrabold">{title}</span>
-        <span className="block truncate text-sm text-muted-foreground">{note}</span>
+        <span className="block text-[15px] font-extrabold leading-snug">{title}</span>
+        <span className="mt-1 block text-xs font-semibold text-muted-foreground">{note}</span>
       </span>
       <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
     </span>
@@ -1176,34 +1057,36 @@ function saigonDateOf(iso: string): string {
 }
 
 function buildLast7Days(today: string, sessions: SessionRow[]) {
-  const byDay = new Map<string, number>();
+  const byDay = new Map<string, SessionRow[]>();
   for (const s of sessions) {
     const key = saigonDateOf(s.created_at);
-    byDay.set(key, (byDay.get(key) ?? 0) + (s.xp ?? 0));
+    const items = byDay.get(key) ?? [];
+    items.push(s);
+    byDay.set(key, items);
   }
   const base = new Date(`${today}T00:00:00Z`);
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(base);
     d.setUTCDate(base.getUTCDate() - (6 - i));
     const date = d.toISOString().slice(0, 10);
+    const items = byDay.get(date) ?? [];
     return {
       date,
       label: WEEKDAY_VI[d.getUTCDay()] ?? "",
-      xp: byDay.get(date) ?? 0,
+      sessions: items,
+      xp: items.reduce((sum, s) => sum + s.xp, 0),
       isToday: date === today,
     };
   });
 }
 
-function MetricPill({ icon, value, label }: { icon: ReactNode; value: string; label: string }) {
+function MetricPill({ icon, value, label }: { icon: ReactNode; value: ReactNode; label: string }) {
   return (
-    <div className="flex items-center gap-2 rounded-2xl border border-border bg-card px-2.5 py-2 shadow-xs">
-      <span className="inline-flex size-8 items-center justify-center rounded-xl bg-secondary">
-        {icon}
-      </span>
+    <div className="garden-metric">
+      <span className="garden-symbol">{icon}</span>
       <div>
-        <p className="font-display text-sm font-extrabold leading-none text-foreground">{value}</p>
-        <p className="mt-1 text-[11px] font-medium text-muted-foreground">{label}</p>
+        <p className="text-lg font-black leading-none tabular-nums">{value}</p>
+        <p className="mt-1 text-xs font-semibold text-muted-foreground">{label}</p>
       </div>
     </div>
   );

@@ -25,6 +25,7 @@ import { RushHud } from "@/components/game/rush/RushHud";
 import { RushLobby } from "@/components/game/rush/RushLobby";
 import rushStyles from "@/components/game/rush/rush.css?url";
 import { VietlishLaneArena } from "@/components/game/rush/VietlishLaneArena";
+import { useRushMusic } from "@/components/game/rush/useRushMusic";
 import { useRushTimer } from "@/components/game/rush/useRushTimer";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -214,6 +215,12 @@ function PlayPage() {
   const timeSnapshotRef = useRef({ timeLeftMs: 12000, totalMs: 12000, elapsedMs: 0 });
 
   const currentWave = screen === "playing" ? deck[waveIdx] : undefined;
+  const music = useRushMusic({
+    playing: screen === "playing",
+    paused,
+    boss: currentWave?.kind === "boss",
+    speaking: partnerSpeaking,
+  });
 
   const spawnCallout = useCallback(
     (text: string, xPct: number, yPct: number, tone: FloatingCallout["tone"]) => {
@@ -562,6 +569,7 @@ function PlayPage() {
   const startRun = (selectedMode: RushMode, selectedTopic: RushTopic = topic) => {
     unlockWebSpeech();
     cleanupBossHardware();
+    music.startRun();
     const newDeck = buildRushDeck({
       mode: selectedMode,
       topic: selectedTopic,
@@ -701,7 +709,7 @@ function PlayPage() {
     if (screen !== "playing" || !currentWave) return;
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (target?.matches("input:not([type=range]),textarea")) return;
 
       if (e.key === "p" || e.key === "P" || e.key === "Escape") {
         if (!waveResult && currentWave.kind !== "boss") {
@@ -1060,6 +1068,8 @@ function PlayPage() {
         today={today}
         stats={stats}
         muted={muted}
+        musicEnabled={music.volume > 0}
+        onToggleMusic={music.toggle}
         pace={pace}
         topic={topic}
         toggleMute={toggleMute}
@@ -1270,6 +1280,21 @@ function PlayPage() {
           <p className="mt-1 max-w-xs text-sm text-stone-300">
             Câu hỏi tạm ẩn để giữ công bằng cho điểm phản xạ. Nhấn P hoặc Esc để tiếp tục.
           </p>
+          <label className="mt-5 flex w-full max-w-xs flex-col gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-bold">
+            <span className="flex justify-between">
+              Nhạc nền <span className="tabular-nums text-honey">{music.volume}%</span>
+            </span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value={music.volume}
+              aria-label="Âm lượng nhạc nền"
+              onChange={(event) => music.changeVolume(event.currentTarget.valueAsNumber)}
+              className="h-6 w-full cursor-pointer accent-[#ffc26c]"
+            />
+          </label>
           <div className="mt-5 flex flex-wrap justify-center gap-2.5">
             <Button size="lg" onClick={togglePause}>
               <Play className="size-4 fill-current" /> Tiếp tục màn chơi
@@ -1301,6 +1326,8 @@ function PlayPage() {
           score={score}
           shield={feverShield}
           muted={muted}
+          musicEnabled={music.volume > 0}
+          onToggleMusic={music.toggle}
           charges={freezeCharges}
           answered={!!waveResult}
           boss={wave.kind === "boss"}

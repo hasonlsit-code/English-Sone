@@ -16,8 +16,6 @@ import {
   Shield,
   Swords,
   Trophy,
-  Volume2,
-  VolumeX,
   Zap,
 } from "lucide-react";
 
@@ -34,10 +32,14 @@ import {
 } from "@/lib/sona-rush";
 import { cn } from "@/lib/utils";
 
+import { RushAudioControls } from "./RushAudioControls";
+
 interface Props {
   stats: RushStats;
   today: string;
   muted: boolean;
+  musicEnabled: boolean;
+  onToggleMusic: () => void;
   pace: RushPace;
   topic: RushTopic;
   toggleMute: () => void;
@@ -87,6 +89,8 @@ export function RushLobby({
   stats,
   today,
   muted,
+  musicEnabled,
+  onToggleMusic,
   pace,
   topic,
   toggleMute,
@@ -142,16 +146,13 @@ export function RushLobby({
         >
           <GameCard3DCanvas hovered={boost} className="size-full" />
         </div>
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-label={muted ? "Bật hiệu ứng âm thanh" : "Tắt hiệu ứng âm thanh"}
-          aria-pressed={!muted}
-          className="absolute right-3 top-3 z-20 inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#191334]/65 p-2.5 text-xs font-extrabold backdrop-blur-sm hover:bg-[#40315d] sm:right-5 sm:top-5 sm:px-4"
-        >
-          {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
-          <span className="hidden md:block">{muted ? "Hiệu ứng tắt" : "Hiệu ứng bật"}</span>
-        </button>
+        <RushAudioControls
+          lobby
+          muted={muted}
+          onMute={toggleMute}
+          musicEnabled={musicEnabled}
+          onToggleMusic={onToggleMusic}
+        />
       </header>
 
       <section className="rush-pace grid items-center gap-3 rounded-3xl border border-border bg-card p-3.5 shadow-card sm:p-4 xl:grid-cols-[1fr_3fr] xl:gap-5 xl:pl-6">

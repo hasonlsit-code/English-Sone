@@ -173,20 +173,13 @@ export function petGreeting(
   pet: PetConfig,
   opts: { streak: number; goalPct: number; displayName?: string | undefined },
 ): string {
-  const who = opts.displayName?.trim().split(/\s+/).at(-1);
-  if (opts.goalPct >= 100) {
-    return `${pet.name} mừng lắm! ${who ? `${who} ` : "Bạn "}đã hoàn thành mục tiêu hôm nay rồi 🎉`;
-  }
-  if (opts.streak >= 7) {
-    return `Chuỗi ${opts.streak} ngày siêu đỉnh! Cùng ${pet.name} giữ lửa nhé 🔥`;
-  }
-  if (opts.streak >= 2) {
-    return `${pet.name} sẵn sàng rồi! Hôm nay học 10 phút giữ chuỗi ${opts.streak} ngày nha!`;
-  }
-  if (opts.goalPct > 0) {
-    return `Khởi động tuyệt lắm! Còn chút nữa thôi là đạt ${opts.goalPct >= 50 ? "100%" : "mục tiêu"} hôm nay ✨`;
-  }
-  return `Chào ${who ?? "bạn"}! Chạm vào ${pet.name} hoặc bắt đầu bài hôm nay nhé!`;
+  const name = opts.displayName?.trim().split(/\s+/).at(-1);
+  const who = name && name.length <= 12 ? name : "bạn";
+  if (opts.goalPct >= 100) return "Bạn đã hoàn thành mục tiêu hôm nay rồi!";
+  if (opts.streak >= 7) return `Giữ chuỗi ${opts.streak} ngày cùng mình nhé!`;
+  if (opts.streak >= 2) return `${pet.name} sẽ học cùng bạn hôm nay!`;
+  if (opts.goalPct > 0) return "Khởi đầu tốt lắm! Học tiếp cùng mình nhé!";
+  return `Chào ${who}! Cùng ${pet.name} học nhé!`;
 }
 
 function petStorageKey(uid: string): string {

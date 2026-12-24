@@ -9,24 +9,32 @@ export interface Pet3DCanvasProps {
   mood?: "idle" | "happy" | "excited" | undefined;
   trackGlobalPointer?: boolean | undefined;
   interactive?: boolean | undefined;
+  garden?: boolean;
   paused?: boolean | undefined;
   className?: string | undefined;
   onPetClick?: (() => void) | undefined;
 }
 
 const loadPet = () => import("./petScene");
+const loadGardenPet = async () => ({ mount: (await loadPet()).mountGarden });
 
 export function Pet3DCanvas({
   pet,
   mood = "idle",
   trackGlobalPointer = true,
   interactive = true,
+  garden = false,
   paused = false,
   className,
   onPetClick,
 }: Pet3DCanvasProps) {
   const hop = useRef(false);
-  const { hostRef, ready } = useThreeStage(loadPet, { pet, mood, hop }, trackGlobalPointer, paused);
+  const { hostRef, ready } = useThreeStage(
+    garden ? loadGardenPet : loadPet,
+    { pet, mood, hop },
+    trackGlobalPointer,
+    paused,
+  );
   const fallbackMeta = PET_SPECIES.find((s) => s.id === pet.species) ?? PET_SPECIES[0]!;
 
   const handleClick = () => {

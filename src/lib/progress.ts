@@ -99,18 +99,31 @@ export const grammarScoresQuery = (uid: string) =>
     },
   });
 
-export const sessionsQuery = (uid: string) =>
+export const sessionsQuery = (uid: string, today: string) =>
   queryOptions({
-    queryKey: ["user", uid, "sessions"],
-    queryFn: async (): Promise<SessionRow[]> => {
-      const { data, error } = await supabase
-        .from("study_sessions")
-        .select("id, mode, label, correct, total, xp, newly_mastered, created_at")
-        .eq("user_id", uid)
-        .order("created_at", { ascending: false })
-        .limit(30);
-      if (error) throw error;
-      return (data ?? []) as SessionRow[];
+    queryKey: ["user", uid, "sessions", today],
+    queryFn: async ({ signal }): Promise<SessionRow[]> => {
+      // Keep the latest entries even after a break. For busy weeks, also include
+      // every session back to midnight in Vietnam on the first day of the chart.
+      const weekStart = Date.parse(today + "T00:00:00+07:00") - 6 * 86400000;
+      const sessions: SessionRow[] = [];
+      const pageSize = 30;
+      while (true) {
+        const { data, error } = await supabase
+          .from("study_sessions")
+          .select("id, mode, label, correct, total, xp, newly_mastered, created_at")
+          .eq("user_id", uid)
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false })
+          .range(sessions.length, sessions.length + pageSize - 1)
+          .abortSignal(signal);
+        if (error) throw error;
+        const rows = (data ?? []) as SessionRow[];
+        sessions.push(...rows);
+        const last = rows.at(-1);
+        if (!last || rows.length < pageSize || Date.parse(last.created_at) < weekStart)
+          return sessions;
+      }
     },
   });
 
@@ -213,8 +226,7 @@ export function useRecordSession() {
       );
       if (
         res.error &&
-        (res.error.code === "PGRST202" ||
-          res.error.message?.includes("record_session"))
+        (res.error.code === "PGRST202" || res.error.message?.includes("record_session"))
       ) {
         // Fallback for databases where database/admin-analytics.sql hasn't been executed yet.
         const fallback = await supabase.rpc("record_session", {

@@ -1,4 +1,4 @@
-import { CylinderGeometry, MeshBasicMaterial, Shape, TorusGeometry, type Scene } from "three";
+import { CylinderGeometry, MeshBasicMaterial, Shape, TorusGeometry, type Object3D } from "three";
 
 import type { PetAura, PetConfig } from "@/lib/pet";
 import { makePet } from "./petModel";
@@ -11,7 +11,7 @@ export interface PetState {
   hop: { current: boolean };
 }
 
-function makeStand(scene: Scene) {
+function makeStand(scene: Object3D) {
   const stand = group(scene, 0, -1.046);
   const gold = finish(0xffa33a, 0.33, 0.16);
   const porcelain = finish(0xffedd4, 0.54);
@@ -27,7 +27,7 @@ function makeStand(scene: Scene) {
   return shadow;
 }
 
-function makeCharms(scene: Scene, aura: PetAura) {
+function makeCharms(scene: Object3D, aura: PetAura) {
   const root = group(scene);
   const oval = makeOval();
   const positions = [
@@ -84,9 +84,25 @@ function makeCharms(scene: Scene, aura: PetAura) {
   return { root, items };
 }
 
-export function mount(options: StageOptions<PetState>) {
-  return mountStage(options, { width: 3.02, height: 2.936, elevation: 1.465 }, (scene) => {
-    const shadow = makeStand(scene);
+function makeGardenShadow(scene: Object3D) {
+  // Soft contact shadow on the meadow, with the light coming from the upper left.
+  const cast = falloff(scene, 0x302921, 0.47, [0.19, -1.046, -0.08], 1.34, 0.98);
+  cast.rotation.x = -Math.PI / 2;
+  const contact = falloff(scene, 0x231519, 0.7, [0, -1.045, 0.11], 0.88, 0.64);
+  contact.rotation.x = -Math.PI / 2;
+  return contact;
+}
+
+export function mountGarden(options: StageOptions<PetState>) {
+  return mount(options, true);
+}
+
+export function mount(options: StageOptions<PetState>, garden = false) {
+  return mountStage(options, { width: 3.02, height: 2.936, elevation: 1.465 }, (world) => {
+    const scene = group(world);
+    const shadow = garden ? makeGardenShadow(scene) : makeStand(scene);
+    let fromX = 0;
+    let toX = 0;
     let current = options.stateRef.current.pet;
     let model = makePet(current);
     let charms = makeCharms(scene, current.aura);
@@ -114,13 +130,21 @@ export function mount(options: StageOptions<PetState>) {
       current = pet;
 
       if (hop.current) {
-        if (jump >= 0.58) jump = 0;
+        if (!reduced && jump >= 0.58) {
+          jump = 0;
+          if (garden) {
+            // Keep the feet, shadow and charms together on a short hop across the grass.
+            fromX = toX;
+            toX = fromX > 0 ? -0.24 : 0.24;
+          }
+        }
         hop.current = false;
       }
       jump = reduced ? 1 : jump + dt;
       // Crouch, fly along a parabola, then cushion the landing at foot level.
       const flight = Math.min(1, Math.max(0, (jump - 0.09) / 0.376));
       const lift = 4 * flight * (1 - flight);
+      scene.position.x = fromX + (toX - fromX) * flight;
       const crouch = Math.sin(Math.PI * Math.min(jump / 0.09, 1));
       const landing = Math.sin(Math.PI * Math.min(1, Math.max(0, (jump - 0.466) / 0.14)));
       const squash = 0.068 * crouch + 0.059 * landing;
@@ -132,7 +156,7 @@ export function mount(options: StageOptions<PetState>) {
         .set(1 + squash * 0.4, 1 - squash, 1 + squash * 0.4)
         .multiplyScalar(1 - lift * 0.064);
       root.position.y = 0.171 * lift - squash * 1.042;
-      root.rotation.y = -0.111 + pointer.x * 0.138 + 0.19 * lift;
+      root.rotation.y = -0.111 + pointer.x * 0.138 + (garden ? Math.sign(toX) * 0.29 : 0.19) * lift;
       head.position.y = 0.363 + breath * 0.018;
       head.rotation.set(
         -0.126 + pointer.y * 0.174 - lift * 0.11,

@@ -1,14 +1,17 @@
-import { Flame, TrendingUp } from "lucide-react";
+import { useState } from "react";
+import { Check, Flame, TrendingUp, X } from "lucide-react";
 
 import type { SessionRow } from "@/lib/progress";
+import { Ring } from "@/components/learn/bits";
 import { cn } from "@/lib/utils";
-import { ActivityScroll, type MasteryPillar } from "./ActivityScroll";
+import { ActivityScroll, SessionList, type MasteryPillar } from "./ActivityScroll";
 
 export interface WeeklyDayPoint {
   date: string;
   label: string;
   xp: number;
   isToday: boolean;
+  sessions: SessionRow[];
 }
 
 interface Props {
@@ -22,10 +25,6 @@ interface Props {
   mastery: MasteryPillar[];
 }
 
-/**
- * Compact top Dashboard strip pairing sleek 7-day capsule rhythm bars (left)
- * with the interactive unrolling Activity Scroll log (right).
- */
 export function TopPulseBar({
   weeklyDays,
   goal,
@@ -36,75 +35,93 @@ export function TopPulseBar({
   modeLabels,
   mastery,
 }: Props) {
+  const [date, setDate] = useState<string | null>(null);
+  const selected = weeklyDays.find((d) => d.date === date);
   return (
-    <section className="grid items-stretch gap-4 xl:grid-cols-12">
-      {/* Left: Sleek 7-Day Capsule Rhythm Bars */}
-      <div className="flex flex-col justify-between rounded-3xl border border-border bg-card px-5 py-4 shadow-card xl:col-span-7">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex size-7 items-center justify-center rounded-lg bg-primary-soft text-primary">
-              <TrendingUp className="size-4" />
-            </span>
-            <h2 className="font-display text-sm font-black text-foreground">Nhịp học 7 ngày</h2>
-            <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-bold text-foreground">
-              {activeDays7}/7 ngày
-            </span>
-            <span className="text-xs font-extrabold text-primary">+{weeklyXp} XP</span>
+    <section
+      className="garden-panel garden-week flex flex-col justify-between"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setDate(null);
+      }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <h2 className="inline-flex items-center gap-2 text-lg font-black">
+          <TrendingUp className="size-5 text-primary" />
+          Nhịp học 7 ngày
+        </h2>
+        <span className="text-sm font-extrabold text-primary">+{weeklyXp} XP</span>
+      </div>
+      <div className="mt-1 flex flex-wrap justify-between gap-1 text-xs font-semibold text-muted-foreground">
+        <span>Đã học {activeDays7}/7 ngày</span>
+        {bestStreak > 0 && (
+          <span className="inline-flex items-center gap-1">
+            <Flame className="size-3.5 text-streak" />
+            Kỷ lục {bestStreak} ngày
+          </span>
+        )}
+      </div>
+      <div className="my-auto flex justify-between gap-1 pt-4 pb-1">
+        {weeklyDays.map((d) => {
+          const pct = Math.min(100, (d.xp / Math.max(1, goal)) * 100);
+          const hitGoal = d.xp >= goal;
+          const label = d.date.split("-").reverse().join("/");
+          return (
+            <button
+              type="button"
+              key={d.date}
+              className={cn("garden-day", d.isToday && "is-today")}
+              title={`${label} · ${d.xp}/${goal} XP`}
+              aria-pressed={date === d.date}
+              aria-label={`Nhật ký ngày ${label}, ${d.xp} XP`}
+              aria-current={d.isToday ? "date" : undefined}
+              onClick={() => setDate(date === d.date ? null : d.date)}
+            >
+              <span className="text-[11px] font-extrabold">{d.isToday ? "Nay" : d.label}</span>
+              <Ring
+                size={32}
+                stroke={3}
+                value={pct}
+                trackClass={d.isToday ? "stroke-primary/30" : "stroke-border/60"}
+                barClass={hitGoal ? "stroke-success" : "stroke-primary"}
+              >
+                {hitGoal ? (
+                  <Check className="size-4 text-success" strokeWidth={3} />
+                ) : d.xp > 0 ? (
+                  <span className="text-[10px] font-extrabold">{d.xp}</span>
+                ) : (
+                  <span className="size-1.5 rounded-full bg-current opacity-50" />
+                )}
+              </Ring>
+            </button>
+          );
+        })}
+      </div>
+      {selected ? (
+        <div className="mt-3 border-t border-border pt-2">
+          <div className="flex items-center justify-between gap-1 text-sm font-extrabold">
+            <p aria-live="polite">
+              Ngày {selected.date.split("-").reverse().join("/")} · {selected.xp} XP
+            </p>
+            <button
+              type="button"
+              aria-label="Đóng nhật ký ngày"
+              className="grid size-8 place-items-center rounded-full hover:bg-secondary"
+              onClick={() => setDate(null)}
+            >
+              <X className="size-4" />
+            </button>
           </div>
-
-          {bestStreak > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 font-mono text-[11px] font-bold text-primary">
-              <Flame className="size-3 text-streak" /> Kỷ lục {bestStreak} ngày
-            </span>
+          {selected.sessions.length ? (
+            <div key={selected.date} className="mt-1 max-h-48 overflow-y-auto">
+              <SessionList sessions={selected.sessions} modeLabels={modeLabels} />
+            </div>
+          ) : (
+            <p className="pb-1 text-xs text-muted-foreground">Chưa có buổi học trong ngày này.</p>
           )}
         </div>
-
-        <div className="mt-3 grid grid-cols-7 gap-2 sm:gap-3">
-          {weeklyDays.map((d) => {
-            const pct =
-              d.xp > 0 ? Math.max(20, Math.min(100, Math.round((d.xp / Math.max(1, goal)) * 100))) : 0;
-            const hitGoal = d.xp >= goal;
-            return (
-              <div
-                key={d.date}
-                title={`${d.isToday ? "Hôm nay" : d.label}: ${d.xp}/${goal} XP`}
-                className="group flex flex-col items-center gap-1.5"
-              >
-                <div className="relative flex h-12 w-full max-w-12 items-end justify-center overflow-hidden rounded-full bg-secondary/80 p-1 transition-transform group-hover:scale-105">
-                  {pct > 0 ? (
-                    <div
-                      className={cn(
-                        "w-full rounded-full transition-all duration-300",
-                        hitGoal
-                          ? "bg-gradient-to-t from-emerald-600 to-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.35)]"
-                          : "bg-gradient-to-t from-primary to-amber-400",
-                      )}
-                      style={{ height: `${pct}%` }}
-                    />
-                  ) : (
-                    <span className="mb-1 size-1.5 rounded-full bg-border" />
-                  )}
-                </div>
-                <span
-                  className={cn(
-                    "font-mono text-[10px] font-extrabold leading-none",
-                    d.isToday
-                      ? "rounded-full bg-primary px-1.5 py-0.5 text-primary-foreground"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  {d.isToday ? "Nay" : d.label}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Right: Interactive Unrolling Activity Scroll */}
-      <div className="xl:col-span-5">
+      ) : (
         <ActivityScroll sessions={sessions} modeLabels={modeLabels} mastery={mastery} />
-      </div>
+      )}
     </section>
   );
 }

@@ -8,14 +8,14 @@ import {
   Snowflake,
   Timer,
   Trophy,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
 import { MAX_HEARTS, comboMultiplier, isFeverCombo, type RushMode } from "@/lib/sona-rush";
 import type { UseRushTimerResult } from "./useRushTimer";
 import { cn } from "@/lib/utils";
 
-interface Props {
+import { RushAudioControls, type RushAudioProps } from "./RushAudioControls";
+
+interface Props extends RushAudioProps {
   mode: RushMode;
   waveIdx: number;
   total: number;
@@ -23,7 +23,6 @@ interface Props {
   combo: number;
   score: number;
   shield: boolean;
-  muted: boolean;
   charges: number;
   answered: boolean;
   boss: boolean;
@@ -31,7 +30,6 @@ interface Props {
   callout: string;
   onFreeze: () => void;
   onPause: () => void;
-  onMute: () => void;
   onExit: () => void;
 }
 
@@ -44,6 +42,8 @@ export function RushHud({
   score,
   shield,
   muted,
+  musicEnabled,
+  onToggleMusic,
   charges,
   answered,
   boss,
@@ -98,13 +98,13 @@ export function RushHud({
           <span className="sr-only"> điểm</span>
         </span>
         <div className="rush-hud-actions flex items-center justify-end gap-1.5 sm:ml-auto">
-          <span className="mr-auto text-xs font-black text-[#d2c9fc] sm:hidden">
+          <span className="rush-fever-count mr-auto text-xs font-black text-[#d2c9fc] sm:hidden">
             {fever ? "🔥 Fever" : `Fever ${combo}/5`}
           </span>
           {shield && (
             <span className="rush-compact inline-flex items-center gap-1 text-xs font-black text-cyan-200 lg:hidden">
-              <ShieldCheck className="size-4" />
-              Khiên
+              <ShieldCheck className="size-4" aria-label="Khiên" />
+              <span className="hidden min-[420px]:inline">Khiên</span>
             </span>
           )}
           {!boss && !answered && (
@@ -123,14 +123,12 @@ export function RushHud({
               </button>
             </div>
           )}
-          <button
-            type="button"
-            aria-label={muted ? "Bật hiệu ứng âm thanh" : "Tắt hiệu ứng âm thanh"}
-            aria-pressed={!muted}
-            onClick={onMute}
-          >
-            {muted ? <VolumeX /> : <Volume2 />}
-          </button>
+          <RushAudioControls
+            muted={muted}
+            onMute={onMute}
+            musicEnabled={musicEnabled}
+            onToggleMusic={onToggleMusic}
+          />
           <button type="button" onClick={onExit} className="gap-2" aria-label="Thoát">
             <LogOut />
             <span className="hidden sm:inline">Thoát</span>

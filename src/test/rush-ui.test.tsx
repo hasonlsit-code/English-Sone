@@ -17,6 +17,8 @@ describe("Sona Rush controls", () => {
       pace: "standard",
       topic: "ielts",
       muted: false,
+      musicEnabled: true,
+      onToggleMusic: vi.fn(),
       toggleMute: vi.fn(),
       choosePace: vi.fn(),
       setTopic: vi.fn(),
@@ -27,6 +29,9 @@ describe("Sona Rush controls", () => {
     expect(pace.getByRole("button", { pressed: true })).toHaveTextContent("Chuẩn");
     fireEvent.click(pace.getByRole("button", { name: /Siêu tốc/ }));
     expect(props.choosePace).toHaveBeenCalledWith("turbo");
+    fireEvent.click(screen.getByRole("button", { name: "Tắt nhạc nền" }));
+    expect(props.onToggleMusic).toHaveBeenCalledOnce();
+    expect(props.toggleMute).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Tắt hiệu ứng âm thanh" }));
     expect(props.toggleMute).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", { name: "Chơi Daily Rush" }));
