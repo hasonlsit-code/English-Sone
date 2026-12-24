@@ -42,6 +42,14 @@ interface Beam {
   maxLife: number;
 }
 
+interface StarStreak {
+  x: number;
+  y: number;
+  speed: number;
+  len: number;
+  alpha: number;
+}
+
 const PALETTES: Record<FxTone, string[]> = {
   win: ["#FFCE85", "#34D399", "#FFAB73", "#FFFFFF"],
   crit: ["#FACC15", "#FFCE85", "#FFAB73", "#FB7185", "#FFFFFF"],
@@ -51,21 +59,33 @@ const PALETTES: Record<FxTone, string[]> = {
 
 /**
  * Zero-rerender 60fps HTML5 Canvas FX overlay for Sona Rush.
- * Renders spark bursts, shockwave rings, neon laser beams, and ambient Fever embers.
+ * Renders spark bursts, shockwave rings, neon laser beams, ambient Fever embers,
+ * and subtle parallax speed lines.
  */
-export const RushFxCanvas = forwardRef<RushFxHandle, { fever: boolean }>(function RushFxCanvas(
-  { fever },
-  ref,
-) {
+export const RushFxCanvas = forwardRef<
+  RushFxHandle,
+  { fever: boolean; speedLines?: boolean; paused?: boolean }
+>(function RushFxCanvas({ fever, speedLines = false, paused = false }, ref) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const feverRef = useRef(fever);
+  const speedLinesRef = useRef(speedLines);
+  const pausedRef = useRef(paused);
   const particlesRef = useRef<Particle[]>([]);
   const ringsRef = useRef<RingWave[]>([]);
   const beamsRef = useRef<Beam[]>([]);
+  const streaksRef = useRef<StarStreak[]>([]);
 
   useEffect(() => {
     feverRef.current = fever;
   }, [fever]);
+
+  useEffect(() => {
+    speedLinesRef.current = speedLines;
+  }, [speedLines]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
 
   useImperativeHandle(ref, () => ({
     burst(xNorm, yNorm, tone) {
@@ -159,11 +179,48 @@ export const RushFxCanvas = forwardRef<RushFxHandle, { fever: boolean }>(functio
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
 
+      if (pausedRef.current) {
+        rafId = window.requestAnimationFrame(draw);
+        return;
+      }
+
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.width / dpr;
       const h = canvas.height / dpr;
 
       ctx.clearRect(0, 0, w, h);
+
+      // Subtle 60fps parallax speed lines for kinetic runner feel
+      if (speedLinesRef.current && !reducedMotion) {
+        const targetCount = feverRef.current ? 30 : 18;
+        while (streaksRef.current.length < targetCount) {
+          streaksRef.current.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            speed: 120 + Math.random() * 190,
+            len: 10 + Math.random() * 20,
+            alpha: 0.08 + Math.random() * 0.14,
+          });
+        }
+        const mult = feverRef.current ? 1.85 : 1;
+        ctx.save();
+        ctx.lineCap = "round";
+        for (const s of streaksRef.current) {
+          s.y += s.speed * mult * dt;
+          if (s.y - s.len > h) {
+            s.y = -s.len;
+            s.x = Math.random() * w;
+          }
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(s.x, s.y + s.len * (feverRef.current ? 1.45 : 1));
+          ctx.strokeStyle = feverRef.current ? "#FFCE85" : "#FFAB73";
+          ctx.globalAlpha = s.alpha * (feverRef.current ? 1.4 : 1);
+          ctx.lineWidth = feverRef.current ? 1.8 : 1.2;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
 
       // Ambient rising Fever sparks
       if (feverRef.current && !reducedMotion) {
