@@ -110,7 +110,7 @@
   --lime: #ffcc80;
   --cream: #fff6e8;
 
-  --background: #fffbf6;
+  --background: #faf3ea;
   --foreground: #35261f;
   --card: #ffffff;
   --card-foreground: var(--foreground);
@@ -143,7 +143,7 @@
   --lv-b1-soft: var(--primary-soft);
   --lv-b2-soft: #ffebef;
 
-  --border: #eddfd1;
+  --border: #e9d9c8;
   --input: #dbc5b0;
   --ring: #d05b18;
   --chart-1: var(--primary);
@@ -175,9 +175,9 @@
   --lime: #ffcc80;
   --cream: #221a16;
 
-  --background: #1e1916;
+  --background: #171310;
   --foreground: #fff5e8;
-  --card: #2a211c;
+  --card: #241d18;
   --card-foreground: var(--foreground);
   --popover: #34271f;
   --popover-foreground: var(--foreground);
@@ -207,7 +207,7 @@
   --lv-b1-soft: var(--primary-soft);
   --lv-b2-soft: #472734;
 
-  --border: #493a30;
+  --border: #41332a;
   --input: #644939;
   --ring: #ffb473;
 
@@ -606,11 +606,70 @@
   animation: rush-eq 0.65s ease-in-out infinite;
 }
 
+@keyframes rush-road-scroll {
+  from {
+    background-position-y: 0;
+  }
+  to {
+    background-position-y: 64px;
+  }
+}
+
+@keyframes rush-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes rush-hover {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.02);
+  }
+}
+
+@keyframes rush-freeze-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 2px rgb(103 232 249 / 50%), 0 0 24px -6px rgb(34 211 238 / 35%);
+  }
+  50% {
+    box-shadow: inset 0 0 0 2px rgb(165 243 252 / 85%), 0 0 36px -2px rgb(34 211 238 / 55%);
+  }
+}
+
+.animate-rush-road {
+  animation: rush-road-scroll 0.9s linear infinite;
+}
+
+.animate-rush-bob {
+  animation: rush-bob 2.8s ease-in-out infinite;
+}
+
+.animate-rush-hover {
+  animation: rush-hover 2.4s ease-in-out infinite;
+}
+
+.animate-rush-freeze {
+  animation: rush-freeze-pulse 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rush-float,
   .animate-arena-shake,
   .animate-boss-hit,
-  .animate-rush-eq {
+  .animate-rush-eq,
+  .animate-rush-road,
+  .animate-rush-bob,
+  .animate-rush-hover,
+  .animate-rush-freeze {
     animation: none;
   }
 }

@@ -1,9 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  Menu,
-  MessageSquareText,
-  Mic,
   BookOpenText,
   CalendarClock,
   Dumbbell,
@@ -12,7 +9,12 @@ import {
   Layers,
   LogOut,
   Map,
+  Menu,
+  MessageSquareText,
+  Mic,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   ShieldCheck,
   Sun,
@@ -33,6 +35,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth, useSignOut } from "@/hooks/use-auth";
 import { useAdminMe } from "@/lib/admin-api";
+import { duePhraseKeys } from "@/lib/curriculum";
+import { useWordProgress } from "@/lib/progress";
+import { readRushStats } from "@/lib/sona-rush";
+import { saigonToday } from "@/lib/srs";
 import { cn } from "@/lib/utils";
 
 const PUBLIC_NAV = [
@@ -67,11 +73,15 @@ const MOBILE_NAV_RIGHT = [
   { to: "/account", label: "Cá nhân", icon: UserRound },
 ] as const;
 
-/** Routes that use the wide workspace layout. */
-const WIDE = ["/", "/learn"];
+/** Tier 3: Widescreen game arena. */
+const GAME_WIDE = ["/play"];
+/** Tier 1: Fluid wide workspace routes. */
+const WORKSPACE_WIDE = ["/", "/learn", "/dictionary", "/grammar", "/practice", "/lesson", "/apply"];
 /** Routes without standard chrome: auth screens and focused study player. */
 const BARE = ["/auth", "/reset-password", "/talk", "/review"];
 const THEME_KEY = "sonevo:theme";
+const THEME_SYNC_EVENT = "sonevo:theme-sync";
+const SIDEBAR_KEY = "sonevo:sidebar_collapsed";
 
 function isActive(path: string, to: string) {
   return to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`);
@@ -89,14 +99,22 @@ function useThemeToggle() {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(THEME_KEY);
-      const isDark = saved === "dark";
-      document.documentElement.classList.toggle("dark", isDark);
-      setDark(isDark);
-    } catch {
-      /* ignore */
-    }
+    const sync = () => {
+      try {
+        const isDark = localStorage.getItem(THEME_KEY) === "dark";
+        document.documentElement.classList.toggle("dark", isDark);
+        setDark(isDark);
+      } catch {
+        /* ignore */
+      }
+    };
+    sync();
+    window.addEventListener(THEME_SYNC_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(THEME_SYNC_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   const toggle = () => {
@@ -108,6 +126,7 @@ function useThemeToggle() {
       } catch {
         /* ignore */
       }
+      window.dispatchEvent(new Event(THEME_SYNC_EVENT));
       return next;
     });
   };
@@ -122,7 +141,7 @@ function ThemeButton({
 }: {
   dark: boolean;
   onToggle: () => void;
-  className?: string;
+  className?: string | undefined;
 }) {
   return (
     <button
@@ -131,13 +150,19 @@ function ThemeButton({
       aria-label={dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
       title={dark ? "Giao diện sáng" : "Giao diện tối"}
       className={cn(
-        "inline-flex size-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+        "inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
         className,
       )}
     >
       {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </button>
   );
+}
+
+/** Inline theme toggle synced across the app shell and focused studio headers. */
+export function ThemeToggleButton({ className }: { className?: string | undefined }) {
+  const { dark, toggle } = useThemeToggle();
+  return <ThemeButton dark={dark} onToggle={toggle} className={className} />;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -148,10 +173,47 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isAdminArea = isActive(path, "/admin");
   const adminMe = useAdminMe();
   const isAdmin = Boolean(adminMe.data?.isAdmin);
+  const wordProgress = useWordProgress();
+  const [collapsed, setCollapsed] = useState(false);
+  const [dailyPending, setDailyPending] = useState(false);
+  const [today, setToday] = useState("");
+
+  useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem(SIDEBAR_KEY) === "1");
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useEffect(() => {
+    const t = saigonToday();
+    setToday(t);
+    setDailyPending(readRushStats().dailyCompletedDate !== t);
+  }, [path]);
+
+  const toggleSidebar = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_KEY, next ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
+
+  const duePhrases =
+    user && today && wordProgress.data ? duePhraseKeys(wordProgress.data, today, 99).length : 0;
+
   const bare = BARE.some((p) => isActive(path, p));
   const focused = isActive(path, "/talk") || isActive(path, "/review");
   const isAuthRoute = isActive(path, "/auth") || isActive(path, "/reset-password");
-  const wide = WIDE.some((p) => (p === "/" ? path === "/" : isActive(path, p)));
+  const isGameWide = GAME_WIDE.some((p) => isActive(path, p));
+  const isWorkspaceWide = WORKSPACE_WIDE.some((p) =>
+    p === "/" ? path === "/" : isActive(path, p),
+  );
   const name =
     (user?.user_metadata?.["display_name"] as string | undefined) ??
     (user?.user_metadata?.["full_name"] as string | undefined) ??
@@ -168,10 +230,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (focused) {
     return (
       <div className="bg-daylight-glow min-h-screen">
-        <div className="fixed right-4 top-4 z-30 hidden sm:block">
-          <ThemeButton dark={theme.dark} onToggle={theme.toggle} />
-        </div>
-        <main className="mx-auto min-h-screen w-full max-w-2xl px-4 pb-16 pt-5">{children}</main>
+        <main className="mx-auto min-h-screen w-full max-w-[1160px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
+          {children}
+        </main>
       </div>
     );
   }
@@ -198,36 +259,99 @@ export function AppShell({ children }: { children: ReactNode }) {
     return (
       <div className="min-h-screen bg-background lg:flex">
         {/* Desktop Left Sidebar Rail */}
-        <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-sidebar-border lg:bg-sidebar">
-          <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-5">
-            <Link to="/" aria-label="Sonevo – Trang chủ">
-              <Logo />
-            </Link>
-            <ThemeButton dark={theme.dark} onToggle={theme.toggle} className="size-8" />
+        <aside
+          className={cn(
+            "hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:shrink-0 lg:flex-col lg:border-r lg:border-sidebar-border lg:bg-sidebar lg:transition-[width] lg:duration-200",
+            collapsed ? "lg:w-[76px]" : "lg:w-60",
+          )}
+        >
+          <div
+            className={cn(
+              "flex h-16 items-center border-b border-sidebar-border",
+              collapsed ? "justify-center px-2" : "justify-between px-4",
+            )}
+          >
+            {!collapsed && (
+              <Link to="/" aria-label="Sonevo – Trang chủ">
+                <Logo />
+              </Link>
+            )}
+            <div className="flex items-center gap-1.5">
+              {!collapsed && (
+                <ThemeButton dark={theme.dark} onToggle={theme.toggle} className="size-8" />
+              )}
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                aria-label={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+                title={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+                className="inline-flex size-8 items-center justify-center rounded-lg border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-secondary hover:text-foreground"
+              >
+                {collapsed ? (
+                  <PanelLeftOpen className="size-4" />
+                ) : (
+                  <PanelLeftClose className="size-4" />
+                )}
+              </button>
+            </div>
           </div>
 
-          <div className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+          <div
+            className={cn("flex-1 space-y-5 overflow-y-auto py-4", collapsed ? "px-2" : "px-3")}
+          >
             <nav aria-label="Học tập chính">
-              <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                Học tập
-              </p>
+              {!collapsed && (
+                <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Học tập
+                </p>
+              )}
               <ul className="space-y-1">
                 {SIDEBAR_CORE.map((item) => {
                   const active = isActive(path, item.to);
                   const Icon = item.icon;
+                  const showDue = item.to === "/review" && duePhrases > 0;
+                  const showDailyDot = item.to === "/play" && dailyPending;
                   return (
                     <li key={item.to}>
                       <Link
                         to={item.to}
+                        title={collapsed ? item.label : undefined}
                         className={cn(
-                          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                          "relative flex items-center rounded-xl py-2.5 text-sm font-semibold transition-colors",
+                          collapsed ? "justify-center px-2" : "gap-3 px-3",
                           active
-                            ? "bg-primary-soft text-primary"
+                            ? "bg-primary-soft text-primary before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-primary"
                             : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
                         )}
                       >
-                        <Icon className="size-4 shrink-0" />
-                        <span>{item.label}</span>
+                        <span className="relative inline-flex shrink-0">
+                          <Icon className="size-4" />
+                          {collapsed && showDue && (
+                            <span className="absolute -right-1.5 -top-1.5 size-2 rounded-full bg-primary ring-2 ring-sidebar" />
+                          )}
+                          {collapsed && showDailyDot && (
+                            <span className="absolute -right-1.5 -top-1.5 size-2 rounded-full bg-amber-500 ring-2 ring-sidebar" />
+                          )}
+                        </span>
+                        {!collapsed && (
+                          <>
+                            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                            {showDue && (
+                              <span className="rounded-full bg-primary px-1.5 py-0.5 font-mono text-[10px] font-extrabold leading-none text-primary-foreground">
+                                {duePhrases > 99 ? "99+" : duePhrases}
+                              </span>
+                            )}
+                            {showDailyDot && (
+                              <span
+                                title="Daily Rush hôm nay chưa hoàn thành"
+                                className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-amber-700 dark:text-amber-300"
+                              >
+                                <span className="size-1.5 rounded-full bg-amber-500" />
+                                Mới
+                              </span>
+                            )}
+                          </>
+                        )}
                       </Link>
                     </li>
                   );
@@ -236,9 +360,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             </nav>
 
             <nav aria-label="Kho kiến thức">
-              <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                Kho kiến thức
-              </p>
+              {!collapsed && (
+                <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Kho kiến thức
+                </p>
+              )}
               <ul className="space-y-1">
                 {SIDEBAR_LIBRARY.map((item) => {
                   const active = isActive(path, item.to);
@@ -247,15 +373,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <li key={item.to}>
                       <Link
                         to={item.to}
+                        title={collapsed ? item.label : undefined}
                         className={cn(
-                          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                          "relative flex items-center rounded-xl py-2.5 text-sm font-semibold transition-colors",
+                          collapsed ? "justify-center px-2" : "gap-3 px-3",
                           active
-                            ? "bg-primary-soft text-primary"
+                            ? "bg-primary-soft text-primary before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-primary"
                             : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
                         )}
                       >
                         <Icon className="size-4 shrink-0" />
-                        <span>{item.label}</span>
+                        {!collapsed && <span className="truncate">{item.label}</span>}
                       </Link>
                     </li>
                   );
@@ -263,65 +391,95 @@ export function AppShell({ children }: { children: ReactNode }) {
               </ul>
             </nav>
 
-            <div className="px-1">
-              <div className="relative overflow-hidden rounded-2xl bg-studio p-3 text-white shadow-card ring-1 ring-white/10">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full bg-honey/12 blur-2xl"
-                />
-                <div className="relative flex items-center gap-2.5">
-                  <SonaAvatar className="size-10 shrink-0" pulse />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-extrabold leading-tight text-white">Sona</p>
-                    <p className="truncate text-[11px] text-stone-300/90">Trợ lý tiếng Anh</p>
+            {collapsed ? (
+              <div className="flex flex-col items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => openVoiceCall()}
+                  title="Gọi thoại trực tiếp cùng Sona"
+                  aria-label="Gọi thoại trực tiếp cùng Sona"
+                  className="inline-flex size-11 items-center justify-center rounded-2xl bg-studio p-1 shadow-card ring-1 ring-white/10 transition-transform hover:scale-105"
+                >
+                  <SonaAvatar className="size-9" pulse />
+                </button>
+                <ThemeButton dark={theme.dark} onToggle={theme.toggle} className="size-8" />
+              </div>
+            ) : (
+              <div className="px-0.5">
+                <div className="relative overflow-hidden rounded-2xl bg-studio p-3 text-white shadow-card ring-1 ring-white/10">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full bg-honey/12 blur-2xl"
+                  />
+                  <div className="relative flex items-center gap-2.5">
+                    <SonaAvatar className="size-10 shrink-0" pulse />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] font-extrabold leading-tight text-white">Sona</p>
+                      <p className="truncate text-[11px] text-stone-300/90">Trợ lý tiếng Anh</p>
+                    </div>
+                  </div>
+                  <div className="relative mt-2.5 space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openVoiceCall()}
+                      className="bg-brand flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-extrabold text-white shadow-xs transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/70 active:scale-[0.99]"
+                    >
+                      <Mic className="size-3.5 shrink-0" />
+                      <span>Gọi thoại trực tiếp</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openTutor({ mode: "ask" })}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/8 px-3 py-2 text-xs font-semibold text-stone-100 ring-1 ring-white/8 transition-colors hover:bg-white/14 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/70"
+                    >
+                      <MessageSquareText className="size-3.5 shrink-0 text-honey" />
+                      <span>Hỏi đáp &amp; sửa câu</span>
+                    </button>
                   </div>
                 </div>
-                <div className="relative mt-3 space-y-1.5">
-                  <button
-                    type="button"
-                    onClick={() => openVoiceCall()}
-                    className="bg-brand flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-extrabold text-white shadow-xs transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/70 active:scale-[0.99]"
-                  >
-                    <Mic className="size-3.5 shrink-0" />
-                    <span>Gọi thoại trực tiếp</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openTutor({ mode: "ask" })}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/8 px-3 py-2 text-xs font-semibold text-stone-100 ring-1 ring-white/8 transition-colors hover:bg-white/14 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/70"
-                  >
-                    <MessageSquareText className="size-3.5 shrink-0 text-honey" />
-                    <span>Hỏi đáp &amp; sửa câu</span>
-                  </button>
-                </div>
               </div>
-            </div>
+            )}
           </div>
 
-          <div className="border-t border-sidebar-border p-3">
+          <div className={cn("border-t border-sidebar-border", collapsed ? "p-2" : "p-3")}>
             {isAdmin && (
               <Link
                 to="/admin"
-                className="mb-2 flex items-center gap-2.5 rounded-xl bg-primary-soft px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/15"
+                title={collapsed ? "Quản trị hệ thống" : undefined}
+                className={cn(
+                  "mb-2 flex items-center rounded-xl bg-primary-soft py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/15",
+                  collapsed ? "justify-center px-2" : "gap-2.5 px-3",
+                )}
               >
                 <ShieldCheck className="size-4 shrink-0" />
-                <span>Quản trị hệ thống</span>
+                {!collapsed && <span>Quản trị hệ thống</span>}
               </Link>
             )}
-            <div className="flex items-center gap-2 rounded-xl p-1.5">
+            <div
+              className={cn(
+                "flex items-center rounded-xl",
+                collapsed ? "flex-col gap-1.5 py-1" : "gap-2 p-1.5",
+              )}
+            >
               <Link
                 to="/account"
-                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-sidebar-accent"
+                title={collapsed ? name : undefined}
+                className={cn(
+                  "flex min-w-0 items-center rounded-lg p-1 transition-colors hover:bg-sidebar-accent",
+                  !collapsed && "flex-1 gap-2.5",
+                )}
               >
                 <span className="bg-brand inline-flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white">
                   {initials(name)}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold text-foreground">{name}</span>
-                  <span className="block text-[11px] text-muted-foreground">
-                    Hồ sơ &amp; mục tiêu
+                {!collapsed && (
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold text-foreground">{name}</span>
+                    <span className="block text-[11px] text-muted-foreground">
+                      Hồ sơ &amp; mục tiêu
+                    </span>
                   </span>
-                </span>
+                )}
               </Link>
               <button
                 type="button"
@@ -404,8 +562,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="min-w-0 flex-1">
           <main
             className={cn(
-              "mx-auto w-full px-4 pb-24 pt-6 sm:px-8 lg:pb-14 lg:pt-8",
-              wide ? "max-w-[1152px]" : "max-w-3xl",
+              "mx-auto w-full",
+              isGameWide
+                ? "max-w-[1380px] px-4 pb-20 pt-4 sm:px-6 lg:px-8 lg:pb-8 lg:pt-4"
+                : isWorkspaceWide
+                  ? "max-w-[1440px] px-4 pb-24 pt-4 sm:px-6 lg:px-8 lg:pb-12 lg:pt-5 xl:px-10"
+                  : "max-w-4xl px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pb-12",
             )}
           >
             {children}
@@ -488,7 +650,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-border/80 bg-card/95 backdrop-blur-lg">
-        <div className="mx-auto flex h-16 max-w-[1232px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[76px]">
+        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[72px] lg:px-8">
           <Link to="/" className="flex items-center" aria-label="Sonevo – Trang chủ">
             <Logo />
           </Link>
@@ -578,8 +740,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
       <main
         className={cn(
-          "mx-auto w-full px-4 pb-20 pt-5 sm:px-6 sm:pt-8",
-          wide ? "max-w-[1232px]" : "max-w-3xl",
+          "mx-auto w-full px-4 pb-20 pt-5 sm:px-6 sm:pt-7 lg:px-8",
+          isGameWide ? "max-w-[1380px]" : isWorkspaceWide ? "max-w-[1360px]" : "max-w-4xl",
         )}
       >
         {children}
@@ -612,7 +774,7 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
 
   return (
     <footer className="border-t border-border bg-card/50">
-      <div className="mx-auto grid max-w-[1232px] gap-10 px-4 py-14 sm:grid-cols-[1.6fr_1fr_1fr] sm:px-6">
+      <div className="mx-auto grid max-w-[1360px] gap-10 px-4 py-14 sm:grid-cols-[1.6fr_1fr_1fr] sm:px-6 lg:px-8">
         <div>
           <Logo tagline />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
@@ -640,7 +802,7 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
         ))}
       </div>
       <div className="border-t border-border/70">
-        <div className="mx-auto flex max-w-[1232px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8">
           <span>© {new Date().getFullYear()} Sonevo · Learn · Practice · Grow</span>
           <a href="/privacy.html" className="font-semibold underline-offset-4 hover:underline">
             Chính sách quyền riêng tư

@@ -26,7 +26,7 @@ import {
 } from "@/lib/study-kit";
 import { cn } from "@/lib/utils";
 
-const ROUND_SECONDS = 45;
+const ROUND_SECONDS = 60;
 
 export function LessonMatchSprint({
   items,
@@ -165,7 +165,7 @@ export function LessonMatchSprint({
           <Timer className="size-8" />
         </span>
         <div>
-          <h2 className="font-display text-2xl font-black">Nối cặp tốc độ · 45 giây</h2>
+          <h2 className="font-display text-2xl font-black">Nối cặp tốc độ · 60 giây</h2>
           <p className="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">
             Chạm 1 câu tiếng Anh rồi chạm nghĩa tiếng Việt tương ứng nhanh nhất có thể để luyện phản
             xạ đọc–hiểu tức thì.
@@ -199,7 +199,7 @@ export function LessonMatchSprint({
         </span>
         <div>
           <h2 className="font-display text-2xl font-black">
-            {won ? `Tuyệt vời! Hoàn thành trong ${elapsedSec.toFixed(1)}s` : "Hết 45 giây rồi!"}
+            {won ? `Tuyệt vời! Hoàn thành trong ${elapsedSec.toFixed(1)}s` : "Hết 60 giây rồi!"}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {won

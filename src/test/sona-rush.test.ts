@@ -2,11 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import {
   DAILY_WAVE_COUNT,
+  FAST_REFLEX_MS,
+  RUSH_PACES,
   buildRushDeck,
   comboMultiplier,
   computeWavePoints,
   formatShareCard,
+  isFastResponse,
   isFeverCombo,
+  waveTimeMs,
 } from "@/lib/sona-rush";
 
 describe("Sona Rush game engine", () => {
@@ -77,5 +81,49 @@ describe("Sona Rush game engine", () => {
     expect(card).toContain("Sona Rush Daily");
     expect(card).toContain("🟩🟥👑");
     expect(card).toContain("https://sonevo.online/play");
+  });
+
+  it("uses adaptive reading-aware timers, generous endless floors, pace multipliers, and absolute fast bonus", () => {
+    const endless = buildRushDeck({ mode: "endless", topic: "all", count: 30, isGuest: false });
+    for (const w of endless) {
+      if (w.kind === "vietlish") expect(w.timeSec).toBeGreaterThanOrEqual(9);
+      if (w.kind === "reflex") expect(w.timeSec).toBeGreaterThanOrEqual(9);
+      if (w.kind === "chunks") {
+        expect(w.timeSec).toBeGreaterThanOrEqual(13);
+        expect(w.timeSec).toBeLessThanOrEqual(14 + w.chunks.length * 1.5);
+      }
+    }
+
+    const daily = buildRushDeck({ mode: "daily", dateSeed: "2026-12-24", isGuest: true });
+    const vietlish = daily.find((w) => w.kind === "vietlish")!;
+    expect(vietlish.timeSec).toBeGreaterThanOrEqual(12);
+    expect(waveTimeMs(vietlish, "relaxed")).toBe(
+      Math.round(vietlish.timeSec * 1000 * RUSH_PACES.relaxed.timeMult),
+    );
+    expect(waveTimeMs(vietlish, "standard")).toBe(Math.round(vietlish.timeSec * 1000));
+    expect(waveTimeMs(vietlish, "turbo")).toBe(
+      Math.round(vietlish.timeSec * 1000 * RUSH_PACES.turbo.timeMult),
+    );
+
+    expect(isFastResponse(0)).toBe(true);
+    expect(isFastResponse(FAST_REFLEX_MS)).toBe(true);
+    expect(isFastResponse(FAST_REFLEX_MS + 1)).toBe(false);
+    expect(isFastResponse(-1)).toBe(false);
+
+    const std = computeWavePoints({ kind: "vietlish", combo: 3, remainingRatio: 0.5 });
+    const relaxed = computeWavePoints({
+      kind: "vietlish",
+      combo: 3,
+      remainingRatio: 0.5,
+      pace: "relaxed",
+    });
+    const turbo = computeWavePoints({
+      kind: "vietlish",
+      combo: 3,
+      remainingRatio: 0.5,
+      pace: "turbo",
+    });
+    expect(relaxed).toBeLessThan(std);
+    expect(turbo).toBeGreaterThan(std);
   });
 });

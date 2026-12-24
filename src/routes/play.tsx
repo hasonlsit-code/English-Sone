@@ -15,10 +15,14 @@ import {
   Keyboard,
   Loader2,
   Mic,
+  Pause,
+  Play,
   Radio,
   RotateCcw,
   Send,
   Shield,
+  ShieldCheck,
+  Snowflake,
   Sparkles,
   Square,
   Swords,
@@ -32,6 +36,7 @@ import { toast } from "sonner";
 import { sonaSpeechEvents, type SonaMood } from "@/lib/sona-expression";
 import { SonaBotMascot } from "@/components/chat/SonaBotMascot";
 import { RushFxCanvas, type RushFxHandle } from "@/components/game/RushFxCanvas";
+import { useRushTimer } from "@/components/game/rush/useRushTimer";
 import { LiveMicBars, SpeakingScorecard } from "@/components/talk/SpeakingScorecard";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -53,17 +58,26 @@ import { evaluateGuestSpeaking, getGuestAiRemaining, markGuestAiUsed } from "@/l
 import { canListen, listenOnce } from "@/lib/listen";
 import { useRecordSession } from "@/lib/progress";
 import {
+  CHUNK_WRONG_PENALTY_MS,
   DAILY_WAVE_COUNT,
+  FREEZE_BONUS_MS,
   MAX_HEARTS,
+  RUSH_PACES,
+  RUSH_PACE_ORDER,
   RUSH_TOPICS,
   buildRushDeck,
   comboMultiplier,
   computeWavePoints,
   formatShareCard,
+  isFastResponse,
   isFeverCombo,
+  readRushPace,
   readRushStats,
+  saveRushPace,
   saveRushStats,
+  waveTimeMs,
   type RushMode,
+  type RushPace,
   type RushStats,
   type RushTopic,
   type RushWave,
@@ -129,9 +143,20 @@ function PlayPage() {
   const initialTopic: RushTopic = search.topic ?? "all";
   const [screen, setScreen] = useState<"lobby" | "playing" | "gameover">("lobby");
   const [mode, setMode] = useState<RushMode>(initialTopic !== "all" ? "endless" : "daily");
+  const [pace, setPace] = useState<RushPace>("standard");
   const [topic, setTopic] = useState<RushTopic>(initialTopic);
-  const [muted, setMuted] = useState(() => isSfxMuted());
-  const [stats, setStats] = useState<RushStats>(() => readRushStats());
+  const [muted, setMuted] = useState(false);
+  const [stats, setStats] = useState<RushStats>({
+    bestEndlessScore: 0,
+    bestCombo: 0,
+    gamesPlayed: 0,
+  });
+
+  useEffect(() => {
+    setPace(readRushPace());
+    setMuted(isSfxMuted());
+    setStats(readRushStats());
+  }, []);
 
   const [deck, setDeck] = useState<RushWave[]>([]);
   const [waveIdx, setWaveIdx] = useState(0);
@@ -140,13 +165,17 @@ function PlayPage() {
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
   const [logs, setLogs] = useState<WaveLogEntry[]>([]);
-  const [timeLeftMs, setTimeLeftMs] = useState(8000);
+  const [paused, setPaused] = useState(false);
+  const [freezeCharges, setFreezeCharges] = useState(1);
+  const [freezeFlash, setFreezeFlash] = useState(false);
+  const [feverShield, setFeverShield] = useState(false);
   const [waveResult, setWaveResult] = useState<{
     ok: boolean;
     points: number;
     note: string;
     heal?: boolean;
     fast?: boolean;
+    shieldSaved?: boolean;
   } | null>(null);
   const [savedXp, setSavedXp] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
@@ -182,8 +211,8 @@ function PlayPage() {
   const speechStopRef = useRef<(() => void) | null>(null);
   const bossAudioUrlRef = useRef<string | null>(null);
   const dragStartRef = useRef<number | null>(null);
-  const lastTickSecRef = useRef<number>(-1);
   const calloutIdRef = useRef(0);
+  const timeSnapshotRef = useRef({ timeLeftMs: 12000, totalMs: 12000, elapsedMs: 0 });
 
   const currentWave = screen === "playing" ? deck[waveIdx] : undefined;
 
@@ -273,9 +302,10 @@ function PlayPage() {
       opts?: { isBoss?: boolean; fxX?: number; fxY?: number; bossScore?: number },
     ) => {
       if (!currentWave || waveResult) return;
-      const totalMs = currentWave.timeSec * 1000;
-      const ratio = totalMs > 0 ? timeLeftMs / totalMs : 0;
-      const fast = ok && !opts?.isBoss && ratio >= 0.58;
+      const { timeLeftMs: curLeft, totalMs: curTotal, elapsedMs: curElapsed } =
+        timeSnapshotRef.current;
+      const ratio = curTotal > 0 ? curLeft / curTotal : 0;
+      const fast = ok && !opts?.isBoss && isFastResponse(curElapsed);
       const fxX = opts?.fxX ?? 0.5;
       const fxY = opts?.fxY ?? 0.55;
 
@@ -283,8 +313,10 @@ function PlayPage() {
       let nextCombo = combo;
       let nextMaxCombo = maxCombo;
       let nextHearts = hearts;
+      let nextShield = feverShield;
       let gained = 0;
       let heal = false;
+      let shieldSaved = false;
 
       if (ok) {
         nextCombo = combo + 1;
@@ -294,7 +326,8 @@ function PlayPage() {
             kind: currentWave.kind,
             combo: nextCombo,
             remainingRatio: ratio,
-          }) + (fast ? 40 : 0);
+            pace,
+          }) + (fast ? Math.round(40 * RUSH_PACES[pace].scoreMult) : 0);
         nextScore = score + gained;
 
         if (opts?.isBoss) {
@@ -302,19 +335,21 @@ function PlayPage() {
             nextHearts = Math.min(MAX_HEARTS, hearts + 1);
             heal = true;
           }
+          setFreezeCharges((c) => c + 1);
           sfxBossCrit();
           fxRef.current?.fireBeam(0.22, 0.34, 0.78, 0.34, "#FFCE85");
           fxRef.current?.burst(0.78, 0.34, "crit");
           spawnCallout(`CRIT -${opts.bossScore ?? 85} HP!`, 74, 28, "crit");
           if (heal) spawnCallout("+1 ❤️ HỒI TIM!", 25, 18, "heal");
-          setSonaCallout("HẠ GỤC BOSS CỰC ĐỈNH! 💥");
+          setSonaCallout("HẠ GỤC BOSS CỰC ĐỈNH! +1 ĐÓNG BĂNG ❄️");
         } else {
           const hitFever = isFeverCombo(nextCombo) && !isFeverCombo(combo);
           if (hitFever) {
+            nextShield = true;
             sfxFever();
             fxRef.current?.burst(0.5, 0.35, "fever");
-            spawnCallout(`🔥 FEVER x${comboMultiplier(nextCombo)}!`, 50, 26, "crit");
-            setSonaCallout("FEVER MODE! BẮT NHỊP CỰC MƯỢT 🔥");
+            spawnCallout(`🔥 FEVER + KHIÊN x${comboMultiplier(nextCombo)}!`, 50, 26, "crit");
+            setSonaCallout("FEVER MODE! BẬT KHIÊN BẢO VỆ 🔥");
           } else {
             sfxCorrect(nextCombo);
             fxRef.current?.burst(fxX, fxY, fast ? "crit" : "win");
@@ -333,8 +368,18 @@ function PlayPage() {
             fast ? "crit" : "win",
           );
         }
+      } else if (feverShield && !opts?.isBoss) {
+        shieldSaved = true;
+        nextShield = false;
+        nextCombo = 0;
+        sfxSwipe();
+        triggerShake();
+        fxRef.current?.burst(fxX, fxY, "fever");
+        spawnCallout("🛡️ KHIÊN FEVER ĐỠ ĐÒN!", 50, 36, "heal");
+        setSonaCallout("Khiên Fever đã đỡ đòn giúp bạn — giữ tim nguyên vẹn!");
       } else {
         nextCombo = 0;
+        nextShield = false;
         nextHearts = Math.max(0, hearts - 1);
         sfxWrong();
         triggerShake();
@@ -354,8 +399,9 @@ function PlayPage() {
       setCombo(nextCombo);
       setMaxCombo(nextMaxCombo);
       setHearts(nextHearts);
+      setFeverShield(nextShield);
       setLogs(nextLogs);
-      setWaveResult({ ok, points: gained, note, heal, fast });
+      setWaveResult({ ok, points: gained, note, heal, fast, shieldSaved });
 
       if (nextHearts <= 0) {
         window.setTimeout(() => {
@@ -366,14 +412,15 @@ function PlayPage() {
     [
       combo,
       currentWave,
+      feverShield,
       finishGame,
       hearts,
       logs,
       maxCombo,
       mode,
+      pace,
       score,
       spawnCallout,
-      timeLeftMs,
       triggerShake,
       waveResult,
     ],
@@ -394,8 +441,8 @@ function PlayPage() {
     setBossTextMode(false);
     setBossTyped("");
     setBossFocused(false);
-    setTimeLeftMs((nextWave?.timeSec ?? 8) * 1000);
-    lastTickSecRef.current = -1;
+    setPaused(false);
+    setFreezeFlash(false);
     setSonaCallout(
       nextWave?.kind === "boss"
         ? "BOSS XUẤT HIỆN! Nói thật để bắn hạ ⚔️"
@@ -423,38 +470,66 @@ function PlayPage() {
     };
   }, [screen, waveIdx, currentWave, playLine]);
 
-  // Countdown loop for non-boss waves
-  useEffect(() => {
-    if (screen !== "playing" || !currentWave || waveResult) return;
-    if (currentWave.kind === "boss") return;
+  const handleWaveTimeout = useCallback(() => {
+    if (!currentWave || waveResult || currentWave.kind === "boss") return;
+    const answerNote =
+      currentWave.kind === "vietlish"
+        ? `Hết giờ! Câu tự nhiên: "${currentWave.correctEn}" — ${currentWave.why}`
+        : currentWave.kind === "reflex"
+          ? `Hết giờ! Đáp án chuẩn: "${currentWave.answerEn}" (${currentWave.answerVi})`
+          : `Hết giờ! Trật tự đúng: "${currentWave.en}"`;
+    resolveWave(false, answerNote);
+  }, [currentWave, resolveWave, waveResult]);
 
-    const interval = window.setInterval(() => {
-      setTimeLeftMs((prev) => {
-        const next = Math.max(0, prev - 100);
-        const sec = Math.ceil(next / 1000);
-        if (sec <= 3 && sec > 0 && sec !== lastTickSecRef.current) {
-          lastTickSecRef.current = sec;
-          sfxTick();
-        }
-        return next;
-      });
-    }, 100);
-    return () => window.clearInterval(interval);
-  }, [screen, currentWave, waveResult]);
+  const timer = useRushTimer({
+    waveKey: `${waveIdx}:${currentWave?.id ?? "none"}:${pace}`,
+    durationMs: currentWave ? waveTimeMs(currentWave, pace) : 12000,
+    active: screen === "playing" && !!currentWave && !waveResult && currentWave.kind !== "boss",
+    paused,
+    waitingForAudio: currentWave?.kind === "reflex" && partnerSpeaking,
+    onTimeout: handleWaveTimeout,
+    onLowTick: () => sfxTick(),
+  });
 
-  // Handle timeout
-  useEffect(() => {
-    if (screen !== "playing" || !currentWave || waveResult || currentWave.kind === "boss") return;
-    if (timeLeftMs <= 0) {
-      const answerNote =
-        currentWave.kind === "vietlish"
-          ? `Hết giờ! Câu tự nhiên: "${currentWave.correctEn}" — ${currentWave.why}`
-          : currentWave.kind === "reflex"
-            ? `Hết giờ! Đáp án chuẩn: "${currentWave.answerEn}" (${currentWave.answerVi})`
-            : `Hết giờ! Trật tự đúng: "${currentWave.en}"`;
-      resolveWave(false, answerNote);
+  timeSnapshotRef.current = {
+    timeLeftMs: timer.timeLeftMs,
+    totalMs: timer.totalMs,
+    elapsedMs: timer.elapsedMs,
+  };
+
+  const triggerFreeze = useCallback(() => {
+    if (
+      screen !== "playing" ||
+      !currentWave ||
+      currentWave.kind === "boss" ||
+      waveResult ||
+      paused ||
+      freezeCharges <= 0
+    ) {
+      return;
     }
-  }, [timeLeftMs, screen, currentWave, waveResult, resolveWave]);
+    setFreezeCharges((c) => Math.max(0, c - 1));
+    timer.addTime(FREEZE_BONUS_MS);
+    setFreezeFlash(true);
+    sfxFever();
+    spawnCallout("❄️ +5 GIÂY!", 50, 24, "heal");
+    setSonaCallout("Đóng băng thời gian! Thêm 5 giây bình tĩnh xử lý ❄️");
+    window.setTimeout(() => setFreezeFlash(false), 1100);
+  }, [currentWave, freezeCharges, paused, screen, spawnCallout, timer, waveResult]);
+
+  const togglePause = useCallback(() => {
+    if (screen !== "playing" || !currentWave || waveResult || currentWave.kind === "boss") return;
+    setPaused((p) => {
+      const next = !p;
+      if (next) stopSpeaking();
+      return next;
+    });
+  }, [currentWave, screen, waveResult]);
+
+  const choosePace = (next: RushPace) => {
+    setPace(next);
+    saveRushPace(next);
+  };
 
   const startRun = (selectedMode: RushMode, selectedTopic: RushTopic = topic) => {
     unlockWebSpeech();
@@ -475,6 +550,9 @@ function PlayPage() {
     setCombo(0);
     setMaxCombo(0);
     setLogs([]);
+    setPaused(false);
+    setFreezeCharges(1);
+    setFeverShield(false);
     setSavedXp(null);
     setCopied(false);
     resetWaveUI(newDeck[0]);
@@ -578,16 +656,16 @@ function PlayPage() {
           resolveWave(true, `Nạp 100% năng lượng! "${currentWave.en}"`, { fxX: 0.5, fxY: 0.45 });
         }
       } else {
-        // Tactile arcade bounce-back + 1.5s time penalty instead of silent broken submission!
+        // Tactile arcade bounce-back + 1.0s time penalty instead of silent broken submission!
         sfxChunkBounce();
         setBouncedChunk(chunkOriginalIdx);
-        setTimeLeftMs((prev) => Math.max(300, prev - 1500));
-        spawnCallout("Sai nhịp! -1.5s", 50, 52, "miss");
+        timer.penalize(CHUNK_WRONG_PENALTY_MS);
+        spawnCallout("Sai nhịp! -1s", 50, 52, "miss");
         setSonaCallout("Chưa đúng thứ tự — thử cụm tiếp theo nhé!");
         window.setTimeout(() => setBouncedChunk(null), 380);
       }
     },
-    [chosenChunks, currentWave, playLine, resolveWave, spawnCallout, waveResult],
+    [chosenChunks, currentWave, playLine, resolveWave, spawnCallout, timer, waveResult],
   );
 
   // Keyboard controls for snappy desktop arcade feel (←/→ for Vietlish, 1/2/3 for Reflex, Space/Enter for Next)
@@ -596,6 +674,22 @@ function PlayPage() {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+
+      if (e.key === "p" || e.key === "P" || e.key === "Escape") {
+        if (!waveResult && currentWave.kind !== "boss") {
+          e.preventDefault();
+          togglePause();
+        }
+        return;
+      }
+
+      if (paused) return;
+
+      if ((e.key === "f" || e.key === "F") && !waveResult && currentWave.kind !== "boss") {
+        e.preventDefault();
+        triggerFreeze();
+        return;
+      }
 
       if (waveResult) {
         if ((e.key === "Enter" || e.key === " ") && hearts > 0) {
@@ -623,7 +717,18 @@ function PlayPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [advanceWave, currentWave, hearts, pickReflex, pickVietlish, screen, waveResult]);
+  }, [
+    advanceWave,
+    currentWave,
+    hearts,
+    paused,
+    pickReflex,
+    pickVietlish,
+    screen,
+    togglePause,
+    triggerFreeze,
+    waveResult,
+  ]);
 
   // Swipe pointer handlers for Vietlish Duel
   const onDuelPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -898,6 +1003,50 @@ function PlayPage() {
           </div>
         </div>
 
+        {/* Pace Selector Strip */}
+        <div className="rounded-3xl border border-border bg-card p-4 shadow-xs sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+              Chọn nhịp độ đếm ngược
+            </p>
+            <span className="text-[11px] font-semibold text-muted-foreground">
+              Tự tạm chờ đồng hồ khi máy đang đọc câu hỏi
+            </span>
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            {RUSH_PACE_ORDER.map((id) => {
+              const p = RUSH_PACES[id];
+              const active = pace === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => choosePace(id)}
+                  className={cn(
+                    "flex flex-col items-start rounded-2xl border-2 px-4 py-3 text-left transition-all",
+                    active
+                      ? "border-primary bg-primary-soft shadow-xs"
+                      : "border-border bg-background hover:border-primary/40",
+                  )}
+                >
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="text-sm font-black text-foreground">{p.label}</span>
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[10px] font-extrabold",
+                        active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                      )}
+                    >
+                      {p.badge}
+                    </span>
+                  </div>
+                  <span className="mt-1 text-xs text-muted-foreground">{p.desc}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Mode Cards */}
         <div className="grid gap-4 md:grid-cols-2">
           <div className="flex flex-col justify-between rounded-3xl border-2 border-primary/35 bg-card p-5 shadow-card">
@@ -984,7 +1133,7 @@ function PlayPage() {
             {
               icon: Radio,
               title: "Bắt sóng hội thoại",
-              desc: "Đáp trong < 3.5s nhận thưởng Phản Xạ Chớp Nhoáng",
+              desc: "Đáp trong ≤ 4s sau khi nghe xong nhận thưởng Chớp Nhoáng",
             },
             {
               icon: Zap,
@@ -1109,11 +1258,8 @@ function PlayPage() {
   const wave = currentWave!;
   const fever = isFeverCombo(combo);
   const mult = comboMultiplier(combo);
-  const timerPct =
-    wave.kind === "boss"
-      ? 100
-      : Math.max(0, Math.min(100, (timeLeftMs / (wave.timeSec * 1000)) * 100));
-  const timerSecLeft = Math.ceil(timeLeftMs / 1000);
+  const timerPct = wave.kind === "boss" ? 100 : timer.progressPct;
+  const timerSecLeft = Math.ceil(timer.timeLeftMs / 1000);
   const comboChargePct = Math.min(100, (combo / 5) * 100);
 
   const sonaMood: SonaMood =
@@ -1136,6 +1282,7 @@ function PlayPage() {
         fever
           ? "border-[#FF6B3D]/70 ring-4 ring-[#FF6B3D]/25"
           : "border-white/12 ring-1 ring-peach/15",
+        freezeFlash && "animate-rush-freeze",
         arenaShake && "animate-arena-shake",
       )}
     >
@@ -1181,8 +1328,36 @@ function PlayPage() {
         ))}
       </div>
 
+      {/* Pause Overlay masking wave content */}
+      {paused && (
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center rounded-[28px] bg-studio/95 p-6 text-center backdrop-blur-xl">
+          <Pause className="size-10 text-honey" />
+          <h2 className="mt-3 font-display text-2xl font-black text-white">Đang tạm dừng</h2>
+          <p className="mt-1 max-w-xs text-sm text-stone-300">
+            Câu hỏi tạm ẩn để giữ công bằng cho điểm phản xạ. Nhấn P hoặc Esc để tiếp tục.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <Button size="lg" onClick={togglePause}>
+              <Play className="size-4 fill-current" /> Tiếp tục màn chơi
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="border-white/20 bg-white/10 text-white hover:bg-white/20"
+              onClick={() => {
+                cleanupBossHardware();
+                setPaused(false);
+                setScreen("lobby");
+              }}
+            >
+              Về sảnh
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Arena Content */}
-      <div className="relative z-10 space-y-3.5">
+      <div className={cn("relative z-10 space-y-3.5", paused && "pointer-events-none select-none blur-md")}>
         {/* TOP HUD BAR */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.06] px-3 py-2 backdrop-blur-md">
           <div className="flex items-center gap-1" aria-label={`Còn ${hearts} tim`}>
@@ -1222,6 +1397,33 @@ function PlayPage() {
           </div>
 
           <div className="flex items-center gap-1">
+            {wave.kind !== "boss" && !waveResult && (
+              <>
+                <button
+                  type="button"
+                  onClick={triggerFreeze}
+                  disabled={freezeCharges <= 0 || paused}
+                  title="Đóng băng thời gian +5s (Phím F)"
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold transition-colors",
+                    freezeCharges > 0 && !paused
+                      ? "bg-cyan-400/20 text-cyan-200 ring-1 ring-cyan-300/40 hover:bg-cyan-400/30"
+                      : "bg-white/5 text-white/30",
+                  )}
+                >
+                  <Snowflake className="size-3.5" /> +5s ({freezeCharges})
+                </button>
+                <button
+                  type="button"
+                  onClick={togglePause}
+                  aria-label={paused ? "Tiếp tục" : "Tạm dừng"}
+                  title="Tạm dừng (Phím P / Esc)"
+                  className="rounded-full p-1.5 text-stone-300 hover:bg-white/10 hover:text-white"
+                >
+                  {paused ? <Play className="size-4 fill-current" /> : <Pause className="size-4" />}
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={toggleMute}
@@ -1234,6 +1436,7 @@ function PlayPage() {
               type="button"
               onClick={() => {
                 cleanupBossHardware();
+                setPaused(false);
                 setScreen("lobby");
               }}
               className="rounded-full px-2 py-1 text-xs font-bold text-stone-300 hover:bg-white/10 hover:text-white"
@@ -1259,10 +1462,14 @@ function PlayPage() {
                 <span
                   className={cn(
                     "shrink-0 font-mono text-xs font-black tabular-nums",
-                    timerSecLeft <= 3 ? "animate-pulse text-[#FB7185]" : "text-peach",
+                    timer.isHoldingAudio
+                      ? "text-cyan-200"
+                      : timerSecLeft <= 3
+                        ? "animate-pulse text-[#FB7185]"
+                        : "text-peach",
                   )}
                 >
-                  {timerSecLeft}s
+                  {timer.isHoldingAudio ? "Đang nghe…" : `${timerSecLeft}s`}
                 </span>
               )}
             </div>
@@ -1300,6 +1507,11 @@ function PlayPage() {
                   style={{ width: `${comboChargePct}%` }}
                 />
               </div>
+              {feverShield && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-cyan-400/20 px-2 py-0.5 text-[10px] font-extrabold text-cyan-200">
+                  <ShieldCheck className="size-3" /> Khiên
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -1747,7 +1959,9 @@ function PlayPage() {
                 )}
                 {waveResult.ok
                   ? `+${waveResult.points} điểm${waveResult.fast ? " · ⚡ SIÊU NHANH" : ""}${waveResult.heal ? " · +1 ❤️ HỒI TIM!" : ""}`
-                  : "Mất 1 ❤️ · Giữ bình tĩnh cho màn tiếp theo!"}
+                  : waveResult.shieldSaved
+                    ? "🛡️ Khiên Fever đỡ đòn! Giữ nguyên tim"
+                    : "Mất 1 ❤️ · Giữ bình tĩnh cho màn tiếp theo!"}
               </p>
               {hearts > 0 && (
                 <Button

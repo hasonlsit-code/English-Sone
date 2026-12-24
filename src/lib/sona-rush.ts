@@ -2,6 +2,50 @@ import { TRACKS, allLessons, getTrack, trackLessons, type Lesson } from "@/data/
 import { GUEST_TRIAL_SCENARIOS, type GuestTrialScenario } from "./guest-trial";
 
 export type RushMode = "daily" | "endless";
+export type RushPace = "relaxed" | "standard" | "turbo";
+
+export const RUSH_PACES: Record<
+  RushPace,
+  {
+    id: RushPace;
+    label: string;
+    badge: string;
+    desc: string;
+    timeMult: number;
+    scoreMult: number;
+  }
+> = {
+  relaxed: {
+    id: "relaxed",
+    label: "Thư giãn",
+    badge: "×1.4 thời gian",
+    desc: "Đọc kỹ câu hỏi, ít áp lực giờ",
+    timeMult: 1.4,
+    scoreMult: 0.8,
+  },
+  standard: {
+    id: "standard",
+    label: "Chuẩn",
+    badge: "×1.0 mặc định",
+    desc: "Nhịp phản xạ cân bằng, đủ đọc hiểu",
+    timeMult: 1.0,
+    scoreMult: 1.0,
+  },
+  turbo: {
+    id: "turbo",
+    label: "Siêu tốc",
+    badge: "×0.75 · +25% điểm",
+    desc: "Thử thách tốc độ cao, điểm tối đa",
+    timeMult: 0.75,
+    scoreMult: 1.25,
+  },
+};
+
+export const RUSH_PACE_ORDER: RushPace[] = ["relaxed", "standard", "turbo"];
+export const FAST_REFLEX_MS = 4000;
+export const FREEZE_BONUS_MS = 5000;
+export const CHUNK_WRONG_PENALTY_MS = 1000;
+export const AUDIO_HOLD_CAP_MS = 5000;
 export type RushTopic =
   | "all"
   | "core"
@@ -163,10 +207,12 @@ function buildPools(lessons: Lesson[], rng: () => number) {
     lesson.phrases.forEach((p, pi) => {
       if (p.vietlish) {
         const opts = seededShuffle([p.en, p.vietlish.wrong], rng) as [string, string];
+        const charLen = p.vi.length + p.en.length + p.vietlish.wrong.length;
+        const lengthBonus = Math.min(3, Math.floor(Math.max(0, charLen - 70) / 35) * 0.5);
         vietlish.push({
           id: `v:${lesson.id}:${pi}`,
           kind: "vietlish",
-          timeSec: 8,
+          timeSec: 12 + lengthBonus,
           lessonTitle: lesson.titleVi,
           level: lesson.level,
           vi: p.vi,
@@ -180,7 +226,7 @@ function buildPools(lessons: Lesson[], rng: () => number) {
         chunks.push({
           id: `c:${lesson.id}:${pi}`,
           kind: "chunks",
-          timeSec: 12,
+          timeSec: 14 + p.chunks.length * 1.5,
           lessonTitle: lesson.titleVi,
           level: lesson.level,
           vi: p.vi,
@@ -202,10 +248,12 @@ function buildPools(lessons: Lesson[], rng: () => number) {
       if (distractors.length < 2) continue;
       const whyWrongByOption: Record<string, string> = {};
       for (const d of distractors) whyWrongByOption[d.text] = d.whyWrong;
+      const charLen = prompt[1].length + reply[1].length;
+      const lengthBonus = Math.min(2.5, Math.floor(Math.max(0, charLen - 65) / 35) * 0.5);
       reflex.push({
         id: `r:${lesson.id}:${cr.lineIndex}`,
         kind: "reflex",
-        timeSec: 9,
+        timeSec: 12 + lengthBonus,
         lessonTitle: lesson.titleVi,
         level: lesson.level,
         who: speakers[prompt[0]],
@@ -326,23 +374,23 @@ export function buildRushDeck(opts: {
       continue;
     }
 
-    // Smooth speed escalation for endless waves
-    const speedDrop = opts.mode === "endless" ? Math.min(2, Math.floor(i / 6) * 0.5) : 0;
+    // Smooth speed escalation for endless waves with generous readability floors
+    const speedDrop = opts.mode === "endless" ? Math.min(2.5, Math.floor(i / 6) * 0.5) : 0;
 
     const pattern = i % 3;
     if (pattern === 0) {
       const w = pick(pools.vietlish, globalPools.vietlish, vi++);
-      out.push({ ...w, id: `${w.id}#${waveNumber}`, timeSec: Math.max(6, w.timeSec - speedDrop) });
+      out.push({ ...w, id: `${w.id}#${waveNumber}`, timeSec: Math.max(9, w.timeSec - speedDrop) });
     } else if (pattern === 1) {
       const w = pick(pools.reflex, globalPools.reflex, ri++);
       out.push({
         ...w,
         id: `${w.id}#${waveNumber}`,
-        timeSec: Math.max(6.5, w.timeSec - speedDrop),
+        timeSec: Math.max(9, w.timeSec - speedDrop),
       });
     } else {
       const w = pick(pools.chunks, globalPools.chunks, ci++);
-      out.push({ ...w, id: `${w.id}#${waveNumber}`, timeSec: Math.max(8, w.timeSec - speedDrop) });
+      out.push({ ...w, id: `${w.id}#${waveNumber}`, timeSec: Math.max(13, w.timeSec - speedDrop) });
     }
   }
 
@@ -350,6 +398,16 @@ export function buildRushDeck(opts: {
 }
 
 /* ------------------------------------------------------------------ scoring & stats */
+
+/** Effective wave duration in milliseconds adjusted by the player's selected pace. */
+export function waveTimeMs(wave: RushWave, pace: RushPace = "standard"): number {
+  return Math.round(wave.timeSec * 1000 * RUSH_PACES[pace].timeMult);
+}
+
+/** Fast reflex bonus is judged by absolute elapsed response time, not remaining ratio. */
+export function isFastResponse(elapsedMs: number): boolean {
+  return elapsedMs >= 0 && elapsedMs <= FAST_REFLEX_MS;
+}
 
 export function comboMultiplier(combo: number): number {
   if (combo >= 7) return 5;
@@ -366,11 +424,13 @@ export function computeWavePoints(params: {
   kind: RushWave["kind"];
   combo: number;
   remainingRatio: number;
+  pace?: RushPace | undefined;
 }): number {
   const base = params.kind === "boss" ? 300 : params.kind === "chunks" ? 140 : 110;
   const mult = comboMultiplier(params.combo);
   const speedBonus = Math.round(Math.max(0, Math.min(1, params.remainingRatio)) * 60);
-  return base * mult + speedBonus;
+  const scoreMult = RUSH_PACES[params.pace ?? "standard"].scoreMult;
+  return Math.round((base * mult + speedBonus) * scoreMult);
 }
 
 export function formatShareCard(params: {
@@ -397,6 +457,27 @@ export function formatShareCard(params: {
 }
 
 const STATS_KEY = "sonevo:rush_stats_v1";
+const PACE_KEY = "sonevo:rush_pace_v1";
+
+export function readRushPace(): RushPace {
+  if (typeof window === "undefined") return "standard";
+  try {
+    const raw = localStorage.getItem(PACE_KEY);
+    if (raw === "relaxed" || raw === "standard" || raw === "turbo") return raw;
+  } catch {
+    /* ignore */
+  }
+  return "standard";
+}
+
+export function saveRushPace(pace: RushPace): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(PACE_KEY, pace);
+  } catch {
+    /* ignore */
+  }
+}
 
 export function readRushStats(): RushStats {
   const empty: RushStats = { bestEndlessScore: 0, bestCombo: 0, gamesPlayed: 0 };

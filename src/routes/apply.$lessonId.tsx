@@ -80,7 +80,7 @@ export const Route = createFileRoute("/apply/$lessonId")({
       { title: `Bộ vận dụng: ${loaderData?.title ?? "Ôn tập"} · Sonevo` },
       {
         name: "description",
-        content: `Flashcard 3D, Nghe chép chính tả, Nối cặp 45s, Tự đặt câu cùng AI và Sổ tay Audio Loop cho bài ${loaderData?.title ?? ""}.`,
+        content: `Flashcard 3D, Nghe chép chính tả, Nối cặp 60s, Tự đặt câu cùng AI và Sổ tay Audio Loop cho bài ${loaderData?.title ?? ""}.`,
       },
       { property: "og:title", content: `Bộ vận dụng: ${loaderData?.title ?? "Ôn tập"} · Sonevo` },
     ],
@@ -127,11 +127,11 @@ const TAB_META: {
   },
   {
     id: "match",
-    label: "Nối cặp 45s",
+    label: "Nối cặp 60s",
     shortLabel: "Nối cặp",
     icon: Timer,
     deep: true,
-    gateTitle: "Thử thách Nối cặp tốc độ 45 giây",
+    gateTitle: "Thử thách Nối cặp tốc độ 60 giây",
     gateDesc:
       "Luyện phản xạ đọc–hiểu cực nhanh với bộ đếm giờ, chuỗi combo, kỷ lục cá nhân và cộng điểm XP.",
   },

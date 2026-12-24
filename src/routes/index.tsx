@@ -228,7 +228,7 @@ function Landing() {
                 Game Sona Rush · 10 màn mỗi ngày
               </p>
               <h2 className="mt-0.5 text-lg font-black text-foreground">
-                Thử thách phản xạ trong 8 giây
+                Thử thách phản xạ &amp; né bẫy Vietlish
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                 Tìm lỗi Vietlish, ghép cụm từ và luyện nói để vượt màn cuối.
