@@ -417,6 +417,55 @@
   }
 }
 
+/* Keep the live preview in view while choosing accessories on a phone. */
+@media (max-width: 767px) and (min-height: 540px) {
+  .pet-studio {
+    max-height: calc(92dvh - 1.75rem);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .pet-options {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 0.25rem;
+  }
+}
+
+.pet-stage {
+  background:
+    radial-gradient(circle at 50% 46%, #fff9df 0%, transparent 57%),
+    radial-gradient(ellipse 64% 26% at 0% 94%, #fff4dcad 99%, transparent 100%),
+    radial-gradient(ellipse 70% 32% at 105% 92%, #fff1d7ab 99%, transparent 100%),
+    linear-gradient(155deg, #ffdfb3, #ffc788 77%, #ffddb5);
+  box-shadow: inset 0 1px 6px #fff5e875, 0 8px 20px -14px #af581a66;
+}
+
+.dark .pet-stage {
+  background:
+    radial-gradient(circle at 50% 49%, #a56544 0%, transparent 61%),
+    radial-gradient(ellipse 64% 26% at 0% 94%, #ffac661f 99%, transparent 100%),
+    radial-gradient(ellipse 70% 32% at 105% 92%, #ffac661c 99%, transparent 100%),
+    linear-gradient(155deg, #562f25, #341f21 80%);
+  box-shadow: inset 0 1px 10px #ffffff0c;
+}
+
+.pet-bubble {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+.pet-bubble::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  transform: translate(-50%, -40%) rotate(45deg);
+  background: inherit;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float,
   .animate-float-slow,

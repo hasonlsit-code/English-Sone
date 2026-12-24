@@ -377,6 +377,7 @@ function Dashboard({ uid }: { uid: string }) {
     !adminMe.isLoading &&
     !adminMe.data?.isAdmin;
 
+  const petStudioOpen = petDialogOpen || shouldAutoOpenPet;
   const track = getTrack(prefs.track ?? "core") ?? getTrack("core")!;
   const prog = trackProgress(track, scores);
   const duePhrases = duePhraseKeys(learner.progress, learner.today, 99).length;
@@ -418,7 +419,12 @@ function Dashboard({ uid }: { uid: string }) {
       travel: ["travel", "fnb", "core", "pronunciation"],
       exam: ["ielts", "core", "pronunciation", "office"],
     };
-    const priority = priorityByGoal[prefs.goal ?? ""] ?? ["pronunciation", "ielts", "travel", "office"];
+    const priority = priorityByGoal[prefs.goal ?? ""] ?? [
+      "pronunciation",
+      "ielts",
+      "travel",
+      "office",
+    ];
     return TRACKS.filter((t) => t.status !== "soon" && !activeIds.has(t.id))
       .sort((a, b) => {
         const ia = priority.indexOf(a.id);
@@ -558,7 +564,7 @@ function Dashboard({ uid }: { uid: string }) {
       />
 
       <PetSetupDialog
-        open={petDialogOpen || shouldAutoOpenPet}
+        open={petStudioOpen}
         mode={petDialogOpen ? petDialogMode : "first-time"}
         uid={uid}
         prefs={prefs}
@@ -650,9 +656,9 @@ function Dashboard({ uid }: { uid: string }) {
       />
 
       {/* ------------------------------------------------ Row 2: 3D Pet Companion Hero + Kế hoạch hôm nay */}
-      <section className="grid gap-5 xl:grid-cols-12">
+      <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <div className="relative overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-[#fff5e6] via-[#ffecd4] to-[#fbe0be] p-5 text-ink shadow-card dark:border-white/10 dark:from-[#3d281d] dark:via-[#2f1f17] dark:to-[#241913] dark:text-foreground sm:p-7 xl:col-span-8">
-          <div className="grid items-center gap-5 md:grid-cols-[1.15fr_0.85fr]">
+          <div className="grid h-full grid-cols-1 items-center gap-5 md:grid-cols-[1.15fr_0.85fr]">
             <div className="flex flex-col justify-between gap-5">
               <div>
                 <Link
@@ -708,34 +714,35 @@ function Dashboard({ uid }: { uid: string }) {
               </div>
             </div>
 
-            {/* Interactive Three.js 3D Pet Stage (follows cursor smoothly) */}
-            <div className="relative flex flex-col items-center">
-              <div className="relative flex w-full flex-col items-center rounded-3xl border border-white/55 bg-white/35 px-3 pb-3 pt-2 backdrop-blur-xs dark:border-white/10 dark:bg-black/20">
-                <div className="flex w-full items-center justify-between gap-2 px-1">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-extrabold text-ink shadow-xs">
-                    <Sparkles className="size-3 text-tangerine" /> {activePet.name}
+            <div className="pet-stage flex min-w-0 flex-col items-center rounded-3xl border border-white/80 p-2.5 dark:border-white/15">
+              <div className="flex w-full items-center justify-between gap-1.5">
+                <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-extrabold text-ink shadow-xs">
+                  <Sparkles className="size-3.5 shrink-0 text-tangerine" />
+                  <span className="truncate" title={activePet.name}>
+                    {activePet.name}
                   </span>
-                  <button
-                    type="button"
-                    onClick={openPetEditor}
-                    className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-extrabold text-primary shadow-xs transition-colors hover:bg-white"
-                  >
-                    <Palette className="size-3" /> Trang trí Pet
-                  </button>
-                </div>
-
-                <Pet3DCanvas
-                  pet={activePet}
-                  mood={goalPct >= 100 ? "excited" : streak >= 2 ? "happy" : "idle"}
-                  trackGlobalPointer
-                  interactive
-                  className="h-48 w-full sm:h-52"
-                />
-
-                <p className="w-full rounded-2xl bg-white/90 px-3 py-1.5 text-center text-[11px] font-bold leading-snug text-ink shadow-xs dark:bg-card dark:text-foreground">
-                  {petLine}
-                </p>
+                </span>
+                <button
+                  type="button"
+                  onClick={openPetEditor}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-white/95 px-2.5 py-1.5 text-xs font-extrabold text-tangerine shadow-xs transition-colors hover:bg-white hover:text-ink"
+                >
+                  <Palette className="size-3.5" /> Trang trí Pet
+                </button>
               </div>
+
+              <Pet3DCanvas
+                pet={activePet}
+                paused={petStudioOpen}
+                mood={goalPct >= 100 ? "excited" : streak >= 2 ? "happy" : "idle"}
+                trackGlobalPointer
+                interactive
+                className="h-56 w-full"
+              />
+
+              <p className="pet-bubble w-full rounded-2xl bg-card px-3 py-2 text-center text-xs font-bold leading-snug text-foreground shadow-xs">
+                {petLine}
+              </p>
             </div>
           </div>
         </div>
@@ -807,7 +814,7 @@ function Dashboard({ uid }: { uid: string }) {
       </section>
 
       {/* ------------------------------------------------ Row 3: Elevated Active Tracks + 3D Sona Rush Card */}
-      <section className="grid items-stretch gap-5 xl:grid-cols-12">
+      <section className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-12">
         <div className="flex flex-col rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6 xl:col-span-7">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
@@ -827,10 +834,7 @@ function Dashboard({ uid }: { uid: string }) {
           </div>
 
           <div
-            className={cn(
-              "grid flex-1 gap-3",
-              myTracks.length > 1 ? "sm:grid-cols-2" : "grid-cols-1",
-            )}
+            className={cn("grid flex-1 grid-cols-1 gap-3", myTracks.length > 1 && "sm:grid-cols-2")}
           >
             {myTracks.map((t) => {
               const tp = trackProgress(t, scores);
@@ -903,15 +907,17 @@ function Dashboard({ uid }: { uid: string }) {
           to="/play"
           onMouseEnter={() => setGameHovered(true)}
           onMouseLeave={() => setGameHovered(false)}
-          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#2d1c15] via-[#6e3115] to-[#2a1912] p-5 text-white shadow-pop ring-1 ring-peach/25 transition-transform hover:-translate-y-0.5 sm:p-6 xl:col-span-5"
+          onFocus={() => setGameHovered(true)}
+          onBlur={() => setGameHovered(false)}
+          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#321921] via-[#602919] to-[#26141a] p-5 text-white shadow-pop ring-1 ring-peach/25 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 sm:p-6 xl:col-span-5"
         >
           <div className="bg-dots pointer-events-none absolute inset-0 opacity-25" aria-hidden />
           <span
             aria-hidden
-            className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full bg-honey/20 blur-3xl transition-opacity group-hover:opacity-90"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_77%_37%,#ff773633,transparent_57%)]"
           />
 
-          <div className="relative grid items-center gap-3 sm:grid-cols-[1.15fr_0.85fr]">
+          <div className="relative grid flex-1 grid-cols-1 items-center gap-2 sm:grid-cols-[1.12fr_0.88fr]">
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-honey/20 px-3 py-1 text-[11px] font-extrabold text-honey ring-1 ring-honey/35">
@@ -932,7 +938,11 @@ function Dashboard({ uid }: { uid: string }) {
             </div>
 
             {/* Live Three.js 3D Arcade Emblem */}
-            <GameCard3DCanvas hovered={gameHovered} className="mx-auto h-36 w-full max-w-[170px]" />
+            <GameCard3DCanvas
+              hovered={gameHovered}
+              paused={petStudioOpen}
+              className="h-44 w-full max-w-[232px] justify-self-center sm:w-[115%] sm:translate-x-1"
+            />
           </div>
 
           <div className="relative mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-3.5">
@@ -997,8 +1007,8 @@ function Dashboard({ uid }: { uid: string }) {
                     <AlertTriangle className="size-3.5 shrink-0" /> Tránh lỗi Vietlish
                   </p>
                   <p className="mt-1 text-foreground">
-                    <span className="line-through opacity-75">{warmup.phrase.vietlish.wrong}</span> —{" "}
-                    {warmup.phrase.vietlish.why}
+                    <span className="line-through opacity-75">{warmup.phrase.vietlish.wrong}</span>{" "}
+                    — {warmup.phrase.vietlish.why}
                   </p>
                 </div>
               )}

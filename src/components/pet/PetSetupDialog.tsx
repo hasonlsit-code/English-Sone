@@ -4,12 +4,7 @@ import { toast } from "sonner";
 
 import { Pet3DCanvas } from "@/components/three/Pet3DCanvas";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   PET_ACCESSORIES,
@@ -37,15 +32,7 @@ interface Props {
   onSaved: (pet: PetConfig) => void;
 }
 
-export function PetSetupDialog({
-  open,
-  mode,
-  uid,
-  prefs,
-  initialPet,
-  onClose,
-  onSaved,
-}: Props) {
+export function PetSetupDialog({ open, mode, uid, prefs, initialPet, onClose, onSaved }: Props) {
   const [draft, setDraft] = useState<PetConfig>(initialPet);
   const [saving, setSaving] = useState(false);
 
@@ -97,29 +84,29 @@ export function PetSetupDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && void handleDismiss()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl p-5 sm:max-w-3xl sm:p-6">
-        <div className="grid gap-5 md:grid-cols-[0.95fr_1.05fr] md:items-start">
+      <DialogContent className="max-h-[92dvh] w-[calc(100%-1rem)] grid-cols-1 overflow-y-auto rounded-3xl p-3 sm:max-w-3xl md:p-6">
+        <div className="pet-studio grid grid-cols-1 gap-4 md:grid-cols-[0.95fr_1.05fr] md:items-start md:gap-5">
           {/* Left: Live Interactive 3D Studio Stage */}
-          <div className="flex flex-col items-center rounded-3xl border border-border bg-gradient-to-b from-[#fff3e2] via-[#fae6cc] to-[#f4d7b6] p-4 text-center dark:from-[#3d281e] dark:via-[#2c1f19] dark:to-[#221914]">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-card/85 px-3 py-1 text-[11px] font-extrabold text-primary shadow-xs">
+          <div className="pet-stage flex min-w-0 flex-col items-center rounded-3xl border border-border p-2 text-center md:sticky md:top-0 md:p-4">
+            <span className="hidden items-center gap-1.5 rounded-full bg-card/85 px-3 py-1 text-[11px] font-extrabold text-primary shadow-xs md:inline-flex">
               <Sparkles className="size-3.5" /> Trạm Pet 3D đồng hành
             </span>
 
-            <div className="mt-2 w-full">
+            <div className="w-full md:mt-2">
               <Pet3DCanvas
                 pet={draft}
                 mood="happy"
                 trackGlobalPointer={false}
                 interactive
-                className="h-56 w-full sm:h-64"
+                className="h-[clamp(8rem,24dvh,13rem)] w-full md:h-72"
               />
             </div>
 
-            <div className="rounded-2xl bg-card/90 px-4 py-2 text-xs font-bold text-foreground shadow-xs">
+            <div className="pet-bubble hidden rounded-2xl bg-card px-4 py-2 text-xs font-bold text-foreground shadow-xs md:block">
               “Xin chào! Mình là <span className="text-primary">{displayName}</span> — cùng học mỗi
               ngày nha!”
             </div>
-            <p className="mt-2 text-[11px] font-medium text-muted-foreground">
+            <p className="mt-2 hidden text-[11px] font-semibold text-foreground motion-reduce:!hidden md:block">
               Di chuột để bé nhìn theo · Chạm vào bé để nhảy vui
             </p>
 
@@ -127,7 +114,7 @@ export function PetSetupDialog({
               type="button"
               variant="outline"
               size="sm"
-              className="mt-3 rounded-full bg-card/85 font-bold"
+              className="rounded-full bg-card/90 font-bold md:mt-3"
               onClick={() => setDraft(randomPetConfig())}
             >
               <Shuffle className="size-3.5" /> Phối ngẫu nhiên
@@ -135,9 +122,9 @@ export function PetSetupDialog({
           </div>
 
           {/* Right: Customization Controls */}
-          <div className="space-y-4">
+          <div className="pet-options min-w-0 space-y-4 px-1">
             <div>
-              <DialogTitle className="font-display text-2xl font-black text-foreground">
+              <DialogTitle className="pr-3 font-display text-xl font-black text-foreground md:text-2xl">
                 {mode === "first-time" ? "Chọn & trang trí Pet đầu tiên" : "Trang trí Pet của bạn"}
               </DialogTitle>
               <DialogDescription className="mt-1 text-xs sm:text-sm">
@@ -166,6 +153,7 @@ export function PetSetupDialog({
                   <button
                     key={preset}
                     type="button"
+                    aria-pressed={draft.name === preset}
                     onClick={() => setDraft((d) => ({ ...d, name: preset }))}
                     className={cn(
                       "rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition-colors",
@@ -192,6 +180,7 @@ export function PetSetupDialog({
                     <button
                       key={sp.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setDraft((d) => ({ ...d, species: sp.id }))}
                       className={cn(
                         "flex items-center gap-2 rounded-2xl border-2 px-3 py-2 text-left transition-all",
@@ -227,12 +216,15 @@ export function PetSetupDialog({
                     <button
                       key={c.id}
                       type="button"
+                      aria-pressed={active}
                       title={c.label}
                       aria-label={`Màu ${c.label}`}
                       onClick={() => setDraft((d) => ({ ...d, color: c.id }))}
                       className={cn(
                         "inline-flex size-9 items-center justify-center rounded-full border-2 transition-transform hover:scale-105",
-                        active ? "scale-105 border-foreground ring-2 ring-primary/40" : "border-white",
+                        active
+                          ? "scale-105 border-foreground ring-2 ring-primary/40"
+                          : "border-white",
                       )}
                       style={{ backgroundColor: c.swatch }}
                     >
@@ -255,6 +247,7 @@ export function PetSetupDialog({
                     <button
                       key={acc.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setDraft((d) => ({ ...d, accessory: acc.id }))}
                       className={cn(
                         "inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors",
@@ -283,6 +276,7 @@ export function PetSetupDialog({
                     <button
                       key={au.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setDraft((d) => ({ ...d, aura: au.id }))}
                       className={cn(
                         "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors",
@@ -307,8 +301,18 @@ export function PetSetupDialog({
               <Button type="button" variant="ghost" onClick={() => void handleDismiss()}>
                 {mode === "first-time" ? "Để sau" : "Hủy"}
               </Button>
-              <Button type="button" size="lg" disabled={saving} onClick={() => void handleSave()}>
-                {saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
+              <Button
+                type="button"
+                size="lg"
+                className="h-auto min-h-11 max-w-full whitespace-normal py-2 [overflow-wrap:anywhere]"
+                disabled={saving}
+                onClick={() => void handleSave()}
+              >
+                {saving ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Check className="size-4" />
+                )}
                 {mode === "first-time" ? `Lưu & đồng hành cùng ${displayName}` : "Lưu thay đổi"}
               </Button>
             </div>
