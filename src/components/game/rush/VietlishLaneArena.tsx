@@ -96,7 +96,7 @@ export function VietlishLaneArena({
         />
 
         {/* Advancing Energy Gates */}
-        <div className="relative min-h-[250px] sm:min-h-[270px]">
+        <div className="relative min-h-[218px] sm:min-h-[268px]">
           <div
             className="grid grid-cols-2 gap-3 transition-transform duration-100 ease-linear sm:gap-4"
             style={{ transform: `translateY(${gateOffsetPx}px)` }}
@@ -135,8 +135,8 @@ export function VietlishLaneArena({
                       "scale-90 border-white/10 opacity-30 line-through",
                   )}
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-orange-200">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-extrabold text-orange-200">
                       {sideIdx === 0 ? (
                         <>
                           <ArrowLeft className="size-3.5 text-peach" /> Cổng A
@@ -148,8 +148,8 @@ export function VietlishLaneArena({
                       )}
                     </span>
                     {!answered && (isAimed || dragAim) && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-honey px-2 py-0.5 text-[10px] font-black text-studio">
-                        <Zap className="size-2.5" /> Đang ngắm
+                      <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-honey px-1.5 py-0.5 text-[10px] font-black text-studio sm:px-2">
+                        <Zap className="size-2.5" /> Ngắm
                       </span>
                     )}
                   </div>
@@ -165,7 +165,7 @@ export function VietlishLaneArena({
           </div>
 
           {/* Sona Hoverboard Runner Track at Baseline */}
-          <div className="pointer-events-none relative mt-28 flex h-24 items-end sm:mt-32">
+          <div className="pointer-events-none relative mt-20 flex h-20 items-end sm:mt-32 sm:h-24">
             {/* Baseline guide rail */}
             <div className="absolute inset-x-4 bottom-2 h-1 rounded-full bg-white/12" />
             <div

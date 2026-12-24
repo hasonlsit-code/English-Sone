@@ -1492,7 +1492,7 @@ function PlayPage() {
 
           <div className="flex items-center gap-1">
             {wave.kind !== "boss" && !waveResult && (
-              <>
+              <div className="flex items-center gap-1 lg:hidden">
                 <button
                   type="button"
                   onClick={triggerFreeze}
@@ -1516,7 +1516,7 @@ function PlayPage() {
                 >
                   {paused ? <Play className="size-4 fill-current" /> : <Pause className="size-4" />}
                 </button>
-              </>
+              </div>
             )}
             <button
               type="button"
