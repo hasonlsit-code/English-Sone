@@ -57,9 +57,9 @@ export function BossDuelArena({
 
   return (
     <div className="animate-pop space-y-3.5">
-      <div className="rounded-3xl border border-[#FF6B3D]/40 bg-gradient-to-br from-[#693326] via-studio-card to-studio p-4 shadow-pop sm:p-5">
+      <div className="rush-panel rush-boss p-3 sm:p-5">
         {/* Facing Battle Strip */}
-        <div className="grid items-center gap-4 rounded-2xl border border-white/10 bg-black/25 p-4 sm:grid-cols-[1fr_auto_1fr]">
+        <div className="rush-versus grid items-center gap-2 rounded-2xl border border-white/15 p-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:p-5">
           {/* Left: Player Sona */}
           <div className="flex items-center gap-3">
             <SonaRunnerSprite
@@ -74,7 +74,7 @@ export function BossDuelArena({
                 {bossPhase === "recording"
                   ? "Đang nạp năng lượng…"
                   : bossPhase === "evaluating"
-                    ? "Đang bắn Laser…"
+                    ? "Đang tính sát thương…"
                     : `Đạt ≥ ${PASS_SPEAKING_SCORE}đ để K.O.`}
               </p>
             </div>
@@ -89,10 +89,8 @@ export function BossDuelArena({
           <div className={cn("space-y-2", bossHitAnim && "animate-boss-hit")}>
             <div className="flex items-center justify-end gap-2.5">
               <div className="text-right">
-                <p className="text-xs font-black text-[#FF8A65]">BOSS · {wave.who}</p>
-                <p className="font-mono text-[11px] font-extrabold text-white">
-                  {bossHp}/100 HP
-                </p>
+                <p className="text-xs font-black text-[#ffba93]">BOSS · {wave.who}</p>
+                <p className="font-mono text-[11px] font-extrabold text-white">{bossHp}/100 HP</p>
               </div>
               <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#FF6B3D]/25 text-[#FF6B3D] ring-1 ring-[#FF6B3D]/45">
                 <Swords className="size-6" />
@@ -117,10 +115,10 @@ export function BossDuelArena({
         </div>
 
         {/* Boss Taunt */}
-        <div className="mt-3 flex items-start justify-between gap-2 rounded-2xl bg-white/[0.08] p-3.5">
+        <div className="mt-3 flex items-start justify-between gap-2 rounded-2xl border border-violet-300/20 bg-[#191635] p-3.5">
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold text-orange-200">{wave.who} thách đấu:</p>
-            <p lang="en" className="mt-0.5 text-base font-extrabold text-white">
+            <p className="text-xs font-bold text-[#ffba93]">{wave.who} thách đấu:</p>
+            <p lang="en" className="mt-0.5 text-base font-extrabold text-white sm:text-lg">
               “{wave.promptEn}”
             </p>
             <p className="mt-0.5 text-xs text-stone-300">{wave.promptVi}</p>
@@ -136,11 +134,11 @@ export function BossDuelArena({
         </div>
 
         {/* Attack Command Card */}
-        <div className="mt-3 rounded-2xl bg-white p-4 text-center text-ink">
+        <div className="mt-3 rounded-2xl bg-[#fff8ef] p-3 text-center text-[#27183f] sm:p-5">
           <p className="text-xs font-extrabold text-[#755f52]">
-            Nói thật câu này để bắn tia laser hạ Boss (không giới hạn thời gian):
+            {bossTextMode ? "Gõ" : "Đọc"} câu sau để hạ Boss · Không giới hạn thời gian
           </p>
-          <p lang="en" className="mt-1 font-display text-xl font-black text-tangerine sm:text-2xl">
+          <p lang="en" className="mt-1 font-display text-xl font-black text-[#532bb2] sm:text-2xl">
             {wave.targetEn}
           </p>
           {wave.ipa && <p className="mt-0.5 font-mono text-xs text-[#684b3a]">{wave.ipa}</p>}
@@ -156,10 +154,10 @@ export function BossDuelArena({
                     disabled={bossPhase === "evaluating"}
                     onClick={onToggleMic}
                     className={cn(
-                      "inline-flex h-14 min-w-56 items-center justify-center gap-2 rounded-full px-6 text-sm font-extrabold text-white shadow-pop transition-all active:scale-95",
+                      "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-extrabold text-white shadow-pop transition-all active:scale-95",
                       bossPhase === "recording"
                         ? "bg-destructive ring-4 ring-destructive/25"
-                        : "bg-brand hover:brightness-105",
+                        : "bg-[#5732c4] hover:brightness-110",
                     )}
                   >
                     {bossPhase === "evaluating" ? (
@@ -172,16 +170,17 @@ export function BossDuelArena({
                       </>
                     ) : (
                       <>
-                        <Mic className="size-4" /> Bấm micro tung đòn nói!
+                        <Mic className="size-4" /> Bật micro để nói
                       </>
                     )}
                   </button>
                   <button
                     type="button"
+                    disabled={bossPhase !== "idle"}
                     onClick={() => onSetTextMode(true)}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-tangerine hover:underline"
+                    className="inline-flex items-center gap-1 min-h-9 text-xs font-bold text-[#532bb2] hover:underline disabled:opacity-50"
                   >
-                    <Keyboard className="size-3.5" /> Không tiện bật mic? Gõ nhanh hạ Boss
+                    <Keyboard className="size-3.5" /> Gõ câu trả lời thay cho micro
                   </button>
                 </div>
               ) : (
@@ -194,7 +193,7 @@ export function BossDuelArena({
                     onSubmitText(trimmed);
                   }}
                 >
-                  <div className="flex gap-2">
+                  <div className="flex flex-col gap-2 sm:flex-row">
                     <input
                       value={bossTyped}
                       onFocus={() => onFocusChange(true)}
@@ -202,7 +201,7 @@ export function BossDuelArena({
                       onChange={(e) => onSetTyped(e.target.value)}
                       placeholder="Gõ câu trả lời tiếng Anh…"
                       disabled={bossPhase === "evaluating"}
-                      className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-white px-3 text-sm font-semibold text-ink outline-none focus:ring-2 focus:ring-tangerine"
+                      className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#bdb6da] bg-white px-3 text-base font-semibold text-[#27183f] outline-none focus:ring-2 focus:ring-tangerine"
                     />
                     <Button
                       type="submit"
@@ -218,8 +217,9 @@ export function BossDuelArena({
                   </div>
                   <button
                     type="button"
+                    disabled={bossPhase !== "idle"}
                     onClick={() => onSetTextMode(false)}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-tangerine hover:underline"
+                    className="inline-flex items-center gap-1 min-h-9 text-xs font-bold text-[#532bb2] hover:underline disabled:opacity-50"
                   >
                     <Mic className="size-3.5" /> Quay lại nói bằng micro
                   </button>

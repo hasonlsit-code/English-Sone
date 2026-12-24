@@ -1,5 +1,5 @@
 import { type PointerEvent } from "react";
-import { ArrowLeft, ArrowRight, Shield, Zap } from "lucide-react";
+import { Check, Crosshair, Shield, X, Zap } from "lucide-react";
 
 import type { SonaMood } from "@/lib/sona-expression";
 import type { RushWave } from "@/lib/sona-rush";
@@ -11,7 +11,7 @@ interface Props {
   activeLane: 0 | 1;
   onChangeLane: (lane: 0 | 1) => void;
   onDashPick: (lane: 0 | 1) => void;
-  /** Progress from 0 (start of wave) to 1 (gates reach Sona baseline). */
+  /** Normalized time elapsed, used for the gate movement. */
   elapsedPct: number;
   answered: boolean;
   pickedOpt: string | null;
@@ -22,7 +22,7 @@ interface Props {
   dragging: boolean;
   onPointerDown: (e: PointerEvent<HTMLDivElement>) => void;
   onPointerMove: (e: PointerEvent<HTMLDivElement>) => void;
-  onPointerUp: () => void;
+  onPointerUp: (e: PointerEvent<HTMLDivElement>) => void;
 }
 
 /**
@@ -46,155 +46,116 @@ export function VietlishLaneArena({
   onPointerMove,
   onPointerUp,
 }: Props) {
-  // Keep vertical slide well-bounded so gate copy stays crisp and readable
-  const clamped = answered ? 0.55 : Math.max(0, Math.min(1, elapsedPct));
-  const gateOffsetPx = Math.round(clamped * 76);
-  const leanDeg = dragging ? Math.max(-14, Math.min(14, dragX / 7)) : activeLane === 0 ? -8 : 8;
+  const aim = dragging && Math.abs(dragX) > 28 ? (dragX < 0 ? 0 : 1) : activeLane;
+  const lean = dragging ? Math.max(-14, Math.min(14, dragX / 7)) : aim === 0 ? -6 : 6;
+  const progress = Math.max(0, Math.min(1, elapsedPct));
 
   return (
     <div
-      className="animate-pop space-y-3.5 rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md select-none touch-pan-y sm:p-5"
+      className="rush-duel relative touch-pan-y select-none"
+      data-answered={answered}
+      data-paused={paused}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FB7185]/20 px-3 py-1 text-xs font-extrabold text-[#FDA4AF] ring-1 ring-[#FB7185]/35">
-          <Shield className="size-3.5" /> Đua 2 làn · Triệt bẫy Vietlish · {wave.level}
-        </span>
-        <span className="text-[11px] font-semibold text-stone-300">
-          ←/→ chuyển làn · Space lao xuyên cổng
-        </span>
+      <div className="rush-question">
+        <p className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[.1em] text-[#ffd59b]">
+          <Shield className="size-4" /> Tránh bẫy Vietlish{" "}
+          <span className="rounded-md bg-white/15 px-1.5 py-0.5">{wave.level}</span>
+        </p>
+        <h2 className="mt-2 text-balance text-xl font-black leading-tight sm:text-[clamp(1.35rem,2.2vw,2rem)]">
+          “{wave.vi}”
+        </h2>
       </div>
-
-      {/* Prompt Banner */}
-      <div
-        className="mx-auto max-w-xl rounded-2xl border border-white/15 bg-studio-card px-4 py-3 text-center shadow-lg transition-transform"
-        style={{
-          transform: `translateX(${dragX * 0.4}px)`,
-          transitionDuration: dragging ? "0ms" : "180ms",
-        }}
-      >
-        <p className="text-[11px] font-bold text-peach">Ý nghĩa cần nói chuẩn bản xứ</p>
-        <p className="mt-1 font-display text-lg font-black text-white sm:text-xl">“{wave.vi}”</p>
-      </div>
-
-      {/* 2-Lane Perspective Runway */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-black/25 p-3 sm:p-4">
-        {/* Scrolling Lane Center Divider */}
+      <div className="rush-road relative isolate overflow-hidden">
+        <div aria-hidden className="rush-track" />
+        <div aria-hidden className="rush-divider" />
         <div
-          aria-hidden
-          className={cn(
-            "pointer-events-none absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 opacity-50",
-            !paused && !answered && "animate-rush-road",
-          )}
+          className="rush-gates relative z-10 grid grid-cols-2 items-stretch"
           style={{
-            backgroundImage:
-              "repeating-linear-gradient(to bottom, rgba(255,206,133,0.75) 0 18px, transparent 18px 32px)",
+            transform: answered ? undefined : "translateY(" + Math.round(progress * 27) + "px)",
           }}
-        />
-
-        {/* Advancing Energy Gates */}
-        <div className="relative min-h-[218px] sm:min-h-[268px]">
-          <div
-            className="grid grid-cols-2 gap-3 transition-transform duration-100 ease-linear sm:gap-4"
-            style={{ transform: `translateY(${gateOffsetPx}px)` }}
-          >
-            {wave.options.map((opt, idx) => {
-              const sideIdx = idx as 0 | 1;
-              const isRight = opt === wave.correctEn;
-              const isWrong = pickedOpt === opt && !isRight;
-              const isAimed = !answered && activeLane === sideIdx;
-              const dragAim =
-                !answered && ((sideIdx === 0 && dragX < -28) || (sideIdx === 1 && dragX > 28));
-
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  disabled={answered}
-                  onMouseEnter={() => !answered && onChangeLane(sideIdx)}
-                  onClick={() => onDashPick(sideIdx)}
-                  className={cn(
-                    "group relative flex min-h-28 flex-col justify-between rounded-2xl border-2 p-3.5 text-left transition-all active:scale-[0.97] sm:min-h-32 sm:p-4",
-                    !answered &&
-                      !isAimed &&
-                      !dragAim &&
-                      "border-white/15 bg-studio-card/85 hover:border-peach/70",
-                    !answered &&
-                      (isAimed || dragAim) &&
-                      "border-honey bg-tangerine/35 shadow-[0_0_24px_rgba(255,206,133,0.3)] ring-2 ring-honey/35",
-                    answered && isRight && "border-[#34D399] bg-[#34D399]/25 text-white",
-                    answered &&
-                      isWrong &&
-                      "animate-shake border-destructive bg-destructive/30 text-white",
-                    answered &&
-                      !isRight &&
-                      !isWrong &&
-                      "scale-90 border-white/10 opacity-30 line-through",
-                  )}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-extrabold text-orange-200">
-                      {sideIdx === 0 ? (
-                        <>
-                          <ArrowLeft className="size-3.5 text-peach" /> Cổng A
-                        </>
-                      ) : (
-                        <>
-                          Cổng B <ArrowRight className="size-3.5 text-peach" />
-                        </>
-                      )}
-                    </span>
-                    {!answered && (isAimed || dragAim) && (
-                      <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-honey px-1.5 py-0.5 text-[10px] font-black text-studio sm:px-2">
-                        <Zap className="size-2.5" /> Ngắm
-                      </span>
-                    )}
-                  </div>
-                  <span
-                    lang="en"
-                    className="mt-2 block text-sm font-extrabold leading-snug text-white sm:text-base"
-                  >
-                    {opt}
+        >
+          {wave.options.map((opt, i) => {
+            const lane = i as 0 | 1;
+            const right = opt === wave.correctEn;
+            const selected = aim === i;
+            const state = answered
+              ? right
+                ? "win"
+                : pickedOpt === opt
+                  ? "miss"
+                  : "dim"
+              : selected
+                ? "aim"
+                : "idle";
+            return (
+              <button
+                key={opt}
+                type="button"
+                disabled={answered}
+                data-state={state}
+                aria-pressed={answered ? opt === pickedOpt : selected}
+                onMouseEnter={() => !answered && !dragging && onChangeLane(lane)}
+                onFocus={() => !answered && onChangeLane(lane)}
+                onClick={() => onDashPick(lane)}
+                className="rush-gate"
+              >
+                <span className="flex w-full items-center justify-between gap-1">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="rush-letter">{i ? "B" : "A"}</span>
+                    <span className="hidden text-xs font-black sm:inline">Phím {i + 1}</span>
                   </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Sona Hoverboard Runner Track at Baseline */}
-          <div className="pointer-events-none relative mt-20 flex h-20 items-end sm:mt-32 sm:h-24">
-            {/* Baseline guide rail */}
-            <div className="absolute inset-x-4 bottom-2 h-1 rounded-full bg-white/12" />
-            <div
-              className="w-1/2 flex justify-center motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out"
-              style={{
-                transform: `translateX(${activeLane === 0 ? "0%" : "100%"})`,
-              }}
-            >
-              <SonaRunnerSprite
-                mood={mood}
-                leanDeg={leanDeg}
-                boost={fever || (answered && pickedOpt === wave.correctEn)}
-                recoil={answered && pickedOpt !== null && pickedOpt !== wave.correctEn}
-                size="md"
-              />
-            </div>
+                  {state === "aim" && (
+                    <span className="inline-flex items-center gap-1 text-xs font-black">
+                      <Crosshair className="size-4" />
+                      <span className="hidden sm:inline">Đang chọn</span>
+                    </span>
+                  )}
+                  {state === "win" && <Check className="size-5" aria-label="Đúng" />}
+                  {state === "miss" && <X className="size-5" aria-label="Sai" />}
+                </span>
+                <span
+                  lang="en"
+                  className="my-auto block pt-2 text-[15px] font-extrabold leading-snug text-white [overflow-wrap:anywhere] sm:text-[clamp(1rem,1.42vw,1.25rem)]"
+                >
+                  {opt}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="rush-flight pointer-events-none relative">
+          <div
+            className="rush-craft absolute inset-y-0 flex w-1/2 items-end justify-center"
+            style={{ transform: aim ? "translateX(100%)" : "translateX(0)" }}
+          >
+            <SonaRunnerSprite
+              mood={mood}
+              leanDeg={lean}
+              boost={fever || (answered && pickedOpt === wave.correctEn)}
+              recoil={answered && pickedOpt !== null && pickedOpt !== wave.correctEn}
+            />
           </div>
         </div>
       </div>
-
-      {/* Explicit Dash CTA for touch/keyboard clarity */}
       {!answered && (
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="rush-dash flex flex-wrap items-center justify-center gap-3 px-3 py-3 text-xs font-bold sm:gap-5">
+          <span className="hidden items-center gap-1.5 text-[#cbc6ea] sm:flex">
+            <kbd>←</kbd>
+            <kbd>→</kbd> Chuyển làn
+          </span>
           <button
             type="button"
             onClick={() => onDashPick(activeLane)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-honey px-4 py-1.5 text-xs font-black text-studio shadow transition-transform hover:scale-105 active:scale-95"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-[#ffe397] to-[#ffad45] px-5 text-sm font-black text-[#401932] shadow-[0_3px_0_#b95428] hover:brightness-110 active:translate-y-0.5"
           >
-            <Zap className="size-3.5" /> Lao xuyên Cổng {activeLane === 0 ? "A" : "B"} (Space)
+            <Zap className="size-4 fill-current" /> Vượt cổng {activeLane === 0 ? "A" : "B"}
+            <span className="hidden rounded-md border border-black/15 bg-white/35 px-1.5 py-0.5 text-[11px] sm:inline">
+              Space
+            </span>
           </button>
         </div>
       )}

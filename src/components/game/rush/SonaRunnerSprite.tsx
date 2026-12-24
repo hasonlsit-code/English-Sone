@@ -31,10 +31,10 @@ export function SonaRunnerSprite({
 }: Props) {
   const dim =
     size === "sm"
-      ? "size-12 sm:size-14"
+      ? "size-10 sm:size-11"
       : size === "lg"
         ? "size-20 sm:size-24"
-        : "size-16 sm:size-[72px]";
+        : "size-[54px] sm:size-16";
 
   const auraScale = 1 + Math.min(1, level) * 0.45 + (boost ? 0.14 : 0);
 
@@ -75,24 +75,15 @@ export function SonaRunnerSprite({
         />
       </div>
 
-      {/* Hoverboard Deck + Thruster Plume */}
-      <div aria-hidden className="relative -mt-1.5 flex flex-col items-center">
-        <span
-          className={cn(
-            "h-2 rounded-full transition-all",
-            size === "sm" ? "w-11" : size === "lg" ? "w-20" : "w-14",
-            boost
-              ? "bg-gradient-to-r from-[#FACC15] via-white to-[#FF6B3D] shadow-[0_0_16px_rgba(250,204,21,0.85)]"
-              : "bg-gradient-to-r from-tangerine via-honey to-tangerine shadow-[0_0_12px_rgba(255,171,115,0.6)]",
-          )}
-        />
-        <span
-          className={cn(
-            "mt-0.5 rounded-full blur-[1px] transition-all",
-            boost ? "h-3.5 w-8 bg-[#FACC15]/80" : "h-2 w-6 bg-peach/65",
-          )}
-        />
-      </div>
+      <img
+        src="/rush/ship.svg"
+        alt=""
+        draggable={false}
+        className={cn(
+          "pointer-events-none relative -mt-[26%] h-auto max-w-none drop-shadow-[0_3px_9px_#7264fd75]",
+          size === "sm" ? "w-[72px]" : size === "lg" ? "w-36" : "w-[108px] sm:w-[128px]",
+        )}
+      />
     </div>
   );
 }

@@ -45,22 +45,22 @@ export function ChunkMagnetArena({
     if (answered) return;
     const raw = e.dataTransfer.getData("text/plain");
     const parsed = Number(raw);
-    if (Number.isInteger(parsed) && parsed >= 0 && parsed < wave.chunks.length) {
+    if (raw.trim() && remainingOrder.includes(parsed)) {
       onTapChunk(parsed);
     }
   };
 
   return (
-    <div className="animate-pop space-y-3.5 rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md sm:p-5">
+    <div className="rush-panel rush-chunks animate-pop space-y-4 p-3.5 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FACC15]/20 px-3 py-1 text-xs font-extrabold text-[#FDE047] ring-1 ring-[#FACC15]/35">
-          <Zap className="size-3.5" /> Phóng từ tính · {wave.level}
+        <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-honey">
+          <Zap className="size-3.5" /> Ghép cụm từ · {wave.level}
         </span>
-        <span className="font-mono text-xs font-extrabold text-honey">{chargePct}% CHARGE</span>
+        <span className="text-xs font-extrabold text-honey">Năng lượng {chargePct}%</span>
       </div>
 
       {/* Mini Sprint Track Driven by Chunk Progress */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black/25 px-4 pb-2 pt-3">
+      <div className="rush-sprint relative overflow-hidden rounded-2xl border border-white/10 px-4 py-3 sm:p-6">
         <div className="relative flex h-16 items-center">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/12">
             <div
@@ -85,7 +85,9 @@ export function ChunkMagnetArena({
         </div>
       </div>
 
-      <p className="font-display text-lg font-black text-white sm:text-xl">“{wave.vi}”</p>
+      <p className="py-1 text-center font-display text-lg font-black text-white sm:py-3 sm:text-2xl">
+        “{wave.vi}”
+      </p>
 
       {/* Magnetic Launch Rail Slots (Drop Target) */}
       <div
@@ -97,8 +99,8 @@ export function ChunkMagnetArena({
         onDragLeave={() => setDragOverSlot(false)}
         onDrop={onDropOnSlot}
         className={cn(
-          "flex flex-wrap gap-2 rounded-2xl border-2 bg-studio-card p-3 transition-colors",
-          dragOverSlot ? "border-honey bg-honey/15" : "border-peach/30",
+          "rush-slots flex flex-wrap gap-2 rounded-2xl border-2 bg-[#151332] p-2 transition-colors sm:p-4",
+          dragOverSlot ? "border-honey bg-honey/15" : "border-violet-300/25",
         )}
       >
         {wave.chunks.map((_, slotIdx) => {
@@ -108,7 +110,7 @@ export function ChunkMagnetArena({
             <div
               key={slotIdx}
               className={cn(
-                "flex min-h-11 min-w-20 flex-1 items-center justify-center rounded-xl border-2 px-3 py-2 text-center text-sm font-extrabold transition-all",
+                "flex min-h-12 min-w-[4.4rem] flex-1 sm:min-h-16 sm:min-w-24 items-center justify-center rounded-xl border-2 px-3 py-2 text-center text-sm font-extrabold transition-all",
                 filledIdx !== undefined
                   ? "animate-pop border-honey bg-honey/20 text-[#ECFCCB] shadow-[0_0_12px_rgba(255,206,133,0.3)]"
                   : isNext
@@ -124,7 +126,7 @@ export function ChunkMagnetArena({
               {filledIdx !== undefined
                 ? wave.chunks[filledIdx]
                 : isNext
-                  ? "Thả / chọn #" + (slotIdx + 1)
+                  ? "Ô " + (slotIdx + 1)
                   : `#${slotIdx + 1}`}
             </div>
           );
@@ -132,8 +134,8 @@ export function ChunkMagnetArena({
       </div>
 
       {/* Floating Draggable Energy Tile Deck */}
-      <div className="space-y-1.5">
-        <div className="flex flex-wrap gap-2">
+      <div className="space-y-3 sm:py-3">
+        <div className="flex flex-wrap justify-center gap-3">
           {remainingOrder.map((origIdx, visIdx) => {
             const isBounced = bouncedChunk === origIdx;
             return (
@@ -145,23 +147,23 @@ export function ChunkMagnetArena({
                 onDragStart={(e) => onDragStart(e, origIdx)}
                 onClick={() => onTapChunk(origIdx)}
                 className={cn(
-                  "inline-flex cursor-grab items-center gap-2 rounded-xl border-2 px-4 py-2.5 text-sm font-extrabold transition-all active:scale-95 active:cursor-grabbing",
+                  "inline-flex min-h-12 cursor-grab items-center gap-2 rounded-xl border px-3 py-2.5 text-sm sm:px-4 sm:text-base font-extrabold transition-all active:scale-95 active:cursor-grabbing",
                   isBounced
                     ? "animate-shake border-destructive bg-destructive/30 text-white"
-                    : "border-white/20 bg-white/10 text-white hover:-translate-y-0.5 hover:border-honey hover:bg-tangerine/40",
+                    : "border-[#9981f7] bg-[#563ba9] text-white shadow-[0_4px_0_#342265] hover:-translate-y-0.5 hover:border-honey hover:bg-[#6848cc]",
                 )}
               >
                 <span className="inline-flex size-5 items-center justify-center rounded-md bg-white/15 font-mono text-[10px] font-black text-honey">
                   {visIdx + 1}
                 </span>
-                <span>{wave.chunks[origIdx]}</span>
+                <span lang="en">{wave.chunks[origIdx]}</span>
               </button>
             );
           })}
         </div>
         {!answered && (
-          <p className="text-[11px] font-semibold text-stone-400">
-            Chạm, nhấn phím 1–{Math.max(1, remainingOrder.length)} hoặc kéo thả cụm từ vào ô sáng
+          <p className="pt-1 text-center text-xs font-semibold text-violet-100/80">
+            Chọn hoặc kéo cụm từ vào ô sáng theo thứ tự.
           </p>
         )}
       </div>

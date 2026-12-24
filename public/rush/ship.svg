@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 64" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="body" x2="0" y2="1"><stop stop-color="white"/><stop offset=".45" stop-color="#feedcc"/><stop offset=".75" stop-color="#ffa12d"/><stop offset="1" stop-color="#f4501c"/></linearGradient>
+    <linearGradient id="wing" x2="0" y2="1"><stop stop-color="#ffec83"/><stop offset=".43" stop-color="#ff8419"/><stop offset="1" stop-color="#ff482c"/></linearGradient>
+    <linearGradient id="gas" x2="0" y2="1"><stop stop-color="white"/><stop offset=".3" stop-color="#4af5fe"/><stop offset="1" stop-color="#3d55fb" stop-opacity="0"/></linearGradient>
+    <g id="side">
+     <path d="M7 2 45 20 59 40 21 33Z" fill="url(#wing)" stroke="#541c47" stroke-width="3"/>
+     <path d="M13 10 42 23 44 27 16 17Z" fill="#fff5be"/>
+     <path d="m23 24 34 6-5 15-31-3Z" fill="#362a59" stroke="#251b42" stroke-width="3"/>
+     <path d="M24 38h25L37 63Z" fill="url(#gas)"/>
+     <path d="M25 36h23" stroke="#6cffff" stroke-width="6" stroke-linecap="round"/>
+     <path d="M25 35h23" stroke="white" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <use href="#side"/><use href="#side" transform="translate(144) scale(-1 1)"/>
+  <path d="M42 17Q72 28 102 17l-8 21-22 9-22-9Z" fill="url(#body)" stroke="#551942" stroke-width="3"/>
+  <path d="M62 32h20l-10 9Z" fill="#761848"/>
+</svg>

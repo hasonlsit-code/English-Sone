@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="none" fill="none">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#141334"/><stop offset=".33" stop-color="#492688"/><stop offset=".55" stop-color="#b84394"/><stop offset=".7" stop-color="#ff7561"/><stop offset=".82" stop-color="#302158"/>
+  </linearGradient>
+  <radialGradient id="a"><stop stop-color="#ffde80"/><stop offset=".5" stop-color="#ff7c3e" stop-opacity=".63"/><stop offset="1" stop-color="#ff518b" stop-opacity="0"/></radialGradient>
+  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff6b8"/><stop offset=".55" stop-color="#ffb63d"/><stop offset="1" stop-color="#fc548a"/></linearGradient>
+  <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#723586"/><stop offset=".38" stop-color="#412663"/><stop offset="1" stop-color="#140f35"/></linearGradient>
+  <linearGradient id="meteor"><stop stop-color="#ffbab1" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <pattern id="stars" width="265" height="180" patternUnits="userSpaceOnUse">
+   <path fill="#ffdcdf" opacity=".68" d="m34 42 1.3 4 4 1-4 1-1.3 4-1-4-4-1 4-1ZM215 128l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
+   <path stroke="#ffeddc" stroke-width="2.4" stroke-linecap="round" d="M94 91h0M167 32h0M213 10h0M49 149h0M185 160h0M244 67h0"/>
+   <path stroke="#e8caff" opacity=".6" stroke-width="1.5" stroke-linecap="round" d="M13 17h0M180 86h0M134 17h0M5 142h0M151 147h0M73 62h0M203 78h0M121 123h0M80 145h0M232 116h0M103 51h0"/>
+  </pattern>
+  <pattern id="lights" width="26" height="29" patternUnits="userSpaceOnUse">
+   <path fill="#ff9978" d="M2 2h4v3H2zM10 2h4v3h-4zM10 10h4v3h-4zM18 19h4v3h-4zM2 19h4v3H2z"/>
+   <path fill="#ae87ff" d="M18 2h4v3h-4zM2 10h4v3H2z"/>
+  </pattern>
+  <path id="city" d="M0 267h134v-31h21v20h20v-32h30v26h11v-48h5v-9h14v9h6v37h17v-12h21v18h14v-64h32v61h7v-30h37v39h12v-78h6v-15h10v15h8v92h11v-28h17v-26h21v37h9v-19h18v27h10v-14h29v23h20v-16h24v20h62v-21h14v9h13v-25h29v25h11v-54h22v33h9v-15h11v-56h10v-9h9v9h8v75h13v-24h21v-18h22v40h11v-88h13v-11h8v11h6v86h18v-46h18v18h15v29h266v30H0Z"/>
+  <clipPath id="disc"><path d="M465 124h270v81H465zM465 209h270v12H465zM465 227h270v11H465zM465 245h270v9H465zM465 263h270v7H465z"/></clipPath>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h1200v400H0z"/>
+ <path fill="url(#stars)" d="M0 0h1200v230H0z"/>
+ <g transform="translate(1190 0) scale(-1 1)" fill="url(#meteor)">
+   <path d="M640 5 778 76l-3 1Z"/><path d="m792 63 96 49-4 .1Z"/><path d="m105 -4 171 87-5 .4Z"/>
+ </g>
+ <ellipse cx="600" cy="267" rx="495" ry="257" fill="url(#a)"/>
+ <circle cx="600" cy="235" r="99" fill="url(#sun)" clip-path="url(#disc)"/>
+ <path d="m0 231 86-69 215 84 62-29 140 50 142 4 94-51 104 30 173-98 184 104v35H0Z" fill="#753a87"/>
+ <use href="#city" fill="#432461"/><use href="#city" fill="url(#lights)" opacity=".72"/>
+ <path d="M392 133v34m377 16v-45m96 0v20m-555 18v-28" stroke="#482350" stroke-width="2"/>
+ <path d="M392 133h0m377 5h0m96 0h0m-555 10h0" stroke="#ffb257" stroke-width="4" stroke-linecap="round"/>
+ <path d="M0 84 134 189l69-22 46 40 57 16 118 60H0Zm1200 17-94 58-48-22-91 55-55 11-114 69-60 9h462Z" fill="#241941"/>
+ <path d="m203 167-13 56 50-5 66 5-57-16zm130 81-27-25 118 60zm725-111 16 58-107-3zm-146 66-42 44-72 25zm194-44 76-28-17 48Z" fill="#513278"/>
+ <path d="m203 167 46 40 57 16 118 60m634-146-91 55-55 11-114 69" stroke="#ff7980" stroke-opacity=".7" stroke-width="2"/>
+ <path d="M0 275h1200v125H0z" fill="url(#floor)"/>
+ <path d="M0 280h1200M0 288h1200M0 301h1200M0 320h1200M0 348h1200M0 389h1200M545 275 10 400m552-125L207 400m371-125L390 400m201-125-60 125m672-69L663 275m528 125L655 275m344 125L638 275m176 125L622 275m54 125L610 275M0 330l533-55" stroke="#b26aff" stroke-opacity=".46" stroke-width="1.6"/>
+ <path d="M0 352 553 275h94l553 77v48H0Z" fill="#231b4d"/>
+ <path d="M0 396 556 275h88l556 121v4H0Z" fill="#171431"/>
+ <path d="M0 359 553 275h94l553 84M0 389l556-114h88l556 114" stroke="#ec5199" stroke-width="6"/>
+ <path d="M0 359 553 275h94l553 84M0 389l556-114h88l556 114" stroke="#ffcc93" stroke-width="2"/>
+ <path d="m293 400 279-125-242 125zm619 0L628 275l243 125z" fill="#7b50f6"/>
+ <path d="m595 296 3-21 8 21zm-8 33 3-21h19l5 21zm-22 71 13-45h43l15 45z" fill="#ff9981"/>
+ <path d="M513 275h171" stroke="#fff5bd" stroke-width="4" stroke-linecap="round"/>
+</svg>
