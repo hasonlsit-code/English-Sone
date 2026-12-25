@@ -31,6 +31,8 @@ import { LessonGarden } from "@/components/dashboard/LessonGarden";
 import gardenStyles from "@/components/dashboard/garden.css?url";
 import { GuestPlacementDialog } from "@/components/learn/GuestPlacementDialog";
 import { StudioDemo } from "@/components/learn/StudioDemo";
+import { RedPen } from "@/components/home/RedPen";
+import { trackIconSrc } from "@/components/learn/track-art";
 import { TrackTile } from "@/components/learn/TrackTile";
 import { TrialLesson } from "@/components/learn/TrialLesson";
 import { SonaAvatar } from "@/components/chat/SonaAvatar";
@@ -126,11 +128,11 @@ function HomePage() {
 const FAQ = [
   {
     q: "Mình có thể thử trước khi tạo tài khoản không?",
-    a: "Có. Bấm “Học thử ngay” để luyện nghe, nói thật 10–15 giây và nhận AI Sona chấm điểm + chỉ cách khắc phục ngay lập tức — không cần đăng ký.",
+    a: "Có. Bấm “Học thử ngay” để nghe, nói thử 10–15 giây rồi xem Sona chấm điểm và chỉ chỗ cần sửa. Bạn không cần đăng ký.",
   },
   {
     q: "Mình mới bắt đầu thì nên chọn lộ trình nào?",
-    a: "Bạn có thể làm ngay bài Test xếp lớp 2 phút (6 câu) ngay trên trang chủ mà không cần tài khoản. Hệ thống sẽ đo đồng thời khả năng nghe và phản xạ để gợi ý đúng lộ trình.",
+    a: "Làm bài xếp lớp 6 câu ngay trên trang này, mất khoảng 2 phút và không cần tài khoản. Bài đo khả năng nghe và phản xạ rồi gợi ý lộ trình hợp với bạn.",
   },
   {
     q: "Mình có thể làm gì với Sona?",
@@ -147,170 +149,164 @@ function Landing() {
   const guestDiag = readGuestDiagnosis();
   const diagTrack = guestDiag ? getTrack(guestDiag.result.track) : undefined;
   return (
-    <div className="space-y-7 sm:space-y-9">
-      <section className="welcome">
-        <img
-          className="welcome-scene"
-          src="/study/sona-desk.webp"
-          width={1536}
-          height={1024}
-          fetchPriority="high"
-          alt=""
-        />
-        <div className="welcome-copy">
-          <div className="inline-flex items-center gap-2 text-sm font-extrabold text-tangerine dark:text-primary">
-            <Mic className="size-4" /> Luyện giao tiếp cùng Sona
-          </div>
-          <h1 className="mt-3 text-[clamp(2rem,4.6vw,3.7rem)] leading-[1.12] font-[950] tracking-[-0.038em]">
-            Nói tiếng Anh
-            <br />
-            <span className="text-tangerine dark:text-primary">tự tin mỗi ngày</span>
-          </h1>
-          <p className="mt-4 max-w-[26rem] text-[17px] leading-relaxed font-semibold text-[#684b3a] dark:text-[#f5decc]">
-            Dành 10 phút mỗi ngày để nghe hội thoại, luyện nói và nhận góp ý phát âm từ Sona.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <TrialLesson lesson={first}>
+    <div className="space-y-14 sm:space-y-20">
+      <section className="ink-hero bleed -mt-5 sm:-mt-7">
+        <div className="ink-hero-grid">
+          <div className="ink-hero-copy">
+            <h1 className="text-[clamp(2.6rem,5.3vw,4.9rem)] leading-[1.1] font-[1000] tracking-[-0.03em] text-balance">
+              Học bao năm rồi, giờ nói ra thôi.
+            </h1>
+            <p className="mt-5 max-w-[30rem] text-lg leading-relaxed font-semibold text-white/90 sm:text-xl">
+              Mỗi ngày 10 phút nghe, nói và để Sona sửa đúng những lỗi người Việt hay mắc.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <TrialLesson lesson={first}>
+                <Button variant="sona" size="xl" className="h-14 px-7 text-lg font-extrabold">
+                  <Play className="size-5 fill-current" /> Học thử ngay
+                </Button>
+              </TrialLesson>
               <Button
                 size="xl"
-                className="h-[50px] bg-tangerine px-6 text-base font-extrabold text-white shadow-[0_4px_0_#91390d] hover:bg-[#a13d0b] dark:bg-primary dark:text-primary-foreground dark:hover:bg-orange-200"
+                asChild
+                className="h-14 border-2 border-white/60 bg-transparent px-6 text-base text-white hover:border-white hover:bg-white/10"
               >
-                <Play className="size-4 fill-current" /> Học thử ngay
+                <Link to="/auth" search={{ mode: "signup" }}>
+                  Đăng ký miễn phí
+                </Link>
               </Button>
-            </TrialLesson>
-            <Button
-              size="xl"
-              asChild
-              className="h-[50px] border border-[#e6c7a9] bg-white px-5 text-base font-extrabold text-ink hover:bg-[#fffbf6]"
-            >
-              <Link to="/auth" search={{ mode: "signup" }}>
-                Đăng ký miễn phí <ArrowRight className="size-4" />
-              </Link>
-            </Button>
+            </div>
+            <p className="mt-4 text-[15px] font-semibold text-white/80">
+              Học thử không cần tài khoản.
+            </p>
+          </div>
+          <div className="ink-hero-stage">
+            <RedPen />
+            <img
+              src="/study/sona-cutout.webp"
+              width={1126}
+              height={932}
+              fetchPriority="high"
+              alt="Sona ngồi bên bàn học, giơ tay chào"
+            />
           </div>
         </div>
       </section>
 
-      {/* Public 2-Minute Diagnostic Placement + Sona Rush Arcade Dual Strip */}
-      <section className="grid gap-4 md:grid-cols-2 sm:gap-6">
-        <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 sm:p-6">
-          <div className="flex items-start gap-3.5">
-            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-              <GraduationCap className="size-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-extrabold text-primary">
-                Xếp lớp trong 2 phút · Không cần đăng nhập
-              </p>
-              <h2 className="mt-0.5 text-lg font-black text-foreground">
-                {diagTrack
-                  ? `Kết quả: ${guestDiag!.result.score}/${guestDiag!.result.total} · Gợi ý ${diagTrack.title}`
-                  : "Kiểm tra nghe và phản xạ"}
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                {diagTrack
-                  ? guestDiag!.result.summary
-                  : "Trả lời 6 câu hỏi để tìm lộ trình phù hợp với trình độ của bạn."}
-              </p>
-            </div>
-          </div>
-          <div>
-            <GuestPlacementDialog>
-              <Button
-                size="lg"
-                variant="outline"
-                className="w-full rounded-full border-primary/25 text-primary sm:w-auto sm:ml-[58px]"
-              >
-                <Sparkles className="size-4" />{" "}
-                {diagTrack ? "Xem lại kết quả / Test lại" : "Bắt đầu kiểm tra"}
-              </Button>
-            </GuestPlacementDialog>
-          </div>
-        </div>
+      <StudioDemo />
 
-        <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 sm:p-6">
-          <div className="relative flex items-start gap-3.5">
-            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-700 dark:text-amber-300">
-              <Gamepad2 className="size-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-extrabold text-primary">
-                Game Sona Rush · 10 màn mỗi ngày
-              </p>
-              <h2 className="mt-0.5 text-lg font-black text-foreground">
-                Thử thách phản xạ &amp; né bẫy Vietlish
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                Tìm lỗi Vietlish, ghép cụm từ và luyện nói để vượt màn cuối.
-              </p>
-            </div>
-          </div>
-          <div className="relative">
-            <Button
-              size="lg"
-              asChild
-              variant="outline"
-              className="w-full rounded-full border-primary/25 text-primary sm:w-auto sm:ml-[58px]"
-            >
-              <Link to="/play">
-                Chơi Sona Rush
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
       <section>
-        <div className="mb-5 flex items-center justify-between gap-2">
-          <h2 className="text-[22px] leading-tight font-[850] sm:text-[29px]">Lộ trình nổi bật</h2>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <h2 className="text-3xl leading-tight font-[950] sm:text-[42px]">Bạn cần nói ở đâu?</h2>
           <Link
             to="/learn"
-            className="flex items-center gap-1 py-1 text-sm font-extrabold text-primary hover:underline sm:text-[15px]"
+            className="inline-flex min-h-11 items-center text-base font-extrabold text-primary underline-offset-4 hover:underline"
           >
-            Xem tất cả <ChevronRight className="size-4" />
+            Xem cả {TRACKS.filter((t) => t.status !== "soon").length} lộ trình
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {["pronunciation", "core", "ielts", "travel"].map((id) => (
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {["core", "pronunciation", "travel", "ielts"].map((id) => (
             <TrackTile key={id} track={getTrack(id)!} />
           ))}
         </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl bg-primary-soft p-5 sm:p-6">
+          <img
+            src="/study/icons/target.webp"
+            width={72}
+            height={72}
+            alt=""
+            loading="lazy"
+            className="size-16 sm:size-18"
+          />
+          <div className="min-w-0 flex-[1_1_18rem]">
+            <h3 className="text-xl font-black">
+              {diagTrack
+                ? `Bạn đúng ${guestDiag!.result.score}/${guestDiag!.result.total} câu, hợp với ${diagTrack.title}`
+                : "Chưa biết nên bắt đầu từ đâu?"}
+            </h3>
+            <p className="mt-1 text-muted-foreground">
+              {diagTrack
+                ? guestDiag!.result.summary
+                : "Trả lời 6 câu trong 2 phút, Sonevo sẽ gợi ý lộ trình hợp với bạn."}
+            </p>
+          </div>
+          <GuestPlacementDialog>
+            <Button size="xl" className="max-sm:w-full">
+              {diagTrack ? "Xem lại hoặc làm lại" : "Làm bài xếp lớp"}
+            </Button>
+          </GuestPlacementDialog>
+        </div>
       </section>
-      <StudioDemo />
-      <section className="grid gap-6 md:grid-cols-[1fr_1.5fr] md:gap-10">
-        <div className="self-start rounded-3xl bg-primary-soft p-6 sm:p-8">
-          <img src="/study/books.png" width={80} height={80} alt="" loading="lazy" />
-          <h2 className="mt-4 text-2xl font-black">Thư viện tiếng Anh</h2>
+
+      <section className="rush-banner">
+        <div className="max-w-xl">
+          <h2 className="text-3xl leading-tight font-[950] sm:text-[42px]">
+            Né bẫy Vietlish trong Sona Rush
+          </h2>
+          <p className="mt-3 text-lg leading-relaxed font-semibold text-white/90">
+            Mỗi ngày 10 màn: bắt lỗi sai, ghép cụm từ và nói thật nhanh để hạ trùm cuối.
+          </p>
+          <Button size="xl" asChild className="mt-6 h-13 bg-da-quang text-ink hover:bg-[#ffe27a]">
+            <Link to="/play">
+              <Gamepad2 className="size-5" /> Chơi Sona Rush
+            </Link>
+          </Button>
+        </div>
+      </section>
+
+      <section className="grid gap-10 md:grid-cols-[1fr_1.5fr] md:gap-14">
+        <div>
+          <h2 className="text-2xl font-black sm:text-3xl">Cần tra nhanh?</h2>
           <p className="mt-2 leading-relaxed text-muted-foreground">
-            Tra nghĩa, nghe cách đọc và xem ví dụ trong kho từ vựng đa ngành cùng{" "}
-            {GRAMMAR_LESSONS.length} chủ điểm ngữ pháp.
+            Tra nghĩa, nghe cách đọc, xem ví dụ và ôn {GRAMMAR_LESSONS.length} chủ điểm ngữ pháp.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="lg" asChild>
               <Link to="/dictionary">
                 <Search /> Từ điển
               </Link>
             </Button>
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="lg" asChild>
               <Link to="/grammar">
                 <BookOpenText /> Ngữ pháp
               </Link>
             </Button>
           </div>
+          <img
+            src="/study/icons/books.webp"
+            width={160}
+            height={160}
+            alt=""
+            loading="lazy"
+            className="mt-6 hidden md:block"
+          />
         </div>
         <div>
-          <h2 className="mb-3 text-2xl font-black">Câu hỏi thường gặp</h2>
+          <h2 className="mb-2 text-2xl font-black sm:text-3xl">Câu hỏi thường gặp</h2>
           <Accordion type="single" collapsible>
             {FAQ.map(({ q, a }) => (
               <AccordionItem key={q} value={q}>
-                <AccordionTrigger className="py-5 text-base font-bold">{q}</AccordionTrigger>
-                <AccordionContent className="text-[15px] leading-relaxed text-muted-foreground">
+                <AccordionTrigger className="py-5 text-left text-[17px] font-bold">
+                  {q}
+                </AccordionTrigger>
+                <AccordionContent className="text-base leading-relaxed text-muted-foreground">
                   {a}
                 </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
         </div>
+      </section>
+
+      <section className="bleed -mb-20 flex flex-wrap items-center justify-between gap-6 bg-da-quang py-12 text-ink sm:py-16">
+        <h2 className="text-3xl leading-tight font-[950] text-balance sm:text-[42px]">
+          Đừng để mai. Nói một câu luôn nhé?
+        </h2>
+        <TrialLesson lesson={first}>
+          <Button className="h-14 rounded-full bg-ink px-7 text-lg font-extrabold text-white hover:bg-muc">
+            <Play className="size-5 fill-current" /> Học thử ngay
+          </Button>
+        </TrialLesson>
       </section>
     </div>
   );
@@ -577,7 +573,7 @@ function Dashboard({ uid }: { uid: string }) {
 
       <header className="garden-header">
         <div className="min-w-0">
-          <h1 className="text-balance font-display text-[clamp(1.3rem,2vw,1.75rem)] font-black leading-tight tracking-tight [overflow-wrap:anywhere]">
+          <h1 className="text-balance font-display text-[clamp(1.6rem,2.6vw,2.25rem)] font-black leading-tight tracking-tight [overflow-wrap:anywhere]">
             {greeting()}, {p?.display_name || "bạn"}!
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-muted-foreground">
@@ -747,7 +743,7 @@ function Dashboard({ uid }: { uid: string }) {
                   className="garden-path group"
                 >
                   <img
-                    src={`/study/${t.id}.png`}
+                    src={trackIconSrc(t.id)}
                     alt=""
                     width={60}
                     height={60}
@@ -769,7 +765,7 @@ function Dashboard({ uid }: { uid: string }) {
                       className="mt-1 truncate text-xs font-semibold text-muted-foreground"
                       title={tp.next?.titleVi}
                     >
-                      {tp.next ? `Tiếp theo · ${tp.next.titleVi}` : "Đã hoàn thành toàn bộ!"}
+                      {tp.next ? `Tiếp theo: ${tp.next.titleVi}` : "Đã hoàn thành toàn bộ!"}
                     </p>
                     <div className="mt-2.5 flex items-center gap-2 text-[11px] font-bold tabular-nums text-muted-foreground">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
@@ -882,7 +878,7 @@ function Dashboard({ uid }: { uid: string }) {
           )}
         >
           <div className="relative z-10">
-            <span className="inline-flex items-center gap-1.5 text-xs font-black tracking-wide text-[#ffda96]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black text-da-quang">
               <Gamepad2 className="size-4" /> Sona Rush 2.0
             </span>
             <h2 className="mt-2 text-balance text-2xl font-black leading-tight">
@@ -912,7 +908,7 @@ function Dashboard({ uid }: { uid: string }) {
       </div>
 
       {/* ------------------------------------------------ Sona Quick Studio Strip */}
-      <section className="bg-mesh relative overflow-hidden rounded-3xl p-5 text-white shadow-card ring-1 ring-white/10 sm:p-6">
+      <section className="bg-mesh relative overflow-hidden rounded-3xl p-5 text-white sm:p-6">
         <div className="bg-dots absolute inset-0 opacity-25" aria-hidden />
         <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3.5">
@@ -928,16 +924,16 @@ function Dashboard({ uid }: { uid: string }) {
             <button
               type="button"
               onClick={() => openVoiceCall()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-tangerine px-4 py-1.5 text-xs font-extrabold text-white shadow transition-opacity hover:opacity-95"
+              className="inline-flex items-center gap-1.5 rounded-full bg-sona px-4 py-2 text-sm font-extrabold text-ink hover:bg-[#ff9152]"
             >
-              <Mic className="size-3.5 text-honey" /> Gọi thoại trực tiếp
+              <Mic className="size-4" /> Gọi thoại trực tiếp
             </button>
             {sonaScenarios.map((sc) => (
               <button
                 key={sc}
                 type="button"
                 onClick={() => openTutor({ mode: "roleplay", prompt: sc })}
-                className="glass rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors hover:bg-white/15"
+                className="glass rounded-full px-3.5 py-2 text-sm font-bold transition-colors hover:bg-white/15"
               >
                 {sc}
               </button>
@@ -945,14 +941,14 @@ function Dashboard({ uid }: { uid: string }) {
             <button
               type="button"
               onClick={() => openTutor({ mode: "correct" })}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-ink transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-sm font-bold text-ink transition-opacity hover:opacity-90"
             >
               <PenLine className="size-3.5" /> Sửa Vietlish
             </button>
             <button
               type="button"
               onClick={() => openTutor({ mode: "ielts" })}
-              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-bold text-accent-foreground transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-full bg-da-quang px-3.5 py-2 text-sm font-bold text-ink transition-opacity hover:opacity-90"
             >
               <GraduationCap className="size-3.5" /> IELTS Speaking
             </button>
@@ -962,7 +958,7 @@ function Dashboard({ uid }: { uid: string }) {
 
       {/* ------------------------------------------------ Quick Study Library */}
       <section>
-        <h2 className="mb-3 font-display text-base font-extrabold">Công cụ học tập</h2>
+        <h2 className="mb-3 font-display text-xl font-black">Công cụ học tập</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <LibraryTile
             to="/lesson"
@@ -996,7 +992,7 @@ function Dashboard({ uid }: { uid: string }) {
         <section>
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="font-display text-lg font-black text-foreground">
+              <h2 className="font-display text-xl font-black text-foreground">
                 Đề xuất khóa học thêm
               </h2>
               <p className="text-xs text-muted-foreground">

@@ -52,9 +52,9 @@ function LearnPage() {
     <div className="space-y-7 sm:space-y-9">
       <header className="flex flex-wrap items-center justify-between gap-5">
         <div>
-          <h1 className="text-3xl font-black sm:text-4xl">Lộ trình học</h1>
-          <p className="mt-1 text-muted-foreground">
-            {allLessons().length} bài học từ phát âm cơ bản đến tiếng Anh chuyên ngành.
+          <h1 className="text-4xl font-[950] sm:text-5xl">Bạn cần nói ở đâu?</h1>
+          <p className="mt-2 text-lg text-muted-foreground">
+            {allLessons().length} bài, từ phát âm cơ bản đến tiếng Anh theo nghề.
           </p>
         </div>
         {user && next && (
@@ -68,7 +68,7 @@ function LearnPage() {
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex h-12 min-w-0 flex-[1_1_310px] items-center gap-3 rounded-2xl border border-input bg-card px-4 focus-within:ring-2 focus-within:ring-primary">
+        <div className="flex h-12 min-w-0 flex-[1_1_310px] items-center gap-3 rounded-full border-2 border-input bg-card px-5 focus-within:ring-2 focus-within:ring-primary">
           <Search className="size-5 shrink-0 text-muted-foreground" />
           <input
             value={query}
@@ -171,7 +171,7 @@ function LearnPage() {
         </section>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
             {visible.map((track) => (
               <TrackTile
                 key={track.id}
@@ -181,17 +181,19 @@ function LearnPage() {
               />
             ))}
           </div>
-          <section className="rounded-3xl border border-border bg-card p-5 sm:p-7">
-            <h2 className="text-xl font-extrabold">Trong một bài học</h2>
+          <section className="pt-4">
+            <h2 className="text-2xl font-black sm:text-3xl">Trong một bài học</h2>
             <ol className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {METHOD.map((m) => (
-                <li key={m.title} className="flex gap-3">
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                    <m.icon className="size-5" />
+                <li key={m.title} className="flex gap-4 lg:flex-col lg:gap-3">
+                  <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+                    <m.icon className="size-6" />
                   </span>
                   <div>
-                    <p className="font-extrabold">{m.title}</p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{m.text}</p>
+                    <p className="text-lg leading-snug font-extrabold">{m.title}</p>
+                    <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">
+                      {m.text}
+                    </p>
                   </div>
                 </li>
               ))}

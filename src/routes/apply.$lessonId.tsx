@@ -300,9 +300,7 @@ function ApplyLessonPage() {
 
         {/* Scope Selector */}
         <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border/70 pt-3.5">
-          <span className="mr-1 text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
-            Phạm vi ôn:
-          </span>
+          <span className="mr-1 text-[11px] font-extrabold text-muted-foreground">Phạm vi ôn:</span>
           {(
             [
               { id: "lesson", label: `Bài này (${lessonCount})` },

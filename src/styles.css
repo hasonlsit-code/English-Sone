@@ -62,12 +62,17 @@
   --color-success-soft: var(--success-soft);
   --color-streak: var(--streak);
   --color-navy: var(--navy);
-  --color-ink: #35261f;
-  --color-tangerine: #bc490d;
-  --color-honey: #ffce85;
+  --color-ink: #1d1440;
+  --color-tangerine: #c94a08;
+  --color-honey: #ffd84d;
   --color-peach: #ffab73;
-  --color-studio: #35231c;
-  --color-studio-card: #503124;
+  /* Fixed brand inks: identical in light and dark. */
+  --color-muc: #3f2bb8; /* mực tím: large ink surfaces */
+  --color-sona: #ff7a2f; /* Sona's shirt: main action, always with ink text */
+  --color-but-do: #d91f33; /* the teacher's red pen: corrections only */
+  --color-da-quang: #ffd84d; /* highlighter */
+  --color-studio: #1b1338;
+  --color-studio-card: #2d2160;
   --color-navy-2: var(--navy-2);
   --color-lime: var(--lime);
   --color-cream: var(--cream);
@@ -105,54 +110,54 @@
 :root {
   --radius: 0.875rem;
 
-  --navy: #37251e;
-  --navy-2: #4d3022;
-  --lime: #ffcc80;
-  --cream: #fff6e8;
+  --navy: #1d1440;
+  --navy-2: #2d2160;
+  --lime: #ffd84d;
+  --cream: #f1eeff;
 
-  --background: #faf3ea;
-  --foreground: #35261f;
+  --background: #f7f6fd;
+  --foreground: #1d1440;
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: #bc490d;
+  --primary: #4329c4;
   --primary-foreground: #ffffff;
-  --primary-soft: #ffedda;
-  --secondary: #faf0e5;
+  --primary-soft: #eae6ff;
+  --secondary: #f0eefb;
   --secondary-foreground: var(--foreground);
-  --muted: #f7eee5;
-  --muted-foreground: #755f52;
-  --accent: #b44826;
+  --muted: #f0eefb;
+  --muted-foreground: #5d5680;
+  --accent: #c2440a;
   --accent-foreground: #ffffff;
-  --accent-soft: #ffebdf;
-  --destructive: #dc2626;
+  --accent-soft: #ffe9db;
+  --destructive: #d91f33;
   --destructive-foreground: #ffffff;
-  --destructive-soft: #fef2f2;
+  --destructive-soft: #ffeef0;
   --success: #137a55;
   --success-foreground: #ffffff;
   --success-soft: #ecfdf5;
-  --streak: #d96111;
+  --streak: #d9530a;
 
   --lv-a1: #137a55;
-  --lv-a2: #986010;
+  --lv-a2: #8a5a00;
   --lv-b1: var(--primary);
-  --lv-b2: #9c4161;
+  --lv-b2: #b02460;
   --lv-a1-soft: #ecfdf5;
-  --lv-a2-soft: #fff4d7;
+  --lv-a2-soft: #fff3c4;
   --lv-b1-soft: var(--primary-soft);
-  --lv-b2-soft: #ffebef;
+  --lv-b2-soft: #ffe6f0;
 
-  --border: #e9d9c8;
-  --input: #dbc5b0;
-  --ring: #d05b18;
+  --border: #dfdaf3;
+  --input: #c3bbe6;
+  --ring: #6a4ff0;
   --chart-1: var(--primary);
-  --chart-2: #f49443;
+  --chart-2: #ff7a2f;
   --chart-3: #059669;
-  --chart-4: #d89925;
-  --chart-5: #b35570;
+  --chart-4: #e0a800;
+  --chart-5: #d94885;
 
-  --sidebar: #fffefa;
+  --sidebar: #ffffff;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -161,57 +166,57 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  --gradient-hero: linear-gradient(130deg, #482719, #8d4019);
-  --gradient-accent: linear-gradient(130deg, #c74c16, #ad391b);
-  --gradient-brand: linear-gradient(135deg, #ce540e, #ae3710);
-  --shadow-card: 0 1px 2px rgb(80 41 12 / 4%), 0 8px 24px -16px rgb(80 41 12 / 14%);
-  --shadow-pop: 0 20px 44px -20px rgb(80 41 12 / 22%), 0 2px 6px rgb(80 41 12 / 4%);
-  --shadow-press: 0 1px 2px rgb(80 41 12 / 6%);
+  --gradient-hero: linear-gradient(#2c1d86, #2c1d86);
+  --gradient-accent: linear-gradient(#c94a08, #c94a08);
+  --gradient-brand: linear-gradient(#c94a08, #c94a08);
+  --shadow-card: 0 1px 2px rgb(29 20 64 / 5%);
+  --shadow-pop: 0 24px 48px -20px rgb(29 20 64 / 30%);
+  --shadow-press: 0 1px 2px rgb(29 20 64 / 6%);
 }
 
 .dark {
-  --navy: #38251b;
-  --navy-2: #4d3022;
-  --lime: #ffcc80;
-  --cream: #221a16;
+  --navy: #1d1440;
+  --navy-2: #2d2160;
+  --lime: #ffd84d;
+  --cream: #1a1335;
 
-  --background: #171310;
-  --foreground: #fff5e8;
-  --card: #241d18;
+  --background: #120d26;
+  --foreground: #f4f1ff;
+  --card: #1d1638;
   --card-foreground: var(--foreground);
-  --popover: #34271f;
+  --popover: #281f4b;
   --popover-foreground: var(--foreground);
-  --primary: #ffb078;
-  --primary-foreground: #3b1c0b;
-  --primary-soft: #4c2e1c;
-  --secondary: #392d25;
+  --primary: #b8abff;
+  --primary-foreground: #1d1440;
+  --primary-soft: #30255f;
+  --secondary: #271e49;
   --secondary-foreground: var(--foreground);
-  --muted: #382c25;
-  --muted-foreground: #cfb9a8;
-  --accent: #ffab83;
-  --accent-foreground: #3b1c0b;
-  --accent-soft: #472d24;
+  --muted: #271e49;
+  --muted-foreground: #b9b1dc;
+  --accent: #ff9d66;
+  --accent-foreground: #2b1204;
+  --accent-soft: #42233a;
   --destructive: #f87171;
   --destructive-foreground: #ffffff;
   --destructive-soft: rgb(248 113 113 / 14%);
   --success: #63dbac;
   --success-foreground: #052e1e;
   --success-soft: rgb(52 211 153 / 14%);
-  --streak: #ffad69;
+  --streak: #ff9d66;
 
   --lv-a1: #63dbac;
   --lv-a1-soft: rgb(52 211 153 / 14%);
-  --lv-a2: #ffcd81;
-  --lv-b2: #ffabbc;
-  --lv-a2-soft: #443620;
+  --lv-a2: #ffd84d;
+  --lv-b2: #ff9fc4;
+  --lv-a2-soft: #3d3222;
   --lv-b1-soft: var(--primary-soft);
-  --lv-b2-soft: #472734;
+  --lv-b2-soft: #432247;
 
-  --border: #41332a;
-  --input: #644939;
-  --ring: #ffb473;
+  --border: #352b5e;
+  --input: #554884;
+  --ring: #b8abff;
 
-  --sidebar: #261f1a;
+  --sidebar: #181230;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -220,9 +225,9 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  --gradient-hero: linear-gradient(130deg, #3b241a, #733916);
-  --gradient-accent: linear-gradient(130deg, #c74c16, #ad391b);
-  --gradient-brand: linear-gradient(135deg, #ce540e, #ae3710);
+  --gradient-hero: linear-gradient(#2c1d86, #2c1d86);
+  --gradient-accent: linear-gradient(#c94a08, #c94a08);
+  --gradient-brand: linear-gradient(#c94a08, #c94a08);
   --shadow-card: 0 1px 0 rgb(255 255 255 / 4%), 0 12px 28px -18px rgb(0 0 0 / 60%);
   --shadow-pop: 0 24px 54px -22px rgb(0 0 0 / 70%);
   --shadow-press: 0 1px 2px rgb(0 0 0 / 40%);
@@ -277,9 +282,9 @@
   background-image: var(--gradient-brand);
 }
 
+/* Flat ink: texture behind small text read as a strike-through. */
 @utility bg-dots {
-  background-image: radial-gradient(rgb(255 255 255 / 8%) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: none;
 }
 
 @utility bg-grid {
@@ -292,20 +297,18 @@
 
 @utility bg-grid-light {
   background-image:
-    linear-gradient(rgb(80 41 12 / 4%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(80 41 12 / 4%) 1px, transparent 1px);
+    linear-gradient(rgb(29 20 64 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(29 20 64 / 4%) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(ellipse at 50% 0%, black 25%, transparent 75%);
 }
 
 @utility bg-daylight-glow {
   background-color: var(--background);
-  background-image: linear-gradient(180deg, var(--primary-soft), transparent 32rem);
 }
 
 @utility bg-mesh {
-  background-color: #63311d;
-  background-image: linear-gradient(115deg, #63311d, #984018);
+  background-color: var(--color-muc);
 }
 
 @utility text-gradient {
@@ -343,8 +346,8 @@
     to bottom,
     transparent 0,
     transparent 31px,
-    rgb(167 85 35 / 5%) 31px,
-    rgb(167 85 35 / 5%) 32px
+    rgb(63 43 184 / 7%) 31px,
+    rgb(63 43 184 / 7%) 32px
   );
 }
 
@@ -437,7 +440,9 @@
     radial-gradient(ellipse 64% 26% at 0% 94%, #fff4dcad 99%, transparent 100%),
     radial-gradient(ellipse 70% 32% at 105% 92%, #fff1d7ab 99%, transparent 100%),
     linear-gradient(155deg, #ffdfb3, #ffc788 77%, #ffddb5);
-  box-shadow: inset 0 1px 6px #fff5e875, 0 8px 20px -14px #af581a66;
+  box-shadow:
+    inset 0 1px 6px #fff5e875,
+    0 8px 20px -14px #af581a66;
 }
 
 .dark .pet-stage {
@@ -687,10 +692,14 @@
 @keyframes rush-freeze-pulse {
   0%,
   100% {
-    box-shadow: inset 0 0 0 2px rgb(103 232 249 / 50%), 0 0 24px -6px rgb(34 211 238 / 35%);
+    box-shadow:
+      inset 0 0 0 2px rgb(103 232 249 / 50%),
+      0 0 24px -6px rgb(34 211 238 / 35%);
   }
   50% {
-    box-shadow: inset 0 0 0 2px rgb(165 243 252 / 85%), 0 0 36px -2px rgb(34 211 238 / 55%);
+    box-shadow:
+      inset 0 0 0 2px rgb(165 243 252 / 85%),
+      0 0 36px -2px rgb(34 211 238 / 55%);
   }
 }
 
@@ -726,7 +735,7 @@
 /* Sleek dark translucent scrollbar for the Live Voice Studio on Windows/macOS */
 .studio-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(214, 178, 152, 0.26) transparent;
+  scrollbar-color: rgba(184, 171, 255, 0.26) transparent;
 }
 
 .studio-scroll::-webkit-scrollbar {
@@ -739,138 +748,188 @@
 }
 
 .studio-scroll::-webkit-scrollbar-thumb {
-  background: rgba(214, 178, 152, 0.24);
+  background: rgba(184, 171, 255, 0.24);
   border-radius: 999px;
 }
 
 .studio-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(214, 178, 152, 0.42);
+  background: rgba(184, 171, 255, 0.42);
 }
 
-/* Leave the lettering and the waving hand clear of the copy. */
-.welcome {
-  position: relative;
-  isolation: isolate;
+/* Landing: one field of violet school ink, with Sona cut out on its edge. */
+.bleed {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+
+.ink-hero {
+  background-color: var(--color-muc);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 39px,
+    rgb(255 255 255 / 7%) 39px 40px
+  );
+  color: #fff;
   overflow: hidden;
-  background: #fff4e3;
-  border-radius: 30px;
+}
+
+.ink-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  min-height: 39rem;
+}
+
+.ink-hero-copy {
+  align-self: center;
+  padding-block: 3.5rem;
+}
+
+.ink-hero-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: end;
+  padding-top: 2.25rem;
+}
+
+.ink-hero-stage img {
+  width: min(100%, 31rem);
+  height: auto;
+  margin-bottom: -4px;
+}
+
+.rush-banner {
+  position: relative;
+  border-radius: 1.75rem;
+  padding: clamp(1.75rem, 5vw, 4rem);
+  padding-bottom: clamp(7rem, 11vw, 9rem);
+  background:
+    linear-gradient(90deg, #141334d9, #14133400 72%),
+    #141334 url("/rush/horizon.svg") center bottom / 100% 100% no-repeat;
+  color: #fff;
+}
+
+/* The correction bubble: Sona marks one real sentence with a red pen. */
+.pen-bubble {
+  position: relative;
+  width: min(100%, 31rem);
+  margin-bottom: 1.6rem;
+  border-radius: 1.75rem;
+  background: #fff;
   color: var(--color-ink);
-  box-shadow: inset 0 0 0 1px #ae591215;
+  padding: 1.1rem 1.4rem 1rem;
 }
 
-.welcome-scene {
+.pen-bubble::after {
+  content: "";
   position: absolute;
-  z-index: -1;
-  right: 0;
-  bottom: 0;
+  left: 38%;
+  top: calc(100% - 1px);
+  width: 2.2rem;
+  height: 1.5rem;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 88% 100%);
+}
+
+.pen-sentence {
+  font-size: clamp(1.45rem, 2.1vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  padding-top: 1.7rem;
+}
+
+.pen-mark {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.pen-mark svg {
+  position: absolute;
+  inset: 0 -0.12em;
+  width: calc(100% + 0.24em);
   height: 100%;
-  width: 59%;
-  background-color: #fff4e3;
-  object-fit: contain;
-  object-position: right center;
-  mask-image: linear-gradient(90deg, transparent, black 19%);
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-but-do);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  animation: pen-draw 0.32s 0.7s cubic-bezier(0.5, 0, 0.3, 1) both;
 }
 
-.dark .welcome {
-  background: #39261d;
-  color: var(--foreground);
+.pen-fix {
+  position: absolute;
+  bottom: calc(100% - 0.22em);
+  left: 50%;
+  color: var(--color-but-do);
+  font-weight: 900;
+  transform: translateX(-50%) rotate(-4deg);
+  animation: pen-write 0.4s 1.05s ease-out both;
 }
 
-.dark .welcome-scene {
-  filter: brightness(0.82) sepia(0.16);
-  mask-image: linear-gradient(90deg, transparent 4%, black 33%);
+.pen-gap {
+  width: 0.5em;
 }
 
-.welcome-copy {
-  padding: clamp(34px, 4vw, 56px) 0 clamp(34px, 4vw, 56px) 5%;
-  width: 49%;
-}
-
-.welcome-copy p {
-  text-wrap: pretty;
-}
-
-@media (min-width: 768px) and (max-width: 1023px) {
-  .welcome-copy {
-    padding: 28px 0 28px 4%;
-    width: 46%;
+@keyframes pen-draw {
+  from {
+    clip-path: inset(-20% 105% -20% -5%);
   }
-  .welcome-copy h1 {
-    font-size: 4.8vw;
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
   }
-  .welcome-copy p {
-    font-size: 15px;
+}
+
+@keyframes pen-write {
+  from {
+    clip-path: inset(-20% 105% -20% -5%);
   }
-  .welcome-copy a,
-  .welcome-copy button {
-    padding-inline: 10px;
-    font-size: 14px;
-    gap: 6px;
+  to {
+    clip-path: inset(-20% -10% -20% -10%);
   }
-  .welcome-scene {
-    width: 55%;
+}
+
+@media (max-width: 1023px) {
+  .ink-hero-grid {
+    gap: 1.25rem;
+    min-height: 0;
+  }
+  .pen-bubble {
+    padding: 0.9rem 1.1rem;
   }
 }
 
 @media (max-width: 767px) {
-  .welcome {
-    display: flex;
-    flex-direction: column-reverse;
-    border-radius: 24px;
-  }
-  .welcome-copy {
-    width: 100%;
-    padding: 26px 16px 0;
-    text-align: center;
-  }
-  .welcome-copy h1 {
-    font-size: clamp(29px, 8.9vw, 44px);
-  }
-  .welcome-copy p {
-    max-width: 26rem;
-    margin: 12px auto 0;
-    font-size: 14.5px;
-  }
-  .welcome-copy > div:last-child {
-    justify-content: center;
-    gap: 8px;
-    margin-top: 18px;
-  }
-  .welcome-copy a,
-  .welcome-copy button {
-    min-height: 44px;
-    height: auto;
-    padding: 10px 14px;
-    font-size: 14px;
-    gap: 6px;
-  }
-  .welcome-scene {
-    position: static;
-    width: 100%;
-    max-height: 385px;
-    object-position: center;
-    height: auto;
-    margin: 6px auto 0;
-    align-self: center;
-    mask-image: linear-gradient(transparent, black 10%);
-  }
-  .dark .welcome-scene {
-    mask-image: linear-gradient(transparent, black 17%);
+  .rush-banner {
+    padding-bottom: 13rem;
+    background:
+      linear-gradient(#141334 52%, #14133400 72%),
+      #141334 url("/rush/horizon.svg") center bottom / 190% 21rem no-repeat;
   }
 }
 
-@media (max-width: 389px) {
-  .welcome-copy a,
-  .welcome-copy button {
-    padding-inline: 10px;
-    font-size: 13.5px;
+@media (max-width: 767px) {
+  .ink-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .ink-hero-copy {
+    padding-block: 2.25rem 0;
+  }
+  .ink-hero-stage {
+    padding-top: 1.75rem;
+  }
+  .ink-hero-stage img {
+    width: min(94%, 24rem);
   }
 }
 
-@media (max-width: 359px) {
-  .welcome-copy a,
-  .welcome-copy button {
-    width: 100%;
+@media (prefers-reduced-motion: reduce) {
+  .pen-mark svg,
+  .pen-fix {
+    animation: none;
   }
 }
 

@@ -28,7 +28,7 @@ function RankBadge({ rank }: { rank: number }) {
 
 function MeTag() {
   return (
-    <span className="ml-1.5 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">
+    <span className="ml-1.5 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
       Bạn
     </span>
   );
@@ -87,7 +87,7 @@ export function Leaderboard({ rows }: { rows: LeaderRow[] }) {
       {/* Wider screens: crisp table */}
       <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-xs md:block">
         <table className="w-full text-sm">
-          <thead className="border-b border-border bg-secondary/50 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <thead className="border-b border-border bg-secondary/50 text-left text-[11px] font-bold text-muted-foreground">
             <tr>
               <th className="px-4 py-2.5">#</th>
               <th className="px-4 py-2.5">Người học</th>

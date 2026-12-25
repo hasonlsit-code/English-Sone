@@ -1,12 +1,12 @@
 .learner-home {
   container-type: inline-size;
-  --garden-paper: #fff3da;
-  --garden-title: #382719;
-  --garden-body: #694936;
+  --garden-paper: var(--color-muc);
+  --garden-title: #ffffff;
+  --garden-body: #e4deff;
   --garden-art: url("/study/garden/day.webp");
 }
 .dark .learner-home {
-  --garden-paper: #171e36;
+  --garden-paper: #2c1d86;
   --garden-title: #fff9eb;
   --garden-body: #e2e7fc;
   --garden-art: url("/study/garden/night.webp");
@@ -56,13 +56,13 @@
 .garden-panel {
   background: var(--card);
   border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
-  box-shadow: 0 4px 12px #603b1406;
+  box-shadow: 0 1px 2px #1d14400a;
   border-radius: 1.6rem;
   min-width: 0;
 }
 .garden-board {
   overflow: hidden;
-  box-shadow: 0 7px 22px #613e120a;
+  box-shadow: 0 1px 2px #1d14400a;
 }
 .lesson-garden {
   position: relative;
@@ -77,23 +77,21 @@
   position: absolute;
   z-index: -1;
   inset: 0 0 0 auto;
-  width: 76%;
-  background: var(--garden-art) right center/100% 100% no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #0001 15%, #0003 24%, #000c 37%, black 46%);
+  width: 54%;
+  background: var(--garden-art) 72% 60% / cover no-repeat;
 }
 .garden-lesson {
   width: 46%;
-  padding: clamp(1.65rem, 3.2cqw, 2.75rem) 0 clamp(1.65rem, 3.2cqw, 2.75rem)
+  padding: clamp(1.65rem, 3.2cqw, 2.75rem) 1.5rem clamp(1.65rem, 3.2cqw, 2.75rem)
     clamp(1.65rem, 3.2cqw, 2.75rem);
 }
 .garden-track {
-  background: #ffffffe0;
-  box-shadow: 0 1px 6px #57380b0d;
-  color: #473121;
+  background: #ffffff24;
+  color: white;
 }
 .garden-track:hover {
   background: white;
-  color: #b4460a;
+  color: var(--color-ink);
 }
 .garden-lesson h2 {
   font-size: clamp(1.75rem, 3.25cqw, 2.625rem);
@@ -107,34 +105,30 @@
   font-size: clamp(0.9rem, 1.44cqw, 1rem);
 }
 .garden-level {
-  background: #ffffffb5;
-  color: #543319;
+  background: #ffffff24;
+  color: white;
 }
 .garden-progress > div {
-  background: #dfc8a7ad;
+  background: #ffffff36;
 }
 .dark .garden-progress > div {
   background: #ffffff36;
 }
 .garden-cta {
-  background: linear-gradient(#df5c16, #c3470a);
-  color: white;
-  box-shadow:
-    0 4px #9a390d,
-    0 6px 16px #ac550f2e;
+  background: var(--color-sona);
+  color: var(--color-ink);
   font-weight: 900;
 }
 .garden-cta:hover {
-  filter: brightness(1.08);
+  background: #ff9152;
 }
 .garden-cta:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px #9a390d;
+  transform: translateY(1px);
 }
 .garden-companion {
   position: absolute;
-  inset: 0 0 0 50%;
-  --pet-center: 38%;
+  inset: 0 0 0 46%;
+  --pet-center: 46%;
 }
 .garden-pet {
   position: absolute;
@@ -156,11 +150,11 @@
   padding: 0.52rem 0.8rem;
   background: #fffdf6ea;
   box-shadow: 0 2px 12px #3e2c151f;
-  color: #9d3d0a;
+  color: var(--color-ink);
 }
 .garden-edit:hover {
   background: #fff;
-  color: #5e280c;
+  color: var(--color-muc);
 }
 .garden-speech {
   position: absolute;
@@ -169,10 +163,10 @@
   top: 6.5%;
   width: max-content;
   max-width: min(51%, 15.5rem);
-  color: #462a18;
+  color: var(--color-ink);
   border-radius: 1.2rem;
   padding: 0.6rem 1rem;
-  background: #fffef9;
+  background: #fff;
   box-shadow: 0 5px 15px #43341025;
   font-size: 0.815rem;
   font-weight: 800;
@@ -188,7 +182,7 @@
   position: absolute;
   bottom: -0.5rem;
   left: 65%;
-  background: #fffef9;
+  background: #fff;
   clip-path: polygon(0 0, 100% 0, 75% 100%);
   width: 1.1rem;
   height: 0.6rem;
@@ -235,8 +229,8 @@
   width: 2.875rem;
   height: 2.875rem;
   flex: none;
-  background: #ffedda;
-  color: #c84a08;
+  background: var(--accent-soft);
+  color: var(--accent);
   border-radius: 1rem;
 }
 .step-icon svg {
@@ -244,12 +238,12 @@
   height: 1.4rem;
 }
 .garden-steps > *:nth-child(2) .step-icon {
-  background: #e6f0ff;
-  color: #306ccb;
+  background: var(--lv-a2-soft);
+  color: var(--lv-a2);
 }
 .garden-steps > *:nth-child(3) .step-icon {
-  background: #efe8ff;
-  color: #8041cd;
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 .garden-board .garden-steps [data-done="true"] .step-icon {
   background: var(--success-soft);
@@ -280,9 +274,6 @@
   align-content: start;
   padding-inline-end: 0.5rem;
   scrollbar-width: thin;
-}
-.dark .garden-path img {
-  background: #fff6e8;
 }
 .garden-path {
   display: grid;
@@ -353,7 +344,7 @@
   }
   .garden-lesson {
     width: 46%;
-    padding: 1.65rem 0 1.65rem 1.65rem;
+    padding: 1.65rem 1.1rem 1.65rem 1.65rem;
   }
   .garden-edit {
     padding: 0.6rem;
@@ -378,10 +369,7 @@
     width: 79%;
   }
   .garden-companion {
-    --pet-center: 39%;
-  }
-  .garden-landscape {
-    mask-image: linear-gradient(90deg, transparent, #0001 18%, #0004 31%, #000e 45%, black 52%);
+    --pet-center: 47%;
   }
   .garden-step {
     gap: 0.55rem;
@@ -508,7 +496,7 @@
   }
   .garden-lesson {
     width: 100%;
-    padding: 0.5rem 1.25rem 1.5rem;
+    padding: 1.25rem 1.25rem 1.5rem;
   }
   .garden-lesson h2 {
     font-size: clamp(1.47rem, 5.5cqw, 1.85rem);
@@ -527,10 +515,9 @@
   }
   .garden-landscape {
     width: 100%;
-    height: calc(var(--view-h) + 1.5rem);
+    height: var(--view-h);
     background-size: cover;
     background-position: 67% 60%;
-    mask-image: linear-gradient(black 76%, transparent);
   }
   .garden-speech {
     left: 38%;

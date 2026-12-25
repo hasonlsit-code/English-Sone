@@ -30,7 +30,11 @@ export function GrammarQuiz({
   onDone: (answers: Answer[]) => void;
 }) {
   const [items] = useState(() =>
-    exercises.map((e) => ({ ...e, correctText: e.options[e.answer] ?? "", shuffled: shuffle(e.options) })),
+    exercises.map((e) => ({
+      ...e,
+      correctText: e.options[e.answer] ?? "",
+      shuffled: shuffle(e.options),
+    })),
   );
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -56,13 +60,21 @@ export function GrammarQuiz({
     <div>
       <GameProgress current={idx} total={items.length} label={`Ngữ pháp · ${title}`} />
       <div className="rounded-3xl border bg-card p-5 shadow-card">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Chọn đáp án đúng</p>
-        <p className="mt-2 break-words text-lg font-semibold leading-relaxed text-foreground">{renderQuestion(item.q)}</p>
+        <p className="text-xs font-semibold text-muted-foreground">Chọn đáp án đúng</p>
+        <p className="mt-2 break-words text-lg font-semibold leading-relaxed text-foreground">
+          {renderQuestion(item.q)}
+        </p>
       </div>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {item.shuffled.map((opt) => {
           const state =
-            picked === null ? "idle" : opt === item.correctText ? "right" : opt === picked ? "wrong" : "dim";
+            picked === null
+              ? "idle"
+              : opt === item.correctText
+                ? "right"
+                : opt === picked
+                  ? "wrong"
+                  : "dim";
           return (
             <button
               key={opt}
@@ -71,7 +83,8 @@ export function GrammarQuiz({
               onClick={() => choose(opt)}
               className={cn(
                 "min-h-14 rounded-2xl border-2 px-4 py-3 text-left font-semibold shadow-press transition-all break-words",
-                state === "idle" && "border-border bg-card hover:border-primary/50 hover:bg-primary-soft",
+                state === "idle" &&
+                  "border-border bg-card hover:border-primary/50 hover:bg-primary-soft",
                 state === "right" && "border-success bg-success-soft",
                 state === "wrong" && "animate-shake border-destructive bg-destructive-soft",
                 state === "dim" && "border-border bg-card opacity-50",

@@ -367,7 +367,7 @@ export function LessonFlashcards({
 
               {direction === "vi-en" && (
                 <>
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-xs font-bold text-muted-foreground">
                     Bạn sẽ nói câu này bằng tiếng Anh thế nào?
                   </p>
                   <p className="mt-3 font-display text-2xl font-black leading-snug text-foreground sm:text-3xl">

@@ -467,7 +467,7 @@ export function ChatWidget() {
                 </div>
                 {modeInfo.starters.length > 0 && (
                   <>
-                    <p className="mb-2 mt-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <p className="mb-2 mt-5 text-xs font-bold text-muted-foreground">
                       {mode === "roleplay"
                         ? "Chọn tình huống"
                         : mode === "ielts"

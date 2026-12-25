@@ -33,10 +33,10 @@ const ICONS: Record<Track["icon"], LucideIcon> = {
 /** Harmonized track palette. */
 export const TRACK_TONE: Record<string, { bg: string; fg: string; soft: string; ring: string }> = {
   pronunciation: {
-    bg: "bg-[#ff5a36]",
-    fg: "text-accent",
-    soft: "bg-accent-soft",
-    ring: "stroke-[#ff5a36]",
+    bg: "bg-[#0b72b5]",
+    fg: "text-[#0b66a3] dark:text-[#8fd3ff]",
+    soft: "bg-[#0b72b5]/12",
+    ring: "stroke-[#0b72b5]",
   },
   core: {
     bg: "bg-primary text-primary-foreground",
@@ -45,10 +45,10 @@ export const TRACK_TONE: Record<string, { bg: string; fg: string; soft: string; 
     ring: "stroke-primary",
   },
   ielts: {
-    bg: "bg-lv-b2 dark:text-ink",
-    fg: "text-lv-b2",
-    soft: "bg-lv-b2-soft",
-    ring: "stroke-lv-b2",
+    bg: "bg-[#c94a08]",
+    fg: "text-accent",
+    soft: "bg-accent-soft",
+    ring: "stroke-[#c94a08]",
   },
   banking: {
     bg: "bg-[#059669]",
@@ -57,22 +57,22 @@ export const TRACK_TONE: Record<string, { bg: string; fg: string; soft: string; 
     ring: "stroke-[#059669]",
   },
   tech: {
-    bg: "bg-lv-a2 dark:text-ink",
-    fg: "text-lv-a2",
-    soft: "bg-lv-a2-soft",
-    ring: "stroke-lv-a2",
+    bg: "bg-[#6a4ff0]",
+    fg: "text-primary",
+    soft: "bg-primary-soft",
+    ring: "stroke-[#6a4ff0]",
   },
   travel: {
-    bg: "bg-[#d97706]",
+    bg: "bg-[#b87900]",
     fg: "text-lv-a2",
-    soft: "bg-amber-500/12",
-    ring: "stroke-[#d97706]",
+    soft: "bg-lv-a2-soft",
+    ring: "stroke-[#e0a800]",
   },
   office: {
-    bg: "bg-ink",
-    fg: "text-ink dark:text-stone-300",
-    soft: "bg-stone-500/12",
-    ring: "stroke-ink",
+    bg: "bg-[#a0461f]",
+    fg: "text-ink dark:text-foreground",
+    soft: "bg-foreground/10",
+    ring: "stroke-foreground",
   },
   health: {
     bg: "bg-[#0d9488]",
@@ -214,7 +214,7 @@ export function LevelPill({ level, className }: { level: string; className?: str
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-[11px] font-semibold tracking-tight text-foreground",
+        "inline-flex items-center rounded-md border border-border bg-secondary px-2 py-0.5 text-xs font-bold text-foreground",
         className,
       )}
     >

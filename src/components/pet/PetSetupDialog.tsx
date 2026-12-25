@@ -136,7 +136,7 @@ export function PetSetupDialog({ open, mode, uid, prefs, initialPet, onClose, on
             <div className="space-y-2">
               <label
                 htmlFor="pet-name-input"
-                className="block text-xs font-extrabold uppercase tracking-wider text-muted-foreground"
+                className="block text-xs font-extrabold text-muted-foreground"
               >
                 1. Đặt tên
               </label>
@@ -170,9 +170,7 @@ export function PetSetupDialog({ open, mode, uid, prefs, initialPet, onClose, on
 
             {/* Species */}
             <div className="space-y-2">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-                2. Chọn loài
-              </p>
+              <p className="text-xs font-extrabold text-muted-foreground">2. Chọn loài</p>
               <div className="grid grid-cols-2 gap-2">
                 {PET_SPECIES.map((sp) => {
                   const active = draft.species === sp.id;
@@ -206,9 +204,7 @@ export function PetSetupDialog({ open, mode, uid, prefs, initialPet, onClose, on
 
             {/* Colors */}
             <div className="space-y-2">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-                3. Màu lông
-              </p>
+              <p className="text-xs font-extrabold text-muted-foreground">3. Màu lông</p>
               <div className="flex flex-wrap gap-2.5">
                 {PET_COLORS.map((c) => {
                   const active = draft.color === c.id;
@@ -237,9 +233,7 @@ export function PetSetupDialog({ open, mode, uid, prefs, initialPet, onClose, on
 
             {/* Accessories */}
             <div className="space-y-2">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-                4. Phụ kiện
-              </p>
+              <p className="text-xs font-extrabold text-muted-foreground">4. Phụ kiện</p>
               <div className="flex flex-wrap gap-1.5">
                 {PET_ACCESSORIES.map((acc) => {
                   const active = draft.accessory === acc.id;
@@ -266,9 +260,7 @@ export function PetSetupDialog({ open, mode, uid, prefs, initialPet, onClose, on
 
             {/* Aura */}
             <div className="space-y-2">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-                5. Hào quang bay quanh
-              </p>
+              <p className="text-xs font-extrabold text-muted-foreground">5. Hào quang bay quanh</p>
               <div className="flex flex-wrap gap-1.5">
                 {PET_AURAS.map((au) => {
                   const active = draft.aura === au.id;

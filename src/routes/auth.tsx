@@ -220,17 +220,21 @@ function AuthPage() {
 
   return (
     <div className="mx-auto grid max-w-5xl items-stretch gap-6 lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden rounded-[28px] bg-[#fff4e3] text-ink dark:bg-studio dark:text-foreground lg:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden rounded-[28px] ink-hero lg:flex">
         <div className="px-10 pt-10">
-          <h2 className="text-4xl leading-tight font-black">Hôm nay mình nói gì bằng tiếng Anh?</h2>
-          <p className="mt-4 text-lg font-semibold text-[#6d503e] dark:text-[#f5decc]">
+          <h2 className="text-[40px] leading-[1.12] font-[950]">
+            Hôm nay mình nói gì bằng tiếng Anh?
+          </h2>
+          <p className="mt-4 text-lg font-semibold text-white/90">
             Bắt đầu bằng một lời chào, nghe Sona nói mẫu rồi thử đáp lại theo cách của bạn.
           </p>
         </div>
         <img
-          src="/study/sona-desk.webp"
+          src="/study/sona-cutout.webp"
+          width={1126}
+          height={932}
           alt=""
-          className="mt-4 h-auto w-full object-contain [mask-image:linear-gradient(transparent,black_9%)] dark:brightness-[0.82] dark:sepia-15"
+          className="mx-auto mt-8 -mb-1 h-auto w-[88%]"
         />
       </aside>
       <section className="mx-auto flex w-full max-w-md flex-col justify-center rounded-[28px] border border-border bg-card p-6 shadow-pop sm:p-8">

@@ -602,7 +602,7 @@ export function VoiceCallModal() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 65% 48% at 50% 10%, rgba(203, 83, 19, 0.28), transparent 72%), radial-gradient(ellipse 45% 40% at 85% 85%, rgba(255, 206, 133, 0.10), transparent 70%), linear-gradient(180deg, #35231C 0%, #241810 100%)",
+            "radial-gradient(ellipse 65% 48% at 50% 10%, rgba(106, 79, 240, 0.34), transparent 72%), radial-gradient(ellipse 45% 40% at 85% 85%, rgba(255, 206, 133, 0.10), transparent 70%), linear-gradient(180deg, #1b1338 0%, #241810 100%)",
         }}
       />
       <div className="bg-dots pointer-events-none absolute inset-0 opacity-20" aria-hidden />
@@ -621,7 +621,7 @@ export function VoiceCallModal() {
                 <h2 className="font-display text-lg font-extrabold tracking-tight text-white sm:text-xl">
                   Phòng Hội Thoại Trực Tiếp · Sona AI
                 </h2>
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-violet-300">
                   Giao tiếp bằng giọng nói hai chiều theo thời gian thực · nhận diện sóng âm trực
                   tiếp
                 </p>
@@ -646,7 +646,7 @@ export function VoiceCallModal() {
               <h3 className="mt-4 font-display text-2xl font-extrabold">
                 Trò chuyện trực tiếp cùng Sona
               </h3>
-              <p className="mt-2 max-w-sm text-sm text-stone-300">
+              <p className="mt-2 max-w-sm text-sm text-violet-200">
                 Đăng nhập miễn phí để bật micro giao tiếp hai chiều với Sona, nhận sửa lỗi tự nhiên
                 và lưu tiến độ XP mỗi ngày.
               </p>
@@ -661,7 +661,7 @@ export function VoiceCallModal() {
             </div>
           ) : (
             <div className="studio-scroll flex-1 overflow-y-auto px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 sm:px-6">
-              <div className="relative overflow-hidden rounded-[28px] border border-white/12 bg-gradient-to-br from-[#78412a]/95 via-studio-card/95 to-studio/95 p-5 shadow-2xl sm:p-7">
+              <div className="relative overflow-hidden rounded-[28px] border border-white/12 bg-gradient-to-br from-muc/95 via-studio-card/95 to-studio/95 p-5 shadow-2xl sm:p-7">
                 <div className="grid items-center gap-6 lg:grid-cols-[1.15fr_0.85fr]">
                   {/* Left: Controls & Hero CTA */}
                   <div className="space-y-4">
@@ -673,7 +673,7 @@ export function VoiceCallModal() {
                       <button
                         type="button"
                         onClick={() => setAltVoice((v) => !v)}
-                        className="rounded-full border border-white/12 bg-white/[0.08] px-3 py-1 text-xs font-bold text-stone-200 transition-colors hover:bg-white/15"
+                        className="rounded-full border border-white/12 bg-white/[0.08] px-3 py-1 text-xs font-bold text-violet-100 transition-colors hover:bg-white/15"
                       >
                         {altVoice ? "🎙️ Giọng Nam" : "🎙️ Giọng Nữ"}
                       </button>
@@ -684,7 +684,7 @@ export function VoiceCallModal() {
                           "rounded-full px-3 py-1 text-xs font-bold transition-colors",
                           handsFree
                             ? "bg-honey text-studio"
-                            : "border border-white/12 bg-white/[0.08] text-stone-200",
+                            : "border border-white/12 bg-white/[0.08] text-violet-100",
                         )}
                       >
                         {handsFree ? "Rảnh tay · Tự bật mic" : "Chế độ: Thủ công"}
@@ -695,7 +695,7 @@ export function VoiceCallModal() {
                       <h3 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                         {freeTalk.title}
                       </h3>
-                      <p className="mt-2 max-w-lg text-sm leading-relaxed text-stone-300">
+                      <p className="mt-2 max-w-lg text-sm leading-relaxed text-violet-200">
                         Mở micro và trò chuyện tự nhiên bằng tiếng Anh như gọi điện với người bản
                         xứ. Sona lắng nghe theo sóng âm thực tế, đáp lại ngay và gợi ý câu khi bạn
                         bí ý.
@@ -712,7 +712,7 @@ export function VoiceCallModal() {
                         Bắt đầu gọi ngay
                         <ArrowRight className="size-4" />
                       </button>
-                      <span className="text-xs text-stone-400">
+                      <span className="text-xs text-violet-300">
                         Chạm vào Sona hoặc chọn tình huống bên dưới
                       </span>
                     </div>
@@ -733,8 +733,8 @@ export function VoiceCallModal() {
               {/* 6 Real-Life Scenarios Grid */}
               <div className="mt-6">
                 <div className="mb-3 flex items-center justify-between">
-                  <p className="text-sm font-extrabold text-stone-200">Chọn tình huống thực tế</p>
-                  <span className="text-xs text-stone-400">6 bối cảnh giao tiếp phổ biến</span>
+                  <p className="text-sm font-extrabold text-violet-100">Chọn tình huống thực tế</p>
+                  <span className="text-xs text-violet-300">6 bối cảnh giao tiếp phổ biến</span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
                   {scenarioGrid.map((sc) => {
@@ -753,12 +753,12 @@ export function VoiceCallModal() {
                           >
                             <Icon className="size-5" />
                           </span>
-                          <span className="rounded-full border border-white/10 bg-white/[0.07] px-2.5 py-0.5 text-[10px] font-extrabold text-stone-300">
+                          <span className="rounded-full border border-white/10 bg-white/[0.07] px-2.5 py-0.5 text-[10px] font-extrabold text-violet-200">
                             {sc.level}
                           </span>
                         </div>
                         <p className="mt-3.5 text-sm font-extrabold text-white">{sc.title}</p>
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-stone-400">
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-violet-300">
                           {sc.subtitle}
                         </p>
                         <span className="mt-3.5 inline-flex items-center gap-1 text-xs font-extrabold text-peach transition-colors group-hover:text-honey">
@@ -790,7 +790,7 @@ export function VoiceCallModal() {
                 )}
               />
               <span className="truncate text-xs font-extrabold text-white">{scenario.title}</span>
-              <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-stone-300">
+              <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-violet-200">
                 {formatTimer(elapsedSec)}
               </span>
             </div>
@@ -799,14 +799,14 @@ export function VoiceCallModal() {
               <button
                 type="button"
                 onClick={() => setAltVoice((v) => !v)}
-                className="hidden rounded-full border border-white/10 bg-white/[0.08] px-3 py-1.5 text-[11px] font-bold text-stone-200 hover:bg-white/15 sm:inline-flex"
+                className="hidden rounded-full border border-white/10 bg-white/[0.08] px-3 py-1.5 text-[11px] font-bold text-violet-100 hover:bg-white/15 sm:inline-flex"
               >
                 {altVoice ? "Giọng Nam" : "Giọng Nữ"}
               </button>
               <button
                 type="button"
                 onClick={cycleRate}
-                className="rounded-full border border-white/10 bg-white/[0.08] px-2.5 py-1.5 font-mono text-[11px] font-bold tabular-nums text-stone-200 hover:bg-white/15"
+                className="rounded-full border border-white/10 bg-white/[0.08] px-2.5 py-1.5 font-mono text-[11px] font-bold tabular-nums text-violet-100 hover:bg-white/15"
                 title="Đổi tốc độ nói"
               >
                 {rate}x
@@ -818,7 +818,7 @@ export function VoiceCallModal() {
                   "inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition-colors",
                   handsFree
                     ? "bg-honey text-studio"
-                    : "border border-white/10 bg-white/[0.08] text-stone-200",
+                    : "border border-white/10 bg-white/[0.08] text-violet-100",
                 )}
               >
                 {handsFree ? <Radio className="size-3" /> : <Hand className="size-3" />}
@@ -851,7 +851,7 @@ export function VoiceCallModal() {
                       ? "border-honey/40 bg-honey/12 text-orange-100"
                       : phase === "speaking"
                         ? "border-peach/40 bg-peach/12 text-orange-200"
-                        : "border-white/10 bg-white/[0.06] text-stone-300",
+                        : "border-white/10 bg-white/[0.06] text-violet-200",
                   )}
                 >
                   <span
@@ -861,7 +861,7 @@ export function VoiceCallModal() {
                         ? "animate-pulse bg-honey"
                         : phase === "speaking"
                           ? "animate-pulse bg-peach"
-                          : "bg-stone-400",
+                          : "bg-violet-300",
                     )}
                   />
                   {phase === "listening"
@@ -887,7 +887,7 @@ export function VoiceCallModal() {
                 {latestBot && (
                   <div className="w-full max-w-xl rounded-3xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-stone-400">
+                      <span className="text-[11px] font-bold text-violet-300">
                         Sona · Lượt {Math.max(1, userTurnCount + 1)}
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -907,7 +907,7 @@ export function VoiceCallModal() {
                         <button
                           type="button"
                           onClick={cycleCaption}
-                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-stone-200 hover:bg-white/15"
+                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-violet-100 hover:bg-white/15"
                         >
                           {captionMode === "hidden" ? (
                             <EyeOff className="size-3" />
@@ -927,7 +927,7 @@ export function VoiceCallModal() {
                       <button
                         type="button"
                         onClick={() => setCaptionMode("en")}
-                        className="w-full py-2 text-center text-sm text-stone-300"
+                        className="w-full py-2 text-center text-sm text-violet-200"
                       >
                         🎧 Đang ẩn phụ đề để luyện nghe thuần — chạm để hiện câu tiếng Anh
                       </button>
@@ -937,7 +937,7 @@ export function VoiceCallModal() {
                           {latestBot.textEn}
                         </p>
                         {captionMode === "both" && latestBot.textVi && (
-                          <p className="mt-1.5 text-sm leading-relaxed text-stone-300/80">
+                          <p className="mt-1.5 text-sm leading-relaxed text-violet-200/80">
                             {latestBot.textVi}
                           </p>
                         )}
@@ -964,8 +964,8 @@ export function VoiceCallModal() {
                           )}
                         </div>
                         {tipExpanded && (
-                          <div className="mt-1.5 space-y-1 text-xs text-stone-200">
-                            <p className="text-stone-300">Câu của bạn · “{latestUser.textEn}”</p>
+                          <div className="mt-1.5 space-y-1 text-xs text-violet-100">
+                            <p className="text-violet-200">Câu của bạn · “{latestUser.textEn}”</p>
                             <p>{latestUser.tipVi}</p>
                           </div>
                         )}
@@ -986,7 +986,7 @@ export function VoiceCallModal() {
                     <button
                       type="button"
                       onClick={() => setShowHints((v) => !v)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-xs font-bold text-stone-200 hover:bg-white/12"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-xs font-bold text-violet-100 hover:bg-white/12"
                     >
                       <Lightbulb className="size-3.5 text-yellow-300" />
                       {showHints ? "Ẩn gợi ý trả lời" : "Xem gợi ý trả lời"}
@@ -1039,7 +1039,7 @@ export function VoiceCallModal() {
                   lang="en"
                   aria-label="Gõ câu trả lời cho Sona"
                   placeholder="Gõ câu trả lời thay cho micro…"
-                  className="min-w-0 flex-1 bg-transparent px-2 text-base text-white placeholder:text-stone-400 sm:text-sm"
+                  className="min-w-0 flex-1 bg-transparent px-2 text-base text-white placeholder:text-violet-300 sm:text-sm"
                   disabled={phase === "thinking"}
                   value={draft}
                   onBlur={() => setFocused(false)}
@@ -1077,7 +1077,7 @@ export function VoiceCallModal() {
                       </span>
                     )}
                   </span>
-                  <span className="text-[11px] font-bold text-stone-300">Nhật ký</span>
+                  <span className="text-[11px] font-bold text-violet-200">Nhật ký</span>
                 </button>
 
                 <button
@@ -1089,10 +1089,10 @@ export function VoiceCallModal() {
                   }}
                   className="hidden w-20 flex-col items-center gap-1.5 lg:flex"
                 >
-                  <span className="inline-flex size-13 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-stone-200 transition-colors hover:bg-white/15">
+                  <span className="inline-flex size-13 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-violet-100 transition-colors hover:bg-white/15">
                     <MessageCircle className="size-5" />
                   </span>
-                  <span className="text-[11px] font-bold text-stone-300">Đổi chủ đề</span>
+                  <span className="text-[11px] font-bold text-violet-200">Đổi chủ đề</span>
                 </button>
 
                 <div className="flex flex-col items-center gap-1.5">
@@ -1118,7 +1118,7 @@ export function VoiceCallModal() {
                       <Mic className="size-8" />
                     )}
                   </button>
-                  <span className="text-[11px] font-bold text-stone-200">
+                  <span className="text-[11px] font-bold text-violet-100">
                     {phase === "listening"
                       ? "Xong lượt nói"
                       : phase === "speaking"
@@ -1137,21 +1137,21 @@ export function VoiceCallModal() {
                   <span className="inline-flex size-13 items-center justify-center rounded-full bg-[#EF4444] text-white shadow-lg shadow-[#EF4444]/30 transition-colors hover:bg-[#DC2626]">
                     <PhoneOff className="size-5" />
                   </span>
-                  <span className="text-[11px] font-bold text-stone-300">Kết thúc</span>
+                  <span className="text-[11px] font-bold text-violet-200">Kết thúc</span>
                 </button>
               </footer>
             </div>
 
             {/* RIGHT DESKTOP PANEL: Live Transcript & Always-Ready Reply Hints */}
-            <aside className="hidden min-h-0 flex-col border-l border-white/[0.08] bg-[#241911]/65 backdrop-blur-md lg:flex">
+            <aside className="hidden min-h-0 flex-col border-l border-white/[0.08] bg-[#120d26]/65 backdrop-blur-md lg:flex">
               <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
                 <div>
                   <p className="text-sm font-extrabold text-white">Nhật ký hội thoại trực tiếp</p>
-                  <p className="text-[11px] text-stone-400">
+                  <p className="text-[11px] text-violet-300">
                     Nghe lại từng câu hoặc xem gợi ý nâng cấp tự nhiên
                   </p>
                 </div>
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-stone-300">
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-violet-200">
                   {turns.length} câu
                 </span>
               </div>
@@ -1171,13 +1171,15 @@ export function VoiceCallModal() {
                     <p className="mt-1 text-sm font-bold leading-relaxed text-white">
                       {turn.textEn}
                     </p>
-                    {turn.textVi && <p className="mt-1 text-xs text-stone-300/80">{turn.textVi}</p>}
+                    {turn.textVi && (
+                      <p className="mt-1 text-xs text-violet-200/80">{turn.textVi}</p>
+                    )}
                     {turn.tipVi && (
                       <div className="mt-2 border-t border-white/10 pt-2 text-xs">
                         {turn.betterEn && (
                           <p className="font-bold text-orange-200">✨ {turn.betterEn}</p>
                         )}
-                        <p className="mt-0.5 text-stone-200">💡 {turn.tipVi}</p>
+                        <p className="mt-0.5 text-violet-100">💡 {turn.tipVi}</p>
                       </div>
                     )}
                     {turn.role === "model" && (
@@ -1196,7 +1198,7 @@ export function VoiceCallModal() {
                           onClick={() => {
                             preview(turn.textEn, 0.7, turn.id);
                           }}
-                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-stone-200 hover:bg-white/15"
+                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-violet-100 hover:bg-white/15"
                         >
                           🐢 0.7x
                         </button>
@@ -1258,7 +1260,7 @@ export function VoiceCallModal() {
                     <h3 className="font-display text-base font-extrabold">
                       Nhật ký cuộc hội thoại
                     </h3>
-                    <p className="text-xs text-stone-400">
+                    <p className="text-xs text-violet-300">
                       {scenario.title} · chạm nút loa để nghe lại
                     </p>
                   </div>
@@ -1287,14 +1289,14 @@ export function VoiceCallModal() {
                         {turn.textEn}
                       </p>
                       {turn.textVi && (
-                        <p className="mt-1 text-xs text-stone-300/80">{turn.textVi}</p>
+                        <p className="mt-1 text-xs text-violet-200/80">{turn.textVi}</p>
                       )}
                       {turn.tipVi && (
                         <div className="mt-2 border-t border-white/10 pt-2 text-xs">
                           {turn.betterEn && (
                             <p className="font-bold text-orange-200">✨ {turn.betterEn}</p>
                           )}
-                          <p className="mt-0.5 text-stone-200">💡 {turn.tipVi}</p>
+                          <p className="mt-0.5 text-violet-100">💡 {turn.tipVi}</p>
                         </div>
                       )}
                       {turn.role === "model" && (
@@ -1313,7 +1315,7 @@ export function VoiceCallModal() {
                             onClick={() => {
                               preview(turn.textEn, 0.7, turn.id);
                             }}
-                            className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-stone-200"
+                            className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-violet-100"
                           >
                             🐢 0.7x
                           </button>
@@ -1341,7 +1343,7 @@ export function VoiceCallModal() {
             <h2 className="mt-2 font-display text-2xl font-extrabold">
               {userTurnCount > 0 ? "Cuộc hội thoại tuyệt vời!" : "Đã kết thúc cuộc gọi"}
             </h2>
-            <p className="mt-1 text-sm text-stone-400">
+            <p className="mt-1 text-sm text-violet-300">
               {scenario.title} · {formatTimer(elapsedSec)}
             </p>
           </div>
@@ -1349,19 +1351,19 @@ export function VoiceCallModal() {
           <div className="mt-5 grid grid-cols-3 gap-2.5">
             <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 text-center">
               <p className="font-display text-2xl font-extrabold tabular-nums">{spokenCount}</p>
-              <p className="mt-0.5 text-[11px] font-semibold text-stone-400">Lượt bạn nói</p>
+              <p className="mt-0.5 text-[11px] font-semibold text-violet-300">Lượt bạn nói</p>
             </div>
             <div className="rounded-2xl border border-honey/25 bg-honey/[0.08] p-3.5 text-center">
               <p className="font-display text-2xl font-extrabold tabular-nums text-honey">
                 {savedXp !== null ? `+${savedXp}` : spokenCount > 0 && user ? "…" : "0"}
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold text-stone-300">XP nhận được</p>
+              <p className="mt-0.5 text-[11px] font-semibold text-violet-200">XP nhận được</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 text-center">
               <p className="font-display text-2xl font-extrabold tabular-nums">
                 {formatTimer(elapsedSec)}
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold text-stone-400">Thời lượng</p>
+              <p className="mt-0.5 text-[11px] font-semibold text-violet-300">Thời lượng</p>
             </div>
           </div>
 
@@ -1372,7 +1374,7 @@ export function VoiceCallModal() {
               </p>
               {coachedItems.map((item) => (
                 <div key={item.id} className="space-y-1 border-t border-white/10 pt-3 text-xs">
-                  <p className="text-stone-400">Bạn nói: “{item.textEn}”</p>
+                  <p className="text-violet-300">Bạn nói: “{item.textEn}”</p>
                   {item.betterEn && (
                     <button
                       type="button"
@@ -1389,7 +1391,7 @@ export function VoiceCallModal() {
                       <span>{item.betterEn}</span>
                     </button>
                   )}
-                  <p className="text-stone-200">💡 {item.tipVi}</p>
+                  <p className="text-violet-100">💡 {item.tipVi}</p>
                 </div>
               ))}
             </div>
@@ -1409,14 +1411,14 @@ export function VoiceCallModal() {
                 stopSpeaking();
                 setView("picker");
               }}
-              className="flex h-11 w-full items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] text-sm font-bold text-stone-200 hover:bg-white/12"
+              className="flex h-11 w-full items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] text-sm font-bold text-violet-100 hover:bg-white/12"
             >
               Chọn tình huống khác
             </button>
             <button
               type="button"
               onClick={handleClose}
-              className="flex h-11 w-full items-center justify-center rounded-2xl text-sm font-semibold text-stone-400 hover:text-white"
+              className="flex h-11 w-full items-center justify-center rounded-2xl text-sm font-semibold text-violet-300 hover:text-white"
             >
               Đóng
             </button>

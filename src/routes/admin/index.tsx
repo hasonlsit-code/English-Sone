@@ -58,7 +58,7 @@ const RANGE_OPTIONS: { value: AdminRange; label: string }[] = [
 type ChartMetric = "activeMinutes" | "activeUsers" | "newUsers" | "aiCalls";
 
 const CHART_METRICS: { key: ChartMetric; label: string; color: string; unit: string }[] = [
-  { key: "activeMinutes", label: "Thời gian dùng", color: "#bc490d", unit: "phút" },
+  { key: "activeMinutes", label: "Thời gian dùng", color: "#4329c4", unit: "phút" },
   { key: "activeUsers", label: "Người hoạt động (DAU)", color: "#2563eb", unit: "người" },
   { key: "newUsers", label: "User mới", color: "#15803d", unit: "người" },
   { key: "aiCalls", label: "Lượt gọi AI", color: "#9333ea", unit: "lượt" },
@@ -284,7 +284,10 @@ function AdminOverviewPage() {
             <div className="mt-5 h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 {chartMetric === "activeMinutes" || chartMetric === "activeUsers" ? (
-                  <AreaChart data={data.dailySeries} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                  <AreaChart
+                    data={data.dailySeries}
+                    margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
+                  >
                     <defs>
                       <linearGradient id="adminMetricFill" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor={activeMetricMeta.color} stopOpacity={0.28} />
@@ -306,7 +309,10 @@ function AdminOverviewPage() {
                     />
                     <Tooltip
                       labelFormatter={(v) => `Ngày ${shortDateLabel(String(v))}`}
-                      formatter={(val) => [`${val} ${activeMetricMeta.unit}`, activeMetricMeta.label]}
+                      formatter={(val) => [
+                        `${val} ${activeMetricMeta.unit}`,
+                        activeMetricMeta.label,
+                      ]}
                       contentStyle={{
                         borderRadius: 12,
                         border: "1px solid #eadcd1",
@@ -322,7 +328,10 @@ function AdminOverviewPage() {
                     />
                   </AreaChart>
                 ) : (
-                  <BarChart data={data.dailySeries} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                  <BarChart
+                    data={data.dailySeries}
+                    margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(120,100,90,0.16)" />
                     <XAxis
                       dataKey="date"
@@ -339,14 +348,21 @@ function AdminOverviewPage() {
                     />
                     <Tooltip
                       labelFormatter={(v) => `Ngày ${shortDateLabel(String(v))}`}
-                      formatter={(val) => [`${val} ${activeMetricMeta.unit}`, activeMetricMeta.label]}
+                      formatter={(val) => [
+                        `${val} ${activeMetricMeta.unit}`,
+                        activeMetricMeta.label,
+                      ]}
                       contentStyle={{
                         borderRadius: 12,
                         border: "1px solid #eadcd1",
                         fontSize: 12,
                       }}
                     />
-                    <Bar dataKey={chartMetric} fill={activeMetricMeta.color} radius={[6, 6, 0, 0]} />
+                    <Bar
+                      dataKey={chartMetric}
+                      fill={activeMetricMeta.color}
+                      radius={[6, 6, 0, 0]}
+                    />
                   </BarChart>
                 )}
               </ResponsiveContainer>
@@ -358,10 +374,7 @@ function AdminOverviewPage() {
             <section className="rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-extrabold text-foreground">Phễu kích hoạt học viên</h2>
-                <Link
-                  to="/admin/users"
-                  className="text-xs font-bold text-primary hover:underline"
-                >
+                <Link to="/admin/users" className="text-xs font-bold text-primary hover:underline">
                   Xem danh sách →
                 </Link>
               </div>
@@ -428,7 +441,9 @@ function AdminOverviewPage() {
                           "tabular-nums",
                           m.avgAccuracy < 60 && "bg-destructive-soft text-destructive",
                           m.avgAccuracy > 92 && "bg-accent-soft text-accent",
-                          m.avgAccuracy >= 60 && m.avgAccuracy <= 92 && "bg-success-soft text-success",
+                          m.avgAccuracy >= 60 &&
+                            m.avgAccuracy <= 92 &&
+                            "bg-success-soft text-success",
                         )}
                       >
                         {m.avgAccuracy}% đúng
@@ -445,9 +460,7 @@ function AdminOverviewPage() {
             <section className="rounded-3xl border border-border bg-card p-5 shadow-card lg:col-span-2">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-extrabold text-foreground">
-                    Sona AI theo tính năng
-                  </h2>
+                  <h2 className="text-lg font-extrabold text-foreground">Sona AI theo tính năng</h2>
                   <p className="text-xs text-muted-foreground">
                     Lượt gọi, tốc độ phản hồi TB và ước tính chi phí token Gemini
                   </p>
@@ -484,7 +497,13 @@ function AdminOverviewPage() {
                             {a.calls.toLocaleString("vi-VN")}
                           </td>
                           <td className="py-2.5 text-right tabular-nums">
-                            <span className={a.errors > 0 ? "font-bold text-destructive" : "text-muted-foreground"}>
+                            <span
+                              className={
+                                a.errors > 0
+                                  ? "font-bold text-destructive"
+                                  : "text-muted-foreground"
+                              }
+                            >
                               {a.errors}
                             </span>
                           </td>
@@ -507,10 +526,7 @@ function AdminOverviewPage() {
                 <h2 className="text-base font-extrabold text-foreground">Nền tảng sử dụng</h2>
                 <div className="mt-3 space-y-2">
                   {data.platformBreakdown.map((p) => (
-                    <div
-                      key={p.platform}
-                      className="flex items-center justify-between text-sm"
-                    >
+                    <div key={p.platform} className="flex items-center justify-between text-sm">
                       <span className="font-semibold capitalize text-foreground">
                         {p.platform === "web"
                           ? "Web"

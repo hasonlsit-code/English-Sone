@@ -110,7 +110,7 @@ export function ActivityScroll({ sessions, modeLabels, mastery }: Props) {
       {/* Unrolling Parchment Scroll Panel (Overlay, zero layout shift) */}
       <div
         className={cn(
-          "absolute inset-x-0 top-[calc(100%+8px)] z-30 origin-top overflow-hidden rounded-3xl border-2 border-[#dfc3a4] bg-gradient-to-b from-[#fff9f0] via-card to-[#fff6ea] shadow-pop transition-all duration-300 ease-out dark:border-[#5a4131] dark:from-[#2d221b] dark:via-card dark:to-[#241b15]",
+          "absolute inset-x-0 top-[calc(100%+8px)] z-30 origin-top overflow-hidden rounded-3xl border-2 border-border bg-gradient-to-b from-card via-card to-card shadow-pop transition-all duration-300 ease-out dark:border-border",
           open
             ? "pointer-events-auto max-h-[440px] translate-y-0 scale-y-100 opacity-100"
             : "pointer-events-none max-h-0 -translate-y-2 scale-y-95 opacity-0",
@@ -121,7 +121,7 @@ export function ActivityScroll({ sessions, modeLabels, mastery }: Props) {
         <div className="max-h-[420px] space-y-4 overflow-y-auto p-4 sm:p-5">
           {/* Rolled top edge inside panel */}
           <div className="flex items-center justify-between gap-2 border-b border-border/70 pb-2.5">
-            <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-primary">
+            <p className="flex items-center gap-1.5 text-xs font-black text-primary">
               <History className="size-3.5" /> Tiến độ &amp; nhật ký
             </p>
             <button
@@ -170,7 +170,7 @@ export function ActivityScroll({ sessions, modeLabels, mastery }: Props) {
         {/* Decorative bottom scroll dowel */}
         <span
           aria-hidden
-          className="block h-1.5 w-full bg-gradient-to-r from-[#b87b4a]/30 via-[#d99b66]/65 to-[#b87b4a]/30"
+          className="block h-1.5 w-full bg-gradient-to-r from-primary/20 via-primary/50 to-primary/20"
         />
       </div>
     </div>

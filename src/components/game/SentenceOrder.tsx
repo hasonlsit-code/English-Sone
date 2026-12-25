@@ -66,7 +66,7 @@ export function SentenceOrder({ words, onDone }: Pick<GameProps, "words" | "onDo
     <div>
       <GameProgress current={idx} total={items.length} label="Sắp xếp câu" />
       <div className="rounded-3xl border bg-card p-5 shadow-card">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sắp xếp thành câu có nghĩa</p>
+        <p className="text-xs font-semibold text-muted-foreground">Sắp xếp thành câu có nghĩa</p>
         <p className="mt-1 break-words font-semibold text-foreground">{item.word.exVi}</p>
         <p className="mt-1 text-xs text-muted-foreground">
           Từ khóa: <b className="text-primary">{item.word.w}</b>
@@ -81,7 +81,11 @@ export function SentenceOrder({ words, onDone }: Pick<GameProps, "words" | "onDo
         )}
         aria-label="Câu của bạn"
       >
-        {chosen.length === 0 && <span className="text-sm text-muted-foreground">Chạm các từ bên dưới theo đúng thứ tự…</span>}
+        {chosen.length === 0 && (
+          <span className="text-sm text-muted-foreground">
+            Chạm các từ bên dưới theo đúng thứ tự…
+          </span>
+        )}
         {chosen.map((i) => (
           <button
             key={i}
@@ -111,7 +115,13 @@ export function SentenceOrder({ words, onDone }: Pick<GameProps, "words" | "onDo
 
       {result === null && (
         <div className="mt-4 grid grid-cols-[auto_1fr] gap-2">
-          <Button variant="outline" size="lg" onClick={() => setChosen(chosen.slice(0, -1))} disabled={!chosen.length} aria-label="Hoàn tác">
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => setChosen(chosen.slice(0, -1))}
+            disabled={!chosen.length}
+            aria-label="Hoàn tác"
+          >
             <Undo2 />
           </Button>
           <Button size="lg" onClick={check} disabled={chosen.length !== item.toks.length}>

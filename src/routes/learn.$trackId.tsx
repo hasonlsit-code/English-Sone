@@ -16,6 +16,7 @@ import { toast } from "sonner";
 
 import { openTutor } from "@/components/chat/tutor-store";
 import { TrialLesson } from "@/components/learn/TrialLesson";
+import { DEFAULT_TRACK_PANEL, TRACK_ART, trackIconSrc } from "@/components/learn/track-art";
 import { LevelPill, Ring, Stars, toneOf } from "@/components/learn/bits";
 import { Button } from "@/components/ui/button";
 import { getTrack, type Lesson, type Track } from "@/data/curriculum";
@@ -81,130 +82,133 @@ function TrackPage() {
         >
           <ArrowLeft className="size-3.5" /> Tất cả lộ trình
         </Link>
-        <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6">
-          <div className={cn("absolute inset-x-0 top-0 h-1.5", tone.bg)} aria-hidden />
-          <div className="flex items-start justify-between gap-3">
-            <span className="inline-flex size-[88px] items-center justify-center rounded-2xl border border-border/70 bg-background p-2 shadow-xs">
-              <img
-                src={`/study/${track.id}.png`}
-                width={72}
-                height={72}
-                alt=""
-                className="object-contain"
-              />
-            </span>
-            <LevelPill level={track.levels} />
+        <div className="overflow-hidden rounded-3xl border border-border bg-card">
+          <div
+            className={cn(
+              "relative min-h-52 overflow-hidden p-5 sm:p-6",
+              TRACK_ART[track.id]?.panel ?? DEFAULT_TRACK_PANEL,
+            )}
+          >
+            <h1 className="relative z-10 text-3xl leading-[1.12] font-[950]">{track.title}</h1>
+            <p className="relative z-10 mt-2 max-w-[60%] text-[15px] leading-snug font-bold opacity-90">
+              {track.subtitle}
+            </p>
+            <img
+              src={trackIconSrc(track.id)}
+              width={220}
+              height={220}
+              alt=""
+              className="absolute -right-2 -bottom-3 w-40 object-contain"
+            />
           </div>
-          <h1 className="mt-4 font-display text-2xl font-extrabold text-foreground">
-            {track.title}
-          </h1>
-          <p className="mt-0.5 text-xs font-semibold text-muted-foreground">{track.subtitle}</p>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{track.desc}</p>
+          <div className="p-5 sm:p-6">
+            <p className="text-[15px] leading-relaxed text-muted-foreground">{track.desc}</p>
 
-          <dl className="mt-5 space-y-2.5 border-t border-border/70 pt-4 text-xs text-muted-foreground">
-            <div className="flex items-start gap-2">
-              <Target className={cn("mt-0.5 size-4 shrink-0", tone.fg)} />
-              <dd className="text-foreground">Trình độ mục tiêu: {track.levels}</dd>
-            </div>
-            <div className="flex items-start gap-2">
-              <Users className={cn("mt-0.5 size-4 shrink-0", tone.fg)} />
-              <dd>{track.audience}</dd>
-            </div>
-          </dl>
-
-          {track.id === "ielts" && (
-            <Button
-              variant="secondary"
-              size="default"
-              className="mt-4 w-full font-bold text-primary"
-              onClick={() => openTutor({ mode: "ielts" })}
-            >
-              <Sparkles className="size-4" /> Luyện đề IELTS Part 1–2–3 cùng Sona
-            </Button>
-          )}
-
-          {user ? (
-            <>
-              <div className="mt-5 flex items-center gap-4 rounded-2xl border border-border bg-background p-4">
-                <Ring value={prog.pct} size={56} stroke={5.5} barClass={tone.ring}>
-                  <span className="font-mono text-xs font-extrabold">{prog.pct}%</span>
-                </Ring>
-                <div className="text-xs">
-                  <p className="text-sm font-bold text-foreground">
-                    {prog.done}/{prog.total} bài hoàn thành
-                  </p>
-                  <p className="mt-0.5 font-mono text-muted-foreground">
-                    {prog.stars} / {prog.total * 3} sao
-                  </p>
-                </div>
+            <dl className="mt-5 space-y-2.5 border-t border-border/70 pt-4 text-sm text-muted-foreground">
+              <div className="flex items-start gap-2">
+                <Target className={cn("mt-0.5 size-4 shrink-0", tone.fg)} />
+                <dd className="text-foreground">Trình độ mục tiêu: {track.levels}</dd>
               </div>
-              <div className="mt-4 grid gap-2">
-                {prog.next ? (
-                  <Button
-                    size="lg"
-                    className="h-auto min-h-11 whitespace-normal text-center"
-                    asChild
-                  >
-                    <Link to="/talk/$lessonId" params={{ lessonId: prog.next.id }}>
-                      <Play className="size-3.5 fill-current" />{" "}
-                      {prog.done ? "Học tiếp" : "Bắt đầu"}: {prog.next.titleVi}
-                    </Link>
-                  </Button>
-                ) : (
-                  <p className="rounded-xl bg-success-soft p-3 text-center text-xs font-semibold text-success">
-                    🎉 Bạn đã hoàn thành lộ trình này!
-                  </p>
-                )}
-                {!isActive && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void follow()}
-                    disabled={saving}
-                  >
-                    {saving && <Loader2 className="animate-spin" />} Đặt làm lộ trình chính
-                  </Button>
-                )}
+              <div className="flex items-start gap-2">
+                <Users className={cn("mt-0.5 size-4 shrink-0", tone.fg)} />
+                <dd>{track.audience}</dd>
               </div>
-            </>
-          ) : (
-            <Button size="lg" className="mt-5 w-full" asChild>
-              <Link to="/auth" search={{ mode: "signup", redirect: `/learn/${track.id}` }}>
-                Đăng ký để bắt đầu học
-              </Link>
-            </Button>
-          )}
+            </dl>
 
-          {/* Track-wide Study Kit & Sona Rush Shortcuts */}
-          {firstLesson && (
-            <div className="mt-3 grid gap-2 border-t border-border/70 pt-3">
+            {track.id === "ielts" && (
               <Button
                 variant="secondary"
-                size="sm"
-                className="w-full justify-start font-bold"
-                asChild
+                size="default"
+                className="mt-4 w-full font-bold text-primary"
+                onClick={() => openTutor({ mode: "ielts" })}
               >
-                <Link
-                  to="/apply/$lessonId"
-                  params={{ lessonId: firstLesson.id }}
-                  search={{ scope: "track", tab: "flashcards" }}
+                <Sparkles className="size-4" /> Luyện đề IELTS Part 1–2–3 cùng Sona
+              </Button>
+            )}
+
+            {user ? (
+              <>
+                <div className="mt-5 flex items-center gap-4 rounded-2xl border border-border bg-background p-4">
+                  <Ring value={prog.pct} size={56} stroke={5.5} barClass={tone.ring}>
+                    <span className="font-mono text-xs font-extrabold">{prog.pct}%</span>
+                  </Ring>
+                  <div className="text-xs">
+                    <p className="text-sm font-bold text-foreground">
+                      {prog.done}/{prog.total} bài hoàn thành
+                    </p>
+                    <p className="mt-0.5 font-mono text-muted-foreground">
+                      {prog.stars} / {prog.total * 3} sao
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4 grid gap-2">
+                  {prog.next ? (
+                    <Button
+                      size="lg"
+                      className="h-auto min-h-11 whitespace-normal text-center"
+                      asChild
+                    >
+                      <Link to="/talk/$lessonId" params={{ lessonId: prog.next.id }}>
+                        <Play className="size-3.5 fill-current" />{" "}
+                        {prog.done ? "Học tiếp" : "Bắt đầu"}: {prog.next.titleVi}
+                      </Link>
+                    </Button>
+                  ) : (
+                    <p className="rounded-xl bg-success-soft p-3 text-center text-xs font-semibold text-success">
+                      🎉 Bạn đã hoàn thành lộ trình này!
+                    </p>
+                  )}
+                  {!isActive && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void follow()}
+                      disabled={saving}
+                    >
+                      {saving && <Loader2 className="animate-spin" />} Đặt làm lộ trình chính
+                    </Button>
+                  )}
+                </div>
+              </>
+            ) : (
+              <Button size="lg" className="mt-5 w-full" asChild>
+                <Link to="/auth" search={{ mode: "signup", redirect: `/learn/${track.id}` }}>
+                  Đăng ký để bắt đầu học
+                </Link>
+              </Button>
+            )}
+
+            {/* Track-wide Study Kit & Sona Rush Shortcuts */}
+            {firstLesson && (
+              <div className="mt-3 grid gap-2 border-t border-border/70 pt-3">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="w-full justify-start font-bold"
+                  asChild
                 >
-                  <Layers className="size-4 text-primary" /> Bộ vận dụng &amp; Flashcard lộ trình
-                </Link>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full justify-start font-bold"
-                asChild
-              >
-                <Link to="/play" search={{ topic: track.id as RushTopic }}>
-                  <Gamepad2 className="size-4 text-amber-600 dark:text-amber-300" /> Chơi Sona Rush
-                  chủ đề này
-                </Link>
-              </Button>
-            </div>
-          )}
+                  <Link
+                    to="/apply/$lessonId"
+                    params={{ lessonId: firstLesson.id }}
+                    search={{ scope: "track", tab: "flashcards" }}
+                  >
+                    <Layers className="size-4 text-primary" /> Bộ vận dụng &amp; Flashcard lộ trình
+                  </Link>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full justify-start font-bold"
+                  asChild
+                >
+                  <Link to="/play" search={{ topic: track.id as RushTopic }}>
+                    <Gamepad2 className="size-4 text-amber-600 dark:text-amber-300" /> Chơi Sona
+                    Rush chủ đề này
+                  </Link>
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Unit Quick-Jump Navigator */}
@@ -212,9 +216,7 @@ function TrackPage() {
           aria-label="Mục lục chủ đề"
           className="hidden rounded-3xl border border-border bg-card p-4 shadow-xs lg:block"
         >
-          <p className="mb-2.5 px-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            Chủ đề ({track.units.length})
-          </p>
+          <p className="mb-2.5 px-2 text-sm font-extrabold">Chủ đề ({track.units.length})</p>
           <ul className="space-y-1">
             {track.units.map((unit, ui) => {
               const unitDone = unit.lessons.filter((l) => lessonState(l.id, scores).done).length;
@@ -228,9 +230,7 @@ function TrackPage() {
                     <span
                       className={cn(
                         "inline-flex size-5 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-extrabold",
-                        allDone
-                          ? "bg-success-soft text-success"
-                          : "bg-secondary text-foreground",
+                        allDone ? "bg-success-soft text-success" : "bg-secondary text-foreground",
                       )}
                     >
                       {String(ui + 1).padStart(2, "0")}
@@ -302,14 +302,14 @@ function TrackPage() {
               <div className="mb-3.5 flex items-center gap-3.5">
                 <span
                   className={cn(
-                    "inline-flex size-10 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-extrabold text-white shadow-xs",
-                    tone.bg,
+                    "inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-base font-black",
+                    TRACK_ART[track.id]?.panel ?? DEFAULT_TRACK_PANEL,
                   )}
                 >
-                  {String(ui + 1).padStart(2, "0")}
+                  {ui + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h2 id={`${unit.id}-h`} className="font-display text-lg font-extrabold">
+                  <h2 id={`${unit.id}-h`} className="font-display text-xl font-black sm:text-2xl">
                     {unit.title}
                   </h2>
                   <p className="text-xs text-muted-foreground sm:text-sm">{unit.desc}</p>
@@ -390,11 +390,11 @@ function LessonRow({
           </span>
         )}
       </div>
-      <p className="mt-1.5 font-display text-base font-extrabold text-foreground group-hover:text-primary sm:text-[17px]">
+      <p className="mt-1.5 font-display text-lg font-extrabold text-foreground group-hover:text-primary sm:text-xl">
         {lesson.titleVi}
       </p>
-      <p className="text-xs font-medium text-muted-foreground">{lesson.title}</p>
-      <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{lesson.goal}</p>
+      <p className="text-sm font-semibold text-muted-foreground">{lesson.title}</p>
+      <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{lesson.goal}</p>
       {samplePhrase && (
         <p className="mt-2 hidden truncate rounded-lg bg-background px-2.5 py-1 text-[11px] font-semibold text-foreground/80 xl:inline-block xl:max-w-full">
           Mẫu: <span lang="en">“{samplePhrase}”</span>
@@ -410,7 +410,7 @@ function LessonRow({
           st.done
             ? "bg-success text-success-foreground"
             : isNext
-              ? cn(tone.bg, "text-white ring-4 ring-primary/15")
+              ? TRACK_ART[track.id]?.panel
               : "bg-secondary text-muted-foreground",
         )}
         aria-hidden

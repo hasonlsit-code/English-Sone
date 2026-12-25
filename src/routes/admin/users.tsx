@@ -10,15 +10,7 @@ import {
   ShieldAlert,
   Sparkles,
 } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -113,13 +105,7 @@ function formatDateTime(iso: string | null): string {
   });
 }
 
-function UserDetailDrawer({
-  userId,
-  onClose,
-}: {
-  userId: string | null;
-  onClose: () => void;
-}) {
+function UserDetailDrawer({ userId, onClose }: { userId: string | null; onClose: () => void }) {
   const { user: currentUser } = useAuth();
   const actorRole = useAdminRole();
   const canWrite = actorRole === "admin";
@@ -280,7 +266,7 @@ function UserDetailDrawer({
                       formatter={(val) => [`${val} phút`, "Thời gian dùng"]}
                       contentStyle={{ borderRadius: 10, fontSize: 12 }}
                     />
-                    <Bar dataKey="activeMinutes" fill="#bc490d" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="activeMinutes" fill="#4329c4" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -339,7 +325,8 @@ function UserDetailDrawer({
                           {AI_ACTION_LABELS_VI[r.action] ?? r.action}
                         </p>
                         <p className="text-[11px] text-muted-foreground">
-                          {formatDateTime(r.createdAt)} · {r.latencyMs}ms · {r.promptTokens + r.outputTokens} tok
+                          {formatDateTime(r.createdAt)} · {r.latencyMs}ms ·{" "}
+                          {r.promptTokens + r.outputTokens} tok
                         </p>
                       </div>
                       <Badge
@@ -399,7 +386,9 @@ function UserDetailDrawer({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="admin-ai-limit">Giới hạn lượt Sona AI / ngày (để trống = không giới hạn)</Label>
+                  <Label htmlFor="admin-ai-limit">
+                    Giới hạn lượt Sona AI / ngày (để trống = không giới hạn)
+                  </Label>
                   <Input
                     id="admin-ai-limit"
                     type="number"
@@ -545,7 +534,11 @@ function AdminUsersPage() {
           onClick={() => void handleExportCsv()}
           className="rounded-xl"
         >
-          {exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+          {exporting ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <Download className="size-4" />
+          )}
           Xuất CSV
         </Button>
       </header>

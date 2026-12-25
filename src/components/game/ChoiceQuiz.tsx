@@ -25,7 +25,12 @@ function buildQuestion(word: Word, pool: Word[], dir: "en" | "vi"): Question {
   return { word, dir, answer: pick(word), options: shuffle([word, ...others].map(pick)) };
 }
 
-export function ChoiceQuiz({ words, pool, onDone, speed = false }: GameProps & { speed?: boolean }) {
+export function ChoiceQuiz({
+  words,
+  pool,
+  onDone,
+  speed = false,
+}: GameProps & { speed?: boolean }) {
   const [questions] = useState(() =>
     shuffle(words).map((w, i) => buildQuestion(w, pool, i % 2 === 0 ? "en" : "vi")),
   );
@@ -62,7 +67,11 @@ export function ChoiceQuiz({ words, pool, onDone, speed = false }: GameProps & {
 
   return (
     <div>
-      <GameProgress current={idx} total={questions.length} label={speed ? "Trắc nghiệm tốc độ" : "Trắc nghiệm"} />
+      <GameProgress
+        current={idx}
+        total={questions.length}
+        label={speed ? "Trắc nghiệm tốc độ" : "Trắc nghiệm"}
+      />
       {speed && picked === null && (
         <div className="mb-3 flex items-center gap-2" aria-label="Thời gian còn lại">
           <Timer className="size-4 text-streak" />
@@ -76,7 +85,7 @@ export function ChoiceQuiz({ words, pool, onDone, speed = false }: GameProps & {
         </div>
       )}
       <div className="rounded-3xl border bg-card p-5 text-center shadow-card">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="text-xs font-semibold text-muted-foreground">
           {q.dir === "en" ? "Chọn nghĩa tiếng Việt" : "Chọn từ tiếng Anh"}
         </p>
         <div className="mt-2 flex items-center justify-center gap-2">
@@ -106,9 +115,11 @@ export function ChoiceQuiz({ words, pool, onDone, speed = false }: GameProps & {
               onClick={() => choose(opt)}
               className={cn(
                 "min-h-14 rounded-2xl border-2 px-4 py-3 text-left font-semibold shadow-press transition-all break-words",
-                state === "idle" && "border-border bg-card hover:border-primary/50 hover:bg-primary-soft",
+                state === "idle" &&
+                  "border-border bg-card hover:border-primary/50 hover:bg-primary-soft",
                 state === "right" && "border-success bg-success-soft text-foreground",
-                state === "wrong" && "animate-shake border-destructive bg-destructive-soft text-foreground",
+                state === "wrong" &&
+                  "animate-shake border-destructive bg-destructive-soft text-foreground",
                 state === "dim" && "border-border bg-card opacity-50",
               )}
             >

@@ -44,11 +44,11 @@ export function StudioDemo() {
   useEffect(() => () => stopSpeaking(), [tab]);
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-border bg-card">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-8 sm:pt-7">
-        <h2 className="text-2xl font-[850] tracking-tight sm:text-[28px]">Góc luyện tập</h2>
+    <section>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <h2 className="text-3xl leading-tight font-[950] sm:text-[42px]">Thử nói một câu xem</h2>
         <div
-          className="grid w-full grid-cols-2 gap-1 rounded-2xl bg-secondary p-1 sm:flex sm:w-auto"
+          className="grid w-full grid-cols-2 gap-1 rounded-2xl bg-primary-soft p-1 sm:flex sm:w-auto"
           role="group"
           aria-label="Chọn kỹ năng"
         >
@@ -66,13 +66,12 @@ export function StudioDemo() {
               <button
                 key={item.id}
                 type="button"
-
                 aria-pressed={active}
                 onClick={() => setTab(item.id)}
                 className={cn(
                   "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition-colors",
                   active
-                    ? "bg-card text-primary shadow-xs"
+                    ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-card hover:text-foreground",
                 )}
               >
@@ -85,7 +84,7 @@ export function StudioDemo() {
       </div>
 
       {/* Studio Interactive Canvas */}
-      <div className="p-6 sm:p-8">
+      <div className="mt-6 rounded-3xl border border-border bg-card p-4 sm:p-8">
         {tab === "ipa" && (
           <div className="animate-pop grid gap-6 md:grid-cols-[1.25fr_0.95fr] md:items-center">
             <div>
@@ -168,7 +167,7 @@ export function StudioDemo() {
                 }}
                 className="text-xs font-semibold text-primary hover:underline"
               >
-                Đổi câu khác →
+                Đổi câu khác
               </button>
             </div>
 
@@ -229,11 +228,11 @@ export function StudioDemo() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-lg font-extrabold text-foreground">
-                  Nói thử 10–15 giây và xem Sona AI chấm điểm thật
+                  Nói 10–15 giây, Sona chấm điểm ngay
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Không cần tạo tài khoản — bấm micro đọc theo, nhận điểm 4 tiêu chí &amp; cách khắc
-                  phục từng lỗi phát âm.
+                  Bấm micro và đọc theo. Bạn nhận điểm 4 tiêu chí cùng cách sửa từng lỗi, không cần
+                  tài khoản.
                 </p>
               </div>
               <Button variant="link" className="px-0 text-xs font-bold" asChild>
@@ -251,11 +250,11 @@ export function StudioDemo() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-display text-lg font-extrabold text-foreground">
-                  Thử phản xạ 1 lượt hội thoại cùng AI Sona ngay tại đây
+                  Thử một lượt hội thoại cùng Sona
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Nghe câu hỏi của đối tác, bật micro đáp lại — Sona sẽ chấm độ tự nhiên, bắt lỗi
-                  Vietlish và gợi ý câu chuẩn bản xứ.
+                  Nghe câu hỏi, bật micro và đáp lại. Sona chấm độ tự nhiên, bắt lỗi Vietlish và gợi
+                  ý câu hay hơn.
                 </p>
               </div>
               {user && (
@@ -268,6 +267,6 @@ export function StudioDemo() {
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

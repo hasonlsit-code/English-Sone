@@ -267,7 +267,7 @@ export function Onboarding({
               <ArrowRight className="size-4 shrink-0 text-primary" />
             </button>
 
-            <p className="mt-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <p className="mt-3 text-xs font-bold text-muted-foreground">
               Hoặc tự chọn trình độ hiện tại
             </p>
             <div className="grid gap-2">

@@ -282,9 +282,7 @@ export function LessonMatchSprint({
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
         {/* English Column */}
         <div className="space-y-2">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
-            Tiếng Anh
-          </p>
+          <p className="text-[11px] font-extrabold text-muted-foreground">Tiếng Anh</p>
           {deck.left.map((card) => {
             const matched = matchedIds.has(card.pairId);
             const selected = selectedLeft?.id === card.id;
@@ -333,9 +331,7 @@ export function LessonMatchSprint({
 
         {/* Vietnamese Column */}
         <div className="space-y-2">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
-            Tiếng Việt
-          </p>
+          <p className="text-[11px] font-extrabold text-muted-foreground">Tiếng Việt</p>
           {deck.right.map((card) => {
             const matched = matchedIds.has(card.pairId);
             const selected = selectedRight?.id === card.id;

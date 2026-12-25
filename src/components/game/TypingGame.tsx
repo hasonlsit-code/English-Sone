@@ -61,13 +61,13 @@ export function TypingGame({ words, onDone }: Pick<GameProps, "words" | "onDone"
     <div>
       <GameProgress current={idx} total={items.length} label="Gõ từ tiếng Anh" />
       <div className="rounded-3xl border bg-card p-5 shadow-card">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Gõ từ tiếng Anh có nghĩa là
-        </p>
+        <p className="text-xs font-semibold text-muted-foreground">Gõ từ tiếng Anh có nghĩa là</p>
         <p className="mt-1 break-words text-2xl font-extrabold text-foreground">{word.vi}</p>
         <p className="text-xs text-muted-foreground">{POS_LABELS[word.p] ?? word.p}</p>
         {masked && (
-          <p className="mt-3 break-words rounded-xl bg-muted p-3 text-sm text-foreground">{masked}</p>
+          <p className="mt-3 break-words rounded-xl bg-muted p-3 text-sm text-foreground">
+            {masked}
+          </p>
         )}
         {hint && (
           <p className="mt-3 font-mono text-lg tracking-widest text-primary" aria-label="Gợi ý">
@@ -93,7 +93,13 @@ export function TypingGame({ words, onDone }: Pick<GameProps, "words" | "onDone"
         />
         {result === null && (
           <div className="grid grid-cols-[auto_1fr] gap-2">
-            <Button type="button" variant="outline" size="lg" onClick={() => setHint(true)} disabled={hint}>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={() => setHint(true)}
+              disabled={hint}
+            >
               <Lightbulb /> Gợi ý
             </Button>
             <Button type="submit" size="lg" disabled={!value.trim()}>

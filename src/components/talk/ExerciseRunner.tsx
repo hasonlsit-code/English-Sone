@@ -364,7 +364,7 @@ function OrderItem({
   return (
     <div>
       <div className="rounded-3xl border bg-card p-5 shadow-card">
-        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+        <p className="text-xs font-bold text-muted-foreground">
           {item.isChunks
             ? "Ghép các cụm từ theo đúng trật tự tự nhiên"
             : "Sắp xếp thành câu hoàn chỉnh"}

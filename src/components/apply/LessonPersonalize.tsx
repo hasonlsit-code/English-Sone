@@ -79,7 +79,7 @@ export function LessonPersonalize({ lesson, items }: { lesson: Lesson; items: St
     <div className="space-y-5">
       {/* Pattern picker strip */}
       <div className="space-y-2">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+        <p className="text-xs font-extrabold text-muted-foreground">
           1. Chọn khung câu để tự đặt câu theo tình huống thật của bạn
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -115,7 +115,7 @@ export function LessonPersonalize({ lesson, items }: { lesson: Lesson; items: St
 
           {pattern ? (
             <div className="rounded-2xl border border-primary/25 bg-primary-soft/50 p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
+              <p className="text-[11px] font-bold text-primary">
                 Khung mẫu có thể thay từ trong ngoặc [ ]
               </p>
               <p className="mt-1 font-mono text-base font-black text-foreground sm:text-lg">
