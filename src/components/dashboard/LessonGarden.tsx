@@ -84,7 +84,7 @@ export function LessonGarden({
         <div className="garden-progress mt-6 flex max-w-[22rem] items-center gap-3 text-xs font-extrabold tabular-nums">
           <div className="h-2 min-w-8 flex-1 overflow-hidden rounded-full">
             <div
-              className="h-full rounded-full bg-da-quang transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-orange-600 to-amber-400 transition-all"
               style={{ width: pct + "%" }}
             />
           </div>

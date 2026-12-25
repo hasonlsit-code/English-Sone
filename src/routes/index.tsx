@@ -31,7 +31,8 @@ import { LessonGarden } from "@/components/dashboard/LessonGarden";
 import gardenStyles from "@/components/dashboard/garden.css?url";
 import { GuestPlacementDialog } from "@/components/learn/GuestPlacementDialog";
 import { StudioDemo } from "@/components/learn/StudioDemo";
-import { RedPen } from "@/components/home/RedPen";
+import { CourseWorld } from "@/components/home/CourseWorld";
+import { WorldHero } from "@/components/home/WorldHero";
 import { trackIconSrc } from "@/components/learn/track-art";
 import { TrackTile } from "@/components/learn/TrackTile";
 import { TrialLesson } from "@/components/learn/TrialLesson";
@@ -150,65 +151,12 @@ function Landing() {
   const diagTrack = guestDiag ? getTrack(guestDiag.result.track) : undefined;
   return (
     <div className="space-y-14 sm:space-y-20">
-      <section className="ink-hero bleed -mt-5 sm:-mt-7">
-        <div className="ink-hero-grid">
-          <div className="ink-hero-copy">
-            <h1 className="text-[clamp(2.6rem,5.3vw,4.9rem)] leading-[1.1] font-[1000] tracking-[-0.03em] text-balance">
-              Học bao năm rồi, giờ nói ra thôi.
-            </h1>
-            <p className="mt-5 max-w-[30rem] text-lg leading-relaxed font-semibold text-white/90 sm:text-xl">
-              Mỗi ngày 10 phút nghe, nói và để Sona sửa đúng những lỗi người Việt hay mắc.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <TrialLesson lesson={first}>
-                <Button variant="sona" size="xl" className="h-14 px-7 text-lg font-extrabold">
-                  <Play className="size-5 fill-current" /> Học thử ngay
-                </Button>
-              </TrialLesson>
-              <Button
-                size="xl"
-                asChild
-                className="h-14 border-2 border-white/60 bg-transparent px-6 text-base text-white hover:border-white hover:bg-white/10"
-              >
-                <Link to="/auth" search={{ mode: "signup" }}>
-                  Đăng ký miễn phí
-                </Link>
-              </Button>
-            </div>
-            <p className="mt-4 text-[15px] font-semibold text-white/80">
-              Học thử không cần tài khoản.
-            </p>
-          </div>
-          <div className="ink-hero-stage">
-            <RedPen />
-            <img
-              src="/study/sona-cutout.webp"
-              width={1126}
-              height={932}
-              fetchPriority="high"
-              alt="Sona ngồi bên bàn học, giơ tay chào"
-            />
-          </div>
-        </div>
-      </section>
+      <WorldHero lesson={first} />
 
       <StudioDemo />
 
-      <section>
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <h2 className="text-3xl leading-tight font-[950] sm:text-[42px]">Bạn cần nói ở đâu?</h2>
-          <Link
-            to="/learn"
-            className="inline-flex min-h-11 items-center text-base font-extrabold text-primary underline-offset-4 hover:underline"
-          >
-            Xem cả {TRACKS.filter((t) => t.status !== "soon").length} lộ trình
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {["core", "pronunciation", "travel", "ielts"].map((id) => (
-            <TrackTile key={id} track={getTrack(id)!} />
-          ))}
-        </div>
+      <div>
+        <CourseWorld />
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl bg-primary-soft p-5 sm:p-6">
           <img
             src="/study/icons/target.webp"
@@ -236,22 +184,23 @@ function Landing() {
             </Button>
           </GuestPlacementDialog>
         </div>
-      </section>
+      </div>
 
       <section className="rush-banner">
-        <div className="max-w-xl">
-          <h2 className="text-3xl leading-tight font-[950] sm:text-[42px]">
+        <div className="max-w-[27rem]">
+          <h2 className="text-3xl leading-tight font-[950] text-balance sm:text-[42px]">
             Né bẫy Vietlish trong Sona Rush
           </h2>
           <p className="mt-3 text-lg leading-relaxed font-semibold text-white/90">
             Mỗi ngày 10 màn: bắt lỗi sai, ghép cụm từ và nói thật nhanh để hạ trùm cuối.
           </p>
-          <Button size="xl" asChild className="mt-6 h-13 bg-da-quang text-ink hover:bg-[#ffe27a]">
+          <Button size="xl" asChild className="mt-6 h-13 bg-sun text-ink hover:bg-[#ffd566]">
             <Link to="/play">
               <Gamepad2 className="size-5" /> Chơi Sona Rush
             </Link>
           </Button>
         </div>
+        <GameCard3DCanvas className="rush-banner-pad" />
       </section>
 
       <section className="grid gap-10 md:grid-cols-[1fr_1.5fr] md:gap-14">
@@ -298,12 +247,12 @@ function Landing() {
         </div>
       </section>
 
-      <section className="bleed -mb-20 flex flex-wrap items-center justify-between gap-6 bg-da-quang py-12 text-ink sm:py-16">
+      <section className="bleed -mb-20 flex flex-wrap items-center justify-between gap-6 bg-sun py-12 text-ink sm:py-16">
         <h2 className="text-3xl leading-tight font-[950] text-balance sm:text-[42px]">
           Đừng để mai. Nói một câu luôn nhé?
         </h2>
         <TrialLesson lesson={first}>
-          <Button className="h-14 rounded-full bg-ink px-7 text-lg font-extrabold text-white hover:bg-muc">
+          <Button className="h-14 rounded-full bg-ink px-7 text-lg font-extrabold text-white hover:bg-cocoa">
             <Play className="size-5 fill-current" /> Học thử ngay
           </Button>
         </TrialLesson>
@@ -878,7 +827,7 @@ function Dashboard({ uid }: { uid: string }) {
           )}
         >
           <div className="relative z-10">
-            <span className="inline-flex items-center gap-1.5 text-xs font-black text-da-quang">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black text-sun">
               <Gamepad2 className="size-4" /> Sona Rush 2.0
             </span>
             <h2 className="mt-2 text-balance text-2xl font-black leading-tight">
@@ -948,7 +897,7 @@ function Dashboard({ uid }: { uid: string }) {
             <button
               type="button"
               onClick={() => openTutor({ mode: "ielts" })}
-              className="inline-flex items-center gap-1.5 rounded-full bg-da-quang px-3.5 py-2 text-sm font-bold text-ink transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-full bg-sun px-3.5 py-2 text-sm font-bold text-ink transition-opacity hover:opacity-90"
             >
               <GraduationCap className="size-3.5" /> IELTS Speaking
             </button>

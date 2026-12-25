@@ -18,6 +18,7 @@ import { openTutor } from "@/components/chat/tutor-store";
 import { TrialLesson } from "@/components/learn/TrialLesson";
 import { DEFAULT_TRACK_PANEL, TRACK_ART, trackIconSrc } from "@/components/learn/track-art";
 import { LevelPill, Ring, Stars, toneOf } from "@/components/learn/bits";
+import { IslandCanvas } from "@/components/three/WorldCanvas";
 import { Button } from "@/components/ui/button";
 import { getTrack, type Lesson, type Track } from "@/data/curriculum";
 import { useAuth } from "@/hooks/use-auth";
@@ -85,20 +86,27 @@ function TrackPage() {
         <div className="overflow-hidden rounded-3xl border border-border bg-card">
           <div
             className={cn(
-              "relative min-h-52 overflow-hidden p-5 sm:p-6",
+              "relative overflow-hidden px-5 pt-5 pb-1 sm:px-6 sm:pt-6",
               TRACK_ART[track.id]?.panel ?? DEFAULT_TRACK_PANEL,
             )}
           >
             <h1 className="relative z-10 text-3xl leading-[1.12] font-[950]">{track.title}</h1>
-            <p className="relative z-10 mt-2 max-w-[60%] text-[15px] leading-snug font-bold opacity-90">
+            <p className="relative z-10 mt-2 text-[15px] leading-snug font-bold opacity-90">
               {track.subtitle}
             </p>
-            <img
-              src={trackIconSrc(track.id)}
-              width={220}
-              height={220}
-              alt=""
-              className="absolute -right-2 -bottom-3 w-40 object-contain"
+            <IslandCanvas
+              key={track.id}
+              id={track.id}
+              className="mx-auto mt-1 h-60 w-full max-w-72"
+              fallback={
+                <img
+                  src={trackIconSrc(track.id)}
+                  width={220}
+                  height={220}
+                  alt=""
+                  className="absolute inset-0 m-auto w-40 object-contain"
+                />
+              }
             />
           </div>
           <div className="p-5 sm:p-6">

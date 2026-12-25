@@ -62,17 +62,17 @@
   --color-success-soft: var(--success-soft);
   --color-streak: var(--streak);
   --color-navy: var(--navy);
-  --color-ink: #1d1440;
-  --color-tangerine: #c94a08;
-  --color-honey: #ffd84d;
+  --color-ink: #2b1a12;
+  --color-tangerine: #c4420a;
+  --color-honey: #ffce85;
   --color-peach: #ffab73;
   /* Fixed brand inks: identical in light and dark. */
-  --color-muc: #3f2bb8; /* mực tím: large ink surfaces */
+  --color-cocoa: #4a2416; /* deep bark: dark brand surfaces */
   --color-sona: #ff7a2f; /* Sona's shirt: main action, always with ink text */
-  --color-but-do: #d91f33; /* the teacher's red pen: corrections only */
-  --color-da-quang: #ffd84d; /* highlighter */
-  --color-studio: #1b1338;
-  --color-studio-card: #2d2160;
+  --color-pen: #d91f33; /* the teacher's red pen: corrections only */
+  --color-sun: #ffc83d; /* sunlight: highlights */
+  --color-studio: #35231c;
+  --color-studio-card: #503124;
   --color-navy-2: var(--navy-2);
   --color-lime: var(--lime);
   --color-cream: var(--cream);
@@ -110,52 +110,52 @@
 :root {
   --radius: 0.875rem;
 
-  --navy: #1d1440;
-  --navy-2: #2d2160;
-  --lime: #ffd84d;
-  --cream: #f1eeff;
+  --navy: #3a2015;
+  --navy-2: #56301d;
+  --lime: #ffc83d;
+  --cream: #fff4e3;
 
-  --background: #f7f6fd;
-  --foreground: #1d1440;
+  --background: #fffaf3;
+  --foreground: #2b1a12;
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: #4329c4;
+  --primary: #c4420a;
   --primary-foreground: #ffffff;
-  --primary-soft: #eae6ff;
-  --secondary: #f0eefb;
+  --primary-soft: #fff0e2;
+  --secondary: #fdf1e4;
   --secondary-foreground: var(--foreground);
-  --muted: #f0eefb;
-  --muted-foreground: #5d5680;
-  --accent: #c2440a;
+  --muted: #fbf0e4;
+  --muted-foreground: #725a4b;
+  --accent: #b23a1c;
   --accent-foreground: #ffffff;
-  --accent-soft: #ffe9db;
-  --destructive: #d91f33;
+  --accent-soft: #ffece2;
+  --destructive: #d3222f;
   --destructive-foreground: #ffffff;
-  --destructive-soft: #ffeef0;
-  --success: #137a55;
+  --destructive-soft: #fff0ef;
+  --success: #2f7318;
   --success-foreground: #ffffff;
-  --success-soft: #ecfdf5;
-  --streak: #d9530a;
+  --success-soft: #eff8e2;
+  --streak: #dd5a0b;
 
-  --lv-a1: #137a55;
-  --lv-a2: #8a5a00;
+  --lv-a1: #2f7318;
+  --lv-a2: #8d5a00;
   --lv-b1: var(--primary);
-  --lv-b2: #b02460;
-  --lv-a1-soft: #ecfdf5;
-  --lv-a2-soft: #fff3c4;
+  --lv-b2: #a8355a;
+  --lv-a1-soft: #eff8e2;
+  --lv-a2-soft: #fff3cf;
   --lv-b1-soft: var(--primary-soft);
-  --lv-b2-soft: #ffe6f0;
+  --lv-b2-soft: #ffeaef;
 
-  --border: #dfdaf3;
-  --input: #c3bbe6;
-  --ring: #6a4ff0;
+  --border: #f0e1d0;
+  --input: #dcc5af;
+  --ring: #e8661f;
   --chart-1: var(--primary);
-  --chart-2: #ff7a2f;
-  --chart-3: #059669;
-  --chart-4: #e0a800;
-  --chart-5: #d94885;
+  --chart-2: #ff9a4d;
+  --chart-3: #5c9a2e;
+  --chart-4: #f0b429;
+  --chart-5: #4aa3d1;
 
   --sidebar: #ffffff;
   --sidebar-foreground: var(--foreground);
@@ -166,57 +166,57 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  --gradient-hero: linear-gradient(#2c1d86, #2c1d86);
-  --gradient-accent: linear-gradient(#c94a08, #c94a08);
-  --gradient-brand: linear-gradient(#c94a08, #c94a08);
-  --shadow-card: 0 1px 2px rgb(29 20 64 / 5%);
-  --shadow-pop: 0 24px 48px -20px rgb(29 20 64 / 30%);
-  --shadow-press: 0 1px 2px rgb(29 20 64 / 6%);
+  --gradient-hero: linear-gradient(120deg, #4a2416, #7a3413);
+  --gradient-accent: linear-gradient(180deg, #d24a0d, #bb3d08);
+  --gradient-brand: linear-gradient(180deg, #d24a0d, #bb3d08);
+  --shadow-card: 0 1px 2px rgb(92 48 16 / 4%), 0 10px 30px -18px rgb(92 48 16 / 16%);
+  --shadow-pop: 0 28px 56px -24px rgb(92 48 16 / 32%), 0 2px 6px rgb(92 48 16 / 5%);
+  --shadow-press: 0 1px 2px rgb(92 48 16 / 7%);
 }
 
 .dark {
-  --navy: #1d1440;
-  --navy-2: #2d2160;
-  --lime: #ffd84d;
-  --cream: #1a1335;
+  --navy: #3a2015;
+  --navy-2: #56301d;
+  --lime: #ffc83d;
+  --cream: #21180f;
 
-  --background: #120d26;
-  --foreground: #f4f1ff;
-  --card: #1d1638;
+  --background: #17110d;
+  --foreground: #fff5ea;
+  --card: #231a14;
   --card-foreground: var(--foreground);
-  --popover: #281f4b;
+  --popover: #30241b;
   --popover-foreground: var(--foreground);
-  --primary: #b8abff;
-  --primary-foreground: #1d1440;
-  --primary-soft: #30255f;
-  --secondary: #271e49;
+  --primary: #ffb27a;
+  --primary-foreground: #351705;
+  --primary-soft: #4a2b19;
+  --secondary: #352820;
   --secondary-foreground: var(--foreground);
-  --muted: #271e49;
-  --muted-foreground: #b9b1dc;
-  --accent: #ff9d66;
-  --accent-foreground: #2b1204;
-  --accent-soft: #42233a;
+  --muted: #352820;
+  --muted-foreground: #d3bdac;
+  --accent: #ffa988;
+  --accent-foreground: #351705;
+  --accent-soft: #4a2a20;
   --destructive: #f87171;
   --destructive-foreground: #ffffff;
   --destructive-soft: rgb(248 113 113 / 14%);
-  --success: #63dbac;
-  --success-foreground: #052e1e;
-  --success-soft: rgb(52 211 153 / 14%);
-  --streak: #ff9d66;
+  --success: #a4d874;
+  --success-foreground: #16290a;
+  --success-soft: rgb(164 216 116 / 14%);
+  --streak: #ffad69;
 
-  --lv-a1: #63dbac;
-  --lv-a1-soft: rgb(52 211 153 / 14%);
-  --lv-a2: #ffd84d;
-  --lv-b2: #ff9fc4;
-  --lv-a2-soft: #3d3222;
+  --lv-a1: #a4d874;
+  --lv-a1-soft: rgb(164 216 116 / 14%);
+  --lv-a2: #ffcf5c;
+  --lv-b2: #ffabbc;
+  --lv-a2-soft: #44361c;
   --lv-b1-soft: var(--primary-soft);
-  --lv-b2-soft: #432247;
+  --lv-b2-soft: #4a2734;
 
-  --border: #352b5e;
-  --input: #554884;
-  --ring: #b8abff;
+  --border: #413126;
+  --input: #694c3b;
+  --ring: #ffb27a;
 
-  --sidebar: #181230;
+  --sidebar: #1e1611;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -225,9 +225,9 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  --gradient-hero: linear-gradient(#2c1d86, #2c1d86);
-  --gradient-accent: linear-gradient(#c94a08, #c94a08);
-  --gradient-brand: linear-gradient(#c94a08, #c94a08);
+  --gradient-hero: linear-gradient(120deg, #4a2416, #7a3413);
+  --gradient-accent: linear-gradient(180deg, #d24a0d, #bb3d08);
+  --gradient-brand: linear-gradient(180deg, #d24a0d, #bb3d08);
   --shadow-card: 0 1px 0 rgb(255 255 255 / 4%), 0 12px 28px -18px rgb(0 0 0 / 60%);
   --shadow-pop: 0 24px 54px -22px rgb(0 0 0 / 70%);
   --shadow-press: 0 1px 2px rgb(0 0 0 / 40%);
@@ -297,8 +297,8 @@
 
 @utility bg-grid-light {
   background-image:
-    linear-gradient(rgb(29 20 64 / 4%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(29 20 64 / 4%) 1px, transparent 1px);
+    linear-gradient(rgb(92 48 16 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(92 48 16 / 4%) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(ellipse at 50% 0%, black 25%, transparent 75%);
 }
@@ -308,7 +308,7 @@
 }
 
 @utility bg-mesh {
-  background-color: var(--color-muc);
+  background-color: var(--color-cocoa);
 }
 
 @utility text-gradient {
@@ -735,7 +735,7 @@
 /* Sleek dark translucent scrollbar for the Live Voice Studio on Windows/macOS */
 .studio-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(184, 171, 255, 0.26) transparent;
+  scrollbar-color: rgba(255, 178, 122, 0.26) transparent;
 }
 
 .studio-scroll::-webkit-scrollbar {
@@ -748,55 +748,209 @@
 }
 
 .studio-scroll::-webkit-scrollbar-thumb {
-  background: rgba(184, 171, 255, 0.24);
+  background: rgba(255, 178, 122, 0.24);
   border-radius: 999px;
 }
 
 .studio-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(184, 171, 255, 0.42);
+  background: rgba(255, 178, 122, 0.42);
 }
 
-/* Landing: one field of violet school ink, with Sona cut out on its edge. */
+/* Landing: the companions' garden, painted full width behind the 3D scene. */
 .bleed {
   margin-inline: calc(50% - 50vw);
   padding-inline: calc(50vw - 50%);
 }
 
-.ink-hero {
-  background-color: var(--color-muc);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0 39px,
-    rgb(255 255 255 / 7%) 39px 40px
-  );
-  color: #fff;
+.world-hero,
+.course-world {
+  --world-paper: #fff4df;
+  --world-title: #2b1a12;
+  --world-body: #5b4030;
+  color: var(--world-title);
+}
+
+.dark .world-hero,
+.dark .course-world {
+  --world-paper: #171e36;
+  --world-title: #fff9eb;
+  --world-body: #dfe4fa;
+}
+
+.world-hero {
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
+  background-color: var(--world-paper);
 }
 
-.ink-hero-grid {
+.world-hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/study/garden/day.webp") right 62% / cover no-repeat;
+  mask-image: linear-gradient(90deg, #0000 4%, #0002 24%, #0009 40%, #000 54%);
+}
+
+.dark .world-hero-art {
+  background-image: url("/study/garden/night.webp");
+}
+
+.world-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-  gap: 2.5rem;
-  min-height: 39rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 1.5rem;
+  min-height: 42rem;
 }
 
-.ink-hero-copy {
+.world-hero-copy {
   align-self: center;
   padding-block: 3.5rem;
 }
 
-.ink-hero-stage {
+.world-hero-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  align-self: end;
-  padding-top: 2.25rem;
+  padding-top: 1.75rem;
 }
 
-.ink-hero-stage img {
-  width: min(100%, 31rem);
-  height: auto;
-  margin-bottom: -4px;
+.world-hero-canvas {
+  width: 100%;
+  flex: 1 1 23rem;
+  margin-top: -0.6rem;
+}
+
+.world-hero-canvas img {
+  position: absolute;
+  inset: auto 0 0;
+  margin: auto;
+  height: 100%;
+  width: auto;
+}
+
+/* The same call to action as the garden on the dashboard. */
+.brand-cta {
+  background: linear-gradient(#df5c16, #c3470a);
+  color: #fff;
+  font-weight: 900;
+  box-shadow:
+    0 4px #9a390d,
+    0 10px 22px -6px #ac550f66;
+}
+
+.brand-cta:hover {
+  background: linear-gradient(#e8651d, #cb4c0d);
+}
+
+.brand-cta:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px #9a390d;
+}
+
+.auth-garden {
+  color: #2b1a12;
+  background:
+    linear-gradient(#fff4df 24%, #fff4dfb3 42%, #fff4df00 62%),
+    #fff4df url("/study/garden/day.webp") 62% bottom / auto 88% no-repeat;
+}
+
+.dark .auth-garden {
+  color: #fff9eb;
+  background:
+    linear-gradient(#171e36 24%, #171e36b3 42%, #171e3600 62%),
+    #171e36 url("/study/garden/night.webp") 62% bottom / auto 88% no-repeat;
+}
+
+.course-world {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  align-items: center;
+  column-gap: 1.5rem;
+  overflow: hidden;
+  border-radius: 2rem;
+  padding: clamp(1.5rem, 3.6vw, 3.25rem);
+  background: linear-gradient(200deg, #bfe4fa, #e6f3f3 42%, #fff1da 82%);
+}
+
+.dark .course-world {
+  background: linear-gradient(200deg, #2b3a6b, #1f2747 48%, #2b1f22 92%);
+}
+
+.course-world-stage {
+  height: clamp(19rem, 38vw, 31rem);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.course-world-stage:active {
+  cursor: grabbing;
+}
+
+.course-world-list {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.world-chip {
+  min-height: 2.75rem;
+  border-radius: 999px;
+  padding-inline: 1rem;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  background: rgb(255 255 255 / 72%);
+  color: #2b1a12;
+}
+
+.world-chip:hover {
+  background: #fff;
+}
+
+.world-chip-on,
+.world-chip-on:hover {
+  background: #2b1a12;
+  color: #fff;
+}
+
+.dark .world-chip {
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+}
+
+.dark .world-chip:hover {
+  background: rgb(255 255 255 / 20%);
+}
+
+.dark .world-chip-on,
+.dark .world-chip-on:hover {
+  background: #ffc83d;
+  color: #2b1a12;
+}
+
+.world-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #2b1a12;
+  box-shadow: var(--shadow-card);
+}
+
+.world-arrow:hover {
+  background: #fff0e2;
+}
+
+.rush-banner-pad {
+  position: absolute;
+  inset: 0 3% auto auto;
+  width: 44%;
+  height: 82%;
 }
 
 .rush-banner {
@@ -824,7 +978,7 @@
 .pen-bubble::after {
   content: "";
   position: absolute;
-  left: 38%;
+  left: 50%;
   top: calc(100% - 1px);
   width: 2.2rem;
   height: 1.5rem;
@@ -853,7 +1007,7 @@
   height: 100%;
   overflow: visible;
   fill: none;
-  stroke: var(--color-but-do);
+  stroke: var(--color-pen);
   stroke-width: 3.5;
   stroke-linecap: round;
   animation: pen-draw 0.32s 0.7s cubic-bezier(0.5, 0, 0.3, 1) both;
@@ -863,7 +1017,7 @@
   position: absolute;
   bottom: calc(100% - 0.22em);
   left: 50%;
-  color: var(--color-but-do);
+  color: var(--color-pen);
   font-weight: 900;
   transform: translateX(-50%) rotate(-4deg);
   animation: pen-write 0.4s 1.05s ease-out both;
@@ -892,9 +1046,12 @@
 }
 
 @media (max-width: 1023px) {
-  .ink-hero-grid {
-    gap: 1.25rem;
-    min-height: 0;
+  .world-hero-grid {
+    gap: 1rem;
+    min-height: 38rem;
+  }
+  .course-world {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .pen-bubble {
     padding: 0.9rem 1.1rem;
@@ -911,18 +1068,49 @@
 }
 
 @media (max-width: 767px) {
-  .ink-hero-grid {
+  .world-hero-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+    min-height: 0;
   }
-  .ink-hero-copy {
+  .world-hero-copy {
     padding-block: 2.25rem 0;
   }
-  .ink-hero-stage {
+  .world-hero-stage {
     padding-top: 1.75rem;
   }
-  .ink-hero-stage img {
-    width: min(94%, 24rem);
+  .world-hero-canvas {
+    flex: none;
+    height: 17.5rem;
+  }
+  .world-hero-art {
+    inset: auto 0 0;
+    height: 31rem;
+    background-position: 64% bottom;
+    mask-image: linear-gradient(#0000, #000 38%);
+  }
+  .course-world {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .course-world-stage {
+    grid-row: 1;
+    height: 17rem;
+    margin: -0.5rem -1rem 0.5rem;
+  }
+  .course-world-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -1.5rem;
+    padding: 0.25rem 1.5rem;
+    scrollbar-width: none;
+  }
+  .world-chip {
+    flex: none;
+  }
+  .rush-banner-pad {
+    inset: auto 0 0;
+    width: 100%;
+    height: 12rem;
   }
 }
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { Stage, StageOptions } from "./stage";
 
-// Only the signed-in view loads the scene modules (and their Three.js dependency).
+// Scene modules, and Three.js with them, load on demand after the page is interactive.
 export function useThreeStage<T>(
   load: () => Promise<{ mount: (options: StageOptions<T>) => Stage }>,
   state: T,

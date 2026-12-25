@@ -20,7 +20,7 @@ const buttonVariants = cva(
         success: "bg-success text-success-foreground shadow-xs hover:bg-success/90",
         hero: "bg-white text-ink hover:bg-white/90",
         /** Main call to action: the orange of Sona's shirt with ink lettering. */
-        sona: "bg-sona text-ink hover:bg-[#ff9152]",
+        sona: "bg-sona text-ink hover:bg-[#ff9355]",
       },
       size: {
         default: "h-10 px-4 py-2",

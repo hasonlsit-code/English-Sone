@@ -58,7 +58,7 @@ const RANGE_OPTIONS: { value: AdminRange; label: string }[] = [
 type ChartMetric = "activeMinutes" | "activeUsers" | "newUsers" | "aiCalls";
 
 const CHART_METRICS: { key: ChartMetric; label: string; color: string; unit: string }[] = [
-  { key: "activeMinutes", label: "Thời gian dùng", color: "#4329c4", unit: "phút" },
+  { key: "activeMinutes", label: "Thời gian dùng", color: "#c4420a", unit: "phút" },
   { key: "activeUsers", label: "Người hoạt động (DAU)", color: "#2563eb", unit: "người" },
   { key: "newUsers", label: "User mới", color: "#15803d", unit: "người" },
   { key: "aiCalls", label: "Lượt gọi AI", color: "#9333ea", unit: "lượt" },

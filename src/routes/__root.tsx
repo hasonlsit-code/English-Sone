@@ -102,7 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://sonevo.online" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#3f2bb8" },
+      { name: "theme-color", content: "#fff4e3" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "Sonevo" },

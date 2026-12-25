@@ -27,7 +27,7 @@ function makeStand(scene: Object3D) {
   return shadow;
 }
 
-function makeCharms(scene: Object3D, aura: PetAura) {
+export function makeCharms(scene: Object3D, aura: PetAura) {
   const root = group(scene);
   const oval = makeOval();
   const positions = [
@@ -84,7 +84,7 @@ function makeCharms(scene: Object3D, aura: PetAura) {
   return { root, items };
 }
 
-function makeGardenShadow(scene: Object3D) {
+export function makeGardenShadow(scene: Object3D) {
   // Soft contact shadow on the meadow, with the light coming from the upper left.
   const cast = falloff(scene, 0x302921, 0.47, [0.19, -1.046, -0.08], 1.34, 0.98);
   cast.rotation.x = -Math.PI / 2;

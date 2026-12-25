@@ -34,9 +34,15 @@ export const CORRECTIONS: { parts: Part[]; right: string; why: string }[] = [
   },
 ];
 
-/** Sona's speech bubble: marks one sentence Vietnamese learners really say wrong. */
-export function RedPen() {
-  const [index, setIndex] = useState(0);
+interface Props {
+  /** Position in CORRECTIONS. */
+  index: number;
+  speaker: string;
+  onNext: () => void;
+}
+
+/** A companion's speech bubble: marks one sentence Vietnamese learners really say wrong. */
+export function RedPen({ index, speaker, onNext }: Props) {
   const [audio, setAudio] = useState(false);
   const item = CORRECTIONS[index]!;
 
@@ -47,7 +53,9 @@ export function RedPen() {
 
   return (
     <div className="pen-bubble">
-      <p className="text-[15px] font-bold text-[#5d5680]">Bạn có hay nói câu này không?</p>
+      <p className="text-[15px] font-bold text-[#7a5a45]">
+        {speaker} hỏi: bạn có hay nói câu này không?
+      </p>
       <div key={index}>
         <p className="pen-sentence" lang="en" aria-hidden="true">
           {item.parts.map((part, i) =>
@@ -74,7 +82,7 @@ export function RedPen() {
         <p className="sr-only" aria-live="polite">
           Câu đúng: <span lang="en">{item.right}</span>
         </p>
-        <p className="mt-2 min-h-[3em] text-[15px] leading-normal font-semibold text-[#463f66]">
+        <p className="mt-2 min-h-[3em] text-[15px] leading-normal font-semibold text-[#5b4334]">
           {item.why}
         </p>
       </div>
@@ -83,7 +91,7 @@ export function RedPen() {
           <button
             type="button"
             onClick={() => speak(item.right, 0.9)}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-muc px-4 text-sm font-bold text-white hover:bg-[#3421a3]"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-tangerine px-4 text-sm font-bold text-white hover:bg-[#a83607]"
           >
             <Volume2 className="size-4" /> Nghe câu đúng
           </button>
@@ -92,9 +100,9 @@ export function RedPen() {
           type="button"
           onClick={() => {
             stopSpeaking();
-            setIndex((i) => (i + 1) % CORRECTIONS.length);
+            onNext();
           }}
-          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#eae6ff] px-4 text-sm font-bold text-ink hover:bg-[#dcd5ff]"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#ffecd9] px-4 text-sm font-bold text-ink hover:bg-[#ffdfc0]"
         >
           <RefreshCw className="size-4" /> Câu khác
         </button>

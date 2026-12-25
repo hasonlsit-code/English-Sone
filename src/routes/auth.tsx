@@ -20,6 +20,8 @@ import {
 import { toast } from "sonner";
 
 import { TrialLesson } from "@/components/learn/TrialLesson";
+import { CREW } from "@/components/home/WorldHero";
+import { CrewCanvas } from "@/components/three/WorldCanvas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -220,22 +222,16 @@ function AuthPage() {
 
   return (
     <div className="mx-auto grid max-w-5xl items-stretch gap-6 lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden rounded-[28px] ink-hero lg:flex">
+      <aside className="auth-garden relative hidden flex-col overflow-hidden rounded-[28px] lg:flex">
         <div className="px-10 pt-10">
           <h2 className="text-[40px] leading-[1.12] font-[950]">
             Hôm nay mình nói gì bằng tiếng Anh?
           </h2>
-          <p className="mt-4 text-lg font-semibold text-white/90">
-            Bắt đầu bằng một lời chào, nghe Sona nói mẫu rồi thử đáp lại theo cách của bạn.
+          <p className="mt-3 text-lg font-semibold">
+            Một lời chào thôi cũng được. Kiki và các bạn đang đợi bạn trong vườn.
           </p>
         </div>
-        <img
-          src="/study/sona-cutout.webp"
-          width={1126}
-          height={932}
-          alt=""
-          className="mx-auto mt-8 -mb-1 h-auto w-[88%]"
-        />
+        <CrewCanvas pets={CREW} active={0} className="min-h-80 flex-1" fallback={null} />
       </aside>
       <section className="mx-auto flex w-full max-w-md flex-col justify-center rounded-[28px] border border-border bg-card p-6 shadow-pop sm:p-8">
         {hasTokenLink ? (

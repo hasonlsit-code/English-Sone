@@ -266,7 +266,7 @@ function UserDetailDrawer({ userId, onClose }: { userId: string | null; onClose:
                       formatter={(val) => [`${val} phút`, "Thời gian dùng"]}
                       contentStyle={{ borderRadius: 10, fontSize: 12 }}
                     />
-                    <Bar dataKey="activeMinutes" fill="#4329c4" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="activeMinutes" fill="#c4420a" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
