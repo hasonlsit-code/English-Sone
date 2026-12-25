@@ -5,6 +5,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./components/home/story.css";
+@import "./components/learn/place-head.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -762,16 +764,14 @@
   padding-inline: calc(50vw - 50%);
 }
 
-.world-hero,
-.course-world {
+.world-hero {
   --world-paper: #fff4df;
   --world-title: #2b1a12;
   --world-body: #5b4030;
   color: var(--world-title);
 }
 
-.dark .world-hero,
-.dark .course-world {
+.dark .world-hero {
   --world-paper: #171e36;
   --world-title: #fff9eb;
   --world-body: #dfe4fa;
@@ -829,9 +829,9 @@
   width: auto;
 }
 
-/* The same call to action as the garden on the dashboard. */
+/* The garden's call to action, dark enough for white text to reach 4.5:1. */
 .brand-cta {
-  background: linear-gradient(#df5c16, #c3470a);
+  background: linear-gradient(#cc4c0c, #b53c05);
   color: #fff;
   font-weight: 900;
   box-shadow:
@@ -840,7 +840,7 @@
 }
 
 .brand-cta:hover {
-  background: linear-gradient(#e8651d, #cb4c0d);
+  background: linear-gradient(#bf4509, #a83603);
 }
 
 .brand-cta:active {
@@ -862,90 +862,6 @@
     #171e36 url("/study/garden/night.webp") 62% bottom / auto 88% no-repeat;
 }
 
-.course-world {
-  display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-  align-items: center;
-  column-gap: 1.5rem;
-  overflow: hidden;
-  border-radius: 2rem;
-  padding: clamp(1.5rem, 3.6vw, 3.25rem);
-  background: linear-gradient(200deg, #bfe4fa, #e6f3f3 42%, #fff1da 82%);
-}
-
-.dark .course-world {
-  background: linear-gradient(200deg, #2b3a6b, #1f2747 48%, #2b1f22 92%);
-}
-
-.course-world-stage {
-  height: clamp(19rem, 38vw, 31rem);
-  cursor: grab;
-  touch-action: pan-y;
-}
-
-.course-world-stage:active {
-  cursor: grabbing;
-}
-
-.course-world-list {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-}
-
-.world-chip {
-  min-height: 2.75rem;
-  border-radius: 999px;
-  padding-inline: 1rem;
-  font-size: 0.9375rem;
-  font-weight: 800;
-  background: rgb(255 255 255 / 72%);
-  color: #2b1a12;
-}
-
-.world-chip:hover {
-  background: #fff;
-}
-
-.world-chip-on,
-.world-chip-on:hover {
-  background: #2b1a12;
-  color: #fff;
-}
-
-.dark .world-chip {
-  background: rgb(255 255 255 / 12%);
-  color: #fff;
-}
-
-.dark .world-chip:hover {
-  background: rgb(255 255 255 / 20%);
-}
-
-.dark .world-chip-on,
-.dark .world-chip-on:hover {
-  background: #ffc83d;
-  color: #2b1a12;
-}
-
-.world-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 999px;
-  background: #fff;
-  color: #2b1a12;
-  box-shadow: var(--shadow-card);
-}
-
-.world-arrow:hover {
-  background: #fff0e2;
-}
-
 .rush-banner-pad {
   position: absolute;
   inset: 0 3% auto auto;
@@ -953,6 +869,7 @@
   height: 82%;
 }
 
+/* The game's horizon.svg as a bitmap: drawing the vector stalled scrolling as the banner came near. */
 .rush-banner {
   position: relative;
   border-radius: 1.75rem;
@@ -960,7 +877,7 @@
   padding-bottom: clamp(7rem, 11vw, 9rem);
   background:
     linear-gradient(90deg, #141334d9, #14133400 72%),
-    #141334 url("/rush/horizon.svg") center bottom / 100% 100% no-repeat;
+    #141334 url("/rush/horizon.webp") center bottom / 100% 100% no-repeat;
   color: #fff;
 }
 
@@ -1050,9 +967,6 @@
     gap: 1rem;
     min-height: 38rem;
   }
-  .course-world {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
   .pen-bubble {
     padding: 0.9rem 1.1rem;
   }
@@ -1063,7 +977,7 @@
     padding-bottom: 13rem;
     background:
       linear-gradient(#141334 52%, #14133400 72%),
-      #141334 url("/rush/horizon.svg") center bottom / 190% 21rem no-repeat;
+      #141334 url("/rush/horizon.webp") center bottom / 190% 21rem no-repeat;
   }
 }
 
@@ -1088,24 +1002,6 @@
     height: 31rem;
     background-position: 64% bottom;
     mask-image: linear-gradient(#0000, #000 38%);
-  }
-  .course-world {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .course-world-stage {
-    grid-row: 1;
-    height: 17rem;
-    margin: -0.5rem -1rem 0.5rem;
-  }
-  .course-world-list {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin-inline: -1.5rem;
-    padding: 0.25rem 1.5rem;
-    scrollbar-width: none;
-  }
-  .world-chip {
-    flex: none;
   }
   .rush-banner-pad {
     inset: auto 0 0;

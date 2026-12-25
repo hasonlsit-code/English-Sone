@@ -15,10 +15,11 @@ import {
 import { toast } from "sonner";
 
 import { openTutor } from "@/components/chat/tutor-store";
+import { PlaceHead } from "@/components/learn/PlaceHead";
+import { PLACE_LINES } from "@/components/learn/place-lines";
 import { TrialLesson } from "@/components/learn/TrialLesson";
 import { DEFAULT_TRACK_PANEL, TRACK_ART, trackIconSrc } from "@/components/learn/track-art";
 import { LevelPill, Ring, Stars, toneOf } from "@/components/learn/bits";
-import { IslandCanvas } from "@/components/three/WorldCanvas";
 import { Button } from "@/components/ui/button";
 import { getTrack, type Lesson, type Track } from "@/data/curriculum";
 import { useAuth } from "@/hooks/use-auth";
@@ -34,7 +35,8 @@ export const Route = createFileRoute("/learn/$trackId")({
     if (!track || track.status === "soon") throw notFound();
     return { title: track.title, desc: track.desc };
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, params }) => ({
+    links: PLACE_LINES[params.trackId] ? placePreloads(params.trackId) : [],
     meta: [
       { title: `${loaderData?.title ?? "Lộ trình"} · Sonevo` },
       { name: "description", content: loaderData?.desc ?? "Lộ trình tiếng Anh giao tiếp" },
@@ -44,6 +46,21 @@ export const Route = createFileRoute("/learn/$trackId")({
   }),
   component: TrackPage,
 });
+
+/**
+ * The header picture is the first thing on the page. Which of the two shows depends on the width of
+ * the column, so windows between these sizes (sidebar or not) wait for the image itself.
+ */
+const placePreloads = (id: string) =>
+  [
+    { file: "tall", media: "(max-width: 867px)" },
+    { file: "scene", media: "(min-width: 1140px)" },
+  ].map(({ file, media }) => ({
+    rel: "preload",
+    as: "image",
+    href: `/study/places/${id}/${file}.webp`,
+    media,
+  }));
 
 function TrackPage() {
   const { trackId } = Route.useParams();
@@ -73,42 +90,53 @@ function TrackPage() {
     }
   };
 
+  const hasPlace = track.id in PLACE_LINES;
+  const mainAction = !user ? (
+    <Link to="/auth" search={{ mode: "signup", redirect: `/learn/${track.id}` }}>
+      Đăng ký để bắt đầu học
+    </Link>
+  ) : prog.next ? (
+    <Link to="/talk/$lessonId" params={{ lessonId: prog.next.id }}>
+      {prog.done ? "Học tiếp" : "Bắt đầu"}: {prog.next.titleVi}
+    </Link>
+  ) : null;
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[340px_1fr] xl:grid-cols-[360px_1fr] xl:gap-8">
+    <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)] xl:gap-8">
+      <Link
+        to="/learn"
+        className="-mb-5 inline-flex min-h-11 items-center gap-1.5 justify-self-start text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground lg:col-span-full xl:-mb-7"
+      >
+        <ArrowLeft className="size-4" /> Tất cả lộ trình
+      </Link>
+      {hasPlace && (
+        <div className="max-sm:-mx-4 lg:col-span-full">
+          <PlaceHead track={track} action={mainAction} />
+        </div>
+      )}
       {/* Sticky Left Track Overview Rail */}
       <aside className="space-y-4 lg:sticky lg:top-5 lg:self-start">
-        <Link
-          to="/learn"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" /> Tất cả lộ trình
-        </Link>
         <div className="overflow-hidden rounded-3xl border border-border bg-card">
-          <div
-            className={cn(
-              "relative overflow-hidden px-5 pt-5 pb-1 sm:px-6 sm:pt-6",
-              TRACK_ART[track.id]?.panel ?? DEFAULT_TRACK_PANEL,
-            )}
-          >
-            <h1 className="relative z-10 text-3xl leading-[1.12] font-[950]">{track.title}</h1>
-            <p className="relative z-10 mt-2 text-[15px] leading-snug font-bold opacity-90">
-              {track.subtitle}
-            </p>
-            <IslandCanvas
-              key={track.id}
-              id={track.id}
-              className="mx-auto mt-1 h-60 w-full max-w-72"
-              fallback={
-                <img
-                  src={trackIconSrc(track.id)}
-                  width={220}
-                  height={220}
-                  alt=""
-                  className="absolute inset-0 m-auto w-40 object-contain"
-                />
-              }
-            />
-          </div>
+          {!hasPlace && (
+            <div
+              className={cn(
+                "relative overflow-hidden px-5 pt-5 pb-1 sm:px-6 sm:pt-6",
+                TRACK_ART[track.id]?.panel ?? DEFAULT_TRACK_PANEL,
+              )}
+            >
+              <h1 className="relative z-10 text-3xl leading-[1.12] font-[950]">{track.title}</h1>
+              <p className="relative z-10 mt-2 text-[15px] leading-snug font-bold opacity-90">
+                {track.subtitle}
+              </p>
+              <img
+                src={trackIconSrc(track.id)}
+                width={220}
+                height={220}
+                alt=""
+                className="mx-auto my-6 w-40 object-contain"
+              />
+            </div>
+          )}
           <div className="p-5 sm:p-6">
             <p className="text-[15px] leading-relaxed text-muted-foreground">{track.desc}</p>
 
@@ -149,18 +177,17 @@ function TrackPage() {
                     </p>
                   </div>
                 </div>
-                <div className="mt-4 grid gap-2">
+                <div className="mt-4 grid gap-2 empty:hidden">
                   {prog.next ? (
-                    <Button
-                      size="lg"
-                      className="h-auto min-h-11 whitespace-normal text-center"
-                      asChild
-                    >
-                      <Link to="/talk/$lessonId" params={{ lessonId: prog.next.id }}>
-                        <Play className="size-3.5 fill-current" />{" "}
-                        {prog.done ? "Học tiếp" : "Bắt đầu"}: {prog.next.titleVi}
-                      </Link>
-                    </Button>
+                    !hasPlace && (
+                      <Button
+                        size="lg"
+                        className="h-auto min-h-11 whitespace-normal text-center"
+                        asChild
+                      >
+                        {mainAction}
+                      </Button>
+                    )
                   ) : (
                     <p className="rounded-xl bg-success-soft p-3 text-center text-xs font-semibold text-success">
                       🎉 Bạn đã hoàn thành lộ trình này!
@@ -179,11 +206,11 @@ function TrackPage() {
                 </div>
               </>
             ) : (
-              <Button size="lg" className="mt-5 w-full" asChild>
-                <Link to="/auth" search={{ mode: "signup", redirect: `/learn/${track.id}` }}>
-                  Đăng ký để bắt đầu học
-                </Link>
-              </Button>
+              !hasPlace && (
+                <Button size="lg" className="mt-5 w-full" asChild>
+                  {mainAction}
+                </Button>
+              )
             )}
 
             {/* Track-wide Study Kit & Sona Rush Shortcuts */}

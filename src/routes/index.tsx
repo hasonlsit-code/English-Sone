@@ -31,7 +31,7 @@ import { LessonGarden } from "@/components/dashboard/LessonGarden";
 import gardenStyles from "@/components/dashboard/garden.css?url";
 import { GuestPlacementDialog } from "@/components/learn/GuestPlacementDialog";
 import { StudioDemo } from "@/components/learn/StudioDemo";
-import { CourseWorld } from "@/components/home/CourseWorld";
+import { StoryScroll } from "@/components/home/StoryScroll";
 import { WorldHero } from "@/components/home/WorldHero";
 import { trackIconSrc } from "@/components/learn/track-art";
 import { TrackTile } from "@/components/learn/TrackTile";
@@ -104,26 +104,43 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
+// Runs while the HTML is still being read. Only this browser knows whether a session is stored.
+const MARK_MEMBER = `try{for(const k in localStorage)if(/^sb-.+-auth-token/.test(k))document.currentScript.parentElement.dataset.member=""}catch{}`;
+
 function HomePage() {
   const { user, loading } = useAuth();
-  if (loading) {
-    return (
-      <div className="space-y-5">
-        <Skeleton className="h-24 rounded-2xl" />
-        <div className="grid gap-4 lg:grid-cols-12">
-          <Skeleton className="h-56 rounded-3xl lg:col-span-8" />
-          <Skeleton className="h-56 rounded-3xl lg:col-span-4" />
-        </div>
-        <div className="grid gap-4 md:grid-cols-4">
-          <Skeleton className="h-24 rounded-2xl" />
-          <Skeleton className="h-24 rounded-2xl" />
-          <Skeleton className="h-24 rounded-2xl" />
-          <Skeleton className="h-24 rounded-2xl" />
-        </div>
+  if (user) return <Dashboard uid={user.id} />;
+  // The server cannot tell guests from members, so it sends the front page. A stored session swaps
+  // in the skeleton before first paint, until the account is confirmed.
+  return (
+    <div className="group/home" data-checking={loading ? "" : undefined} suppressHydrationWarning>
+      {loading && <script dangerouslySetInnerHTML={{ __html: MARK_MEMBER }} />}
+      <div className="hidden group-data-checking/home:group-data-member/home:block">
+        <DashboardSkeleton />
       </div>
-    );
-  }
-  return user ? <Dashboard uid={user.id} /> : <Landing />;
+      <div className="group-data-checking/home:group-data-member/home:hidden">
+        <Landing />
+      </div>
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-5">
+      <Skeleton className="h-24 rounded-2xl" />
+      <div className="grid gap-4 lg:grid-cols-12">
+        <Skeleton className="h-56 rounded-3xl lg:col-span-8" />
+        <Skeleton className="h-56 rounded-3xl lg:col-span-4" />
+      </div>
+      <div className="grid gap-4 md:grid-cols-4">
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
+      </div>
+    </div>
+  );
 }
 
 const FAQ = [
@@ -147,7 +164,9 @@ const FAQ = [
 
 function Landing() {
   const first = getTrack("core")!.units[0]!.lessons[0]!;
-  const guestDiag = readGuestDiagnosis();
+  // After hydration: the server never has an earlier placement result.
+  const [guestDiag, setGuestDiag] = useState<ReturnType<typeof readGuestDiagnosis>>(null);
+  useEffect(() => setGuestDiag(readGuestDiagnosis()), []);
   const diagTrack = guestDiag ? getTrack(guestDiag.result.track) : undefined;
   return (
     <div className="space-y-14 sm:space-y-20">
@@ -156,8 +175,8 @@ function Landing() {
       <StudioDemo />
 
       <div>
-        <CourseWorld />
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl bg-primary-soft p-5 sm:p-6">
+        <StoryScroll />
+        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl bg-primary-soft p-5 sm:p-6">
           <img
             src="/study/icons/target.webp"
             width={72}

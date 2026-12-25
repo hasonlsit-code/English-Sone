@@ -1,0 +1,501 @@
+/*
+ * The top of a course page: the place from the landing story, held still. Imported by styles.css.
+ * Values come from docs/design/course-header-mock.html and were set by eye: change them there too.
+ */
+.place-head-box {
+  container: head / inline-size;
+}
+.place-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 452px;
+  overflow: hidden;
+  border-radius: 28px;
+  color: var(--place-ink);
+  background: var(--place-ground);
+  font-size: 17px;
+  line-height: 1.6;
+
+  /* Tailwind's reset caps images at 100%; these pictures are wider than their box on purpose. */
+  img {
+    max-width: none;
+  }
+  .place-pic {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+  }
+  /* object-fit: cover by hand, so the airport sign can be real text that stays on its board */
+  .place-shot {
+    --w: max(100cqw, 177.78cqh);
+    position: absolute;
+    left: 50%;
+    top: var(--y, 88%);
+    width: var(--w);
+    aspect-ratio: 16 / 9;
+    translate: -50% calc(var(--y, 88%) * -1);
+  }
+  .place-shot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .place-shot .tall-img {
+    display: none;
+  }
+  .sign {
+    position: absolute;
+    left: 71.4%;
+    width: 28.6%;
+    top: 35.4%;
+    height: 9.6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5% 0 1.8%;
+    color: #ffe7b8;
+    font-weight: 850;
+    font-size: calc(var(--w) * 0.0185);
+    white-space: nowrap;
+  }
+  /* Calms the wall behind the words. Never covers the pets. */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: 60%;
+    background: linear-gradient(90deg, var(--veil) 46%, transparent);
+  }
+  &.flip::before {
+    inset: 0 0 0 auto;
+    background: linear-gradient(-90deg, var(--veil) 46%, transparent);
+  }
+  .dark &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: #140f24;
+    opacity: 0.16;
+  }
+  .place-copy {
+    width: min(31rem, 46%);
+    margin-left: clamp(24px, 4vw, 56px);
+    padding: 28px 0;
+  }
+  &.flip .place-copy {
+    margin-left: auto;
+    margin-right: clamp(24px, 4vw, 56px);
+    width: min(29rem, 42%);
+  }
+  .place-copy h1 {
+    font-size: clamp(2rem, 3.1vw, 2.75rem);
+    line-height: 1.08;
+    font-weight: 950;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+  .place-copy > p {
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.45;
+    font-weight: 700;
+  }
+  .device {
+    margin-top: 18px;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .device .say {
+    font-size: 23px;
+    line-height: 1.25;
+    font-weight: 850;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .device .vi {
+    margin-top: 5px;
+    font-size: 16px;
+    line-height: 1.4;
+    font-weight: 650;
+  }
+  .do {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .cta,
+  .hear {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    border: 0;
+    border-radius: 999px;
+    padding: 0 24px;
+    font-size: 17px;
+    line-height: 1.15;
+    font-weight: 900;
+    text-decoration: none;
+  }
+  .hear {
+    background: #fff;
+    color: #2b1a12;
+    font-weight: 800;
+    padding: 0 20px 0 16px;
+  }
+  .hear:hover {
+    background: #fff0e2;
+  }
+  .hear svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ---- ten places ---- */
+  &.core {
+    --place-ink: #4a1f0c;
+    --place-ground: #ffd9a0;
+    --veil: #ffe3b4c7;
+  }
+  &.core .device {
+    /* a shop sign on two cords */
+    position: relative;
+    margin-top: 34px;
+    padding: 14px 24px 16px;
+    border-radius: 8px;
+    background: #1f7f6d;
+    color: #fff6e2;
+    box-shadow:
+      inset 0 0 0 4px #1f7f6d,
+      inset 0 0 0 6px #a8e0cf,
+      0 14px 26px -16px #4a1f0c;
+  }
+  &.core .device::before {
+    content: "";
+    position: absolute;
+    left: 26px;
+    right: 26px;
+    bottom: 100%;
+    height: 18px;
+    border: solid #7a4526;
+    border-width: 0 3px;
+  }
+  &.pronunciation {
+    --place-ink: #ffe9dc;
+    --place-ground: #3b1431;
+    --veil: #35122da6;
+  }
+  &.pronunciation .say {
+    /* the words that carry the beat stand taller */
+    font-size: 24px;
+    font-weight: 600;
+    color: #ffd9c6;
+  }
+  &.pronunciation .say b {
+    font-size: 36px;
+    font-weight: 950;
+    color: #ffd35c;
+  }
+  &.ielts {
+    --place-ink: #fff0d6;
+    --place-ground: #2c1a10;
+    --veil: #24160ed1;
+  }
+  &.ielts .device {
+    /* a cue card */
+    padding: 15px 22px 16px;
+    border-radius: 4px;
+    background:
+      repeating-linear-gradient(#fff9ea 0 33px, #d9c8a4 33px 34px) 0 14px,
+      #fff9ea;
+    color: #3a2212;
+    rotate: -1deg;
+    box-shadow: 0 16px 30px -16px #000c;
+  }
+  &.ielts .device .say,
+  &.ielts .device .vi {
+    line-height: 34px;
+    margin: 0;
+  }
+  &.travel {
+    --place-ink: #242350;
+    --place-ground: #fbd9cd;
+    --y: 78%; /* keeps the check-in sign in view */
+    --veil: #ffeadfb8;
+  }
+  &.travel .device {
+    padding: 14px 22px 15px;
+    border-radius: 10px;
+    background: #242a5c;
+    color: #ffe7b8;
+  }
+  &.travel .device .vi {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 2px solid #4a5290;
+    color: #e6e7ff;
+  }
+  &.banking {
+    --place-ink: #143c31;
+    --place-ground: #f3ecdc;
+    --veil: #f3ecdc99;
+  }
+  &.banking .device {
+    padding: 15px 24px 18px;
+    border-top: 8px solid #1f5a4a;
+    background: #fffdf7;
+    color: #2b1a12;
+    rotate: -1.2deg;
+    box-shadow: 0 18px 32px -22px #143c31;
+  }
+  &.office {
+    --place-ink: #14305e;
+    --place-ground: #cfe8fb;
+    --veil: #dcefffa6;
+  }
+  &.office .device {
+    position: relative;
+    padding: 13px 24px 15px;
+    border-radius: 22px;
+    background: #2b62c9;
+    color: #fff;
+  }
+  &.office .device::after {
+    content: "";
+    position: absolute;
+    right: -13px;
+    bottom: 22px;
+    width: 16px;
+    height: 24px;
+    background: inherit;
+    clip-path: polygon(0 0, 100% 80%, 0 100%);
+  }
+  &.health {
+    --place-ink: #0c4a45;
+    --place-ground: #c9efe2;
+    --veil: #d6f4eaa6;
+  }
+  &.health .ticks {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    height: 48px;
+    align-items: center;
+    text-align: center;
+    border-radius: 14px;
+    background: #fff;
+    font-weight: 850;
+  }
+  &.health .ticks li:nth-child(6) {
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #ffb3a4;
+    box-shadow: 0 0 0 3px #ff7f6b;
+  }
+  &.fnb {
+    --place-ink: #fff2dd;
+    --place-ground: #3a1711;
+    --veil: #2c1118b3;
+  }
+  &.fnb .device {
+    padding: 16px 22px 26px;
+    background: #fffaf0;
+    color: #2b1a12;
+    --bite: 8px;
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom /
+        calc(var(--bite) * 2) 51% repeat-x,
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--bite)) no-repeat;
+  }
+  &.tech {
+    --place-ink: #eaf0ff;
+    --place-ground: #141a4a;
+    --veil: #11163f99;
+  }
+  &.tech .device {
+    /* a card from the team board */
+    padding: 14px 20px 16px;
+    border-radius: 12px;
+    background: #f5f7ff;
+    color: #171d4d;
+  }
+  &.tech .device .flag {
+    display: inline-block;
+    margin-bottom: 7px;
+    padding: 2px 10px;
+    border-radius: 6px;
+    background: #ffb27a;
+    font-size: 15px;
+    font-weight: 850;
+  }
+  &.sales {
+    --place-ink: #571a18;
+    --place-ground: #ffc4b0;
+    --veil: #ffd3c1a6;
+  }
+  &.sales .device {
+    /* a price tag */
+    padding: 15px 26px 16px 50px;
+    background: radial-gradient(circle at 25px 50%, #0000 0 7px, #fffaf0 7.6px);
+    clip-path: polygon(26px 0, 100% 0, 100% 100%, 26px 100%, 0 70%, 0 30%);
+    color: #571a18;
+  }
+
+  /* ---- short of room beside the pets: picture on top, words on the place's own colour ---- */
+  @media (max-width: 639px) {
+    border-radius: 0;
+  }
+  /* Asks for the width of its own column, not of the window: the signed-in sidebar takes 256px. */
+  @container head (max-width: 819px) {
+    .place-shot .wide-img {
+      display: none;
+    }
+    .place-shot .tall-img {
+      display: block;
+    }
+    & {
+      display: block;
+      min-height: 0;
+    }
+    &::before,
+    &.flip::before {
+      display: none;
+    }
+    .place-pic {
+      position: relative;
+      inset: auto;
+      height: min(82cqw, 420px);
+      margin: var(--frame-gap, 0);
+      border-radius: var(--frame-radius, 0);
+      border: var(--frame, 0);
+    }
+    .place-shot {
+      --w: max(100cqw, 80cqh);
+      top: 70%;
+      aspect-ratio: 4 / 5;
+      translate: -50% -70%;
+    }
+    .sign {
+      left: 50.2%;
+      width: 49.8%;
+      top: 28.8%;
+      height: 9.8%;
+      justify-content: flex-start;
+      gap: 11%;
+      padding: 0 0 0 3.5%;
+      font-size: calc(var(--w) * 0.046);
+    }
+    .place-copy,
+    &.flip .place-copy {
+      width: auto;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 20px 26px;
+    }
+    .place-copy h1 {
+      font-size: 30px;
+    }
+    .place-copy > p {
+      font-size: 16px;
+    }
+    .device {
+      margin-top: 14px;
+    }
+    .device .say {
+      font-size: 20px;
+    }
+    &.pronunciation .say b {
+      font-size: 29px;
+    }
+    &.core .device {
+      margin-top: 30px;
+    }
+    .do {
+      margin-top: 18px;
+      gap: 8px;
+    }
+    .cta,
+    .hear {
+      min-height: 48px;
+      font-size: 16px;
+      padding-inline: 18px;
+    }
+    &.travel {
+      --frame-gap: 16px 20px 0;
+      --frame-radius: 96px;
+      --frame: 9px solid #fff4ec;
+    }
+    &.banking {
+      --frame-gap: 16px 26px 0;
+      --frame-radius: 999px 999px 0 0;
+      --frame: 7px solid #d9a441;
+    }
+    &.health {
+      --frame-radius: 0 0 50% 50% / 0 0 34px 34px;
+    }
+    &.sales {
+      --frame-gap: 16px 34px 0;
+      --frame-radius: 999px 999px 26px 26px;
+      --frame: 9px solid #fff0df;
+    }
+    &.ielts {
+      --frame-gap: 16px 20px 0;
+      --frame-radius: 6px;
+      --frame: 8px double #d9a96a;
+    }
+    &.tech {
+      --frame-gap: 16px 20px 0;
+      --frame-radius: 18px;
+      --frame: 10px solid #2b3478;
+    }
+    &.travel .place-shot {
+      top: 84%; /* the sign is whole on phones and out of frame on wider columns, never cut in half */
+      translate: -50% -84%;
+    }
+    /* The studio's ring light */
+    &.pronunciation {
+      --frame-radius: 50%;
+      --frame: 9px solid #ffd9bd;
+    }
+    &.pronunciation .place-pic {
+      width: min(300px, 76cqw);
+      height: min(300px, 76cqw);
+      margin: 26px auto 6px;
+      box-shadow: 0 0 34px 4px #ffb98a80;
+    }
+    /* An open window with green shutters */
+    &.core {
+      --frame-gap: 16px 20px 0;
+    }
+    &.core .place-pic {
+      border: solid #2b8f7b;
+      border-width: 0 20px;
+      border-radius: 4px;
+      box-shadow: 0 7px 0 #fff0d6;
+    }
+    /* The awning */
+    &.fnb .place-pic::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 26px;
+      background: repeating-linear-gradient(90deg, #d9502f 0 25px, #fff0d8 25px 50px);
+      mask:
+        radial-gradient(circle 12.5px at 12.5px 13px, #000 98%, #0000) 0 0 / 25px 26px repeat-x,
+        linear-gradient(#000 0 0) 0 0 / 100% 13px no-repeat;
+    }
+  }
+}
