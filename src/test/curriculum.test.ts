@@ -16,7 +16,6 @@ import {
   trackProgress,
 } from "@/lib/curriculum";
 import { GRAMMAR_LESSONS, getGrammarLesson } from "@/lib/grammar";
-import { PLACEMENT_QUESTIONS, evaluatePlacement, recommendTrack } from "@/lib/placement";
 import type { ProgressMap } from "@/lib/srs";
 import type { Batch, Word } from "@/lib/vocab";
 
@@ -98,7 +97,7 @@ describe("curriculum content & Sonevo 2.0 QA gate", () => {
     for (const t of live) expect(trackLessons(t).length).toBeGreaterThanOrEqual(6);
 
     const lessons = allLessons();
-    expect(lessons.length).toBeGreaterThanOrEqual(84);
+    expect(lessons.length).toBe(89);
     for (const l of lessons) {
       expect(l.dialogue.gist, `${l.id} missing gist`).toBeDefined();
       expect(
@@ -229,23 +228,5 @@ describe("scoring & speech alignment", () => {
     const diff = alignSpeech("I like coffee", "She likes iced coffee.");
     expect(diff.missing).toContain("She");
     expect(diff.missing).toContain("iced");
-  });
-});
-
-describe("diagnostic placement", () => {
-  it("routes learners accurately across pronunciation, core, and ielts tracks", () => {
-    const allRight = PLACEMENT_QUESTIONS.map((q) => q.answer);
-    const allWrong = PLACEMENT_QUESTIONS.map((q) => (q.answer + 1) % 3);
-
-    // Spiky profile: misses both listening questions even if accuracy is perfect -> Track 0 pronunciation
-    const weakListening = PLACEMENT_QUESTIONS.map((q) =>
-      q.axis === "listening" ? (q.answer + 1) % 3 : q.answer,
-    );
-    expect(evaluatePlacement(weakListening, "work", "tech").track).toBe("pronunciation");
-    expect(evaluatePlacement(allWrong, "daily").track).toBe("pronunciation");
-    expect(evaluatePlacement(allRight, "exam").track).toBe("ielts");
-    expect(evaluatePlacement(allRight, "work", "banking").track).toBe("banking");
-    expect(recommendTrack("exam", "intermediate")).toBe("ielts");
-    expect(recommendTrack("daily", "beginner")).toBe("pronunciation");
   });
 });

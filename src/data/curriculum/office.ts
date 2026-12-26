@@ -7,7 +7,7 @@ export const officeTrack: Track = {
   subtitle: "Họp, email, phỏng vấn, thuyết trình & đàm phán",
   desc: "Tiếng Anh công sở toàn diện cho người đi làm: phỏng vấn, tham gia họp, email/điện thoại, thuyết trình 3 bước, đàm phán deadline và góp ý chuyên nghiệp.",
   icon: "Briefcase",
-  levels: "A2 → B2",
+  levels: "B1 → B2",
   audience: "Nhân viên văn phòng, quản lý dự án, sinh viên sắp ra trường chuẩn bị phỏng vấn công ty nước ngoài.",
   status: "available",
   units: [
@@ -27,7 +27,7 @@ export const officeTrack: Track = {
           grammarId: "countable-uncountable",
           microGrammar: {
             title: "“experience” (kinh nghiệm làm việc) là danh từ KHÔNG đếm được",
-            rule: "Khi nói về số năm kinh nghiệm, KHÔNG bao giờ thêm '-s' vào 'experience': 'three years of experience in marketing' (KHÔNG nói 'experiences').",
+            rule: "Khi nói về số năm kinh nghiệm, không thêm '-s' vào 'experience': 'three years of experience in marketing'. ('Experiences' chỉ dùng khi kể những trải nghiệm cụ thể.)",
             example: "I have three years of experience in marketing.",
           },
           phrases: [
@@ -35,12 +35,12 @@ export const officeTrack: Track = {
               en: "Tell me a little about yourself.",
               vi: "Hãy giới thiệu một chút về bản thân bạn.",
               ipa: "/tel miː ə ˈlɪtl əˈbaʊt jʊrˈself/",
-              pronunciationTip: "Câu mở màn 99% buổi phỏng vấn — trả lời theo công thức Quá khứ (kinh nghiệm) → Hiện tại (thế mạnh) → Tương lai (lý do ứng tuyển).",
+              pronunciationTip: "Câu mở màn rất hay gặp khi phỏng vấn — trả lời theo công thức Quá khứ (kinh nghiệm) → Hiện tại (thế mạnh) → Tương lai (lý do ứng tuyển).",
               register: "polite",
               chunks: ["Tell me", "a little", "about yourself."],
               cloze: {
                 target: "about yourself",
-                distractors: ["about you", "for yourself", "of yourself"],
+                distractors: ["about your", "for yourself", "of yourself"],
                 explain: "'about yourself' (đại từ phản thân: về chính bản thân bạn).",
               },
             },
@@ -81,7 +81,7 @@ export const officeTrack: Track = {
             {
               en: "Why do you want to work here?",
               vi: "Tại sao bạn muốn làm việc ở đây?",
-              ipa: "/waɪ də jə wɒnt tə wɜːrk hɪr/",
+              ipa: "/waɪ də jə wɑːnt tə wɜːrk hɪr/",
               pronunciationTip: "'want to' có thể nối mượt, nhấn vào 'WORK' và 'HERE'.",
               register: "neutral",
               chunks: ["Why do you", "want to", "work here?"],
@@ -224,7 +224,7 @@ export const officeTrack: Track = {
             {
               en: "In my opinion, we should focus on social media.",
               vi: "Theo tôi, chúng ta nên tập trung vào mạng xã hội.",
-              ipa: "/ɪn maɪ əˈpɪnjən wiː ʃʊd ˈfoʊkəs ɒn ˈsoʊʃl ˈmiːdiə/",
+              ipa: "/ɪn maɪ əˈpɪnjən wiː ʃʊd ˈfoʊkəs ɑːn ˈsoʊʃl ˈmiːdiə/",
               pronunciationTip: "'focus' luôn đi với giới từ 'on' ('focus on + N/V-ing').",
               register: "formal",
               chunks: ["In my opinion,", "we should focus on", "social media."],
@@ -244,7 +244,7 @@ export const officeTrack: Track = {
               cloze: {
                 target: "I agree",
                 distractors: ["I am agree", "I'm agreeing", "I have agree"],
-                explain: "Lỗi phổ biến nhất của người Việt: 'agree' là động từ, KHÔNG dùng 'I am agree'!",
+                explain: "Lỗi rất hay gặp: 'agree' là động từ, KHÔNG dùng 'I am agree'!",
               },
               vietlish: {
                 wrong: "I am agree with you.",
@@ -268,7 +268,7 @@ export const officeTrack: Track = {
             {
               en: "Sorry, could you explain that again?",
               vi: "Xin lỗi, bạn có thể giải thích lại không?",
-              ipa: "/ˈsɒri kʊd jə ɪkˈspleɪn ðæt əˈɡen/",
+              ipa: "/ˈsɑːri kʊd jə ɪkˈspleɪn ðæt əˈɡen/",
               pronunciationTip: "Chú ý: 'explain something TO someone' — KHÔNG nói 'explain me that'!",
               register: "polite",
               chunks: ["Sorry,", "could you explain", "that again?"],
@@ -298,7 +298,7 @@ export const officeTrack: Track = {
             {
               en: "Let's move on to the next point.",
               vi: "Chúng ta chuyển sang ý tiếp theo.",
-              ipa: "/lets muːv ɒn tə ðə nekst pɔɪnt/",
+              ipa: "/lets muːv ɑːn tə ðə nekst pɔɪnt/",
               pronunciationTip: "'move on to' = chuyển sang mục tiếp theo trong agenda họp.",
               register: "formal",
               chunks: ["Let's move on", "to", "the next point."],
@@ -404,8 +404,8 @@ export const officeTrack: Track = {
             {
               en: "I'm calling about the contract.",
               vi: "Tôi gọi về vấn đề hợp đồng.",
-              ipa: "/aɪm ˈkɔːlɪŋ əˈbaʊt ðə ˈkɒntrækt/",
-              pronunciationTip: "Danh từ 'contract' nhấn âm 1: CON-tract (/ˈkɒntrækt/).",
+              ipa: "/aɪm ˈkɔːlɪŋ əˈbaʊt ðə ˈkɑːntrækt/",
+              pronunciationTip: "Danh từ 'contract' nhấn âm 1: CON-tract (/ˈkɑːntrækt/).",
               register: "formal",
               chunks: ["I'm calling", "about", "the contract."],
               cloze: {
@@ -483,8 +483,8 @@ export const officeTrack: Track = {
               chunks: ["Thanks for", "getting back", "to me."],
               cloze: {
                 target: "getting back",
-                distractors: ["get back", "replying back", "coming back"],
-                explain: "Sau 'for' dùng V-ing ('getting back to me'); không dùng thừa 'reply back'.",
+                distractors: ["get back", "returning back", "turning back"],
+                explain: "Sau 'for' dùng V-ing ('getting back to me').",
               },
             },
           ],
@@ -626,7 +626,7 @@ export const officeTrack: Track = {
             {
               en: "To wrap up, our top priority is customer retention.",
               vi: "Để tóm gọn lại, ưu tiên hàng đầu của chúng ta là giữ chân khách hàng.",
-              ipa: "/tə ræp ʌp ˈaʊər tɒp praɪˈɒrəti ɪz ˈkʌstəmər rɪˈtenʃn/",
+              ipa: "/tə ræp ʌp ˈaʊər tɑːp praɪˈɔːrəti ɪz ˈkʌstəmər rɪˈtenʃn/",
               pronunciationTip: "'wrap up' (âm 'w' câm: /ræp ʌp/) = kết lại, tóm tắt cuối buổi.",
               register: "formal",
               chunks: ["To wrap up,", "our top priority", "is customer retention."],
@@ -700,7 +700,7 @@ export const officeTrack: Track = {
               },
             ],
           },
-          tip: "Tránh câu kết kiểu sinh viên 'That's the end of my presentation. Thank you.' — dùng 'To wrap up… I'd be happy to take any questions now.' sẽ tạo phong thái quản lý chuyên nghiệp ngay lập tức!",
+          tip: "Khi kết bài, tóm lại một câu bằng 'To wrap up…' rồi mời hỏi: 'I'd be happy to take any questions now.' Người nghe biết rõ đã đến phần hỏi đáp.",
         },
         {
           id: "office-u2-l2",
@@ -746,7 +746,7 @@ export const officeTrack: Track = {
             {
               en: "What if we deliver phase one on Friday?",
               vi: "Nếu chúng tôi giao giai đoạn một vào thứ Sáu thì sao?",
-              ipa: "/wʌt ɪf wiː dɪˈlɪvər feɪz wʌn ɒn ˈfraɪdeɪ/",
+              ipa: "/wʌt ɪf wiː dɪˈlɪvər feɪz wʌn ɑːn ˈfraɪdeɪ/",
               pronunciationTip: "'What if we…?' = đề xuất phương án trung dung cực khéo khi không thể giao hết 1 lần.",
               register: "polite",
               chunks: ["What if we", "deliver phase one", "on Friday?"],
@@ -772,7 +772,7 @@ export const officeTrack: Track = {
             {
               en: "If you confirm by tomorrow, we can offer a ten percent discount.",
               vi: "Nếu anh chị xác nhận trước ngày mai, chúng tôi có thể giảm mười phần trăm.",
-              ipa: "/ɪf juː kənˈfɜːrm baɪ təˈmɒroʊ wiː kæn ˈɒfər ə ten pərˈsent ˈdɪskaʊnt/",
+              ipa: "/ɪf juː kənˈfɜːrm baɪ təˈmɑːroʊ wiː kæn ˈɔːfər ə ten pərˈsent ˈdɪskaʊnt/",
               pronunciationTip: "'offer a discount' = đề xuất mức chiết khấu (trang trọng hơn 'give a discount').",
               register: "formal",
               chunks: ["If you confirm by tomorrow,", "we can offer", "a ten percent discount."],
@@ -785,13 +785,13 @@ export const officeTrack: Track = {
             {
               en: "Just to recap, we've agreed on the revised timeline.",
               vi: "Tóm lại để xác nhận, chúng ta đã thống nhất lịch trình điều chỉnh nhé.",
-              ipa: "/dʒʌst tə ˈriːkæp wiːv əˈɡriːd ɒn ðə rɪˈvaɪzd ˈtaɪmlaɪn/",
+              ipa: "/dʒʌst tə ˈriːkæp wiːv əˈɡriːd ɑːn ðə rɪˈvaɪzd ˈtaɪmlaɪn/",
               pronunciationTip: "'Just to recap,' (= Để chốt lại những gì vừa thống nhất) + 'agree ON + thỏa thuận'.",
               register: "formal",
               chunks: ["Just to recap,", "we've agreed on", "the revised timeline."],
               cloze: {
                 target: "agreed on",
-                distractors: ["agreed with to", "been agree on", "agreed about"],
+                distractors: ["agreed with to", "been agree on", "agreed to on"],
                 explain: "'agree WITH + người', nhưng 'agree ON + một điều khoản/kế hoạch/lịch trình'!",
               },
             },
@@ -866,7 +866,7 @@ export const officeTrack: Track = {
             {
               en: "I really appreciate your hard work on this project.",
               vi: "Mình rất trân trọng công sức bạn bỏ ra cho dự án này.",
-              ipa: "/aɪ ˈrɪəli əˈpriːʃieɪt jʊr hɑːrd wɜːrk ɒn ðɪs ˈprɒdʒekt/",
+              ipa: "/aɪ ˈriːəli əˈpriːʃieɪt jʊr hɑːrd wɜːrk ɑːn ðɪs ˈprɑːdʒekt/",
               pronunciationTip: "'appreciate' nhấn âm 2: ə-PREE-shee-ayt (/əˈpriːʃieɪt/); luôn ghi nhận nỗ lực trước khi góp ý.",
               register: "polite",
               chunks: ["I really appreciate", "your hard work", "on this project."],
@@ -950,7 +950,7 @@ export const officeTrack: Track = {
               q: "Hai người thống nhất thay đổi thói quen phối hợp nào sắp tới?",
               options: [
                 "Chuyển sang làm việc độc lập không cần báo cáo",
-                "Báo trước sớm hơn khi có vướng mắc và cập nhật nhanh mỗi thứ Tư",
+                "Báo trước sớm hơn khi thiết kế thay đổi và cập nhật nhanh mỗi thứ Tư",
                 "Họp kéo dài 2 tiếng mỗi ngày",
               ],
               answer: 1,

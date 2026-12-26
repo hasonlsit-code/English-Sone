@@ -1,9 +1,10 @@
-import type { PlacementResult } from "./placement";
+import { getPath } from "./paths";
+import { upgradeOldResult, type PlacementResult } from "./placement";
 import type { GoalId } from "./preferences";
 import type { SpeakingEvaluation } from "./speaking-eval";
 
 export interface GuestTrialScenario {
-  id: "greeting" | "coffee" | "intro" | "travel" | "ielts";
+  id: "repeat" | "greeting" | "coffee" | "intro" | "travel" | "ielts";
   label: string;
   level: "A1" | "A2" | "B1";
   context: string;
@@ -81,7 +82,7 @@ export const GUEST_TRIAL_SCENARIOS: readonly GuestTrialScenario[] = [
     ipa: "/kʊd juː tel miː haʊ tə ɡet tə ðə ˈnɪrɪst ˈsteɪʃən/",
     pronunciationTip: "Đọc lướt 'to' thành /tə/ và nhấn trọng âm vào 'NEAR-est' và 'STA-tion'.",
     vietlishWrong: "Show me the way go to station.",
-    vietlishWhy: "Dùng khung 'Could you tell me how to get to…?' tự nhiên và lịch sự chuẩn bản xứ.",
+    vietlishWhy: "Dùng khung 'Could you tell me how to get to…?' tự nhiên và lịch sự.",
   },
   {
     id: "ielts",
@@ -96,7 +97,22 @@ export const GUEST_TRIAL_SCENARIOS: readonly GuestTrialScenario[] = [
     ipa: "/aɪm ˈrɪəli ˈɪntə fəˈtɒɡrəfi bɪˈkɒz ɪt helps miː ʌnˈwaɪnd ˈæftər wɜːrk/",
     pronunciationTip: "Nhấn 'REALLY' và 'TOG' (pho-TOG-raphy); nối 'helps_me' mượt mà.",
     vietlishWrong: "I very like photography because it make me relax.",
-    vietlishWhy: "Không nói 'very like'; dùng 'really into' và 'helps me unwind' chuẩn Band 7+.",
+    vietlishWhy: "Không nói 'very like'; dùng 'really into' và 'helps me unwind'.",
+  },
+  {
+    id: "repeat",
+    label: "Nghe không kịp",
+    level: "A1",
+    context: "Người đối diện nói nhanh quá. Bạn nhờ họ nói lại.",
+    partnerName: "Alex",
+    partnerPromptEn: "The meeting is at half past three on the second floor.",
+    partnerPromptVi: "Cuộc họp lúc ba giờ rưỡi, ở tầng hai.",
+    targetEn: "Can you say that again?",
+    targetVi: "Bạn nói lại được không?",
+    ipa: "/kæn juː seɪ ðæt əˈɡen/",
+    pronunciationTip: "Nối 'that‿again'. Lên giọng nhẹ ở cuối câu.",
+    vietlishWrong: "You say again?",
+    vietlishWhy: "Muốn nhờ thì bắt đầu bằng “Can you…”, và cần “that” sau “say”.",
   },
 ];
 
@@ -114,8 +130,10 @@ export function pickGuestTrialForLesson(lessonId?: string): GuestTrialScenario {
   if (lessonId.startsWith("office") || lessonId.startsWith("tech") || lessonId.startsWith("bank")) {
     return BY_ID.get("intro")!;
   }
+  if (lessonId === "core-u0-l1") return BY_ID.get("repeat")!;
   if (lessonId.includes("u4")) return BY_ID.get("coffee")!;
-  if (lessonId.startsWith("core-u1")) return BY_ID.get("greeting")!;
+  if (lessonId.startsWith("core-u0") || lessonId.startsWith("core-u1"))
+    return BY_ID.get("greeting")!;
   return GUEST_TRIAL_SCENARIOS[0]!;
 }
 
@@ -149,43 +167,61 @@ export function markGuestAiUsed(): number {
   return Math.max(0, GUEST_AI_MAX_TURNS - next);
 }
 
-export interface StoredGuestDiagnosis {
-  result: PlacementResult;
-  goal?: GoalId | undefined;
-  workTrack?: string | undefined;
-  createdAt: number;
+const DIAGNOSIS_EVENT = "sonevo:guest-diagnosis";
+
+/** Calls back when the saved result changes, here or in another tab. */
+export function onGuestDiagnosis(callback: () => void) {
+  window.addEventListener(DIAGNOSIS_EVENT, callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener(DIAGNOSIS_EVENT, callback);
+    window.removeEventListener("storage", callback);
+  };
 }
 
-export function saveGuestDiagnosis(
-  result: PlacementResult,
-  opts?: { goal?: GoalId | undefined; workTrack?: string | undefined },
-) {
+export function rawGuestDiagnosis() {
+  try {
+    return localStorage.getItem(DIAGNOSIS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Stores the result. The page is told separately, with `announceGuestDiagnosis`: showing the new
+ * path replaces the doors, and with them the dialog that still shows the result.
+ */
+export function saveGuestDiagnosis(result: PlacementResult) {
   if (typeof window === "undefined") return;
   try {
-    const payload: StoredGuestDiagnosis = {
-      result,
-      goal: opts?.goal,
-      workTrack: opts?.workTrack,
-      createdAt: Date.now(),
-    };
-    localStorage.setItem(DIAGNOSIS_KEY, JSON.stringify(payload));
+    localStorage.setItem(DIAGNOSIS_KEY, JSON.stringify({ result, createdAt: Date.now() }));
   } catch {
     /* ignore */
   }
 }
 
-export function readGuestDiagnosis(): StoredGuestDiagnosis | null {
+export function announceGuestDiagnosis() {
+  window.dispatchEvent(new Event(DIAGNOSIS_EVENT));
+}
+
+/** What a guest found out on this device, for 14 days. */
+export function readGuestDiagnosis(): PlacementResult | null {
   if (typeof window === "undefined") return null;
+  const raw = rawGuestDiagnosis();
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(DIAGNOSIS_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<StoredGuestDiagnosis>;
-    if (!parsed?.result?.track || !parsed?.result?.level) return null;
-    // Expire after 14 days
-    if (typeof parsed.createdAt === "number" && Date.now() - parsed.createdAt > 14 * 86_400_000) {
-      return null;
+    const { result, goal, createdAt } = JSON.parse(raw) as {
+      result?: Partial<PlacementResult>;
+      goal?: GoalId;
+      createdAt?: number;
+    };
+    if (!result?.track || !result.level) return null;
+    if (typeof createdAt === "number" && Date.now() - createdAt > 14 * 86_400_000) return null;
+    if (!result.path) {
+      return upgradeOldResult({ level: result.level, track: result.track, goal }) ?? null;
     }
-    return parsed as StoredGuestDiagnosis;
+    const stages = getPath(result.path, result.workTrack)?.stages;
+    return stages?.some((s) => s.id === result.startStage) ? (result as PlacementResult) : null;
   } catch {
     return null;
   }
@@ -195,6 +231,7 @@ export function clearGuestDiagnosis() {
   if (typeof window === "undefined") return;
   try {
     localStorage.removeItem(DIAGNOSIS_KEY);
+    window.dispatchEvent(new Event(DIAGNOSIS_EVENT));
   } catch {
     /* ignore */
   }

@@ -1,14 +1,16 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { KeyRound, Loader2, LogOut, Mail, ShieldAlert, Target, UserRound } from "lucide-react";
+import { KeyRound, Loader2, LogOut, Mail, Map, ShieldAlert, Target, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
-import { TrackIcon } from "@/components/learn/bits";
+import { StageStrip } from "@/components/learn/StageStrip";
+import { StartFinderDialog } from "@/components/learn/StartFinderDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { TRACKS } from "@/data/curriculum";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth, useSignOut } from "@/hooks/use-auth";
+import { useLearningPath } from "@/hooks/use-learning-path";
 import {
   isLegacyEmail,
   updatePassword,
@@ -16,6 +18,7 @@ import {
   validateEmail,
   validatePassword,
 } from "@/lib/account";
+import { whereText } from "@/lib/paths";
 import { DAILY_GOALS, DEFAULT_DAILY_XP, savePrefs, usePrefs } from "@/lib/preferences";
 import { useProfile } from "@/lib/progress";
 import { cn } from "@/lib/utils";
@@ -98,44 +101,13 @@ function AccountPage() {
         </div>
       </Card>
 
-      <Card title="Lộ trình chính" icon={<UserRound className="size-5" />}>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {TRACKS.filter((t) => t.status !== "soon").map((t) => {
-            const active = (prefs.track ?? "core") === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                disabled={saving === "track"}
-                onClick={() => void save("track", { track: t.id })}
-                className={cn(
-                  "flex items-center gap-3 rounded-2xl border-2 p-3 text-left",
-                  active
-                    ? "border-primary bg-primary-soft"
-                    : "border-border hover:border-primary/40",
-                )}
-              >
-                <TrackIcon track={t} size="sm" />
-                <span className="min-w-0">
-                  <span className="block truncate font-bold">{t.title}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{t.levels}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </Card>
+      <PathCard />
 
       {!legacy && <PasswordCard />}
 
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={() => void save("onboard", { onboarded: false })}>
-          Làm lại khảo sát mục tiêu
-        </Button>
-        <Button variant="ghost" onClick={() => void signOut()}>
-          <LogOut /> Đăng xuất
-        </Button>
-      </div>
+      <Button variant="ghost" onClick={() => void signOut()}>
+        <LogOut /> Đăng xuất
+      </Button>
     </div>
   );
 }
@@ -148,6 +120,40 @@ function Card({ title, icon, children }: { title: string; icon: ReactNode; child
       </h2>
       {children}
     </section>
+  );
+}
+
+function PathCard() {
+  const { ready, position } = useLearningPath();
+  return (
+    <Card title="Lộ trình của bạn" icon={<Map className="size-5" />}>
+      {!ready ? (
+        <Skeleton className="h-36 rounded-2xl" />
+      ) : (
+        <>
+          {position ? (
+            <>
+              <p className="text-xl font-black">{position.path.title}</p>
+              <p className="mt-0.5 mb-4 text-muted-foreground">
+                {whereText(position)}
+                {position.next && <>. Bài tiếp theo: {position.next.titleVi}</>}
+              </p>
+              <StageStrip position={position} />
+            </>
+          ) : (
+            <p className="text-muted-foreground">Bạn chưa chọn lộ trình nào.</p>
+          )}
+          <StartFinderDialog>
+            <Button size="lg" variant="outline" className="mt-5">
+              {position ? "Đổi lộ trình" : "Tìm điểm bắt đầu"}
+            </Button>
+          </StartFinderDialog>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Bài đã đạt vẫn giữ nguyên khi bạn đổi.
+          </p>
+        </>
+      )}
+    </Card>
   );
 }
 

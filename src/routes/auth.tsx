@@ -105,8 +105,10 @@ export const Route = createFileRoute("/auth")({
 function safeRedirect(r: string | undefined) {
   if (!r) return "/";
   try {
-    const u = new URL(r, window.location.origin);
-    if (u.origin !== window.location.origin || u.pathname.startsWith("/auth")) return "/";
+    // The server has no window; without a stand-in it drew this page differently from the browser.
+    const origin = typeof window === "undefined" ? "http://localhost" : window.location.origin;
+    const u = new URL(r, origin);
+    if (u.origin !== origin || u.pathname.startsWith("/auth")) return "/";
     return u.pathname + u.search;
   } catch {
     return "/";
@@ -135,7 +137,7 @@ function redirectContextInfo(r: string | undefined): {
   if (path.startsWith("/talk/")) {
     return {
       title: "Bài học giao tiếp trọn vẹn cùng AI Sona",
-      desc: "Đăng nhập để học đủ 5 chặng, luyện nói AI chấm 4 tiêu chí không giới hạn và lưu sao hoàn thành.",
+      desc: "Đăng nhập để học trọn bài, luyện nói AI chấm 4 tiêu chí không giới hạn và lưu sao hoàn thành.",
     };
   }
   if (path.startsWith("/apply/")) {

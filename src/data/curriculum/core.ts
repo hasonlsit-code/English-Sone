@@ -1,21 +1,23 @@
 import { coreExtraUnits } from "./core-extra";
+import { starterUnit } from "./core-starter";
 import type { Track } from "./types";
 
 /**
  * Giao tiếp cơ bản (General English for everyday communication), A1 → A2+.
- * Ordered by communicative need: meet people → daily life → time & plans → food → shopping → getting around → health & home → stories & opinions.
+ * Ordered by communicative need: first aid → meet people → daily life → time & plans → food → shopping → getting around → health & home → stories & opinions.
  */
 export const coreTrack: Track = {
   id: "core",
   kind: "core",
   title: "Giao tiếp cơ bản",
   subtitle: "Nền tảng cho mọi người học",
-  desc: "Lộ trình 8 chủ đề, 24 bài giúp bạn tự tin chào hỏi, làm quen, gọi món, mua sắm, hỏi đường, chăm sóc sức khỏe, kể chuyện và nêu ý kiến bằng tiếng Anh.",
+  desc: "9 chủ đề, 27 bài: nhờ nói lại khi nghe không kịp, chào hỏi, làm quen, gọi món, mua sắm, hỏi đường, chăm sóc sức khỏe, kể chuyện và nêu ý kiến bằng tiếng Anh.",
   icon: "MessagesSquare",
   levels: "A1 → A2+",
-  audience: "Người mới bắt đầu hoặc mất gốc, muốn nói được tiếng Anh trong 8–12 tuần.",
+  audience: "Người mới bắt đầu hoặc mất gốc, muốn nói được trong những tình huống hằng ngày.",
   status: "available",
   units: [
+    starterUnit,
     {
       id: "core-u1",
       title: "Chào hỏi & làm quen",
@@ -31,8 +33,8 @@ export const coreTrack: Track = {
           minutes: 8,
           grammarId: "present-simple",
           microGrammar: {
-            title: "Tránh câu sáo rỗng “I'm fine, thank you, and you?”",
-            rule: "Trong giao tiếp thật, người bản xứ trả lời ngắn gọn, tự nhiên như “Pretty good”, “Not bad, thanks”, rồi hỏi lại bằng “And you?” hoặc “How about you?”.",
+            title: "“I'm fine, thanks” đúng và lịch sự; học thêm vài cách đáp khác",
+            rule: "“I'm fine, thanks” luôn dùng được. Để đỡ lặp, bạn có thể đáp “Pretty good” hoặc “Not bad, thanks”, rồi hỏi lại bằng “And you?” hoặc “How about you?”.",
             example: "How's it going? — Not bad, thanks! How about you?",
           },
           phrases: [
@@ -82,7 +84,7 @@ export const coreTrack: Track = {
             {
               en: "Not bad, thank you.",
               vi: "Cũng ổn, cảm ơn bạn.",
-              ipa: "/nɒt bæd θæŋk juː/",
+              ipa: "/nɑːt bæd θæŋk juː/",
               pronunciationTip: "Đặt đầu lưỡi giữa hai răng cho âm /θ/ trong 'thank'.",
               register: "neutral",
               chunks: ["Not bad,", "thank", "you."],
@@ -202,7 +204,7 @@ export const coreTrack: Track = {
               },
             ],
           },
-          tip: "Người bản xứ hỏi “How are you?” như một lời chào, không cần kể chi tiết. Đáp ngắn gọn rồi hỏi lại “And you?” là lịch sự nhất. Khi ai chúc “Have a good day”, luôn đáp “You too!” chứ không nói “Me too!”.",
+          tip: "Người bản xứ hỏi “How are you?” như một lời chào, không cần kể chi tiết. Đáp ngắn gọn rồi hỏi lại “And you?” là đủ lịch sự. Khi ai chúc “Have a good day”, luôn đáp “You too!” chứ không nói “Me too!”.",
           aiMission: {
             scenario: "Sona là đồng nghiệp gặp bạn ở thang máy văn phòng vào sáng thứ Năm.",
             checklist: [
@@ -225,7 +227,7 @@ export const coreTrack: Track = {
           grammarId: "present-simple",
           microGrammar: {
             title: "Bắt buộc có mạo từ “a / an” trước nghề nghiệp",
-            rule: "Tiếng Việt nói 'Tôi là kế toán' (không có từ 'một'), nhưng tiếng Anh luôn phải có a/an trước danh từ nghề nghiệp số ít: a trước phụ âm, an trước nguyên âm (a, e, i, o, u).",
+            rule: "Tiếng Việt nói 'Tôi là kế toán' (không có từ 'một'), nhưng tiếng Anh luôn phải có a/an trước danh từ nghề nghiệp số ít: a trước âm phụ âm, an trước âm nguyên âm. Xét theo cách đọc, không theo chữ viết: an engineer, an IT engineer, nhưng a university teacher.",
             example: "I work as an accountant. · I'm a designer. · She is an engineer.",
           },
           phrases: [
@@ -263,7 +265,7 @@ export const coreTrack: Track = {
             {
               en: "Where are you from?",
               vi: "Bạn đến từ đâu?",
-              ipa: "/wer ɑːr juː frɒm/",
+              ipa: "/wer ɑːr juː frʌm/",
               pronunciationTip: "Câu hỏi bắt đầu bằng Wh- (Where/What) xuống giọng ở cuối câu ('from ↘').",
               register: "neutral",
               chunks: ["Where", "are you", "from?"],
@@ -280,7 +282,7 @@ export const coreTrack: Track = {
             {
               en: "I'm from Da Nang, Vietnam.",
               vi: "Tôi đến từ Đà Nẵng, Việt Nam.",
-              ipa: "/aɪm frɒm dɑː næŋ ˌvjetˈnæm/",
+              ipa: "/aɪm frʌm dɑː næŋ ˌvjetˈnæm/",
               pronunciationTip: "Trong tiếng Anh, 'Vietnam' nhấn vào âm 2: Viet-NAM (/ˌvjetˈnæm/).",
               register: "neutral",
               chunks: ["I'm from", "Da Nang,", "Vietnam."],
@@ -301,8 +303,8 @@ export const coreTrack: Track = {
             {
               en: "What do you do?",
               vi: "Bạn làm nghề gì?",
-              ipa: "/ˈwɒdəjə duː/",
-              pronunciationTip: "'What do you' đọc lướt rất nhanh thành /ˈwɒdəjə/, nhấn rõ vào chữ 'DO' cuối câu.",
+              ipa: "/ˈwʌdəjə duː/",
+              pronunciationTip: "'What do you' đọc lướt rất nhanh thành /ˈwʌdəjə/, nhấn rõ vào chữ 'DO' cuối câu.",
               register: "neutral",
               note: "Hỏi về công việc, không phải “bạn đang làm gì”.",
               chunks: ["What", "do you", "do?"],
@@ -452,7 +454,7 @@ export const coreTrack: Track = {
             {
               en: "Sorry, I have to go now.",
               vi: "Xin lỗi, giờ mình phải đi rồi.",
-              ipa: "/ˈsɒri aɪ hæf tə ɡoʊ naʊ/",
+              ipa: "/ˈsɑːri aɪ hæf tə ɡoʊ naʊ/",
               pronunciationTip: "'have to' khi nghĩa là 'phải làm gì' đọc với âm /f/: /hæftə/ ('háp-tơ'), không đọc /hæv/!",
               register: "polite",
               chunks: ["Sorry,", "I have to", "go now."],
@@ -475,7 +477,7 @@ export const coreTrack: Track = {
               chunks: ["Can I have", "your phone", "number?"],
               cloze: {
                 target: "Can I have",
-                distractors: ["Give me", "Can you give", "Do I take"],
+                distractors: ["Can I to have", "Am I have", "Do I take"],
                 explain: "'Can I have…?' là cách xin thông tin/đồ vật cực kỳ lịch sự và tự nhiên.",
               },
               pattern: {
@@ -486,7 +488,7 @@ export const coreTrack: Track = {
             {
               en: "Are you on Facebook?",
               vi: "Bạn có dùng Facebook không?",
-              ipa: "/ɑːr juː ɒn ˈfeɪsbʊk/",
+              ipa: "/ɑːr juː ɑːn ˈfeɪsbʊk/",
               pronunciationTip: "Với mạng xã hội (Facebook, Zalo, LinkedIn, Instagram), người bản xứ dùng giới từ 'on'!",
               register: "casual",
               chunks: ["Are you", "on", "Facebook?"],
@@ -636,7 +638,7 @@ export const coreTrack: Track = {
               en: "I have one younger sister.",
               vi: "Tôi có một em gái.",
               ipa: "/aɪ hæv wʌn ˈjʌŋɡər ˈsɪstər/",
-              pronunciationTip: "Dùng 'younger sister / older brother' — tuyệt đối không dịch thẳng thành 'small sister' hay 'big brother' khi giới thiệu tuổi!",
+              pronunciationTip: "Nói rõ tuổi thì dùng 'younger sister / older brother'. 'Little sister' và 'big brother' cũng đúng, nghe thân mật hơn; chỉ 'small sister' là sai.",
               register: "neutral",
               chunks: ["I have", "one younger", "sister."],
               cloze: {
@@ -667,13 +669,13 @@ export const coreTrack: Track = {
               },
               vietlish: {
                 wrong: "Have four peoples in my family.",
-                why: "Không bao giờ bắt đầu câu bằng 'Have…' (phải là 'There are…') và 'people' đã là số nhiều, không thêm 's'!",
+                why: "Để nói có bao nhiêu người, dùng 'There are…', không mở câu kể bằng 'Have…'. 'People' đã là số nhiều nên không thêm 's'.",
               },
             },
             {
               en: "What do you do in your free time?",
               vi: "Bạn làm gì vào thời gian rảnh?",
-              ipa: "/ˈwɒdəjə duː ɪn jʊr friː taɪm/",
+              ipa: "/ˈwʌdəjə duː ɪn jʊr friː taɪm/",
               pronunciationTip: "Cụm thời gian cố định dùng giới từ 'in': 'in your free time'.",
               register: "neutral",
               chunks: ["What do you do", "in your", "free time?"],
@@ -686,7 +688,7 @@ export const coreTrack: Track = {
             {
               en: "I like watching movies and playing badminton.",
               vi: "Tôi thích xem phim và chơi cầu lông.",
-              ipa: "/aɪ laɪk ˈwɒtʃɪŋ ˈmuːviz ənd ˈpleɪɪŋ ˈbædmɪntən/",
+              ipa: "/aɪ laɪk ˈwɑːtʃɪŋ ˈmuːviz ənd ˈpleɪɪŋ ˈbædmɪntən/",
               pronunciationTip: "Đọc rõ âm /z/ số nhiều của 'movies'; nhấn âm 1 ở 'BAD-min-ton'.",
               register: "neutral",
               note: "like + V-ing để nói sở thích.",
@@ -862,8 +864,8 @@ export const coreTrack: Track = {
             {
               en: "I have lunch with my colleagues.",
               vi: "Tôi ăn trưa với đồng nghiệp.",
-              ipa: "/aɪ hæv lʌntʃ wɪð maɪ ˈkɒliːɡz/",
-              pronunciationTip: "'colleagues' đọc 2 âm tiết /ˈkɒl-iːɡz/ (nhấn âm 1, âm cuối /z/), đừng nhầm với 'college' (đại học)!",
+              ipa: "/aɪ hæv lʌntʃ wɪð maɪ ˈkɑːliːɡz/",
+              pronunciationTip: "'colleagues' đọc 2 âm tiết /ˈkɑːl-iːɡz/ (nhấn âm 1, âm cuối /z/), đừng nhầm với 'college' (đại học)!",
               register: "neutral",
               chunks: ["I have lunch", "with my", "colleagues."],
               cloze: {
@@ -919,7 +921,7 @@ export const coreTrack: Track = {
             lines: [
               ["A", "What time do you get up?", "Bạn dậy lúc mấy giờ?"],
               ["B", "I usually get up at six thirty.", "Mình thường dậy lúc sáu giờ rưỡi."],
-              ["A", "Wow, that's early! How do you go to work?", "Ồ, sớm thế! Bạn đi làm bằng gì?"],
+              ["A", "Wow, that's early! How do you get to work?", "Ồ, sớm thế! Bạn đi làm bằng gì?"],
               [
                 "B",
                 "I go to work by motorbike. I start work at eight.",
@@ -952,13 +954,13 @@ export const coreTrack: Track = {
                   },
                   {
                     text: "At five. Then I go to bed.",
-                    whyWrong: "James đang hỏi bạn đi làm bằng phương tiện gì ('How do you go to work?').",
+                    whyWrong: "James đang hỏi bạn đi làm bằng phương tiện gì ('How do you get to work?').",
                   },
                 ],
               },
             ],
           },
-          tip: "Với he/she/it, động từ thêm -s: She gets up, He goes to work. Đây là lỗi phổ biến nhất của người Việt.",
+          tip: "Với he/she/it, động từ thêm -s: She gets up, He goes to work. Người Việt rất hay bỏ quên -s này khi nói.",
         },
         {
           id: "core-u2-l3",
@@ -971,7 +973,7 @@ export const coreTrack: Track = {
           grammarId: "past-simple",
           microGrammar: {
             title: "Dùng “It” làm chủ ngữ giả cho thời tiết",
-            rule: "Tiếng Việt nói 'Hôm nay nóng thật', tiếng Anh luôn phải có chủ ngữ giả 'It': 'It's really hot today' (không nói 'Today is hot' nghe hơi cứng).",
+            rule: "Tiếng Việt nói 'Hôm nay nóng thật', tiếng Anh luôn phải có chủ ngữ giả 'It': 'It's really hot today' ('Today is hot' không sai, chỉ là ít gặp hơn).",
             example: "It's really hot today. · It looks like it's going to rain.",
           },
           phrases: [
@@ -992,7 +994,7 @@ export const coreTrack: Track = {
             {
               en: "It's really hot today.",
               vi: "Hôm nay nóng thật.",
-              ipa: "/ɪts ˈrɪəli hɒt təˈdeɪ/",
+              ipa: "/ɪts ˈriːəli hɑːt təˈdeɪ/",
               pronunciationTip: "Nhấn rõ 'REALLY HOT' và bật /t/ cuối 'hot'.",
               register: "casual",
               chunks: ["It's", "really hot", "today."],
@@ -1168,8 +1170,8 @@ export const coreTrack: Track = {
               chunks: ["It's", "a quarter past", "nine."],
               cloze: {
                 target: "past",
-                distractors: ["over", "after", "pass"],
-                explain: "Giờ hơn dùng 'past' ('quarter past nine' = 9:15), giờ kém dùng 'to' ('quarter to ten' = 9:45).",
+                distractors: ["over", "than", "pass"],
+                explain: "Giờ hơn dùng 'past' ('quarter past nine' = 9:15; người Mỹ còn nói 'quarter after nine'), giờ kém dùng 'to' ('quarter to ten' = 9:45).",
               },
             },
             {
@@ -1324,7 +1326,7 @@ export const coreTrack: Track = {
             {
               en: "Would you like to have coffee?",
               vi: "Bạn có muốn đi uống cà phê không?",
-              ipa: "/wʊd jə laɪk tə hæv ˈkɒfi/",
+              ipa: "/wʊd jə laɪk tə hæv ˈkɔːfi/",
               pronunciationTip: "Sau 'Would you like' luôn có 'to + V' ('to have coffee'); nối 'would you' thành /wʊdʒə/.",
               register: "polite",
               chunks: ["Would you like", "to have", "coffee?"],
@@ -1374,7 +1376,7 @@ export const coreTrack: Track = {
               chunks: ["How about", "Sunday", "afternoon?"],
               cloze: {
                 target: "How about",
-                distractors: ["How is", "What for", "Why about"],
+                distractors: ["How to", "What for", "Why about"],
                 explain: "Đề xuất phương án thay thế: 'How about + thời gian/V-ing?' hoặc 'What about…?'.",
               },
               pattern: {
@@ -1391,7 +1393,7 @@ export const coreTrack: Track = {
               chunks: ["Let's meet", "at the café", "at three."],
               cloze: {
                 target: "Let's meet",
-                distractors: ["Let's to meet", "We meet", "Let meeting"],
+                distractors: ["Let's to meet", "Let we meet", "Let meeting"],
                 explain: "'Let's + V nguyên mẫu' dùng để chốt kế hoạch.",
               },
             },
@@ -1491,7 +1493,7 @@ export const coreTrack: Track = {
           grammarId: "modal-verbs",
           microGrammar: {
             title: "Xưng tên qua điện thoại: “This is…” chứ không phải “I am…”",
-            rule: "Khi gọi điện thoại tiếng Anh (không nhìn thấy mặt), người bản xứ luôn xưng 'This is Lan speaking' và hỏi 'Who is this?' thay vì 'I am Lan'.",
+            rule: "Khi gọi điện (không nhìn thấy mặt), cách xưng tên quen thuộc là 'This is Lan' hoặc 'This is Lan speaking'. Với bạn bè, 'Hi, it's Lan' cũng tự nhiên. Tránh mở lời bằng 'I am Lan'.",
             example: "Hello, this is Lan speaking. Could I speak to Mr. Smith, please?",
           },
           phrases: [
@@ -1522,7 +1524,7 @@ export const coreTrack: Track = {
               chunks: ["Could I speak", "to Mr. Smith,", "please?"],
               cloze: {
                 target: "speak to",
-                distractors: ["meet with", "talk at", "speak with to"],
+                distractors: ["meet to", "talk at", "speak with to"],
                 explain: "Xin nối máy gặp ai qua điện thoại: 'speak to + tên' (không dùng 'meet' vì gọi điện không gặp mặt trực tiếp).",
               },
               vietlish: {
@@ -1533,8 +1535,8 @@ export const coreTrack: Track = {
             {
               en: "Hold on, please.",
               vi: "Xin vui lòng giữ máy.",
-              ipa: "/hoʊld ɒn pliːz/",
-              pronunciationTip: "Nối 'Hold‿on' (/hoʊldɒn/); trang trọng hơn có thể nói 'Just a moment, please.'",
+              ipa: "/hoʊld ɑːn pliːz/",
+              pronunciationTip: "Nối 'Hold‿on' (/hoʊldɑːn/); trang trọng hơn có thể nói 'Just a moment, please.'",
               register: "polite",
               chunks: ["Hold", "on,", "please."],
               cloze: {
@@ -1546,7 +1548,7 @@ export const coreTrack: Track = {
             {
               en: "He's not here right now.",
               vi: "Hiện giờ anh ấy không có ở đây.",
-              ipa: "/hiːz nɒt hɪr raɪt naʊ/",
+              ipa: "/hiːz nɑːt hɪr raɪt naʊ/",
               pronunciationTip: "Trong văn phòng còn hay dùng 'He's not available at the moment'.",
               register: "neutral",
               chunks: ["He's not here", "right", "now."],
@@ -1688,7 +1690,7 @@ export const coreTrack: Track = {
               chunks: ["Can I get", "a latte,", "please?"],
               cloze: {
                 target: "Can I get",
-                distractors: ["Give me", "I am want", "Take me"],
+                distractors: ["Can I to get", "I am want", "Take me"],
                 explain: "'Can I get…?' hoặc 'I'd like…' là cách gọi đồ chuẩn bản xứ và lịch sự nhất.",
               },
               vietlish: {
@@ -1709,7 +1711,7 @@ export const coreTrack: Track = {
               chunks: ["What size", "would you", "like?"],
               cloze: {
                 target: "would you",
-                distractors: ["do you", "are you", "will you"],
+                distractors: ["you would", "are you", "will you"],
                 explain: "'What size would you like?' là câu hỏi lịch sự chuẩn của nhân viên phục vụ.",
               },
             },
@@ -1722,7 +1724,7 @@ export const coreTrack: Track = {
               chunks: ["A medium", "one,", "please."],
               cloze: {
                 target: "medium",
-                distractors: ["middle", "center", "normal"],
+                distractors: ["middle", "center", "half"],
                 explain: "Cỡ đồ uống/quần áo chuẩn: small (nhỏ) – medium (vừa) – large (lớn). Không dùng 'middle'.",
               },
               vietlish: {
@@ -1894,7 +1896,7 @@ export const coreTrack: Track = {
             {
               en: "What do you recommend?",
               vi: "Bạn gợi ý món gì?",
-              ipa: "/ˈwɒdəjə ˌrekəˈmend/",
+              ipa: "/ˈwʌdəjə ˌrekəˈmend/",
               pronunciationTip: "'recommend' nhấn âm 3: re-cə-MEND (/ˌrekəˈmend/).",
               register: "neutral",
               chunks: ["What", "do you", "recommend?"],
@@ -1918,7 +1920,7 @@ export const coreTrack: Track = {
               chunks: ["I'll have", "the grilled", "chicken."],
               cloze: {
                 target: "I'll have",
-                distractors: ["I will eat", "I'm having to", "Give me"],
+                distractors: ["I'll having", "I'm having to", "I have will"],
                 explain: "'I'll have + tên món' là cách gọi món tự nhiên nhất tại nhà hàng.",
               },
               pattern: {
@@ -2038,8 +2040,8 @@ export const coreTrack: Track = {
           grammarId: "past-simple",
           microGrammar: {
             title: "Phân biệt giới từ thanh toán: “by card” vs “in cash”",
-            rule: "Trả qua thẻ/chuyển khoản dùng 'by' ('pay by card', 'pay by bank transfer'); riêng tiền mặt dùng 'in cash' (không nói 'by cash').",
-            example: "Can I pay by card? — Sorry, we only take payment in cash.",
+            rule: "Trả qua thẻ/chuyển khoản dùng 'by' ('pay by card', 'pay by bank transfer'); riêng tiền mặt dùng 'in cash'. Bạn có thể gặp 'pay by cash', nhưng 'in cash' là cách chắc chắn đúng.",
+            example: "Can I pay by card? — Sorry, we only take cash.",
           },
           phrases: [
             {
@@ -2065,12 +2067,12 @@ export const coreTrack: Track = {
               chunks: ["Can I pay", "by", "card?"],
               cloze: {
                 target: "by",
-                distractors: ["with", "on", "in"],
+                distractors: ["in", "at", "for"],
                 explain: "Cụm cố định: 'pay by card' (thẻ) và 'pay in cash' (tiền mặt).",
               },
               vietlish: {
-                wrong: "Can I pay by cash?",
-                why: "Tiền mặt dùng 'in cash' (hoặc 'with cash'), chỉ có thẻ mới dùng 'by card'.",
+                wrong: "Can I pay in card?",
+                why: "Thẻ dùng 'by card' (hoặc 'with a card'); 'in' đi với tiền mặt: 'in cash'.",
               },
             },
             {
@@ -2082,7 +2084,7 @@ export const coreTrack: Track = {
               chunks: ["Let's", "split", "the bill."],
               cloze: {
                 target: "split",
-                distractors: ["divide", "cut", "share out"],
+                distractors: ["break", "cut", "slice"],
                 explain: "Chia hóa đơn ăn uống tự nhiên nhất là 'split the bill' (không dùng 'cut the bill').",
               },
             },
@@ -2095,7 +2097,7 @@ export const coreTrack: Track = {
               chunks: ["Keep", "the", "change."],
               cloze: {
                 target: "change",
-                distractors: ["extra money", "rest", "small money"],
+                distractors: ["exchange", "returning", "small money"],
                 explain: "'the change' = tiền thối lại.",
               },
             },
@@ -2115,13 +2117,13 @@ export const coreTrack: Track = {
             {
               en: "I think there's a mistake on the bill.",
               vi: "Tôi nghĩ hóa đơn bị nhầm.",
-              ipa: "/aɪ θɪŋk ðerz ə mɪˈsteɪk ɒn ðə bɪl/",
+              ipa: "/aɪ θɪŋk ðerz ə mɪˈsteɪk ɑːn ðə bɪl/",
               pronunciationTip: "Mở đầu bằng 'I think…' làm mềm lời góp ý rất khéo, không gây căng thẳng với nhân viên.",
               register: "polite",
               chunks: ["I think", "there's a mistake", "on the bill."],
               cloze: {
                 target: "on the bill",
-                distractors: ["in the bill", "at the bill", "of the bill"],
+                distractors: ["to the bill", "at the bill", "of the bill"],
                 explain: "Mục/lỗi ghi trên hóa đơn dùng giới từ 'on': 'a mistake on the bill'.",
               },
             },
@@ -2183,7 +2185,7 @@ export const coreTrack: Track = {
                 lineIndex: 6,
                 distractors: [
                   {
-                    text: "Thanks. Can I pay on card?",
+                    text: "Thanks. Can I pay in card?",
                     whyWrong: "Cụm chuẩn là 'pay by card' (hoặc 'pay in cash').",
                   },
                   {
@@ -2391,8 +2393,8 @@ export const coreTrack: Track = {
             {
               en: "Can I try it on?",
               vi: "Tôi thử được không?",
-              ipa: "/kæn aɪ traɪ ɪt ɒn/",
-              pronunciationTip: "Nối liền 'try‿it‿on' (/traɪ-ɪ-tɒn/); với quần/giày (số nhiều) đổi thành 'try them on'.",
+              ipa: "/kæn aɪ traɪ ɪt ɑːn/",
+              pronunciationTip: "Nối liền 'try‿it‿on' (/traɪ-ɪ-tɑːn/); với quần/giày (số nhiều) đổi thành 'try them on'.",
               register: "neutral",
               chunks: ["Can I", "try it", "on?"],
               cloze: {
@@ -2453,7 +2455,7 @@ export const coreTrack: Track = {
               chunks: ["It", "fits", "perfectly."],
               cloze: {
                 target: "fits",
-                distractors: ["fit", "is fit", "suits size"],
+                distractors: ["fitting", "is fit", "suits size"],
                 explain: "'fit' là động từ thường chia ngôi thứ 3 số ít 'fits' — không nói 'It is fit'.",
               },
               vietlish: {
@@ -2582,7 +2584,7 @@ export const coreTrack: Track = {
               cloze: {
                 target: "return it",
                 distractors: ["return back it", "give back return", "send back to"],
-                explain: "Không bao giờ nói 'return back' vì thừa nghĩa — chỉ cần 'return it'.",
+                explain: "'Return' đã có nghĩa trả lại nên thêm 'back' là thừa; chỉ cần 'return it'.",
               },
               vietlish: {
                 wrong: "I want to return back this item.",
@@ -2592,7 +2594,7 @@ export const coreTrack: Track = {
             {
               en: "Can I exchange it for a new one?",
               vi: "Tôi có thể đổi cái mới không?",
-              ipa: "/kæn aɪ ɪksˈtʃeɪndʒ ɪt fər ə njuː wʌn/",
+              ipa: "/kæn aɪ ɪksˈtʃeɪndʒ ɪt fər ə nuː wʌn/",
               pronunciationTip: "Cấu trúc chuẩn: 'exchange A for B' (đổi A lấy B — dùng giới từ 'for').",
               register: "polite",
               chunks: ["Can I exchange it", "for", "a new one?"],
@@ -2611,7 +2613,7 @@ export const coreTrack: Track = {
               chunks: ["Do you have", "the", "receipt?"],
               cloze: {
                 target: "receipt",
-                distractors: ["recipe", "receive", "paper bill"],
+                distractors: ["recipe", "receive", "receiving"],
                 explain: "'receipt' (/rɪˈsiːt/) = biên lai mua hàng; đừng nhầm với 'recipe' (/ˈresəpi/) = công thức nấu ăn!",
               },
             },
@@ -2723,7 +2725,7 @@ export const coreTrack: Track = {
               en: "Excuse me, where is the nearest bank?",
               vi: "Xin lỗi, ngân hàng gần nhất ở đâu?",
               ipa: "/ɪkˈskjuːz miː wer ɪz ðə ˈnɪrɪst bæŋk/",
-              pronunciationTip: "Mở đầu bằng 'Excuse me' khi bắt chuyện người lạ (không dùng 'Sorry' để gọi người lạ!).",
+              pronunciationTip: "Mở đầu bằng 'Excuse me' khi bắt chuyện người lạ ('Sorry' cũng có người dùng, nhưng 'Excuse me' rõ ý hơn).",
               register: "polite",
               chunks: ["Excuse me,", "where is", "the nearest bank?"],
               cloze: {
@@ -2758,21 +2760,21 @@ export const coreTrack: Track = {
                 explain: "'turn left / turn right' đi thẳng hướng rẽ không cần 'to'.",
               },
               vietlish: {
-                wrong: "Turn to the left at the traffic lights.",
-                why: "Chỉ cần nói gọn 'Turn left' (không cần 'to the') — tự nhiên và đúng chuẩn chỉ đường.",
+                wrong: "Turn to left at the traffic lights.",
+                why: "Không đặt 'to' ngay trước 'left': nói 'Turn left'. ('Turn to the left' vẫn đúng, chỉ dài hơn.)",
               },
             },
             {
               en: "It's next to the supermarket.",
               vi: "Nó ở bên cạnh siêu thị.",
               ipa: "/ɪts nekst tə ðə ˈsuːpərmɑːrkɪt/",
-              pronunciationTip: "'next to' luôn đi kèm 'to' (cạnh bên), còn 'near' thì KHÔNG đi kèm 'to' ('near the bank').",
+              pronunciationTip: "'next to' luôn có 'to' (cạnh bên). 'near' thường dùng thẳng: 'near the bank' ('near to' cũng đúng, hay gặp ở Anh).",
               register: "neutral",
               chunks: ["It's", "next to", "the supermarket."],
               cloze: {
                 target: "next to",
-                distractors: ["next", "near to", "beside to"],
-                explain: "'next to' (có 'to'), còn 'near' và 'beside' không có 'to'!",
+                distractors: ["next", "near from", "beside to"],
+                explain: "'next to' phải có 'to'; 'beside' thì không có 'to'; 'near' thường dùng không có 'to'.",
               },
             },
             {
@@ -2801,8 +2803,8 @@ export const coreTrack: Track = {
                 explain: "Tính từ ghép đứng trước danh từ ('walk') giữ dạng số ít: 'a five-minute walk'.",
               },
               vietlish: {
-                wrong: "It's about five minutes walking.",
-                why: "Cách nói tự nhiên chuẩn bản xứ là 'It's about a five-minute walk' hoặc 'It takes about five minutes on foot'.",
+                wrong: "It's about a five-minutes walk.",
+                why: "Trong cụm 'a five-minute walk', 'minute' không thêm -s. Cách khác cũng đúng: 'It takes about five minutes on foot'.",
               },
             },
           ],
@@ -2905,7 +2907,7 @@ export const coreTrack: Track = {
             {
               en: "How long does it take?",
               vi: "Mất bao lâu?",
-              ipa: "/haʊ lɒŋ dʌz ɪt teɪk/",
+              ipa: "/haʊ lɔːŋ dʌz ɪt teɪk/",
               pronunciationTip: "Hỏi thời gian di chuyển cố định dùng 'How long does it take?' (nhớ trợ động từ 'does').",
               register: "neutral",
               chunks: ["How long", "does it", "take?"],
@@ -2948,8 +2950,8 @@ export const coreTrack: Track = {
             {
               en: "Which stop should I get off at?",
               vi: "Tôi nên xuống ở trạm nào?",
-              ipa: "/wɪtʃ stɒp ʃʊd aɪ ɡet ɒf æt/",
-              pronunciationTip: "Âm 'l' trong 'should' câm (/ʃʊd/); nối 'get‿off' (/ɡetɒf/).",
+              ipa: "/wɪtʃ stɑːp ʃʊd aɪ ɡet ɔːf æt/",
+              pronunciationTip: "Âm 'l' trong 'should' câm (/ʃʊd/); nối 'get‿off' (/ɡetɔːf/).",
               register: "neutral",
               chunks: ["Which stop", "should I", "get off at?"],
               cloze: {
@@ -2965,7 +2967,7 @@ export const coreTrack: Track = {
             {
               en: "Could you stop here, please?",
               vi: "Làm ơn dừng ở đây.",
-              ipa: "/kʊd jə stɒp hɪr pliːz/",
+              ipa: "/kʊd jə stɑːp hɪr pliːz/",
               pronunciationTip: "Nói gọn hơn khi ngồi taxi: 'Right here is fine, thanks!'",
               register: "polite",
               chunks: ["Could you", "stop here,", "please?"],
@@ -3068,8 +3070,8 @@ export const coreTrack: Track = {
             {
               en: "I'm lost.",
               vi: "Tôi bị lạc.",
-              ipa: "/aɪm lɒst/",
-              pronunciationTip: "Bật rõ cụm âm cuối /st/ trong 'lost' (/lɒst/).",
+              ipa: "/aɪm lɔːst/",
+              pronunciationTip: "Bật rõ cụm âm cuối /st/ trong 'lost' (/lɔːst/).",
               register: "neutral",
               cloze: {
                 target: "lost",
@@ -3080,8 +3082,8 @@ export const coreTrack: Track = {
             {
               en: "I lost my wallet.",
               vi: "Tôi bị mất ví.",
-              ipa: "/aɪ lɒst maɪ ˈwɒlɪt/",
-              pronunciationTip: "'wallet' nhấn âm 1 (/ˈwɒlɪt/), không thêm 'am' trước 'lost' khi nói làm mất đồ!",
+              ipa: "/aɪ lɔːst maɪ ˈwɑːlɪt/",
+              pronunciationTip: "'wallet' nhấn âm 1 (/ˈwɑːlɪt/), không thêm 'am' trước 'lost' khi nói làm mất đồ!",
               register: "neutral",
               chunks: ["I lost", "my", "wallet."],
               cloze: {
@@ -3098,7 +3100,7 @@ export const coreTrack: Track = {
               en: "I don't feel well.",
               vi: "Tôi thấy không khỏe.",
               ipa: "/aɪ doʊnt fiːl wel/",
-              pronunciationTip: "Trạng từ 'well' dùng cho sức khỏe — tự nhiên hơn 'I feel not good'.",
+              pronunciationTip: "Ở đây 'well' là tính từ, nghĩa là 'khỏe'. Đừng nói 'I feel not good'.",
               register: "neutral",
               chunks: ["I don't", "feel", "well."],
               cloze: {
@@ -3110,8 +3112,8 @@ export const coreTrack: Track = {
             {
               en: "Where is the nearest hospital?",
               vi: "Bệnh viện gần nhất ở đâu?",
-              ipa: "/wer ɪz ðə ˈnɪrɪst ˈhɒspɪtl/",
-              pronunciationTip: "'hospital' nhấn âm 1: HOS-pi-tl (/ˈhɒspɪtl/).",
+              ipa: "/wer ɪz ðə ˈnɪrɪst ˈhɑːspɪtl/",
+              pronunciationTip: "'hospital' nhấn âm 1: HOS-pi-tl (/ˈhɑːspɪtl/).",
               register: "neutral",
               chunks: ["Where is", "the nearest", "hospital?"],
               cloze: {

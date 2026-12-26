@@ -1,3 +1,4 @@
+import { ieltsPart1Unit } from "./ielts-added";
 import { ieltsExtraUnits } from "./ielts-extra";
 import type { Track } from "./types";
 
@@ -10,15 +11,16 @@ import type { Track } from "./types";
 export const ieltsBridgeTrack: Track = {
   id: "ielts",
   kind: "bridge",
-  title: "Cầu nối B1+ & IELTS Speaking",
-  subtitle: "12 bài chiến lược Part 1–2–3 & luyện đề cùng Sona AI",
-  desc: "Phá vỡ trần trung cấp cho người Việt: 4 chủ đề, 12 bài từ khung mở ý A.R.E.A, diễn đạt vòng, Part 2 Cue Cards đến lập luận đa chiều Part 3 và thi thử tổng hợp cùng Sona IELTS Coach.",
+  title: "IELTS Speaking",
+  subtitle: "Part 1, 2, 3 và thi thử. Chỉ luyện Speaking",
+  desc: "5 chủ đề, 14 bài: trả lời câu hỏi về bản thân, nói một mình hai phút, bàn luận rồi thi thử với Sona. Chỉ luyện Speaking, chưa có Listening, Reading, Writing.",
   icon: "GraduationCap",
   levels: "B1 → B2",
   audience:
-    "Sinh viên, người đi làm đã nói được câu cơ bản nhưng hay bị cụt ý, hoặc đang chuẩn bị thi IELTS Speaking 6.5–7.5+.",
+    "Sinh viên, người đi làm đã nói được câu cơ bản nhưng hay bị cụt ý, hoặc đang chuẩn bị phần Speaking của IELTS.",
   status: "available",
   units: [
+    ieltsPart1Unit,
     {
       id: "ielts-u1",
       title: "Mở rộng ý & Phản xạ tự nhiên (Part 1 & 2)",
@@ -43,7 +45,7 @@ export const ieltsBridgeTrack: Track = {
             {
               en: "I'm really into photography these days.",
               vi: "Dạo này mình cực kỳ mê nhiếp ảnh.",
-              ipa: "/aɪm ˈrɪəli ˈɪntə fəˈtɒɡrəfi ðiːz deɪz/",
+              ipa: "/aɪm ˈriːəli ˈɪntə fəˈtɑːɡrəfi ðiːz deɪz/",
               pronunciationTip:
                 "Nhấn 'REALLY' và 'TOG' (pho-TOG-raphy); thay thế hoàn hảo cho 'I very like'!",
               register: "neutral",
@@ -52,7 +54,7 @@ export const ieltsBridgeTrack: Track = {
                 target: "really into",
                 distractors: ["very like", "much enjoy", "interesting in"],
                 explain:
-                  "'be really into + N/V-ing' là cụm tự nhiên Band 7+ thay cho 'I very like' (sai ngữ pháp).",
+                  "'be really into + N/V-ing' là cụm tự nhiên thay cho 'I very like' (sai ngữ pháp).",
               },
               vietlish: {
                 wrong: "I very like photography.",
@@ -69,23 +71,22 @@ export const ieltsBridgeTrack: Track = {
             {
               en: "It helps me unwind after a long day.",
               vi: "Nó giúp mình thư giãn sau một ngày dài.",
-              ipa: "/ɪt helps miː ʌnˈwaɪnd ˈæftər ə lɒŋ deɪ/",
+              ipa: "/ɪt helps miː ʌnˈwaɪnd ˈæftər ə lɔːŋ deɪ/",
               pronunciationTip: "'unwind' nhấn âm 2 (/ʌnˈwaɪnd/); thay vì lặp lại mãi từ 'relax'.",
               register: "neutral",
               chunks: ["It helps me", "unwind", "after a long day."],
               cloze: {
                 target: "unwind",
                 distractors: ["unwinding", "relaxed", "resting"],
-                explain:
-                  "Sau 'help + O' dùng V nguyên mẫu ('help me unwind' = giúp tôi xả hơi, Band 7.5 Lexical Resource).",
+                explain: "Sau 'help + O' dùng V nguyên mẫu ('help me unwind' = giúp tôi xả hơi).",
               },
             },
             {
               en: "To give you an example, I go jogging every morning.",
               vi: "Lấy một ví dụ nhé, sáng nào mình cũng đi chạy bộ.",
-              ipa: "/tə ɡɪv juː ən ɪɡˈzæmpl aɪ ɡoʊ ˈdʒɒɡɪŋ ˈevri ˈmɔːrnɪŋ/",
+              ipa: "/tə ɡɪv juː ən ɪɡˈzæmpl aɪ ɡoʊ ˈdʒɑːɡɪŋ ˈevri ˈmɔːrnɪŋ/",
               pronunciationTip:
-                "Nối 'give‿you‿an‿example' mượt mà; cụm mở ví dụ tự nhiên hơn hẳn 'For example' cứng nhắc.",
+                "Nối 'give‿you‿an‿example' mượt mà; cụm mở ví dụ, dùng xen kẽ với 'For example' cho đỡ lặp.",
               register: "neutral",
               chunks: ["To give you an example,", "I go jogging", "every morning."],
               cloze: {
@@ -117,7 +118,7 @@ export const ieltsBridgeTrack: Track = {
             {
               en: "On the other hand, I rarely stay up late.",
               vi: "Mặt khác, mình hiếm khi thức khuya.",
-              ipa: "/ɒn ði ˈʌðər hænd aɪ ˈrerli steɪ ʌp leɪt/",
+              ipa: "/ɑːn ði ˈʌðər hænd aɪ ˈrerli steɪ ʌp leɪt/",
               pronunciationTip: "'the' đứng trước nguyên âm 'other' đọc là /ðiː/ ('đi-ơ-đờ').",
               register: "neutral",
               chunks: ["On the other hand,", "I rarely", "stay up late."],
@@ -175,8 +176,8 @@ export const ieltsBridgeTrack: Track = {
               ],
               [
                 "B",
-                "To give you an example, I go jogging every Sunday morning with a local club.",
-                "Lấy ví dụ nhé, sáng Chủ nhật nào mình cũng chạy cùng một câu lạc bộ gần nhà.",
+                "Mostly with others. I go jogging every Sunday morning with a local club.",
+                "Chủ yếu là cùng mọi người. Sáng Chủ nhật nào mình cũng chạy với một câu lạc bộ gần nhà.",
               ],
               ["A", "And what about in the afternoon?", "Thế còn buổi chiều thì sao?"],
               [
@@ -216,7 +217,7 @@ export const ieltsBridgeTrack: Track = {
               },
             ],
           },
-          tip: "Trong IELTS Speaking Part 1, độ dài đẹp nhất là 3–4 câu (~20–30 giây). Đừng chỉ nói 'Yes, I like it' — hãy luôn nối thêm 'because…' và một ví dụ thật của chính bạn.",
+          tip: "Trong IELTS Speaking Part 1, trả lời khoảng 2–4 câu là vừa. Đừng chỉ nói 'Yes, I like it' — hãy luôn nối thêm 'because…' và một ví dụ thật của chính bạn.",
           aiMission: {
             scenario:
               "Sona đóng vai giám khảo IELTS Speaking Part 1 hỏi về chủ đề Hobbies & Weekends.",
@@ -239,8 +240,8 @@ export const ieltsBridgeTrack: Track = {
           minutes: 10,
           grammarId: "relative-clauses",
           microGrammar: {
-            title: "Kỹ năng vàng Band 7+: Circumlocution (Nói vòng)",
-            rule: "Ngay cả thí sinh Band 8.0 cũng có lúc quên từ! Thay vì im lặng 5 giây, dùng mệnh đề quan hệ mô tả công dụng: 'It's a kind of [loại] that you use to [công dụng]'.",
+            title: "Quên từ thì nói vòng (circumlocution)",
+            rule: "Ai cũng có lúc quên từ. Thay vì im lặng 5 giây, dùng mệnh đề quan hệ mô tả công dụng: 'It's a kind of [loại] that you use to [công dụng]'.",
             example: "Quên từ 'kettle'? → 'It's a kitchen appliance that you use to boil water.'",
           },
           phrases: [
@@ -300,7 +301,7 @@ export const ieltsBridgeTrack: Track = {
             {
               en: "In other words, quality matters more than speed.",
               vi: "Nói cách khác, chất lượng quan trọng hơn tốc độ.",
-              ipa: "/ɪn ˈʌðər wɜːrdz ˈkwɒləti ˈmætərz mɔːr ðæn spiːd/",
+              ipa: "/ɪn ˈʌðər wɜːrdz ˈkwɑːləti ˈmætərz mɔːr ðæn spiːd/",
               pronunciationTip:
                 "Động từ 'matters' = quan trọng (ngắn gọn và đẳng cấp hơn 'is more important').",
               register: "neutral",
@@ -363,8 +364,8 @@ export const ieltsBridgeTrack: Track = {
               ["A", "Why do you like it so much?", "Sao bạn thích nó đến vậy?"],
               [
                 "B",
-                "In other words, it saves time and keeps the food healthy.",
-                "Nói cách khác, nó tiết kiệm thời gian mà đồ ăn vẫn lành mạnh.",
+                "Mainly because it saves time. In other words, I can have dinner ready in fifteen minutes.",
+                "Chủ yếu vì nó tiết kiệm thời gian. Nói cách khác, mười lăm phút là mình có bữa tối.",
               ],
             ],
             contextualReplies: [
@@ -449,7 +450,7 @@ export const ieltsBridgeTrack: Track = {
             {
               en: "However, after a few weeks, I got the hang of it.",
               vi: "Tuy nhiên, sau vài tuần mình đã nắm được bí quyết của nó.",
-              ipa: "/haʊˈevər ˈæftər ə fjuː wiːks aɪ ɡɒt ðə hæŋ əv ɪt/",
+              ipa: "/haʊˈevər ˈæftər ə fjuː wiːks aɪ ɡɑːt ðə hæŋ əv ɪt/",
               pronunciationTip:
                 "'get the hang of something' = bắt đầu làm thành thạo một việc gì đó (idiom cực tự nhiên!).",
               register: "neutral",
@@ -491,7 +492,7 @@ export const ieltsBridgeTrack: Track = {
             {
               en: "Looking back, I'm really glad I didn't give up.",
               vi: "Nhìn lại thì mình thực sự mừng vì đã không bỏ cuộc.",
-              ipa: "/ˈlʊkɪŋ bæk aɪm ˈrɪəli ɡlæd aɪ ˈdɪdnt ɡɪv ʌp/",
+              ipa: "/ˈlʊkɪŋ bæk aɪm ˈriːəli ɡlæd aɪ ˈdɪdnt ɡɪv ʌp/",
               pronunciationTip:
                 "Câu kết Part 2 hoàn hảo: chuyển nhẹ từ quá khứ về cảm xúc hiện tại.",
               register: "neutral",
@@ -571,7 +572,7 @@ export const ieltsBridgeTrack: Track = {
               },
             ],
           },
-          tip: "Trong IELTS Part 2, hãy dành 1 phút chuẩn bị ghi ra 4 cụm chuyển ý (At first → However → What stood out → Looking back) thay vì cố viết câu đầy đủ — bạn sẽ nói trơn tru đủ 2 phút!",
+          tip: "Trong IELTS Part 2, hãy dành 1 phút chuẩn bị ghi ra 4 cụm chuyển ý (At first → However → What stood out → Looking back) thay vì cố viết câu đầy đủ — bài nói sẽ có thứ tự và dễ kéo dài hơn.",
           aiMission: {
             scenario:
               "Sona đóng vai giám khảo IELTS Part 2 yêu cầu bạn kể về một kỹ năng hữu ích bạn đã học.",
@@ -590,7 +591,7 @@ export const ieltsBridgeTrack: Track = {
     },
     {
       id: "ielts-u2",
-      title: "Lập luận & Ngôn ngữ nâng Band (Part 3)",
+      title: "Lập luận & nêu quan điểm (Part 3)",
       desc: "Hedging tinh tế, so sánh hai chiều và diễn đạt nguyên nhân – hệ quả.",
       lessons: [
         {
@@ -603,7 +604,7 @@ export const ieltsBridgeTrack: Track = {
           minutes: 12,
           grammarId: "modal-verbs",
           microGrammar: {
-            title: "Hedging — Chìa khóa phân biệt Band 6.0 và Band 7.5+",
+            title: "Hedging: nói giảm mức độ khẳng định",
             rule: "Người Việt hay nói khẳng định 100% ('All young people love phones' / 'Remote work is always good'). Trong giao tiếp học thuật và công sở quốc tế, hãy làm mềm bằng 'tend to', 'in most cases', 'to some extent'.",
             example:
               "Young people use phones all the time → Young people tend to rely heavily on their phones.",
@@ -619,7 +620,7 @@ export const ieltsBridgeTrack: Track = {
               chunks: ["I tend to think", "that balance", "is key."],
               cloze: {
                 target: "tend to",
-                distractors: ["intend to", "trend to", "want to"],
+                distractors: ["intend to", "trend to", "tend"],
                 explain:
                   "'tend to + V' = có xu hướng / thiên về (khác với 'intend to' = có ý định làm gì).",
               },
@@ -643,7 +644,7 @@ export const ieltsBridgeTrack: Track = {
               },
               vietlish: {
                 wrong: "I am agree with you.",
-                why: "Lỗi kinh điển số 1 của học viên Việt Nam! 'agree' là động từ nên chỉ nói 'I agree with you'.",
+                why: "Lỗi rất hay gặp! 'agree' là động từ nên chỉ nói 'I agree with you'.",
               },
             },
             {
@@ -664,9 +665,9 @@ export const ieltsBridgeTrack: Track = {
             {
               en: "It largely depends on the individual.",
               vi: "Điều đó phần lớn phụ thuộc vào từng cá nhân.",
-              ipa: "/ɪt ˈlɑːrdʒli dɪˈpendz ɒn ði ˌɪndɪˈvɪdʒuəl/",
+              ipa: "/ɪt ˈlɑːrdʒli dɪˈpendz ɑːn ði ˌɪndɪˈvɪdʒuəl/",
               pronunciationTip:
-                "Thêm trạng từ 'largely' trước 'depends on' nâng thẳng cấp độ diễn đạt từ A2 lên B2.",
+                "Thêm trạng từ 'largely' trước 'depends on' giúp ý chính xác hơn: 'phần lớn phụ thuộc vào…'.",
               register: "formal",
               chunks: ["It largely depends", "on the individual."],
               cloze: {
@@ -693,7 +694,7 @@ export const ieltsBridgeTrack: Track = {
             {
               en: "I'm not entirely convinced that it works for everyone.",
               vi: "Mình không hoàn toàn bị thuyết phục rằng nó phù hợp với tất cả mọi người.",
-              ipa: "/aɪm nɒt ɪnˈtaɪərli kənˈvɪnst ðæt ɪt wɜːrks fər ˈevriwʌn/",
+              ipa: "/aɪm nɑːt ɪnˈtaɪərli kənˈvɪnst ðæt ɪt wɜːrks fər ˈevriwʌn/",
               pronunciationTip:
                 "Cách bất đồng quan điểm đẳng cấp — lịch sự, điềm tĩnh và khách quan thay vì nói thẳng 'I disagree!'.",
               register: "polite",
@@ -779,14 +780,14 @@ export const ieltsBridgeTrack: Track = {
               },
             ],
           },
-          tip: "Trong IELTS Part 3, hãy tránh nói về bản thân quá nhiều ('I, me, my') — chuyển sang góc nhìn xã hội ('most people', 'companies', 'individuals') kết hợp hedging để đạt Band 7.5+!",
+          tip: "Trong IELTS Part 3, hãy tránh nói về bản thân quá nhiều ('I, me, my') — chuyển sang góc nhìn xã hội ('most people', 'companies', 'individuals') kết hợp hedging để ý kiến có chừng mực hơn.",
           aiMission: {
             scenario:
               "Sona là giám khảo IELTS Speaking Part 3 thảo luận về Remote Work & Technology.",
             checklist: [
               "Tránh 'I am agree' — dùng 'I agree to some extent' hoặc 'I tend to think'",
               "Nêu cả 2 mặt dùng 'Having said that, ...'",
-              "Dùng 1 collocation nâng Band ('boost productivity', 'clear drawbacks')",
+              "Dùng 1 cụm từ tự nhiên ('boost productivity', 'clear drawbacks')",
             ],
             openingEn: "In your view, has technology made our work-life balance better or worse?",
             openingVi:
@@ -804,7 +805,7 @@ export const ieltsBridgeTrack: Track = {
           grammarId: "comparison",
           microGrammar: {
             title: "So sánh sâu bằng 'used to' + 'whereas'",
-            rule: "Câu hỏi Part 3 rất hay hỏi 'Xưa khác nay thế nào?'. Ghép quá khứ 'used to + V' với liên từ đối lập 'whereas' (trong khi đó) tạo ra câu phức tự nhiên chuẩn Band 7.5.",
+            rule: "Câu hỏi Part 3 rất hay hỏi 'Xưa khác nay thế nào?'. Ghép quá khứ 'used to + V' với liên từ đối lập 'whereas' (trong khi đó) tạo ra một câu phức tự nhiên.",
             example:
               "People used to read printed newspapers, whereas nowadays most rely on social media.",
           },
@@ -819,7 +820,7 @@ export const ieltsBridgeTrack: Track = {
               chunks: ["People used to", "communicate face to face", "much more."],
               cloze: {
                 target: "used to",
-                distractors: ["use to", "were used to", "usually"],
+                distractors: ["use to", "were used to", "used"],
                 explain: "'used to + V' diễn tả thói quen trong quá khứ nay không còn nữa.",
               },
               vietlish: {
@@ -828,13 +829,13 @@ export const ieltsBridgeTrack: Track = {
               },
             },
             {
-              en: "Whereas nowadays, most people rely on messaging apps.",
-              vi: "Trong khi ngày nay, hầu hết mọi người đều dựa vào ứng dụng nhắn tin.",
-              ipa: "/werˈæz ˈnaʊədeɪz moʊst ˈpiːpl rɪˈlaɪ ɒn ˈmesɪdʒɪŋ æps/",
+              en: "My parents wrote letters, whereas I rely on messaging apps.",
+              vi: "Bố mẹ mình ngày trước viết thư, còn mình thì dùng ứng dụng nhắn tin.",
+              ipa: "/maɪ ˈperənts roʊt ˈletərz werˈæz aɪ rɪˈlaɪ ɑːn ˈmesɪdʒɪŋ æps/",
               pronunciationTip:
-                "'whereas' (/werˈæz/) là từ nối so sánh tương phản cực kỳ học thuật mà vẫn tự nhiên khi nói.",
+                "'whereas' (/werˈæz/) nối hai vế trái ngược trong CÙNG một câu, không đứng riêng một vế.",
               register: "formal",
-              chunks: ["Whereas nowadays,", "most people rely on", "messaging apps."],
+              chunks: ["My parents wrote letters,", "whereas I rely on", "messaging apps."],
               cloze: {
                 target: "rely on",
                 distractors: ["rely in", "depend with", "use on"],
@@ -862,7 +863,7 @@ export const ieltsBridgeTrack: Track = {
             {
               en: "On the flip side, we lose a sense of connection.",
               vi: "Ở mặt trái của vấn đề, chúng ta đánh mất cảm giác gắn kết.",
-              ipa: "/ɒn ðə flɪp saɪd wiː luːz ə sens əv kəˈnekʃn/",
+              ipa: "/ɑːn ðə flɪp saɪd wiː luːz ə sens əv kəˈnekʃn/",
               pronunciationTip:
                 "'On the flip side,' tự nhiên và bớt nhàm chán hơn 'On the other hand' trong văn nói.",
               register: "neutral",
@@ -980,14 +981,14 @@ export const ieltsBridgeTrack: Track = {
               },
             ],
           },
-          tip: "Đừng nhầm 'outweigh' (vượt trội về lợi ích) với 'overweight' (thừa cân) — đây là lỗi cực phổ biến của thí sinh Châu Á khi đi thi IELTS!",
+          tip: "Đừng nhầm 'outweigh' (vượt trội về lợi ích) với 'overweight' (thừa cân) — hai từ này rất dễ lẫn khi nói nhanh.",
         },
         {
           id: "ielts-u2-l3",
           kind: "standard",
           title: "Cause, effect & solutions",
           titleVi: "Phân tích nguyên nhân – hệ quả & giải pháp",
-          goal: "Diễn đạt mạch nhân-quả và đề xuất giải pháp bằng collocation tự nhiên Band 7+.",
+          goal: "Diễn đạt mạch nhân-quả và đề xuất giải pháp bằng cụm từ tự nhiên.",
           level: "B2",
           minutes: 12,
           grammarId: "conditional-2",
@@ -1001,7 +1002,7 @@ export const ieltsBridgeTrack: Track = {
             {
               en: "This trend is mainly driven by rising living costs.",
               vi: "Xu hướng này chủ yếu xuất phát từ chi phí sinh hoạt tăng cao.",
-              ipa: "/ðɪs trend ɪz ˈmeɪnli ˈdrɪvn baɪ ˈraɪzɪŋ ˈlɪvɪŋ kɒsts/",
+              ipa: "/ðɪs trend ɪz ˈmeɪnli ˈdrɪvn baɪ ˈraɪzɪŋ ˈlɪvɪŋ kɔːsts/",
               pronunciationTip:
                 "'be driven by' (được thúc đẩy bởi) + 'living costs' (chi phí sinh hoạt) — cụm vàng cho kinh tế/đô thị.",
               register: "formal",
@@ -1015,7 +1016,7 @@ export const ieltsBridgeTrack: Track = {
             {
               en: "In the long run, this could lead to burnout.",
               vi: "Về lâu dài, điều này có thể dẫn đến kiệt sức.",
-              ipa: "/ɪn ðə lɒŋ rʌn ðɪs kʊd liːd tə ˈbɜːrnaʊt/",
+              ipa: "/ɪn ðə lɔːŋ rʌn ðɪs kʊd liːd tə ˈbɜːrnaʊt/",
               pronunciationTip:
                 "'in the long run' (về lâu dài) kết hợp 'could lead to' (có thể dẫn đến — hedging hoàn hảo!).",
               register: "formal",
@@ -1041,7 +1042,7 @@ export const ieltsBridgeTrack: Track = {
               chunks: ["One practical solution", "would be to", "improve public transport."],
               cloze: {
                 target: "practical solution",
-                distractors: ["practice solve", "real solving", "good answer"],
+                distractors: ["practice solve", "real solving", "practical solve"],
                 explain: "'a practical solution' = giải pháp thiết thực, khả thi.",
               },
             },
@@ -1101,7 +1102,7 @@ export const ieltsBridgeTrack: Track = {
               q: "Giải pháp nào được đề xuất để giảm áp lực sống ở thành phố lớn?",
               options: [
                 "Cấm toàn bộ xe cá nhân ngay lập tức",
-                "Đầu tư công viên, cải thiện giao thông công cộng và có nỗ lực chung từ cá nhân lẫn chính phủ",
+                "Cải thiện giao thông công cộng và có nỗ lực chung từ cá nhân lẫn chính phủ",
                 "Chuyển toàn bộ công ty về vùng nông thôn",
               ],
               answer: 1,

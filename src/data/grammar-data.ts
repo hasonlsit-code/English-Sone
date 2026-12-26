@@ -167,7 +167,7 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
       "Không dùng thì này với các động từ chỉ cảm giác hoặc trạng thái (stative verbs) như: love, like, hate, want, know, understand.",
       "Quy tắc thêm 'ing': Tận cùng là 'e' thì bỏ 'e' thêm 'ing', từ một âm tiết kết thúc bằng phụ âm-nguyên âm-phụ âm thì gấp đôi phụ âm cuối."
     ],
-    "signals": "now, right now, at the moment, at present, Look!, Listen!, Keep silent!, currently, these days",
+    "signals": "now, right now, at the moment, at present, Look!, Listen!, Be quiet!, currently, these days",
     "examples": [
       {
         "en": "I am writing a blog post at the moment.",
@@ -254,7 +254,7 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
         "q": "She is very annoying! She ___ her phone.",
         "options": [
           "is always lose",
-          "always loses",
+          "always losing",
           "is always losing",
           "loses always"
         ],
@@ -264,7 +264,7 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
       {
         "q": "We ___ a party next Saturday. Do you want to come?",
         "options": [
-          "have",
+          "has",
           "having",
           "are have",
           "are having"
@@ -518,7 +518,7 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
       {
         "q": "Have you ___ eaten sushi before?",
         "options": [
-          "never",
+          "since",
           "yet",
           "ever",
           "just"
@@ -708,7 +708,7 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
       }
     ],
     "explanation": [
-      "Động từ khuyết thiếu không bao giờ đứng một mình mà phải đi kèm với một động từ chính dạng nguyên thể.",
+      "Trong câu đầy đủ, sau động từ khuyết thiếu là động từ chính dạng nguyên thể. Câu trả lời ngắn thì có thể bỏ động từ chính: 'Yes, I can.'",
       "Không chia động từ khuyết thiếu theo ngôi (không thêm -s/-es ở ngôi thứ 3 số ít).",
       "Can/Could dùng để chỉ khả năng hoặc xin phép.",
       "Must dùng cho nghĩa vụ bắt buộc, trong khi Should dùng để đưa ra lời khuyên.",
@@ -887,8 +887,8 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
         "note": "Người Việt hay dùng 'will' ở cả hai mệnh đề. Mệnh đề If phải dùng hiện tại đơn."
       },
       {
-        "wrong": "If I am free, I stay at home.",
-        "right": "If I am free, I will stay at home.",
+        "wrong": "If I am free tomorrow, I stay at home.",
+        "right": "If I am free tomorrow, I will stay at home.",
         "note": "Thiếu 'will' ở mệnh đề chính khi nói về sự việc trong tương lai."
       },
       {
@@ -995,7 +995,7 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
       },
       {
         "en": "If she were taller, she could become a model.",
-        "vi": "Nếu cô ấy cao hơn, cô ấy đã có thể trở thành người mẫu."
+        "vi": "Nếu cô ấy cao hơn, cô ấy có thể trở thành người mẫu."
       },
       {
         "en": "What would you do if you saw a ghost?",
@@ -1076,7 +1076,7 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
           "don't work",
           "didn't work",
           "won't work",
-          "hadn't worked"
+          "aren't work"
         ],
         "answer": 1,
         "explain": "Cấu trúc phủ định của thì Quá khứ đơn trong mệnh đề If là 'didn't + V-inf'."
@@ -1085,7 +1085,7 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
         "q": "She could go to the party if she ___ her homework.",
         "options": [
           "finished",
-          "finishes",
+          "finishing",
           "will finish",
           "finish"
         ],
@@ -1159,9 +1159,9 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
         "note": "Thiếu động từ 'to be'. Câu bị động luôn cần 'to be' đi kèm V3/V-ed."
       },
       {
-        "wrong": "My homework is finished by me yesterday.",
-        "right": "My homework was finished by me yesterday.",
-        "note": "Sai thì của động từ 'to be'. Phải dùng 'was' vì có trạng từ 'yesterday'."
+        "wrong": "The bridge is built in 1902.",
+        "right": "The bridge was built in 1902.",
+        "note": "Sai thì của động từ 'to be'. Phải dùng 'was' vì có mốc quá khứ 'in 1902'."
       },
       {
         "wrong": "She was invite to the party.",
@@ -1190,7 +1190,7 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
         "q": "Rice ___ in Vietnam.",
         "options": [
           "are grown",
-          "grows",
+          "is grow",
           "is grown",
           "grown"
         ],
@@ -1446,12 +1446,12 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
       {
         "wrong": "He said he will come tomorrow.",
         "right": "He said he would come the next day.",
-        "note": "Người học hay quên lùi thì 'will' thành 'would' và quên đổi trạng từ thời gian."
+        "note": "Khi kể lại, 'will' thường lùi thành 'would' và 'tomorrow' đổi thành 'the next day'. Nếu ngày mai vẫn chưa tới, người bản ngữ có thể giữ nguyên 'will'."
       },
       {
         "wrong": "They asked me if I like pizza.",
         "right": "They asked me if I liked pizza.",
-        "note": "Động từ chính 'like' phải lùi về quá khứ 'liked' vì động từ tường thuật 'asked' ở quá khứ."
+        "note": "Sau 'asked', 'like' thường lùi thành 'liked'. Khi nói chuyện hằng ngày, giữ 'like' cũng không bị coi là sai."
       }
     ],
     "exercises": [
@@ -1584,7 +1584,7 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
       },
       {
         "wrong": "We arrived at night in 10 p.m.",
-        "right": "We arrived at night at 10 p.m.",
+        "right": "We arrived at 10 p.m.",
         "note": "Trước giờ cụ thể luôn luôn dùng 'at'."
       }
     ],
@@ -1639,7 +1639,7 @@ export const GRAMMAR_DATA: GrammarLesson[] = [
           "in",
           "on",
           "at",
-          "underneath"
+          "into"
         ],
         "answer": 1,
         "explain": "Dùng 'on' để chỉ vật nằm trên bề mặt của vật khác."

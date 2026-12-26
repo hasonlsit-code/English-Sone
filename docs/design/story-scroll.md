@@ -17,7 +17,7 @@ Milo spends one day speaking only English. The day runs from first light to nigh
 - Beginning: Milo leaves the garden the visitor has just seen in the hero.
 - Middle: airport, bank, meeting, clinic. He is nervous, then braver, then stuck, then understood.
 - Peak: the cafe in the rain. He orders in one breath, and his friends are there.
-- End: the garden at night. Ten lit windows, one per course, and the question turns to the visitor.
+- End: the garden at night. Ten lit windows, one per course, grouped by way in, and the question turns to the visitor.
 
 What holds it together: one font (Nunito Sans), one main button, one cast, one day line at the bottom of the screen. What changes per place: picture, palette, light, layout, the object that carries the English line, and how the camera moves.
 
@@ -43,18 +43,18 @@ Vietnamese stays as written: sentence case, no full stop in headings.
 
 | Place | Heading | Text | English line | Vietnamese line | Button |
 | --- | --- | --- | --- | --- | --- |
-| Khu vườn | Một ngày Milo chỉ nói tiếng Anh (h2) | Cậu rời khu vườn khi trời vừa sáng. Kiki, Mochi và Bơ sẽ thay nhau đóng vai những người cậu gặp trên đường. | | | Link: Chọn ngay trong 10 lộ trình (`#noi-ve`) |
+| Khu vườn | Một ngày Milo chỉ nói tiếng Anh (h2) | Cậu rời khu vườn khi trời vừa sáng. Kiki, Mochi và Bơ sẽ thay nhau đóng vai những người cậu gặp trên đường. | | | Link: Xem ngay cả 10 khóa (`#noi-ve`) |
 | Sân bay `travel` | Sáng sớm, quầy thủ tục vừa mở | Milo có một chiếc vali và một câu đã tập cả tuần. Cậu hít một hơi rồi nói với Kiki. | I'd like to check in for my flight to London. | Tôi muốn làm thủ tục cho chuyến bay đi London. | Học tiếng Anh du lịch |
 | Ngân hàng `banking` | Buổi sáng, mở tài khoản đầu tiên | Sảnh ngân hàng rộng và im đến mức nghe rõ tiếng bút. Bơ đẩy tờ đơn qua quầy, chờ Milo lên tiếng. | I'd like to open a bank account. / Please sign here. | Tôi muốn mở một tài khoản ngân hàng. | Học tiếng Anh ngân hàng |
 | Văn phòng `office` | Gần trưa, cuộc họp đầu tiên | Ai cũng nói nhanh. Milo chưa theo kịp hết, nhưng cậu có một ý và cậu xin nói. | So, how should we promote the new product? / **Can I add something?** / Of course. | Tôi có thể bổ sung một ý không? | Học tiếng Anh công sở |
 | Phòng khám `health` | Đầu giờ chiều, cái bụng lên tiếng | Milo không biết tả cơn đau thế nào. Mochi chỉ nhờ cậu chọn một con số. | On a scale of one to ten, how bad is the pain? / **Around a six.** | Trên thang điểm từ một đến mười, cơn đau nặng cỡ nào? / Cỡ khoảng sáu. | Học tiếng Anh y tế |
 | Quán cà phê `fnb` | Tối mưa, cả nhóm gặp lại | Kiki và Mochi đã giữ bàn. Lần này Milo gọi món một mạch, không cần nhẩm trước. | Hi, can I get an iced latte and a grilled steak sandwich, please? Ticket: Iced latte, less sugar / Steak sandwich, medium-rare / For here | Chào bạn, cho mình một ly latte đá và một bánh mì bít-tết nướng nhé. | Học tiếng Anh nhà hàng |
-| Về vườn đêm | Còn bạn, mai cần nói ở đâu? | Mỗi ô cửa sáng đèn là một lộ trình. Chọn nơi bạn sắp phải mở lời. | | | Ten windows |
+| Về vườn đêm | Còn bạn, mai cần nói ở đâu? | Mỗi ô cửa sáng đèn là một khóa. Đi từ trái sang, hoặc vào thẳng nơi bạn sắp phải mở lời. | | | Ten windows in three groups |
 
 - The airport sign reads "London" and "Gate 12". It is real text over an empty board in the picture.
 - Every place also has a "Nghe" button.
-- Window captions: `track.title`, then `{trackLessons(track).length} bài, {track.levels}` with " → " replaced by " đến ". Take them from `TRACKS`, in that order, without tracks whose status is `soon`.
-- Day line labels: Khu vườn, Sân bay, Ngân hàng, Văn phòng, Phòng khám, Quán cà phê, 10 lộ trình.
+- Window captions: `track.title`, then `{trackLessons(track).length} bài`. The order and the groups come from `src/components/home/StoryScroll.tsx` (first steps; deeper and IELTS; work and travel), without tracks whose status is `soon`. Levels are explained in words on the course page.
+- Day line labels: Khu vườn, Sân bay, Ngân hàng, Văn phòng, Phòng khám, Quán cà phê, 10 khóa.
 
 ## 4. The places
 
@@ -66,7 +66,7 @@ Vietnamese stays as written: sentence case, no full stop in headings.
 | Office | #14305e / #cfe8fb | High noon, blue sky | Copy **centred on top**, table across the full width | Three speech bubbles over three heads | Bubbles pop in turn, slight overshoot | Rises |
 | Clinic | #0c4a45 / #c9efe2 | Soft mint afternoon | Copy left | Pain scale from 1 to 10 | Marker slides to 7, then settles back on 6 | Slides the other way |
 | Cafe | #fff2dd / #3a1711 | Lamps inside, rain outside | Copy left, ticket hangs from the top edge at 53% | Order ticket with a torn edge | Prints in 7 steps; rain falls | Moves out |
-| Night garden | #fff9eb / #131b45 | Moonlight, warm windows | Heading, then a 5 x 2 grid of arched windows | The windows | None | None |
+| Night garden | #fff9eb / #131b45 | Moonlight, warm windows | Heading, then arched windows in three labelled groups | The windows | None | None |
 
 Shared type (wide): h3 `clamp(2rem, 3.3vw, 3.15rem)` weight 950; body 18px weight 650; Vietnamese line 16px; button 17px weight 900, 52px tall. The smallest text in the story is 14px (current day-line label on phones).
 
@@ -208,16 +208,16 @@ Seven plain links in `<nav aria-label="Các nơi trong câu chuyện">`. A sun s
 
 The header shows the same place the visitor just saw, held still. No WebGL, no scroll effects.
 
-**Where.** Full width of the content column, above the existing grid: "Tất cả lộ trình" link first, then the header, then the grid. Move out of the aside: the coloured panel, h1, subtitle, `IslandCanvas` and the main button. Everything else in the aside stays (description, levels, audience, IELTS button, progress ring, follow, study kit, Rush, unit list). `TRACK_ART[].panel` is still used by the lesson list.
+**Where.** Full width of the content column, above the existing grid: "Tất cả khóa học" link first, then the header, then the grid. Move out of the aside: the coloured panel, h1, subtitle, `IslandCanvas` and the main button. Everything else in the aside stays (description, levels, audience, IELTS button, progress ring, follow, study kit, Rush, unit list). `TRACK_ART[].panel` is still used by the lesson list.
 
 **Main button**
 - Guest: "Đăng ký để bắt đầu học", to `/auth` with `mode: "signup"` and the redirect that is there now.
 - Signed in with a next lesson: "Bắt đầu: {titleVi}" or "Học tiếp: {titleVi}", to `/talk/$lessonId`. Let it wrap onto two lines.
-- Course finished: no main button in the header. The existing message stays in the aside.
+- Course finished: "Đi tiếp: {titleVi}" with the next lesson of the learner's path, or "Chọn hướng đi tiếp" to `/learn` when the path is finished too.
 
 **Layout.** Wrap it in `.place-head-box { container: head / inline-size }`. It must be a container query: at 1024px with the sidebar open the column is only 700px, and a window query put the words over the pets.
 - Column 820px and up: at least 452px tall, radius 28px, picture behind, copy on the left 46%. The bank uses `.flip`, copy on the right. A one-sided veil calms the wall behind the words.
-- Below 820px: framed `tall.webp` on top, `min(82cqw, 420px)` tall, then the copy on the place's own colour.
+- Below 820px: framed `tall.webp` on top, `min(74cqw, 420px)` tall, then the copy on the place's own colour. The main button comes right after the title, before the English line and "Nghe", so it is above the tab bar when the page opens at 375x812 and 390x844. The airport picture starts just above the sign, so the sign is whole at every width.
 - Below 640px window width: square corners, edge to edge, with `-mx-4 -mt-4` on the wrapper. Do not use `.bleed`; its 50vw maths breaks beside the sidebar.
 - Render both pictures with `loading="lazy"` and hide one with CSS. The hidden one is not downloaded. The visible one is above the fold, so preload it or accept a short delay.
 
@@ -321,7 +321,7 @@ Not checked:
 - The Sona Rush banner below the story uses `public/rush/horizon.webp`, a bitmap of `horizon.svg`. Drawing the SVG caused the slowest frames on the page. The game and the dashboard still use the SVG.
 
 **Course header**
-- On phones the wrapper has `-mx-4` only. `-mt-4` would cover the "Tất cả lộ trình" link above it.
+- On phones the wrapper has `-mx-4` only. `-mt-4` would cover the "Tất cả khóa học" link above it.
 - The right column of the grid is `minmax(0, 1fr)`. With `1fr` the lesson cards made the header wider than the page at 1024px with the sidebar open.
 - `tall.webp` is preloaded up to 867px wide and `scene.webp` from 1140px. Between them the picture depends on the sidebar, so it is not preloaded.
 

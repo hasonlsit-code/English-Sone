@@ -1,6 +1,7 @@
 /*
  * The top of a course page: the place from the landing story, held still. Imported by styles.css.
- * Values come from docs/design/course-header-mock.html and were set by eye: change them there too.
+ * Values come from docs/design/course-header-mock.html and were set by eye. The phone layout below
+ * 820px has changed since; docs/design/story-scroll.md, section 9, describes it.
  */
 .place-head-box {
   container: head / inline-size;
@@ -377,7 +378,7 @@
     .place-pic {
       position: relative;
       inset: auto;
-      height: min(82cqw, 420px);
+      height: min(74cqw, 420px);
       margin: var(--frame-gap, 0);
       border-radius: var(--frame-radius, 0);
       border: var(--frame, 0);
@@ -398,21 +399,44 @@
       padding: 0 0 0 3.5%;
       font-size: calc(var(--w) * 0.046);
     }
+    /* The main button comes right after the title, so it is above the tab bar on a phone. */
     .place-copy,
     &.flip .place-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       width: auto;
       max-width: 600px;
       margin: 0 auto;
-      padding: 20px 20px 26px;
+      padding: 18px 20px 24px;
+    }
+    .do {
+      display: contents;
+    }
+    .cta {
+      order: 1;
+      justify-content: center;
+      width: 100%;
+      margin-top: 14px;
+      text-align: center;
+      text-wrap: balance;
+    }
+    .device {
+      order: 2;
+    }
+    .hear {
+      order: 3;
+      margin-top: 14px;
     }
     .place-copy h1 {
-      font-size: 30px;
+      font-size: 29px;
     }
     .place-copy > p {
+      margin-top: 6px;
       font-size: 16px;
     }
     .device {
-      margin-top: 14px;
+      margin-top: 18px;
     }
     .device .say {
       font-size: 20px;
@@ -423,10 +447,6 @@
     &.core .device {
       margin-top: 30px;
     }
-    .do {
-      margin-top: 18px;
-      gap: 8px;
-    }
     .cta,
     .hear {
       min-height: 48px;
@@ -435,7 +455,7 @@
     }
     &.travel {
       --frame-gap: 16px 20px 0;
-      --frame-radius: 96px;
+      --frame-radius: 44px;
       --frame: 9px solid #fff4ec;
     }
     &.banking {
@@ -462,8 +482,8 @@
       --frame: 10px solid #2b3478;
     }
     &.travel .place-shot {
-      top: 84%; /* the sign is whole on phones and out of frame on wider columns, never cut in half */
-      translate: -50% -84%;
+      top: 0; /* starts just above the sign, so the sign is whole and the pets are below it */
+      translate: -50% -27%;
     }
     /* The studio's ring light */
     &.pronunciation {
@@ -471,9 +491,9 @@
       --frame: 9px solid #ffd9bd;
     }
     &.pronunciation .place-pic {
-      width: min(300px, 76cqw);
-      height: min(300px, 76cqw);
-      margin: 26px auto 6px;
+      width: min(300px, 68cqw);
+      height: min(300px, 68cqw);
+      margin: 20px auto 4px;
       box-shadow: 0 0 34px 4px #ffb98a80;
     }
     /* An open window with green shutters */

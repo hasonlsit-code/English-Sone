@@ -9,6 +9,7 @@ import {
 import {
   ArrowLeft,
   BarChart3,
+  Footprints,
   Loader2,
   LogOut,
   ShieldAlert,
@@ -33,6 +34,7 @@ export function useAdminRole() {
 
 const ADMIN_NAV = [
   { to: "/admin", label: "Tổng quan", icon: BarChart3, exact: true },
+  { to: "/admin/visitors", label: "Khách vãng lai", icon: Footprints, exact: false },
   { to: "/admin/users", label: "Người dùng", icon: Users, exact: false },
 ] as const;
 
@@ -116,10 +118,11 @@ function AdminLayout() {
   const adminMe = useAdminMe();
 
   useEffect(() => {
-    if (!loading && !user) {
+    // The address changes to /auth before this page is gone; asking again then would never end.
+    if (!loading && !user && path.startsWith("/admin")) {
       void navigate({ to: "/auth", search: { redirect: href }, replace: true });
     }
-  }, [loading, user, navigate, href]);
+  }, [loading, user, navigate, path, href]);
 
   if (loading || !user || adminMe.isLoading) {
     return (
@@ -264,7 +267,7 @@ function AdminLayout() {
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold",
+                    "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-bold",
                     active ? "bg-primary-soft text-primary" : "text-muted-foreground",
                   )}
                 >

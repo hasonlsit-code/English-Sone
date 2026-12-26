@@ -73,7 +73,7 @@ export const fnbTrack: Track = {
             {
               en: "Would you prefer indoor seating or a table on the patio?",
               vi: "Quý khách muốn ngồi trong nhà hay bàn ngoài sân ạ?",
-              ipa: "/wʊd juː prɪˈfɜːr ˈɪndɔːr ˈsiːtɪŋ ɔːr ə ˈteɪbəl ɒn ðə ˈpætioʊ/",
+              ipa: "/wʊd juː prɪˈfɜːr ˈɪndɔːr ˈsiːtɪŋ ɔːr ə ˈteɪbəl ɑːn ðə ˈpætioʊ/",
               pronunciationTip: "Nhấn âm 1 'IN-door' và 'PA-tio' (/ˈpætioʊ/).",
               register: "polite",
               chunks: ["Would you prefer", "indoor seating", "or a table on the patio?"],
@@ -244,7 +244,7 @@ export const fnbTrack: Track = {
             {
               en: "It's crispy on the outside and tender on the inside.",
               vi: "Món này giòn rụm bên ngoài và mềm mọng bên trong.",
-              ipa: "/ɪts ˈkrɪspi ɒn ði ˈaʊtsaɪd ænd ˈtendər ɒn ði ˈɪnsaɪd/",
+              ipa: "/ɪts ˈkrɪspi ɑːn ði ˈaʊtsaɪd ænd ˈtendər ɑːn ði ˈɪnsaɪd/",
               pronunciationTip: "Nhấn rõ hai từ vị giác 'CRIS-py' và 'TEN-der' cho sinh động.",
               register: "neutral",
               chunks: ["It's crispy on the outside", "and tender", "on the inside."],
@@ -262,7 +262,7 @@ export const fnbTrack: Track = {
             {
               en: "It's served with fresh herbs and a tangy dipping sauce.",
               vi: "Món này ăn kèm rau thơm tươi và nước chấm chua ngọt thanh nhẹ.",
-              ipa: "/ɪts sɜːrvd wɪð freʃ hɜːrbz ænd ə ˈtæŋi ˈdɪpɪŋ sɔːs/",
+              ipa: "/ɪts sɜːrvd wɪð freʃ ɜːrbz ænd ə ˈtæŋi ˈdɪpɪŋ sɔːs/",
               pronunciationTip:
                 "Trong tiếng Anh-Mỹ, 'herbs' có chữ 'h' câm → đọc /ɜːrbz/ (Anh-Anh đọc /hɜːrbz/).",
               register: "polite",
@@ -276,7 +276,7 @@ export const fnbTrack: Track = {
             {
               en: "Can I start you off with something refreshing to drink?",
               vi: "Mình có thể mở đầu bằng một thức uống mát lạnh cho quý khách không ạ?",
-              ipa: "/kæn aɪ stɑːrt juː ɒf wɪð ˈsʌmθɪŋ rɪˈfreʃɪŋ tə drɪŋk/",
+              ipa: "/kæn aɪ stɑːrt juː ɔːf wɪð ˈsʌmθɪŋ rɪˈfreʃɪŋ tə drɪŋk/",
               pronunciationTip: "Nối 'start_you_off' và nhấn âm 2 're-FRESH-ing'.",
               register: "polite",
               chunks: ["Can I start you off", "with something refreshing", "to drink?"],
@@ -290,7 +290,7 @@ export const fnbTrack: Track = {
             {
               en: "That pairs really well with our homemade passionfruit iced tea.",
               vi: "Món đó kết hợp cực hợp với trà đá chanh dây nhà làm bên mình.",
-              ipa: "/ðæt perz ˈrɪəli wel wɪð ˈaʊər ˌhoʊmˈmeɪd ˈpæʃənfruːt aɪst tiː/",
+              ipa: "/ðæt perz ˈriːəli wel wɪð ˈaʊər ˌhoʊmˈmeɪd ˈpæʃənfruːt aɪst tiː/",
               pronunciationTip: "Đọc rõ /z/ cuối 'pairs' và /t/ ở 'iced'.",
               register: "polite",
               chunks: ["That pairs really well", "with our homemade", "passionfruit iced tea."],
@@ -410,7 +410,7 @@ export const fnbTrack: Track = {
           grammarId: "question-formation",
           microGrammar: {
             title: "Luôn đọc xác nhận lại order ('Just to confirm…')",
-            rule: "Khi khách tùy chỉnh nhiều (độ chín, ít đá, sữa yến mạch, mang về hay dùng tại quán), đọc lặp lại ngắn gọn bắt đầu bằng 'Just to confirm…' giúp tỷ lệ nhầm món giảm về 0.",
+            rule: "Khi khách tùy chỉnh nhiều (độ chín, ít đá, sữa yến mạch, mang về hay dùng tại quán), đọc lặp lại ngắn gọn bắt đầu bằng 'Just to confirm…' giúp tránh nhầm món.",
             example: "Just to confirm: one iced oat latte with less sugar, for here, right?",
           },
           phrases: [
@@ -436,7 +436,7 @@ export const fnbTrack: Track = {
             {
               en: "Would you like regular milk or a plant-based option like oat milk?",
               vi: "Bạn dùng sữa tươi thường hay sữa thực vật như sữa yến mạch ạ?",
-              ipa: "/wʊd juː laɪk ˈreɡjələr mɪlk ɔːr ə ˈplænt beɪst ˈɒpʃən laɪk oʊt mɪlk/",
+              ipa: "/wʊd juː laɪk ˈreɡjələr mɪlk ɔːr ə ˈplænt beɪst ˈɑːpʃən laɪk oʊt mɪlk/",
               pronunciationTip: "Nhấn 'REG-ular' và đọc rõ /t/ ở 'oat' (/oʊt/).",
               register: "polite",
               chunks: ["Would you like regular milk", "or a plant-based option", "like oat milk?"],
@@ -599,7 +599,7 @@ export const fnbTrack: Track = {
           grammarId: "modal-verbs",
           microGrammar: {
             title: "Phân biệt sống còn trong F&B: 'Vegetarian' vs 'Vegan' & 'Gluten-free'",
-            rule: "Vegetarian = ăn chay (có thể ăn trứng/sữa); Vegan = thuần chay (KHÔNG trứng, sữa, mật ong, nước mắm!). Luôn xác nhận nguyên liệu với bếp bằng 'Let me double-check with the chef' thay vì đoán bừa.",
+            rule: "Vegetarian = ăn chay: không thịt, không cá nên cũng KHÔNG nước mắm; có thể ăn trứng, sữa. Vegan = thuần chay: bỏ thêm trứng, sữa, mật ong. Luôn xác nhận nguyên liệu với bếp bằng 'Let me double-check with the chef' thay vì đoán bừa.",
             example:
               "This dish contains fish sauce, so let me ask the chef to make a vegan version with soy sauce.",
           },
@@ -627,7 +627,7 @@ export const fnbTrack: Track = {
               vi: "Mình báo trước nhé: nước sốt này có chứa đậu phộng và hải sản có vỏ.",
               ipa: "/dʒʌst ə ˈhedzʌp ðɪs sɔːs kənˈteɪnz ˈpiːnʌts ænd ˈʃelfɪʃ/",
               pronunciationTip:
-                "Đọc rõ /z/ cuối 'contains' và 'peanuts'; 'shellfish' = tôm, cua, sò, ốc.",
+                "Đọc rõ /z/ cuối 'contains' và /s/ cuối 'peanuts'; 'shellfish' = tôm, cua, sò, ốc.",
               register: "polite",
               chunks: ["Just a heads-up:", "this sauce contains", "peanuts and shellfish."],
               cloze: {
@@ -651,7 +651,7 @@ export const fnbTrack: Track = {
               },
               vietlish: {
                 wrong: "We can delete fish sauce for vegetarian.",
-                why: "Không nói 'delete' với nguyên liệu nấu ăn (dùng 'leave out'), và người không ăn nước mắm thường là 'vegan'.",
+                why: "Không nói 'delete' với nguyên liệu nấu ăn (dùng 'leave out'). Khách vegetarian lẫn vegan đều không dùng nước mắm.",
               },
             },
             {
@@ -759,7 +759,7 @@ export const fnbTrack: Track = {
               },
             ],
           },
-          tip: "Trong ẩm thực Việt Nam, nước mắm (fish sauce) và ruốc tôm ẩn trong rất nhiều món — luôn chủ động báo cho khách vegan/dị ứng hải sản để ghi điểm tuyệt đối!",
+          tip: "Trong ẩm thực Việt Nam, nước mắm (fish sauce) và ruốc tôm ẩn trong rất nhiều món — luôn chủ động báo cho khách ăn chay, thuần chay hoặc dị ứng cá, tôm.",
           aiMission: {
             scenario:
               "Sona là khách nước ngoài dị ứng hải sản và đi cùng người ăn không gluten; bạn tư vấn an toàn và xác nhận với bếp.",
@@ -825,7 +825,7 @@ export const fnbTrack: Track = {
             {
               en: "So sorry for the delay — let me check on your order with the kitchen right now.",
               vi: "Rất xin lỗi vì món ra hơi chậm — để mình vào bếp kiểm tra ngay cho bàn mình nhé.",
-              ipa: "/soʊ ˈsɒri fɔːr ðə dɪˈleɪ let miː tʃek ɒn jʊr ˈɔːrdər wɪð ðə ˈkɪtʃən raɪt naʊ/",
+              ipa: "/soʊ ˈsɑːri fɔːr ðə dɪˈleɪ let miː tʃek ɑːn jʊr ˈɔːrdər wɪð ðə ˈkɪtʃən raɪt naʊ/",
               pronunciationTip: "Nhấn âm 2 'de-LAY' và nối 'check_on'.",
               register: "polite",
               chunks: [
@@ -835,7 +835,7 @@ export const fnbTrack: Track = {
               ],
               cloze: {
                 target: "check on",
-                distractors: ["look for", "ask to", "see about"],
+                distractors: ["look for", "ask to", "look on"],
                 explain: "'check on your order' = kiểm tra xem món của khách đang làm tới đâu rồi.",
               },
             },
@@ -856,7 +856,7 @@ export const fnbTrack: Track = {
             {
               en: "Please enjoy this dessert on the house to make up for the wait.",
               vi: "Mời quý khách dùng món tráng miệng này miễn phí để nhà hàng bù lại thời gian chờ nhé.",
-              ipa: "/pliːz ɪnˈdʒɔɪ ðɪs dɪˈzɜːrt ɒn ðə haʊs tə meɪk ʌp fɔːr ðə weɪt/",
+              ipa: "/pliːz ɪnˈdʒɔɪ ðɪs dɪˈzɜːrt ɑːn ðə haʊs tə meɪk ʌp fɔːr ðə weɪt/",
               pronunciationTip:
                 "Phân biệt 'dessert' (tráng miệng: /dɪˈzɜːrt/, nhấn âm 2) với 'desert' (sa mạc: /ˈdezərt/, nhấn âm 1)!",
               register: "polite",
@@ -940,7 +940,7 @@ export const fnbTrack: Track = {
               },
             ],
           },
-          tip: "Nhớ 2 chữ hay đọc nhầm nhất ngành F&B: 'salmon' (/ˈsæmən/, câm chữ L) và 'dessert' (/dɪˈzɜːrt/, nhấn âm 2, 2 chữ S).",
+          tip: "Hai chữ dễ đọc nhầm trong nhà hàng: 'salmon' (/ˈsæmən/, câm chữ L) và 'dessert' (/dɪˈzɜːrt/, nhấn âm 2, 2 chữ S).",
           aiMission: {
             scenario:
               "Sona là khách bị báo hết món yêu thích hoặc nhận món hơi nguội; bạn xử lý cực khéo để khách hài lòng.",
@@ -971,7 +971,7 @@ export const fnbTrack: Track = {
             {
               en: "How was everything tonight? Can I get you a box for the leftovers?",
               vi: "Bữa ăn tối nay mọi thứ ổn chứ ạ? Mình lấy hộp gói phần còn lại mang về cho quý khách nhé?",
-              ipa: "/haʊ wəz ˈevriθɪŋ təˈnaɪt kæn aɪ ɡet juː ə bɒks fɔːr ðə ˈleftoʊvərz/",
+              ipa: "/haʊ wəz ˈevriθɪŋ təˈnaɪt kæn aɪ ɡet juː ə bɑːks fɔːr ðə ˈleftoʊvərz/",
               pronunciationTip: "Nhấn âm 1 'LEFT-overs' (/ˈleftoʊvərz/) và đọc rõ /z/ cuối.",
               register: "polite",
               chunks: ["How was everything tonight?", "Can I get you a box", "for the leftovers?"],

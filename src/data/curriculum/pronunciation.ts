@@ -9,8 +9,8 @@ export const pronunciationTrack: Track = {
   id: "pronunciation",
   kind: "foundation",
   title: "Gỡ gốc Phát âm & Phản xạ Tai",
-  subtitle: "Nền âm chuẩn cho người Việt trong 1 tuần",
-  desc: "Khắc phục 6 điểm nghẽn lớn nhất khiến người Việt nghe không ra và nói người bản xứ không hiểu: âm cuối, cặp âm dễ nhầm, trọng âm, nối âm và ngữ điệu lịch sự.",
+  subtitle: "6 bài nền về âm, trọng âm và ngữ điệu",
+  desc: "Tập những điểm dễ khiến người Việt bị nghe nhầm: âm cuối, cặp âm dễ nhầm, trọng âm, nối âm và ngữ điệu lịch sự.",
   icon: "AudioWaveform",
   levels: "A0 → A1",
   audience:
@@ -40,7 +40,7 @@ export const pronunciationTrack: Track = {
             {
               en: "She likes iced coffee.",
               vi: "Cô ấy thích cà phê đá.",
-              ipa: "/ʃiː laɪks aɪst ˈkɒfi/",
+              ipa: "/ʃiː laɪks aɪst ˈkɔːfi/",
               pronunciationTip:
                 "Giữ rõ /s/ ở cuối 'likes' và bật nhẹ /t/ ở cuối 'iced' trước khi sang 'coffee'.",
               register: "neutral",
@@ -62,7 +62,7 @@ export const pronunciationTrack: Track = {
             {
               en: "I need a cup of hot tea.",
               vi: "Tôi cần một tách trà nóng.",
-              ipa: "/aɪ niːd ə kʌp əv hɒt tiː/",
+              ipa: "/aɪ niːd ə kʌp əv hɑːt tiː/",
               pronunciationTip:
                 "Bật âm /d/ ở 'need' và nối sang 'a' (/niːdə/); bật /p/ ở 'cup' để không nghe thành 'cut'.",
               register: "neutral",
@@ -112,7 +112,7 @@ export const pronunciationTrack: Track = {
             {
               en: "That's a great idea!",
               vi: "Ý tưởng hay quá!",
-              ipa: "/ðæts ə ɡreɪt aɪˈdɪə/",
+              ipa: "/ðæts ə ɡreɪt aɪˈdiːə/",
               pronunciationTip: "Đọc rõ âm /s/ trong 'That's' và nối /t/ của 'great' sang 'idea'.",
               register: "casual",
               chunks: ["That's", "a great", "idea!"],
@@ -125,7 +125,7 @@ export const pronunciationTrack: Track = {
             {
               en: "Thanks a lot for your help.",
               vi: "Cảm ơn bạn rất nhiều vì đã giúp đỡ.",
-              ipa: "/θæŋks ə lɒt fər jʊr help/",
+              ipa: "/θæŋks ə lɑːt fər jʊr help/",
               pronunciationTip:
                 "Đừng quên /s/ ở cuối 'Thanks' (nối thành 'Thank-sə-lot') và /p/ ở cuối 'help'.",
               register: "polite",
@@ -191,7 +191,7 @@ export const pronunciationTrack: Track = {
               },
             ],
           },
-          tip: "Mẹo vàng cho người Việt: khi luyện câu mới, hãy phóng đại nhẹ âm cuối /s, z, t, d, k, p/ trong 1 tuần đầu — sau đó nói tốc độ thường âm cuối sẽ tự động chuẩn và sắc nét.",
+          tip: "Khi luyện câu mới, đọc chậm và đọc đủ âm cuối /s, z, t, d, k, p/, rồi nói lại ở tốc độ thường. Đừng thêm âm 'ơ' phía sau: 'like' chứ không phải 'lai-cơ'.",
           aiMission: {
             scenario: "Sona là đồng nghiệp nước ngoài rủ bạn đi uống trà/cà phê đầu giờ sáng.",
             checklist: [
@@ -380,15 +380,15 @@ export const pronunciationTrack: Track = {
           level: "A1",
           minutes: 9,
           microGrammar: {
-            title: "Bí mật số 1 của giọng bản xứ: Âm Schwa /ə/",
-            rule: "Tiếng Việt đọc rõ mọi âm tiết như nhau; tiếng Anh CHỈ đọc to-rõ-dài ở âm tiết có trọng âm, các âm còn lại đọc cực nhẹ thành /ə/ (như 'ơ' lướt).",
-            example: "ba-NA-na (/bəˈnænə/) · to-MOR-row (/təˈmɒroʊ/) · COM-for-ta-ble (/ˈkʌmftəbl/).",
+            title: "Âm Schwa /ə/: âm tiết không nhấn thì đọc nhẹ",
+            rule: "Tiếng Việt đọc rõ mọi âm tiết như nhau; tiếng Anh CHỈ đọc to-rõ-dài ở âm tiết có trọng âm, các âm còn lại đọc nhẹ và ngắn, nhiều khi thành /ə/ (như 'ơ' lướt).",
+            example: "ba-NA-na (/bəˈnænə/) · to-MOR-row (/təˈmɑːroʊ/) · COM-for-ta-ble (/ˈkʌmftəbl/).",
           },
           phrases: [
             {
               en: "See you tomorrow morning.",
               vi: "Hẹn gặp bạn sáng mai nhé.",
-              ipa: "/siː jə təˈmɒroʊ ˈmɔːrnɪŋ/",
+              ipa: "/siː jə təˈmɑːroʊ ˈmɔːrnɪŋ/",
               pronunciationTip: "Nhấn mạnh ở 'MOR' (to-MOR-row) và 'MORN' (MORN-ing); âm đầu 'to-' đọc lướt /tə/.",
               register: "neutral",
               chunks: ["See you", "tomorrow morning."],
@@ -418,13 +418,13 @@ export const pronunciationTrack: Track = {
             {
               en: "I'm a photographer.",
               vi: "Tôi là nhiếp ảnh gia.",
-              ipa: "/aɪm ə fəˈtɒɡrəfər/",
+              ipa: "/aɪm ə fəˈtɑːɡrəfər/",
               pronunciationTip: "Chú ý dịch trọng âm: PHO-to (âm 1) → pho-TOG-rapher (âm 2)!",
               register: "neutral",
               chunks: ["I'm", "a photographer."],
               cloze: {
-                target: "a",
-                distractors: ["an", "the", "one"],
+                target: "a photographer",
+                distractors: ["photographer", "an photographer", "a photography"],
                 explain: "Luôn dùng mạo từ 'a/an' trước nghề nghiệp số ít ('a photographer').",
               },
               vietlish: {
@@ -465,7 +465,7 @@ export const pronunciationTrack: Track = {
             {
               en: "We had a great conversation.",
               vi: "Chúng tôi đã có một cuộc trò chuyện rất tuyệt.",
-              ipa: "/wiː hæd ə ɡreɪt ˌkɒnvərˈseɪʃn/",
+              ipa: "/wiː hæd ə ɡreɪt ˌkɑːnvərˈseɪʃn/",
               pronunciationTip: "Từ kết thúc bằng '-tion' LUÔN nhấn vào âm tiết ngay trước nó: con-ver-SA-tion.",
               register: "neutral",
               chunks: ["We had", "a great", "conversation."],
@@ -526,13 +526,13 @@ export const pronunciationTrack: Track = {
               },
             ],
           },
-          tip: "Quy tắc vàng dễ nhớ nhất về trọng âm: mọi từ đuôi -tion / -sion (conversation, information, decision) LUÔN nhấn ngay trước đuôi đó!",
+          tip: "Quy tắc dễ nhớ: từ đuôi -tion / -sion (conversation, information, decision) hầu hết nhấn ngay trước đuôi đó. Một từ hay gặp ngoài quy tắc là 'television': nhiều người nhấn âm đầu.",
         },
       ],
     },
     {
       id: "pron-u2",
-      title: "Nghe & nói tự nhiên như bản xứ",
+      title: "Nghe & nói liền mạch, dễ hiểu",
       desc: "Nối âm, giảm âm để nghe tốc độ thật và làm chủ ngữ điệu lịch sự.",
       lessons: [
         {
@@ -546,14 +546,14 @@ export const pronunciationTrack: Track = {
           microGrammar: {
             title: "Tại sao đọc chữ thì hiểu mà nghe lại không ra?",
             rule: "Khi nói tốc độ thật, người bản xứ nối phụ âm cuối với nguyên âm đầu từ sau và đọc lướt trợ động từ: 'want to' → wanna, 'going to' → gonna, 'did you' → didja.",
-            example: "What do you do? → /ˈwɒdəjə duː/ · Check it out → /ˈtʃekɪˌtaʊt/.",
+            example: "What do you do? → /ˈwʌdəjə duː/ · Check it out → /ˈtʃekɪˌtaʊt/.",
           },
           phrases: [
             {
               en: "What do you want to eat?",
               vi: "Bạn muốn ăn gì?",
-              ipa: "/ˈwɒdəjə ˈwɒnə iːt/",
-              pronunciationTip: "'What do you' nối thành /wɒdəjə/, 'want to' đọc lướt thành 'wanna' trong văn nói thân mật.",
+              ipa: "/ˈwʌdəjə ˈwɑːnə iːt/",
+              pronunciationTip: "'What do you' nối thành /wʌdəjə/, 'want to' đọc lướt thành 'wanna' trong văn nói thân mật.",
               register: "casual",
               chunks: ["What do you", "want to", "eat?"],
               cloze: {
@@ -573,7 +573,7 @@ export const pronunciationTrack: Track = {
             {
               en: "I'm going to grab a coffee.",
               vi: "Tôi định đi mua một ly cà phê.",
-              ipa: "/aɪm ˈɡʌnə ɡræb ə ˈkɒfi/",
+              ipa: "/aɪm ˈɡʌnə ɡræb ə ˈkɔːfi/",
               pronunciationTip: "'going to' trong văn nói nghe như 'gonna'; 'grab a' nối thành /ɡræbə/.",
               register: "casual",
               chunks: ["I'm going to", "grab a coffee."],
@@ -603,7 +603,7 @@ export const pronunciationTrack: Track = {
             {
               en: "Pick it up on your way home.",
               vi: "Tiện đường về nhà thì ghé lấy nhé.",
-              ipa: "/ˌpɪkɪˈtʌp ɒn jʊr weɪ hoʊm/",
+              ipa: "/ˌpɪkɪˈtʌp ɑːn jʊr weɪ hoʊm/",
               pronunciationTip: "Nối liền 3 từ 'Pick‿it‿up' nghe thành /pɪ-kɪ-tʌp/! Không dùng 'to' trước 'home'.",
               register: "casual",
               chunks: ["Pick it up", "on your way", "home."],
@@ -752,8 +752,8 @@ export const pronunciationTrack: Track = {
             {
               en: "Not at all. Go right ahead.",
               vi: "Không phiền chút nào. Bạn cứ tự nhiên.",
-              ipa: "/nɒt ət ɔːl ɡoʊ raɪt əˈhed/",
-              pronunciationTip: "Nối 'Not‿at‿all' nghe mượt thành /nɒ-tə-tɔːl/! Nhớ trả lời 'Not at all' (= Không phiền) thay vì 'Yes' khi đồng ý với câu 'Would you mind…?'!",
+              ipa: "/nɑːt ət ɔːl ɡoʊ raɪt əˈhed/",
+              pronunciationTip: "Nối 'Not‿at‿all' nghe mượt thành /nɑː-tə-tɔːl/! 'Go right ahead' là CHO PHÉP người khác làm. Nhớ trả lời 'Not at all' (= Không phiền) thay vì 'Yes' khi đồng ý với câu 'Would you mind…?'!",
               register: "polite",
               chunks: ["Not at all.", "Go right ahead."],
               cloze: {
@@ -778,7 +778,7 @@ export const pronunciationTrack: Track = {
             {
               en: "I'm sorry to bother you.",
               vi: "Xin lỗi đã làm phiền bạn.",
-              ipa: "/aɪm ˈsɒri tə ˈbɒðər juː/",
+              ipa: "/aɪm ˈsɑːri tə ˈbɑːðər juː/",
               pronunciationTip: "Âm 'th' trong 'bother' là /ð/ có rung cổ họng; giọng mềm và trầm ở cuối câu.",
               register: "polite",
               chunks: ["I'm sorry", "to bother you."],
@@ -798,7 +798,7 @@ export const pronunciationTrack: Track = {
               cloze: {
                 target: "happy to",
                 distractors: ["happy for", "glad of", "nice to"],
-                explain: "'happy to help' (rất sẵn lòng giúp đỡ) tự nhiên và ấm áp hơn hẳn 'You're welcome' lặp lại mãi.",
+                explain: "'happy to help' (rất sẵn lòng giúp đỡ) là một lựa chọn thân thiện bên cạnh 'You're welcome'.",
               },
             },
           ],
@@ -871,8 +871,8 @@ export const pronunciationTrack: Track = {
             {
               en: "To be honest, I'm still learning.",
               vi: "Thật lòng mà nói, mình vẫn đang học thôi.",
-              ipa: "/tə bi ˈɒnɪst aɪm stɪl ˈlɜːrnɪŋ/",
-              pronunciationTip: "Đọc liền cụm 'To be honest' (âm 'h' câm: /ˈɒnɪst/), nghỉ nhẹ 0.3 giây rồi đọc vế sau.",
+              ipa: "/tə bi ˈɑːnɪst aɪm stɪl ˈlɜːrnɪŋ/",
+              pronunciationTip: "Đọc liền cụm 'To be honest' (âm 'h' câm: /ˈɑːnɪst/), nghỉ nhẹ 0.3 giây rồi đọc vế sau.",
               register: "neutral",
               chunks: ["To be honest,", "I'm still", "learning."],
               cloze: {
@@ -931,8 +931,8 @@ export const pronunciationTrack: Track = {
             {
               en: "It depends on the situation.",
               vi: "Còn tùy vào tình huống nữa.",
-              ipa: "/ɪt dɪˈpendz ɒn ðə ˌsɪtʃuˈeɪʃn/",
-              pronunciationTip: "Nhớ bật /z/ ở 'depends' và nối sang 'on' (/dɪˈpendzɒn/).",
+              ipa: "/ɪt dɪˈpendz ɑːn ðə ˌsɪtʃuˈeɪʃn/",
+              pronunciationTip: "Nhớ bật /z/ ở 'depends' và nối sang 'on' (/dɪˈpendzɑːn/).",
               register: "neutral",
               chunks: ["It depends", "on the situation."],
               cloze: {
@@ -952,7 +952,7 @@ export const pronunciationTrack: Track = {
             {
               en: "By the way, how long have you lived here?",
               vi: "À nhân tiện, bạn sống ở đây bao lâu rồi?",
-              ipa: "/baɪ ðə weɪ haʊ lɒŋ hæv jə lɪvd hɪr/",
+              ipa: "/baɪ ðə weɪ haʊ lɔːŋ hæv jə lɪvd hɪr/",
               pronunciationTip: "'By the way' đọc nhanh mượt như 1 khối rồi mới ngắt sang câu hỏi.",
               register: "casual",
               chunks: ["By the way,", "how long", "have you lived here?"],
@@ -1014,7 +1014,7 @@ export const pronunciationTrack: Track = {
               },
             ],
           },
-          tip: "Dùng các cụm 'câu giờ' tự nhiên như 'Let me think for a second', 'To be honest', 'It depends' thay vì im lặng hay 'ờm...' sẽ lập tức tăng mạnh điểm Fluency!",
+          tip: "Dùng các cụm 'câu giờ' tự nhiên như 'Let me think for a second', 'To be honest', 'It depends' để có thêm vài giây suy nghĩ thay vì im lặng. Dùng vừa phải, đừng lặp ở mọi câu.",
           aiMission: {
             scenario: "Sona là một người bạn nước ngoài khen tiếng Anh của bạn và hỏi kinh nghiệm học nói.",
             checklist: [

@@ -49,6 +49,7 @@ import { AcousticWaveCanvas } from "./AcousticWaveCanvas";
 import { sonaSpeechEvents } from "@/lib/sona-expression";
 import { SonaAvatar } from "./SonaAvatar";
 import { SonaBotMascot } from "./SonaBotMascot";
+import { BAND_NOTE, mayNameBand } from "@/lib/tutor";
 import { onOpenVoiceCall, type VoiceCallDetail } from "./tutor-store";
 
 type ViewState = "picker" | "call" | "summary";
@@ -826,6 +827,9 @@ export function VoiceCallModal() {
               </button>
             </div>
           </header>
+          {mayNameBand(scenario.scenarioPrompt) && (
+            <p className="px-4 pt-2 text-center text-xs text-stone-300 sm:px-6">{BAND_NOTE}</p>
+          )}
 
           <div className="grid min-h-0 flex-1 lg:grid-cols-[1.25fr_0.85fr]">
             <div className="flex min-h-0 flex-col justify-between px-4 sm:px-6">
@@ -1344,6 +1348,9 @@ export function VoiceCallModal() {
             <p className="mt-1 text-sm text-stone-400">
               {scenario.title} · {formatTimer(elapsedSec)}
             </p>
+            {mayNameBand(scenario.scenarioPrompt) && (
+              <p className="mt-1 text-xs text-stone-300">{BAND_NOTE}</p>
+            )}
           </div>
 
           <div className="mt-5 grid grid-cols-3 gap-2.5">

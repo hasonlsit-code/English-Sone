@@ -49,7 +49,7 @@ export function LessonPlayer({
   lessonRef: LessonRef;
   onRetry: () => void;
 }) {
-  const { lesson, track, unit, next } = lessonRef;
+  const { lesson, track, unit } = lessonRef;
   const hasGist = !!lesson.dialogue.gist;
   const stages = useMemo(
     () =>
@@ -135,7 +135,6 @@ export function LessonPlayer({
         error={record.error ? record.error.message : null}
         onSaveRetry={() => lastInput.current && record.mutate(lastInput.current)}
         speakingReport={speakingReport}
-        next={next}
         onRetry={onRetry}
       />
     );
@@ -149,7 +148,7 @@ export function LessonPlayer({
         when={stage === "practice" || (!canSave && stage !== "intro")}
         description={
           canSave
-            ? "Bạn có thể quay lại từ đầu chặng Luyện tập trên thiết bị này. Các câu trả lời của lượt hiện tại sẽ không được lưu."
+            ? "Bạn có thể quay lại từ đầu phần Luyện tập trên thiết bị này. Các câu trả lời của lượt hiện tại sẽ không được lưu."
             : "Thiết bị không lưu được vị trí đang học."
         }
       />
@@ -260,9 +259,7 @@ export function LessonPlayer({
 
           <div className="space-y-4 rounded-3xl border border-border/90 bg-card p-5 shadow-card sm:p-6 lg:sticky lg:top-6">
             <div>
-              <p className="text-xs font-bold text-muted-foreground">
-                Lộ trình buổi học ({stages.length} bước)
-              </p>
+              <p className="text-xs font-bold text-muted-foreground">Các bước trong bài</p>
               <ol className="mt-3 space-y-2.5">
                 {stages.map((s, i) => {
                   const Icon = s.icon;
@@ -298,10 +295,10 @@ export function LessonPlayer({
               {saved && (
                 <div className="grid gap-1.5 text-center">
                   <Button size="xl" onClick={() => setStage(saved)}>
-                    <Play className="fill-current" /> Học tiếp từ chặng {stageLabels[saved]}
+                    <Play className="fill-current" /> Học tiếp từ phần {stageLabels[saved]}
                   </Button>
                   <p className="text-xs text-muted-foreground">
-                    Bắt đầu từ đầu chặng đã lưu trên thiết bị này.
+                    Bắt đầu từ đầu phần đã lưu trên thiết bị này.
                   </p>
                 </div>
               )}

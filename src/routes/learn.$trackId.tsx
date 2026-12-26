@@ -15,6 +15,8 @@ import {
 import { toast } from "sonner";
 
 import { openTutor } from "@/components/chat/tutor-store";
+import { CourseGuide } from "@/components/learn/CourseGuide";
+import { levelsInWords } from "@/components/learn/course-order";
 import { PlaceHead } from "@/components/learn/PlaceHead";
 import { PLACE_LINES } from "@/components/learn/place-lines";
 import { TrialLesson } from "@/components/learn/TrialLesson";
@@ -23,10 +25,13 @@ import { LevelPill, Ring, Stars, toneOf } from "@/components/learn/bits";
 import { Button } from "@/components/ui/button";
 import { getTrack, type Lesson, type Track } from "@/data/curriculum";
 import { useAuth } from "@/hooks/use-auth";
-import { lessonState, trackProgress, type ScoreMap } from "@/lib/curriculum";
-import { savePrefs, usePrefs } from "@/lib/preferences";
-import { useLessonScores } from "@/lib/progress";
+import { pendingPathPatch, useLearningPath } from "@/hooks/use-learning-path";
+import { isSetAside, lessonState, trackProgress, type ScoreMap } from "@/lib/curriculum";
+import { courseNext, getPath, pathPosition, resolveChoice } from "@/lib/paths";
+import { goalOf } from "@/lib/placement";
+import { savePrefs } from "@/lib/preferences";
 import type { RushTopic } from "@/lib/sona-rush";
+import { BAND_NOTE } from "@/lib/tutor";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/learn/$trackId")({
@@ -38,9 +43,9 @@ export const Route = createFileRoute("/learn/$trackId")({
   head: ({ loaderData, params }) => ({
     links: PLACE_LINES[params.trackId] ? placePreloads(params.trackId) : [],
     meta: [
-      { title: `${loaderData?.title ?? "Lộ trình"} · Sonevo` },
-      { name: "description", content: loaderData?.desc ?? "Lộ trình tiếng Anh giao tiếp" },
-      { property: "og:title", content: `${loaderData?.title ?? "Lộ trình"} · Sonevo` },
+      { title: `${loaderData?.title ?? "Khóa học"} · Sonevo` },
+      { name: "description", content: loaderData?.desc ?? "Khóa tiếng Anh giao tiếp" },
+      { property: "og:title", content: `${loaderData?.title ?? "Khóa học"} · Sonevo` },
       { property: "og:description", content: loaderData?.desc ?? "" },
     ],
   }),
@@ -66,12 +71,18 @@ function TrackPage() {
   const { trackId } = Route.useParams();
   const track = getTrack(trackId)!;
   const { user } = useAuth();
-  const scores = (useLessonScores().data ?? {}) as ScoreMap;
-  const prefs = usePrefs();
+  const { ready, prefs, scores, position } = useLearningPath();
   const prog = trackProgress(track, scores);
+  const next = courseNext(track, scores, position);
+  // Finished here: on to the next lesson of the learner's own path.
+  const onward = (position ?? pathPosition(getPath("start")!, scores)).next;
   const tone = toneOf(track.id);
   const firstLesson = track.units[0]?.lessons[0];
-  const isActive = (prefs.track ?? "core") === track.id;
+  const own = resolveChoice({ track: track.id }, scores);
+  const isActive =
+    !!own &&
+    own.path === position?.path.id &&
+    (own.path !== "field" || own.workTrack === prefs.workTrack);
   const [saving, setSaving] = useState(false);
   const [filter, setFilter] = useState<"all" | "todo" | "done">("all");
   const allTrackLessons = track.units.flatMap((u) => u.lessons);
@@ -81,8 +92,13 @@ function TrackPage() {
   const follow = async () => {
     setSaving(true);
     try {
-      await savePrefs(prefs, { track: track.id });
-      toast.success(`Đã đặt “${track.title}” làm lộ trình chính`);
+      await savePrefs(prefs, {
+        ...pendingPathPatch({ track: track.id }, scores),
+        goal: goalOf(own!.path!, own!.workTrack),
+      });
+      toast.success(
+        `Từ giờ bài tiếp theo của bạn theo “${getPath(own!.path!, own!.workTrack)!.title}”`,
+      );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Không lưu được");
     } finally {
@@ -95,11 +111,19 @@ function TrackPage() {
     <Link to="/auth" search={{ mode: "signup", redirect: `/learn/${track.id}` }}>
       Đăng ký để bắt đầu học
     </Link>
-  ) : prog.next ? (
-    <Link to="/talk/$lessonId" params={{ lessonId: prog.next.id }}>
-      {prog.done ? "Học tiếp" : "Bắt đầu"}: {prog.next.titleVi}
+  ) : !ready ? (
+    <span aria-hidden="true">Đang tìm bài tiếp theo</span>
+  ) : next ? (
+    <Link to="/talk/$lessonId" params={{ lessonId: next.id }}>
+      {prog.done ? "Học tiếp" : "Bắt đầu"}: {next.titleVi}
     </Link>
-  ) : null;
+  ) : onward ? (
+    <Link to="/talk/$lessonId" params={{ lessonId: onward.id }}>
+      Đi tiếp: {onward.titleVi}
+    </Link>
+  ) : (
+    <Link to="/learn">Chọn hướng đi tiếp</Link>
+  );
 
   return (
     <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)] xl:gap-8">
@@ -107,13 +131,14 @@ function TrackPage() {
         to="/learn"
         className="-mb-5 inline-flex min-h-11 items-center gap-1.5 justify-self-start text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground lg:col-span-full xl:-mb-7"
       >
-        <ArrowLeft className="size-4" /> Tất cả lộ trình
+        <ArrowLeft className="size-4" /> Tất cả khóa học
       </Link>
       {hasPlace && (
         <div className="max-sm:-mx-4 lg:col-span-full">
           <PlaceHead track={track} action={mainAction} />
         </div>
       )}
+      <CourseGuide track={track} position={ready ? position : undefined} level={prefs.level} />
       {/* Sticky Left Track Overview Rail */}
       <aside className="space-y-4 lg:sticky lg:top-5 lg:self-start">
         <div className="overflow-hidden rounded-3xl border border-border bg-card">
@@ -143,7 +168,7 @@ function TrackPage() {
             <dl className="mt-5 space-y-2.5 border-t border-border/70 pt-4 text-sm text-muted-foreground">
               <div className="flex items-start gap-2">
                 <Target className={cn("mt-0.5 size-4 shrink-0", tone.fg)} />
-                <dd className="text-foreground">Trình độ mục tiêu: {track.levels}</dd>
+                <dd className="text-foreground">{levelsInWords(track.levels)}</dd>
               </div>
               <div className="flex items-start gap-2">
                 <Users className={cn("mt-0.5 size-4 shrink-0", tone.fg)} />
@@ -152,14 +177,17 @@ function TrackPage() {
             </dl>
 
             {track.id === "ielts" && (
-              <Button
-                variant="secondary"
-                size="default"
-                className="mt-4 w-full font-bold text-primary"
-                onClick={() => openTutor({ mode: "ielts" })}
-              >
-                <Sparkles className="size-4" /> Luyện đề IELTS Part 1–2–3 cùng Sona
-              </Button>
+              <>
+                <Button
+                  variant="secondary"
+                  size="default"
+                  className="mt-4 h-auto min-h-11 w-full py-2 font-bold whitespace-normal text-primary"
+                  onClick={() => openTutor({ mode: "ielts" })}
+                >
+                  <Sparkles className="size-4" /> Luyện Part 1, 2, 3 cùng Sona
+                </Button>
+                <p className="mt-2 text-sm leading-snug text-muted-foreground">{BAND_NOTE}</p>
+              </>
             )}
 
             {user ? (
@@ -178,22 +206,16 @@ function TrackPage() {
                   </div>
                 </div>
                 <div className="mt-4 grid gap-2 empty:hidden">
-                  {prog.next ? (
-                    !hasPlace && (
-                      <Button
-                        size="lg"
-                        className="h-auto min-h-11 whitespace-normal text-center"
-                        asChild
-                      >
-                        {mainAction}
-                      </Button>
-                    )
-                  ) : (
-                    <p className="rounded-xl bg-success-soft p-3 text-center text-xs font-semibold text-success">
-                      🎉 Bạn đã hoàn thành lộ trình này!
-                    </p>
+                  {!hasPlace && (
+                    <Button
+                      size="lg"
+                      className="h-auto min-h-11 whitespace-normal text-center"
+                      asChild
+                    >
+                      {mainAction}
+                    </Button>
                   )}
-                  {!isActive && (
+                  {ready && !isActive && (
                     <Button
                       variant="outline"
                       size="sm"
@@ -227,7 +249,7 @@ function TrackPage() {
                     params={{ lessonId: firstLesson.id }}
                     search={{ scope: "track", tab: "flashcards" }}
                   >
-                    <Layers className="size-4 text-primary" /> Bộ vận dụng &amp; Flashcard lộ trình
+                    <Layers className="size-4 text-primary" /> Flashcard và bài ôn cả khóa
                   </Link>
                 </Button>
                 <Button
@@ -289,7 +311,7 @@ function TrackPage() {
         {user && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card px-3.5 py-2.5 shadow-xs">
             <p className="text-xs font-bold text-muted-foreground">
-              Lộ trình gồm <b className="text-foreground">{track.units.length} chủ đề</b> ·{" "}
+              Khóa gồm <b className="text-foreground">{track.units.length} chủ đề</b> ·{" "}
               <b className="text-foreground">{allTrackLessons.length} bài học</b>
             </p>
             <div role="group" aria-label="Lọc bài học" className="flex flex-wrap gap-1.5">
@@ -363,7 +385,7 @@ function TrackPage() {
                     lesson={lesson}
                     track={track}
                     scores={scores}
-                    isNext={prog.next?.id === lesson.id}
+                    isNext={ready && next?.id === lesson.id}
                     signedIn={!!user}
                   />
                 ))}
@@ -417,6 +439,11 @@ function LessonRow({
         {lesson.aiMission && (
           <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary">
             <Sparkles className="size-2.5" /> Sona AI
+          </span>
+        )}
+        {isSetAside(lesson.id, scores) && (
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-accent">
+            Mới bổ sung
           </span>
         )}
         {isNext && signedIn && (
@@ -489,7 +516,7 @@ function LessonRow({
             <Link
               to="/talk/$lessonId"
               params={{ lessonId: lesson.id }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-extrabold text-primary-foreground transition-colors hover:brightness-105"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-extrabold text-primary-foreground transition-colors hover:brightness-105"
             >
               <Play className="size-3 fill-current" /> Vào học
             </Link>
@@ -497,7 +524,7 @@ function LessonRow({
             <TrialLesson lesson={lesson}>
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-extrabold text-primary-foreground transition-colors hover:brightness-105"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-extrabold text-primary-foreground transition-colors hover:brightness-105"
               >
                 <Play className="size-3 fill-current" /> Học thử
               </button>

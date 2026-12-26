@@ -9,7 +9,7 @@ export const GRAMMAR_APPLIED: GrammarLesson[] = [
     titleEn: "Articles (a, an, the, Ø)",
     level: "A1",
     summary:
-      "Lỗi mất điểm số 1 của người Việt vì tiếng Việt không có mạo từ. Nắm 4 quy tắc cốt lõi giúp câu nói tự nhiên và chuẩn ngữ pháp ngay lập tức.",
+      "Người Việt hay quên mạo từ vì tiếng Việt không có. Nắm 4 quy tắc cốt lõi là đủ cho hầu hết câu nói hằng ngày.",
     spokenTip:
       "Khi nói nhanh, đọc lướt 'a' thành /ə/, 'an' thành /ən/ và nối phụ âm trước nó ('work‿as‿an accountant'). Trước nguyên âm đọc 'the' thành /ðiː/ ('the airport').",
     formulas: [
@@ -337,7 +337,7 @@ export const GRAMMAR_APPLIED: GrammarLesson[] = [
     summary:
       "Người Việt hay dùng 'will' cho mọi câu tương lai, nhưng người bản xứ phân biệt rất rõ giữa quyết định tức thì, dự định sẵn và lịch hẹn đã chốt.",
     spokenTip:
-      "Trong văn nói tự nhiên, 'I am going to' thường đọc gọn thành 'I'm gonna' (/aɪm ˈɡʌnə/), còn 'I will' luôn rút gọn thành 'I'll' (/aɪl/).",
+      "Trong văn nói tự nhiên, 'I am going to' thường đọc gọn thành 'I'm gonna' (/aɪm ˈɡʌnə/), còn 'I will' thường rút gọn thành 'I'll' (/aɪl/).",
     formulas: [
       { label: "Quyết định ngay lúc nói / Lời hứa", formula: "S + will ('ll) + V(nguyên mẫu)" },
       { label: "Dự định đã có sẵn / Dấu hiệu sắp xảy ra", formula: "S + am/is/are + going to + V(nguyên mẫu)" },
@@ -382,7 +382,7 @@ export const GRAMMAR_APPLIED: GrammarLesson[] = [
       },
       {
         q: "Look at the sky! It ___ rain any minute now.",
-        options: ["will", "is going to", "rains", "rained"],
+        options: ["will going to", "is going to", "rains", "rained"],
         answer: 1,
         explain: "Có dấu hiệu rõ ràng trước mắt dùng 'is going to'.",
       },
@@ -412,9 +412,9 @@ export const GRAMMAR_APPLIED: GrammarLesson[] = [
     titleEn: "Linking Words (Contrast & Cause)",
     level: "B1",
     summary:
-      "Xóa sạch lỗi 'Although… but…' và 'Because… so…' kinh điển của người Việt; nâng thẳng điểm mạch lạc (Coherence) trong cả giao tiếp và IELTS.",
+      "Xóa sạch lỗi 'Although… but…' và 'Because… so…' kinh điển của người Việt, để câu nói gọn và mạch lạc hơn.",
     spokenTip:
-      "Quy tắc tối thượng: Trong 1 câu tiếng Anh, CHỈ dùng 1 từ nối — đã có 'Although' thì BỎ 'but', đã có 'Because' thì BỎ 'so'!",
+      "Đã có 'Although' thì bỏ 'but', đã có 'Because' thì bỏ 'so'. Đừng dùng hai từ nối cho cùng một quan hệ.",
     formulas: [
       { label: "Nhượng bộ + Mệnh đề (S + V)", formula: "Although / Even though + S + V, S + V (KHÔNG có 'but')" },
       { label: "Nhượng bộ + Cụm danh từ / V-ing", formula: "Despite / In spite of + N / V-ing, S + V" },
@@ -495,7 +495,7 @@ export const GRAMMAR_APPLIED: GrammarLesson[] = [
     titleEn: "Politeness & Hedging in Speech",
     level: "B1",
     summary:
-      "Bí quyết giao tiếp công sở quốc tế và đạt IELTS Speaking 7.5+: tránh lối nói tuyệt đối, cộc lốc bằng các cấu trúc làm mềm tự nhiên.",
+      "Cách giữ hòa khí khi làm việc với người nước ngoài: tránh lối nói tuyệt đối, cộc lốc bằng các cấu trúc làm mềm tự nhiên.",
     spokenTip:
       "Trong môi trường quốc tế, nói 'I'm not sure I agree' hay 'It might be better to…' luôn thuyết phục hơn nhiều so với 'You are wrong' hay 'You must…'.",
     formulas: [
@@ -504,7 +504,7 @@ export const GRAMMAR_APPLIED: GrammarLesson[] = [
       { label: "Từ chối / báo tin xấu khéo léo", formula: "I'm afraid (that) + S + V · Would it be possible to…?" },
     ],
     explanation: [
-      "Người học Châu Á hay dùng các từ tuyệt đối ('always', 'all people', 'never', 'must') khiến câu nói bị cứng hoặc thiếu khách quan trong thảo luận.",
+      "Khi mới học, ta hay dùng các từ tuyệt đối ('always', 'all people', 'never', 'must') khiến câu nói bị cứng hoặc thiếu khách quan trong thảo luận.",
       "Dùng 'tend to + V' (có xu hướng), 'generally' (nhìn chung), 'could / might' (có thể) giúp lập luận chín chắn và chuẩn học thuật.",
       "Khi góp ý lỗi cho đồng nghiệp hoặc nhân viên, mở đầu bằng 'I think there might be a small mistake…' luôn nhận được sự hợp tác tốt hơn.",
       "Khi từ chối lời mời hoặc yêu cầu, mở đầu bằng 'I'm afraid…' (= Tôi e là / Tiếc là…) thay cho 'No, I can't'.",
@@ -543,7 +543,7 @@ export const GRAMMAR_APPLIED: GrammarLesson[] = [
       },
       {
         q: "___ I won't be able to join the meeting at three.",
-        options: ["I'm scary", "I'm afraid", "I worry that", "I fear to"],
+        options: ["I'm scary", "I'm afraid", "I'm fear", "I fear to"],
         answer: 1,
         explain: "'I'm afraid…' là cụm làm mềm lời từ chối hoặc tin không vui cực chuẩn.",
       },
@@ -632,7 +632,7 @@ export const GRAMMAR_APPLIED: GrammarLesson[] = [
       },
       {
         q: "Thanks for ___ to me about the updated contract.",
-        options: ["getting back", "coming back", "turning back", "giving back"],
+        options: ["getting back", "returning back", "turning back", "giving back"],
         answer: 0,
         explain: "'get back to someone' = liên lạc / phản hồi lại cho ai.",
       },

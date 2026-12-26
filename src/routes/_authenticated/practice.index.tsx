@@ -16,7 +16,7 @@ import { LevelGrid } from "@/components/app/LevelGrid";
 import { TrackIcon } from "@/components/learn/bits";
 import { TRACKS, trackLessons } from "@/data/curriculum";
 import { useLearner } from "@/hooks/use-learner";
-import { batchTitle, type Level } from "@/lib/vocab";
+import { LEVEL_INFO, batchTitle, type Level } from "@/lib/vocab";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/practice/")({
@@ -79,7 +79,7 @@ function PracticePage() {
         {/* Track-wide 6-mode Study Kit launcher */}
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-1">
-            <p className="text-sm font-extrabold">Bộ vận dụng theo 10 lộ trình giao tiếp</p>
+            <p className="text-sm font-extrabold">Bộ vận dụng theo 10 khóa giao tiếp</p>
             <span className="text-xs font-semibold text-muted-foreground">
               Flashcard · Nghe chép · Nối cặp · Đặt câu AI
             </span>
@@ -99,7 +99,7 @@ function PracticePage() {
                 >
                   <TrackIcon track={track} size="sm" />
                   <span className="min-w-0">
-                    <span className="block truncate text-xs font-extrabold text-foreground">
+                    <span className="block text-xs leading-snug font-extrabold text-foreground">
                       {track.title}
                     </span>
                     <span className="block text-[11px] text-muted-foreground">
@@ -140,7 +140,7 @@ function PracticePage() {
               onChange={(e) => setSrc(e.target.value || level)}
               className="h-12 w-full rounded-2xl border-2 bg-background px-3 text-sm font-semibold"
             >
-              <option value="">Ngẫu nhiên trong {level}</option>
+              <option value="">Ngẫu nhiên trong {LEVEL_INFO[level].name}</option>
               {batches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {batchTitle(b)}
@@ -160,7 +160,7 @@ function PracticePage() {
                   className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-border bg-background p-3.5 transition-colors hover:border-primary/50 hover:bg-primary-soft/40"
                 >
                   <m.icon className="size-5 shrink-0 text-primary" />
-                  <span className="truncate text-sm font-bold">{m.label}</span>
+                  <span className="text-sm leading-snug font-bold">{m.label}</span>
                 </Link>
               ))}
               <Link
@@ -168,14 +168,14 @@ function PracticePage() {
                 className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-border bg-background p-3.5 transition-colors hover:border-primary/50 hover:bg-primary-soft/40"
               >
                 <BookOpenText className="size-5 shrink-0 text-primary" />
-                <span className="truncate text-sm font-bold">Ngữ pháp</span>
+                <span className="text-sm leading-snug font-bold">Ngữ pháp</span>
               </Link>
               <Link
                 to="/dictionary"
                 className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-border bg-background p-3.5 transition-colors hover:border-primary/50 hover:bg-primary-soft/40"
               >
                 <Search className="size-5 shrink-0 text-primary" />
-                <span className="truncate text-sm font-bold">Từ điển</span>
+                <span className="text-sm leading-snug font-bold">Từ điển</span>
               </Link>
             </div>
           </section>

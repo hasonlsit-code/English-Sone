@@ -112,7 +112,7 @@ function Prompt({ item, answered }: { item: ChoiceExercise; answered: boolean })
           <button
             type="button"
             onClick={() => setReveal(true)}
-            className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
+            className="min-h-10 rounded-full bg-muted px-4 text-sm font-semibold text-muted-foreground hover:text-foreground"
           >
             Không nghe được? Hiện chữ
           </button>
@@ -143,9 +143,7 @@ function Prompt({ item, answered }: { item: ChoiceExercise; answered: boolean })
         <span className="inline-flex items-center gap-1 rounded-full bg-destructive-soft px-3 py-1 text-xs font-bold text-destructive">
           <AlertTriangle className="size-3.5" /> Tránh lỗi Vietlish
         </span>
-        <p className="mt-2 text-xs font-semibold text-muted-foreground">
-          Chọn cách nói tự nhiên chuẩn bản xứ
-        </p>
+        <p className="mt-2 text-xs font-semibold text-muted-foreground">Chọn cách nói tự nhiên</p>
         <p className="mt-2 font-display text-2xl font-extrabold text-foreground">{item.vi}</p>
       </div>
     );

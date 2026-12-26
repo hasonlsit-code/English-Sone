@@ -10,6 +10,7 @@ import { changeAt, flapAt, painAt, placeAt, ticketAt } from "@/components/home/s
 import { PlaceHead } from "@/components/learn/PlaceHead";
 import { PLACE_LINES } from "@/components/learn/place-lines";
 import { TRACKS, allLessons, getTrack } from "@/data/curriculum";
+import { FIELD_TRACK_IDS } from "@/lib/paths";
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
@@ -89,11 +90,12 @@ describe("Landing story", () => {
         `/learn/${id}`,
       );
     }
-    const windows = [...document.querySelectorAll(".windows a")];
-    expect(windows).toHaveLength(10);
-    expect(windows.map((a) => a.getAttribute("href"))).toEqual(
-      openTracks.map((t) => `/learn/${t.id}`),
+    // Grouped by way in, first steps first.
+    const groups = [...document.querySelectorAll(".ways-in")].map((g) =>
+      [...g.querySelectorAll(".windows a")].map((a) => a.getAttribute("href")!.slice(7)),
     );
+    expect(groups).toEqual([["core", "pronunciation"], ["ielts"], [...FIELD_TRACK_IDS]]);
+    expect(groups.flat().sort()).toEqual(openTracks.map((t) => t.id).sort());
   });
 
   it("reads the departure board as one sentence, not as letters", () => {
@@ -169,12 +171,12 @@ describe("Landing story", () => {
     expect(staged().length).toBeGreaterThan(0);
     const ask = vi.spyOn(window, "requestAnimationFrame");
     unmount();
-    expect(unobserved).toHaveBeenCalledTimes(5);
+    expect(unobserved).toHaveBeenCalledTimes(6);
     expect(rain.cancel).toHaveBeenCalledTimes(4);
     fireEvent.scroll(window);
     setMotion(true);
     expect(ask).not.toHaveBeenCalled();
-    expect(observers).toHaveBeenCalledTimes(7);
+    expect(observers).toHaveBeenCalledTimes(13);
   });
 });
 
@@ -209,15 +211,11 @@ describe("Course page header", () => {
   });
 
   it("shows the course, its line and the main button", () => {
-    const { rerender } = render(
-      <PlaceHead track={getTrack("pronunciation")!} action={<a href="/auth">Đăng ký</a>} />,
-    );
+    render(<PlaceHead track={getTrack("pronunciation")!} action={<a href="/auth">Đăng ký</a>} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       getTrack("pronunciation")!.title,
     );
     expect(document.querySelector(".say")).toHaveTextContent("I need a cup of hot tea.");
     expect(screen.getByRole("link", { name: "Đăng ký" })).toHaveClass("cta", "brand-cta");
-    rerender(<PlaceHead track={getTrack("health")!} action={null} />);
-    expect(screen.queryByRole("link")).toBeNull();
   });
 });

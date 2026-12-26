@@ -1,21 +1,22 @@
+import { ieltsLongTurnLesson } from "./ielts-added";
 import type { Unit } from "./types";
 
 /**
- * Extended IELTS Speaking Units (Units 3 & 4 — 6 additional lessons):
+ * Extended IELTS Speaking Units (Units 3 & 4 — 7 lessons):
  * Part 2 Cue Cards (People, Places, Skills) + Part 3 Speculating, Nuance & Mock Checkpoint.
  */
 export const ieltsExtraUnits: Unit[] = [
   {
     id: "ielts-u3",
     title: "Part 2 Cue Cards · Miêu tả 2 phút có chiều sâu",
-    desc: "Nói trọn 2 phút không bí ý qua 3 nhóm đề thi gặp nhiều nhất: Con người, Địa điểm và Kỹ năng.",
+    desc: "Nói trọn 2 phút không bí ý qua 3 nhóm đề quen thuộc: Con người, Địa điểm và Kỹ năng.",
     lessons: [
       {
         id: "ielts-u3-l1",
         kind: "standard",
         title: "Describing an inspiring person",
         titleVi: "Part 2: Miêu tả người truyền cảm hứng",
-        goal: "Miêu tả tính cách và tầm ảnh hưởng của một người bằng collocation tự nhiên Band 7+.",
+        goal: "Miêu tả tính cách và tầm ảnh hưởng của một người bằng cụm từ tự nhiên.",
         level: "B1",
         minutes: 12,
         grammarId: "relative-clauses",
@@ -86,7 +87,7 @@ export const ieltsExtraUnits: Unit[] = [
           {
             en: "She has had a lasting impact on how I solve problems.",
             vi: "Cô ấy đã tạo ảnh hưởng lâu dài đến cách mình giải quyết vấn đề.",
-            ipa: "/ʃiː hæz hæd ə ˈlæstɪŋ ˈɪmpækt ɒn haʊ aɪ sɒlv ˈprɒbləmz/",
+            ipa: "/ʃiː hæz hæd ə ˈlæstɪŋ ˈɪmpækt ɑːn haʊ aɪ sɑːlv ˈprɑːbləmz/",
             pronunciationTip:
               "Nhấn âm 1 của danh từ 'IM-pact' (/ˈɪmpækt/) và đọc rõ /z/ cuối 'problems'.",
             register: "formal",
@@ -228,14 +229,13 @@ export const ieltsExtraUnits: Unit[] = [
             cloze: {
               target: "tucked away",
               distractors: ["put off", "broken down", "turned up"],
-              explain:
-                "'tucked away in…' = nằm khuất/nép mình yên bình ở đâu đó — cụm Band 7.5 cực tự nhiên.",
+              explain: "'tucked away in…' = nằm khuất/nép mình yên bình ở đâu đó.",
             },
           },
           {
             en: "What really draws me there is the laid-back atmosphere.",
             vi: "Điều thực sự thu hút mình tới đó là bầu không khí thư thái.",
-            ipa: "/wʌt ˈrɪəli drɔːz miː ðer ɪz ðə ˌleɪdˈbæk ˈætməsfɪr/",
+            ipa: "/wʌt ˈriːəli drɔːz miː ðer ɪz ðə ˌleɪdˈbæk ˈætməsfɪr/",
             pronunciationTip: "Đọc rõ /z/ ở 'draws' và nhấn âm 1 của 'AT-mosphere'.",
             register: "neutral",
             chunks: ["What really draws me there", "is the laid-back", "atmosphere."],
@@ -265,7 +265,7 @@ export const ieltsExtraUnits: Unit[] = [
           {
             en: "It's the perfect escape from the hustle and bustle of city life.",
             vi: "Đó là nơi trốn hoàn hảo khỏi sự hối hả nhộn nhịp của đời sống thành thị.",
-            ipa: "/ɪts ðə ˈpɜːrfɪkt ɪˈskeɪp frɒm ðə ˈhʌsəl ænd ˈbʌsəl əv ˈsɪti laɪf/",
+            ipa: "/ɪts ðə ˈpɜːrfɪkt ɪˈskeɪp frʌm ðə ˈhʌsəl ænd ˈbʌsəl əv ˈsɪti laɪf/",
             pronunciationTip:
               "Âm /t/ trong 'hustle' (/ˈhʌsəl/) và 'bustle' (/ˈbʌsəl/) đều câm — không đọc là 'hút-tồ'.",
             register: "neutral",
@@ -273,8 +273,7 @@ export const ieltsExtraUnits: Unit[] = [
             cloze: {
               target: "hustle and bustle",
               distractors: ["noise and crowd", "fast and loud", "rush and crash"],
-              explain:
-                "Thành ngữ chuẩn Band 7+: 'the hustle and bustle of city life' = sự xô bồ của phố thị.",
+              explain: "Cụm cố định: 'the hustle and bustle of city life' = sự xô bồ của phố thị.",
             },
             pattern: {
               template: "[Place] is the perfect escape from [stressor].",
@@ -293,7 +292,7 @@ export const ieltsExtraUnits: Unit[] = [
             chunks: ["Every visit", "leaves me feeling", "completely recharged."],
             cloze: {
               target: "recharged",
-              distractors: ["recharging", "recharge", "charged up"],
+              distractors: ["recharging", "recharge", "recharges"],
               explain:
                 "Sau 'leaves me feeling' dùng tính từ đuôi -ed ('recharged' = được nạp lại năng lượng).",
             },
@@ -375,7 +374,7 @@ export const ieltsExtraUnits: Unit[] = [
             },
           ],
         },
-        tip: "Mẹo phát âm ăn điểm: 'hustle' và 'bustle' đều câm chữ 't' — đọc mượt /ˈhʌsəl ən ˈbʌsəl/ giám khảo sẽ đánh giá rất cao độ tự nhiên.",
+        tip: "Chữ 't' trong 'hustle' và 'bustle' câm: đọc /ˈhʌsəl ən ˈbʌsəl/.",
         aiMission: {
           scenario: "Sona là giám khảo IELTS Part 2 hỏi về một địa điểm đáng nhớ ở Việt Nam.",
           checklist: [
@@ -407,7 +406,7 @@ export const ieltsExtraUnits: Unit[] = [
           {
             en: "I picked up this skill mainly through hands-on practice.",
             vi: "Mình học được kỹ năng này chủ yếu nhờ thực hành trực tiếp.",
-            ipa: "/aɪ pɪkt ʌp ðɪs skɪl ˈmeɪnli θruː ˌhændzˈɒn ˈpræktɪs/",
+            ipa: "/aɪ pɪkt ʌp ðɪs skɪl ˈmeɪnli θruː ˌhændzˈɑːn ˈpræktɪs/",
             pronunciationTip: "Nối 'picked_up' (/pɪkt-ʌp/) và bật âm /θ/ trong 'through'.",
             register: "neutral",
             chunks: ["I picked up this skill", "mainly through", "hands-on practice."],
@@ -431,8 +430,7 @@ export const ieltsExtraUnits: Unit[] = [
             cloze: {
               target: "get the hang of",
               distractors: ["get the hand of", "take the catch of", "make the hold of"],
-              explain:
-                "Thành ngữ Band 7+: 'get the hang of something' = bắt đầu hiểu và làm quen tay.",
+              explain: "Thành ngữ: 'get the hang of something' = bắt đầu hiểu và làm quen tay.",
             },
           },
           {
@@ -465,8 +463,8 @@ export const ieltsExtraUnits: Unit[] = [
           {
             en: "It has definitely paid off in both my career and daily life.",
             vi: "Kỹ năng này thực sự đã mang lại quả ngọt trong cả công việc lẫn đời sống.",
-            ipa: "/ɪt hæz ˈdefɪnətli peɪd ɒf ɪn boʊθ maɪ kəˈrɪr ænd ˈdeɪli laɪf/",
-            pronunciationTip: "Nối 'paid_off' (/peɪd-ɒf/) và bật âm /θ/ ở 'both'.",
+            ipa: "/ɪt hæz ˈdefɪnətli peɪd ɔːf ɪn boʊθ maɪ kəˈrɪr ænd ˈdeɪli laɪf/",
+            pronunciationTip: "Nối 'paid_off' (/peɪd-ɔːf/) và bật âm /θ/ ở 'both'.",
             register: "neutral",
             chunks: ["It has definitely paid off", "in both my career", "and daily life."],
             cloze: {
@@ -546,7 +544,7 @@ export const ieltsExtraUnits: Unit[] = [
             },
           ],
         },
-        tip: "Bộ 3 cụm 'picked up' → 'steep learning curve / get the hang of it' → 'paid off' dùng được cho MỌI đề Part 2 về học kỹ năng, sở thích, thể thao hay ngoại ngữ!",
+        tip: "Bộ 3 cụm 'picked up' → 'steep learning curve / get the hang of it' → 'paid off' dùng được cho nhiều đề Part 2 về học kỹ năng, sở thích, thể thao hay ngoại ngữ!",
         aiMission: {
           scenario: "Sona là giám khảo IELTS Part 2 hỏi về một kỹ năng hữu ích bạn đã tự học.",
           checklist: [
@@ -560,6 +558,7 @@ export const ieltsExtraUnits: Unit[] = [
             "Hãy miêu tả một kỹ năng thực tế bạn tự học ngoài trường lớp. Bạn học bằng cách nào và ban đầu có khó không?",
         },
       },
+      ieltsLongTurnLesson,
     ],
   },
   {
@@ -572,7 +571,7 @@ export const ieltsExtraUnits: Unit[] = [
         kind: "standard",
         title: "Speculating about the future",
         titleVi: "Part 3: Dự đoán tương lai & xu hướng",
-        goal: "Dự đoán xu hướng công nghệ và xã hội với các mức độ chắc chắn khác nhau (Band 7.5+).",
+        goal: "Dự đoán xu hướng công nghệ và xã hội với các mức độ chắc chắn khác nhau.",
         level: "B2",
         minutes: 12,
         grammarId: "future-forms",
@@ -585,7 +584,7 @@ export const ieltsExtraUnits: Unit[] = [
           {
             en: "Automation is bound to reshape the job market.",
             vi: "Tự động hóa chắc chắn sẽ định hình lại thị trường lao động.",
-            ipa: "/ˌɔːtəˈmeɪʃən ɪz baʊnd tə ˌriːˈʃeɪp ðə dʒɒb ˈmɑːrkɪt/",
+            ipa: "/ˌɔːtəˈmeɪʃən ɪz baʊnd tə ˌriːˈʃeɪp ðə dʒɑːb ˈmɑːrkɪt/",
             pronunciationTip: "Nhấn âm 3 'auto-MA-tion' và bật rõ /p/ cuối 'reshape'.",
             register: "formal",
             chunks: ["Automation is bound to", "reshape", "the job market."],
@@ -603,8 +602,8 @@ export const ieltsExtraUnits: Unit[] = [
           {
             en: "In the long run, people are likely to prioritize flexibility.",
             vi: "Về lâu dài, mọi người nhiều khả năng sẽ ưu tiên sự linh hoạt.",
-            ipa: "/ɪn ðə lɒŋ rʌn ˈpiːpəl ɑːr ˈlaɪkli tə praɪˈɒrətaɪz ˌfleksəˈbɪləti/",
-            pronunciationTip: "Nhấn vào 'OR' trong 'pri-OR-itize' (/praɪˈɒrətaɪz/).",
+            ipa: "/ɪn ðə lɔːŋ rʌn ˈpiːpəl ɑːr ˈlaɪkli tə praɪˈɔːrətaɪz ˌfleksəˈbɪləti/",
+            pronunciationTip: "Nhấn vào 'OR' trong 'pri-OR-itize' (/praɪˈɔːrətaɪz/).",
             register: "formal",
             chunks: ["In the long run,", "people are likely to", "prioritize flexibility."],
             cloze: {
@@ -643,7 +642,7 @@ export const ieltsExtraUnits: Unit[] = [
           {
             en: "A lot depends on how quickly regulations catch up.",
             vi: "Phần lớn phụ thuộc vào việc các quy định pháp lý theo kịp nhanh tới đâu.",
-            ipa: "/ə lɒt dɪˈpendz ɒn haʊ ˈkwɪkli ˌreɡjʊˈleɪʃənz kætʃ ʌp/",
+            ipa: "/ə lɑːt dɪˈpendz ɑːn haʊ ˈkwɪkli ˌreɡjʊˈleɪʃənz kætʃ ʌp/",
             pronunciationTip: "Đọc rõ /z/ cuối 'depends' và nối 'catch_up' (/kætʃ-ʌp/).",
             register: "neutral",
             chunks: ["A lot depends on", "how quickly", "regulations catch up."],
@@ -730,7 +729,7 @@ export const ieltsExtraUnits: Unit[] = [
             },
           ],
         },
-        tip: "Mỗi khi giám khảo hỏi câu bắt đầu bằng 'Will…' hoặc 'How will… in the future?', hãy mở bằng 'is bound to' hoặc 'In the long run, … is likely to' để ăn trọn điểm ngữ pháp tương lai.",
+        tip: "Mỗi khi giám khảo hỏi câu bắt đầu bằng 'Will…' hoặc 'How will… in the future?', hãy mở bằng 'is bound to' hoặc 'In the long run, … is likely to' để nói rõ mức độ chắc chắn.",
         aiMission: {
           scenario: "Sona là giám khảo IELTS Part 3 hỏi bạn dự đoán xu hướng công nghệ 10 năm tới.",
           checklist: [
@@ -763,7 +762,7 @@ export const ieltsExtraUnits: Unit[] = [
           {
             en: "While it's true that living abroad is costly, it broadens your horizons.",
             vi: "Dù đúng là sống ở nước ngoài tốn kém, nhưng nó mở rộng tầm nhìn của bạn.",
-            ipa: "/waɪl ɪts truː ðæt ˈlɪvɪŋ əˈbrɔːd ɪz ˈkɒstli ɪt ˈbrɔːdənz jʊr həˈraɪzənz/",
+            ipa: "/waɪl ɪts truː ðæt ˈlɪvɪŋ əˈbrɔːd ɪz ˈkɔːstli ɪt ˈbrɔːdənz jʊr həˈraɪzənz/",
             pronunciationTip: "Nhấn âm 2 'a-BROAD' và 'ho-RI-zons' (/həˈraɪzənz/).",
             register: "formal",
             chunks: [
@@ -773,9 +772,8 @@ export const ieltsExtraUnits: Unit[] = [
             ],
             cloze: {
               target: "broadens your horizons",
-              distractors: ["opens your skies", "widens your views", "grows your eyes"],
-              explain:
-                "Collocation Band 7.5+: 'broaden someone's horizons' = mở mang tầm nhìn, trải nghiệm.",
+              distractors: ["opens your skies", "broads your horizons", "grows your eyes"],
+              explain: "Cụm cố định: 'broaden someone's horizons' = mở mang tầm nhìn, trải nghiệm.",
             },
             vietlish: {
               wrong: "Although living abroad is costly, but it open my mind.",
@@ -913,7 +911,7 @@ export const ieltsExtraUnits: Unit[] = [
             },
           ],
         },
-        tip: "Khi muốn ăn điểm Band 7.5+, hãy nhớ chuỗi 3 nhịp vàng ở Part 3: Admittedly… (thừa nhận) → Having said that… (lật ý) → Strike a balance… (chốt cân bằng).",
+        tip: "Để cân hai mặt của một vấn đề ở Part 3, thử chuỗi 3 nhịp: Admittedly… (thừa nhận) → Having said that… (lật ý) → Strike a balance… (chốt cân bằng).",
         aiMission: {
           scenario:
             "Sona là giám khảo IELTS Part 3 đưa ra một quan điểm gây tranh cãi về mạng xã hội hoặc du học.",
@@ -954,7 +952,7 @@ export const ieltsExtraUnits: Unit[] = [
             chunks: ["That's an intriguing question —", "let me think", "for a second."],
             cloze: {
               target: "intriguing",
-              distractors: ["boring", "confused", "sleepy"],
+              distractors: ["intrigued", "interested", "annoyed"],
               explain:
                 "'an intriguing question' = câu hỏi gợi tò mò, đáng suy ngẫm (nâng cấp từ 'good question').",
             },
@@ -962,7 +960,7 @@ export const ieltsExtraUnits: Unit[] = [
           {
             en: "Off the top of my head, I'd point to two main reasons.",
             vi: "Nghĩ nhanh trong đầu ngay lúc này thì mình thấy có hai lý do chính.",
-            ipa: "/ɒf ðə tɒp əv maɪ hed aɪd pɔɪnt tə tuː meɪn ˈriːzənz/",
+            ipa: "/ɔːf ðə tɑːp əv maɪ hed aɪd pɔɪnt tə tuː meɪn ˈriːzənz/",
             pronunciationTip:
               "Đọc liền nhịp 'Off the top of my head' và bật rõ /z/ cuối 'reasons'.",
             register: "neutral",
@@ -970,14 +968,13 @@ export const ieltsExtraUnits: Unit[] = [
             cloze: {
               target: "Off the top of my head",
               distractors: ["On the top of my mind", "In the front of my head", "Out of my brain"],
-              explain:
-                "Thành ngữ Band 8 giúp mua 2 giây suy nghĩ cực tự nhiên khi gặp câu hỏi bất ngờ.",
+              explain: "Thành ngữ giúp bạn có thêm vài giây suy nghĩ khi gặp câu hỏi bất ngờ.",
             },
           },
           {
             en: "To put it another way, quality matters more than quantity.",
             vi: "Nói theo cách khác thì chất lượng quan trọng hơn số lượng.",
-            ipa: "/tə pʊt ɪt əˈnʌðər weɪ ˈkwɒləti ˈmætərz mɔːr ðæn ˈkwɒntəti/",
+            ipa: "/tə pʊt ɪt əˈnʌðər weɪ ˈkwɑːləti ˈmætərz mɔːr ðæn ˈkwɑːntəti/",
             pronunciationTip: "Nối 'put_it_another' và phân biệt rõ 'QUA-lity' vs 'QUAN-tity'.",
             register: "formal",
             chunks: ["To put it another way,", "quality matters more", "than quantity."],
@@ -1028,7 +1025,7 @@ export const ieltsExtraUnits: Unit[] = [
             q: "Theo thí sinh, yếu tố nào quyết định thành công lâu dài khi học một kỹ năng khó?",
             options: [
               "Chỉ cần tài năng bẩm sinh là đủ",
-              "Sự kiên trì luyện tập đều đặn và chất lượng học tập mỗi ngày",
+              "Luyện tập đều đặn, mỗi ngày một chút",
               "Học dồn thật nhiều giờ vào một ngày cuối tuần",
             ],
             answer: 1,
@@ -1051,8 +1048,8 @@ export const ieltsExtraUnits: Unit[] = [
             ],
             [
               "B",
-              "Not really. To put it another way, quality matters more than quantity when building speaking habits.",
-              "Không hẳn. Nói cách khác thì chất lượng quan trọng hơn số lượng khi xây dựng thói quen nói.",
+              "Not really, because you forget a lot in between. To put it another way, a little every day beats one long session.",
+              "Không hẳn, vì giữa các buổi bạn quên khá nhiều. Nói cách khác, mỗi ngày một chút vẫn hơn một buổi học dài.",
             ],
             [
               "A",
@@ -1099,7 +1096,7 @@ export const ieltsExtraUnits: Unit[] = [
         tip: "Chúc mừng bạn đến chặng Checkpoint cuối lộ trình IELTS! Sau bài này, hãy bấm 'Gọi thoại thực chiến' cùng Sona IELTS Coach để mô phỏng đủ 3 Part liên tục.",
         aiMission: {
           scenario:
-            "Sona đóng vai giám khảo IELTS Speaking thi thử ngắn 3 phần (Part 1 → Part 2 mini → Part 3) và chấm phản hồi Band dự kiến cuối phiên.",
+            "Sona đóng vai giám khảo IELTS Speaking thi thử ngắn 3 phần (Part 1 → Part 2 mini → Part 3) và góp ý theo 4 tiêu chí chấm. Mức band nêu cuối phiên chỉ là ước lượng của AI, không phải điểm thi.",
           checklist: [
             "Dùng ít nhất 1 cụm câu giờ tự nhiên ('That's an intriguing question' / 'Off the top of my head')",
             "Diễn giải rõ ý bằng 'To put it another way' hoặc 'Looking at the bigger picture'",

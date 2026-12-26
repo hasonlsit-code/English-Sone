@@ -136,6 +136,8 @@ npx vite dev --port 5173
 1. **Chạy SQL nâng cấp DB** (trên Supabase riêng `oozgldubrddhcbhjinav`):
    - Mở **SQL Editor → New query**, dán toàn bộ [`database/admin-analytics.sql`](../database/admin-analytics.sql) → **Run**.
    - Script tạo bảng `user_roles`, `user_activity_daily`, `ai_usage_logs`, `admin_audit_logs`, bổ sung cột `duration_seconds` / `platform` cho `study_sessions`, tạo RPC `ping_activity` và cập nhật `record_session`.
+   - Để xem **khách vãng lai** (`/admin/visitors`), chạy thêm [`database/visitor-analytics.sql`](../database/visitor-analytics.sql) theo cách tương tự. Số liệu chỉ có từ lúc chạy script; trước đó web vẫn hoạt động bình thường, chỉ là không ghi.
+   - Muốn biết khách đến từ bài đăng nào, thêm `?utm_source=ten-nguon` vào link khi chia sẻ, ví dụ `https://sonevo.online/?utm_source=nhom-facebook-a`.
 2. **Biến môi trường server-only trên Vercel (tùy chọn)**:
    - Admin Dashboard đã hoạt động **ngay lập tức** bằng JWT của tài khoản Admin thông qua các Postgres RPC bảo mật (`admin_check_me`, `admin_get_snapshot`, `admin_get_user_detail`, `admin_update_user`, `log_ai_usage_auth`).
    - Tùy chọn thêm `SUPABASE_URL` và `SUPABASE_SERVICE_ROLE_KEY` (không có tiền tố `VITE_`) nếu muốn ghi thêm log cho khách chưa đăng nhập (`guest_speaking_trial`) và chặn chính xác hạn mức AI theo số lượt/ngày trên server.

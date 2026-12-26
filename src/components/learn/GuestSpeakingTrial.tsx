@@ -18,6 +18,7 @@ import { canListen, listenOnce } from "@/lib/listen";
 import { buildLocalSpeakingEvaluation, type SpeakingEvaluation } from "@/lib/speaking-eval";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { cn } from "@/lib/utils";
+import { trackVisitor } from "@/lib/visitors";
 import {
   canRecordWebAudio,
   startWebAudioCapture,
@@ -116,6 +117,7 @@ export function GuestSpeakingTrial({
     setAudioUrl(nextUrl ?? null);
     setPreviousScore((prev) => (evaluation ? evaluation.overallScore : prev));
     setEvaluation(res);
+    trackVisitor("speak_done", scenario.id);
     onScored?.(res);
   };
 
@@ -349,8 +351,7 @@ export function GuestSpeakingTrial({
           )}
           <div className="min-w-0 flex-1">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary">
-              <Sparkles className="size-3.5" /> {scenario.partnerName} nói với bạn ({scenario.level}
-              )
+              <Sparkles className="size-3.5" /> {scenario.partnerName} nói với bạn
             </span>
             <p lang="en" className="mt-1 font-bold text-foreground">
               “{scenario.partnerPromptEn}”
@@ -441,7 +442,7 @@ export function GuestSpeakingTrial({
                 setTextMode(true);
                 setError(null);
               }}
-              className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+              className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
             >
               <Keyboard className="size-3.5" /> Không tiện bật mic? Gõ câu để AI chấm
             </button>

@@ -3,15 +3,17 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronRight, Clock, Palette, Play, Star } from "lucide-react";
 
 import { TrackIcon } from "@/components/learn/bits";
+import { LEVEL_WORDS } from "@/components/learn/course-order";
 import { Pet3DCanvas } from "@/components/three/Pet3DCanvas";
 import { Button } from "@/components/ui/button";
 import type { Track } from "@/data/curriculum";
-import type { TrackProgress } from "@/lib/curriculum";
+import type { PathPosition } from "@/lib/paths";
 import { petGreeting, type PetConfig } from "@/lib/pet";
 
 interface Props {
+  /** Course of the next lesson: gives the icon. */
   track: Track;
-  progress: TrackProgress;
+  position: PathPosition;
   pet: PetConfig;
   displayName?: string | undefined;
   streak: number;
@@ -22,7 +24,7 @@ interface Props {
 
 export function LessonGarden({
   track,
-  progress,
+  position,
   pet,
   displayName,
   streak,
@@ -30,7 +32,7 @@ export function LessonGarden({
   paused,
   onEdit,
 }: Props) {
-  const { next, done, total, stars, pct } = progress;
+  const { path, next, done, total, stars, pct } = position;
   const [message, setMessage] = useState(0);
   const lines = [
     petGreeting(pet, { streak, goalPct, displayName }),
@@ -46,19 +48,18 @@ export function LessonGarden({
       <div className="garden-landscape" aria-hidden="true" />
       <div className="garden-lesson">
         <Link
-          to="/learn/$trackId"
-          params={{ trackId: track.id }}
+          to="/learn"
           className="garden-track inline-flex max-w-full items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[13px] font-extrabold"
         >
           <TrackIcon track={track} size="xs" className="rounded-full" />
-          <span className="truncate">{track.title}</span>
+          <span className="truncate">{path.title}</span>
           <ChevronRight className="size-3.5 shrink-0" />
         </Link>
         <h2 className="mt-3.5 text-balance font-display font-black">
-          {next?.titleVi ?? "Bạn đã hoàn thành lộ trình!"}
+          {next?.titleVi ?? "Bạn đã học hết lộ trình này"}
         </h2>
         <p className="garden-goal mt-2 text-sm font-semibold leading-relaxed">
-          {next?.goal ?? "Chọn một chủ đề mới để tiếp tục luyện nói cùng Sona."}
+          {next?.goal ?? "Chọn hướng đi tiếp để luyện nói cùng Sona."}
         </p>
         {next ? (
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -68,7 +69,10 @@ export function LessonGarden({
               </Link>
             </Button>
             <span className="inline-flex items-center gap-2 text-sm font-bold">
-              <span className="garden-level rounded-lg px-2 py-1 text-xs font-black">
+              <span
+                title={LEVEL_WORDS[next.level]}
+                className="garden-level rounded-lg px-2 py-1 text-xs font-black"
+              >
                 {next.level}
               </span>
               <Clock className="size-4" /> {next.minutes} phút
@@ -77,7 +81,7 @@ export function LessonGarden({
         ) : (
           <Button size="lg" asChild className="garden-cta mt-5">
             <Link to="/learn">
-              Chọn lộ trình <ArrowRight />
+              Chọn hướng đi tiếp <ArrowRight />
             </Link>
           </Button>
         )}

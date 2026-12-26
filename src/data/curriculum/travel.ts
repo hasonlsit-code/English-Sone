@@ -22,10 +22,10 @@ export const travelTrack: Track = {
           kind: "standard",
           title: "At the airport",
           titleVi: "Làm thủ tục ở sân bay",
-          goal: "Check-in, gửi hành lý, chọn ghế và trả lời câu hỏi ở cửa an ninh.",
+          goal: "Check-in, gửi hành lý, chọn ghế và nghe đúng cửa lên máy bay.",
           level: "A2",
           minutes: 10,
-          grammarId: "countable-uncountable",
+          grammarId: "prepositions-time-place",
           microGrammar: {
             title: "Phân biệt “on time” (đúng giờ) vs “in time” (kịp giờ)",
             rule: "Lịch trình tàu xe, chuyến bay chạy đúng giờ quy định luôn dùng 'on time'. Đến kịp trước khi cửa đóng/bắt đầu dùng 'in time'.",
@@ -77,7 +77,7 @@ export const travelTrack: Track = {
             },
             {
               en: "Your flight boards at gate twelve.",
-              vi: "Chuyến bay của anh/chị lên máy bay ở cửa số 12.",
+              vi: "Chuyến bay của anh/chị mời khách lên máy bay ở cửa số 12.",
               ipa: "/jʊr flaɪt bɔːrdz æt ɡeɪt twelv/",
               pronunciationTip: "Động từ 'board' = lên máy bay/tàu; số cửa không cần 'the' ('at gate twelve').",
               register: "formal",
@@ -91,7 +91,7 @@ export const travelTrack: Track = {
             {
               en: "Is my flight on time?",
               vi: "Chuyến bay của tôi có đúng giờ không?",
-              ipa: "/ɪz maɪ flaɪt ɒn taɪm/",
+              ipa: "/ɪz maɪ flaɪt ɑːn taɪm/",
               pronunciationTip: "Lên giọng ở cuối 'time? ↗'; nhớ 'on time' (đúng lịch trình).",
               register: "neutral",
               chunks: ["Is my flight", "on", "time?"],
@@ -220,13 +220,13 @@ export const travelTrack: Track = {
             {
               en: "I have a reservation under the name Nguyen.",
               vi: "Tôi đã đặt phòng dưới tên Nguyễn.",
-              ipa: "/aɪ hæv ə ˌrezərˈveɪʃn ˈʌndər ðə neɪm/",
+              ipa: "/aɪ hæv ə ˌrezərˈveɪʃn ˈʌndər ðə neɪm nəˈwɪn/",
               pronunciationTip: "'reservation' nhấn âm 3: re-zər-VAY-shən (/ˌrezərˈveɪʃn/).",
               register: "polite",
               chunks: ["I have a reservation", "under the name", "Nguyen."],
               cloze: {
                 target: "under the name",
-                distractors: ["in the name", "by name", "with the name of"],
+                distractors: ["at the name", "by name", "with the name of"],
                 explain: "Cụm chuẩn khách sạn: 'a reservation under the name [tên]'.",
               },
             },
@@ -432,12 +432,12 @@ export const travelTrack: Track = {
               chunks: ["Is there", "a student", "discount?"],
               cloze: {
                 target: "Is there",
-                distractors: ["Have", "Does it have", "Are there"],
+                distractors: ["Have", "Is it have", "Are there"],
                 explain: "Hỏi sự tồn tại của 1 ưu đãi số ít dùng 'Is there a…?' (không dùng 'Have a discount?').",
               },
               vietlish: {
                 wrong: "Have student discount here?",
-                why: "Không mở đầu câu hỏi bằng 'Have…' — phải dùng 'Is there a student discount?' hoặc 'Do you offer a student discount?'.",
+                why: "Câu hỏi này thiếu chủ ngữ và trợ động từ. Dùng 'Is there a student discount?' hoặc 'Do you offer a student discount?'.",
               },
             },
             {
@@ -564,7 +564,7 @@ export const travelTrack: Track = {
             {
               en: "How long is the delay expected to be?",
               vi: "Dự kiến chuyến bay bị hoãn bao lâu ạ?",
-              ipa: "/haʊ lɒŋ ɪz ðə dɪˈleɪ ɪkˈspektɪd tə bi/",
+              ipa: "/haʊ lɔːŋ ɪz ðə dɪˈleɪ ɪkˈspektɪd tə bi/",
               pronunciationTip: "Hỏi bình tĩnh và rõ ràng giúp nhân viên hãng ưu tiên hỗ trợ bạn hơn.",
               register: "polite",
               chunks: ["How long is", "the delay", "expected to be?"],
@@ -594,7 +594,7 @@ export const travelTrack: Track = {
             {
               en: "Could you rebook me on the next available flight?",
               vi: "Bạn có thể đặt lại cho tôi chuyến bay trống gần nhất không?",
-              ipa: "/kʊd jə ˌriːˈbʊk miː ɒn ðə nekst əˈveɪləbl flaɪt/",
+              ipa: "/kʊd jə ˌriːˈbʊk miː ɑːn ðə nekst əˈveɪləbl flaɪt/",
               pronunciationTip: "'rebook' = đổi/đặt lại vé; dùng giới từ 'on' ('on the next flight').",
               register: "polite",
               chunks: ["Could you rebook me", "on the next", "available flight?"],
@@ -633,7 +633,7 @@ export const travelTrack: Track = {
             {
               en: "Which gate does the new flight depart from?",
               vi: "Chuyến bay mới khởi hành từ cửa nào ạ?",
-              ipa: "/wɪtʃ ɡeɪt dʌz ðə njuː flaɪt dɪˈpɑːrt frəm/",
+              ipa: "/wɪtʃ ɡeɪt dʌz ðə nuː flaɪt dɪˈpɑːrt frəm/",
               pronunciationTip: "'depart from' = khởi hành từ (từ chuyên ngành sân bay).",
               register: "neutral",
               chunks: ["Which gate", "does the new flight", "depart from?"],
@@ -694,7 +694,7 @@ export const travelTrack: Track = {
               },
             ],
           },
-          tip: "Khi bị delay trên 2–3 tiếng ở sân bay quốc tế, đừng ngại hỏi lịch sự: 'Does the airline provide a meal voucher?' — đây là quyền lợi tiêu chuẩn của hành khách.",
+          tip: "Khi chuyến bay trễ lâu, cứ lịch sự hỏi: 'Does the airline provide a meal voucher?' Có được hay không tùy luật nơi bay và quy định của hãng, nên hỏi tại quầy.",
         },
         {
           id: "travel-u2-l2",
@@ -714,7 +714,7 @@ export const travelTrack: Track = {
             {
               en: "I'm here on holiday for five days.",
               vi: "Tôi đến đây du lịch trong năm ngày.",
-              ipa: "/aɪm hɪr ɒn ˈhɒlɪdeɪ fər faɪv deɪz/",
+              ipa: "/aɪm hɪr ɑːn ˈhɑːlɪdeɪ fər faɪv deɪz/",
               pronunciationTip: "Đi du lịch dùng 'on holiday / on vacation'; đi công tác dùng 'on business'.",
               register: "polite",
               chunks: ["I'm here", "on holiday", "for five days."],
@@ -740,7 +740,7 @@ export const travelTrack: Track = {
             {
               en: "My suitcase didn't come out on the belt.",
               vi: "Vali của tôi không thấy ra trên băng chuyền.",
-              ipa: "/maɪ ˈsuːtkeɪs ˈdɪdnt kʌm aʊt ɒn ðə belt/",
+              ipa: "/maɪ ˈsuːtkeɪs ˈdɪdnt kʌm aʊt ɑːn ðə belt/",
               pronunciationTip: "'suitcase' đọc /ˈsuːtkeɪs/ (không đọc 'suýt-cây'); 'belt' = băng chuyền hành lý.",
               register: "neutral",
               chunks: ["My suitcase", "didn't come out", "on the belt."],
@@ -809,7 +809,7 @@ export const travelTrack: Track = {
               ["A", "Sure, here is my baggage claim tag.", "Vâng, đây là thẻ hành lý của tôi."],
               ["B", "Thank you. What does your suitcase look like?", "Cảm ơn. Vali của anh/chị trông như thế nào?"],
               ["A", "It's a medium black hard-shell suitcase with a yellow ribbon.", "Đó là vali vỏ cứng màu đen cỡ trung có buộc ruy-băng vàng."],
-              ["B", "We've located it — it's coming on the next flight. Where are you staying?", "Chúng tôi định vị được rồi — nó sẽ đến trên chuyến sau. Anh/chị ở đâu ạ?"],
+              ["B", "We haven't located it yet, but we're looking for it. Where are you staying?", "Chúng tôi chưa tìm thấy, nhưng đang tìm giúp anh/chị. Anh/chị ở đâu ạ?"],
               ["A", "At the Grand Hotel. Could you deliver it to my hotel once it's found?", "Ở khách sạn Grand. Khi có hàng, bạn giao về khách sạn giúp tôi được không?"],
             ],
             contextualReplies: [
@@ -854,7 +854,7 @@ export const travelTrack: Track = {
           grammarId: "question-formation",
           microGrammar: {
             title: "Xin hỗ trợ ở khách sạn với câu hỏi gián tiếp “I was wondering if…”",
-            rule: "Khi nhờ việc đặc biệt (đổi phòng yên tĩnh hơn, xin trả phòng trễ miễn phí), mở đầu bằng 'I was wondering if…' hoặc 'Would it be possible to…?' có tỷ lệ được đồng ý cao nhất!",
+            rule: "Khi nhờ việc đặc biệt (đổi phòng yên tĩnh hơn, xin trả phòng trễ miễn phí), mở đầu bằng 'I was wondering if…' hoặc 'Would it be possible to…?' nghe lịch sự và dễ được giúp hơn.",
             example: "Would it be possible to switch to a quieter room?",
           },
           phrases: [
@@ -874,7 +874,7 @@ export const travelTrack: Track = {
             {
               en: "Would it be possible to switch to a quieter room?",
               vi: "Có thể đổi sang một phòng yên tĩnh hơn được không ạ?",
-              ipa: "/wʊd ɪt bi ˈpɒsəbl tə swɪtʃ tə ə ˈkwaɪətər ruːm/",
+              ipa: "/wʊd ɪt bi ˈpɑːsəbl tə swɪtʃ tə ə ˈkwaɪətər ruːm/",
               pronunciationTip: "'Would it be possible to + V?' = mẫu yêu cầu lịch sự bậc nhất cho mọi dịch vụ.",
               register: "formal",
               chunks: ["Would it be possible", "to switch to", "a quieter room?"],

@@ -595,13 +595,31 @@
     font-weight: 600;
     color: #dfe4fa;
   }
+  /* The windows stand in the order people learn: beginners first and largest. */
+  .ways {
+    margin-top: 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 44px 64px;
+  }
+  .ways-in:last-child {
+    width: 100%;
+  }
+  .ways h4 {
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 900;
+    margin-bottom: 20px;
+  }
   .windows {
     list-style: none;
     padding: 0;
-    margin-top: 40px;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(2, 190px);
     gap: 34px 22px;
+  }
+  .ways-in:last-child .windows {
+    grid-template-columns: repeat(7, 1fr);
   }
   .windows a {
     display: block;
@@ -1317,10 +1335,17 @@
     .home p {
       font-size: 17px;
     }
-    .windows {
+    .ways {
+      margin-top: 28px;
+      gap: 36px;
+    }
+    .ways-in {
+      width: 100%;
+    }
+    .windows,
+    .ways-in:last-child .windows {
       grid-template-columns: repeat(2, 1fr);
       gap: 26px 16px;
-      margin-top: 28px;
     }
     .windows b {
       font-size: 17px;
@@ -1400,8 +1425,17 @@
     .place .copy.with-ticket {
       padding-bottom: 18px;
     }
+    .ways {
+      gap: 36px 56px;
+    }
+    .ways-in {
+      width: auto;
+    }
     .windows {
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(2, 170px);
+    }
+    .ways-in:last-child .windows {
+      grid-template-columns: repeat(4, 1fr);
     }
     .windows b {
       font-size: 16px;

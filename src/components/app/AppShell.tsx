@@ -34,6 +34,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth, useSignOut } from "@/hooks/use-auth";
+import { useSettlePath } from "@/hooks/use-learning-path";
 import { useAdminMe } from "@/lib/admin-api";
 import { duePhraseKeys } from "@/lib/curriculum";
 import { useWordProgress } from "@/lib/progress";
@@ -169,6 +170,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
   const signOut = useSignOut();
+  // Not during a lesson: saving refreshes the page's data.
+  useSettlePath(path === "/" || path.startsWith("/learn"));
   const theme = useThemeToggle();
   const isAdminArea = isActive(path, "/admin");
   const adminMe = useAdminMe();
@@ -640,12 +643,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen overflow-x-clip">
       <header className="sticky top-0 z-30 border-b border-border/80 bg-card/95 backdrop-blur-lg">
-        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[72px] lg:px-8">
+        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-3 whitespace-nowrap px-4 sm:px-6 lg:h-[72px] lg:px-8">
           <Link to="/" className="flex items-center" aria-label="Sonevo – Trang chủ">
             <Logo />
           </Link>
           <nav
-            className="hidden h-full items-center gap-6 lg:flex xl:gap-9"
+            className="hidden h-full items-center gap-5 lg:flex xl:gap-9"
             aria-label="Điều hướng chính"
           >
             {PUBLIC_NAV.map((n) => (
@@ -668,10 +671,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => openTutor({ mode: "ask" })}
               aria-label="Thử Sona AI"
-              className="hidden items-center gap-1.5 rounded-full bg-primary-soft p-1 text-sm font-extrabold text-primary transition-colors hover:bg-primary hover:text-primary-foreground min-[360px]:inline-flex md:pr-3.5"
+              className="hidden items-center gap-1.5 rounded-full bg-primary-soft p-1 text-sm font-extrabold text-primary transition-colors hover:bg-primary hover:text-primary-foreground min-[360px]:inline-flex md:pr-3.5 lg:max-xl:pr-1"
             >
               <SonaAvatar className="size-8" />{" "}
-              <span className="hidden md:inline">Thử Sona AI</span>
+              <span className="hidden md:inline lg:max-xl:hidden">Thử Sona AI</span>
             </button>
             <ThemeButton dark={theme.dark} onToggle={theme.toggle} className="hidden sm:flex" />
             <Link
@@ -746,7 +749,7 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
     {
       title: "Lộ trình",
       links: [
-        { to: "/learn", label: "Tất cả 10 lộ trình" },
+        { to: "/learn", label: "Bốn lộ trình và 10 khóa" },
         { to: "/lesson", label: "Kho từ vựng SRS" },
         { to: "/grammar", label: "20 chủ điểm ngữ pháp" },
       ],

@@ -3,7 +3,9 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { PASS_PCT } from "./curriculum";
 import type { ProgressMap, WordProgress } from "./srs";
+import { visitorFinishedLesson } from "./visitors";
 
 export interface Profile {
   id: string;
@@ -242,8 +244,12 @@ export function useRecordSession() {
       if (res.error) throw res.error;
       return res.data as unknown as SessionResult;
     },
-    onSuccess: () => {
+    onSuccess: (_, input) => {
       startedAtRef.current = Date.now();
+      const done = input.grammar;
+      if (done?.lessonId.startsWith("conv:") && done.score / done.total >= PASS_PCT / 100) {
+        visitorFinishedLesson(done.lessonId.slice(5));
+      }
       if (user) void queryClient.invalidateQueries({ queryKey: ["user", user.id] });
     },
   });

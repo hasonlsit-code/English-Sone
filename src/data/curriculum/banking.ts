@@ -217,13 +217,13 @@ export const bankingTrack: Track = {
             {
               en: "I'd like to transfer money to this account.",
               vi: "Tôi muốn chuyển tiền vào tài khoản này.",
-              ipa: "/aɪd laɪk tə ˈtrænsfɜːr ˈmʌni tə ðɪs əˈkaʊnt/",
-              pronunciationTip: "Động từ 'transfer' có thể nhấn âm 2 (/trænsˈfɜːr/), đi với giới từ 'to' ('transfer money to…').",
+              ipa: "/aɪd laɪk tə trænsˈfɜːr ˈmʌni tə ðɪs əˈkaʊnt/",
+              pronunciationTip: "Động từ 'transfer' nhấn âm 2 (/trænsˈfɜːr/), người Mỹ cũng hay nhấn âm 1. Đi với giới từ 'to' ('transfer money to…').",
               register: "polite",
               chunks: ["I'd like to", "transfer money", "to this account."],
               cloze: {
                 target: "transfer",
-                distractors: ["move", "send out to", "switch"],
+                distractors: ["transport", "send out to", "translate"],
                 explain: "Thuật ngữ chuẩn cho chuyển khoản ngân hàng là 'transfer money to an account'.",
               },
             },
@@ -243,7 +243,7 @@ export const bankingTrack: Track = {
             {
               en: "There is a transaction fee of two dollars.",
               vi: "Có phí giao dịch là hai đô la.",
-              ipa: "/ðer ɪz ə trænˈzækʃn fiː əv tuː ˈdɒlərz/",
+              ipa: "/ðer ɪz ə trænˈzækʃn fiː əv tuː ˈdɑːlərz/",
               pronunciationTip: "'transaction' nhấn âm 2 (/trænˈzækʃn/); 'fee of + số tiền'.",
               register: "formal",
               chunks: ["There is", "a transaction fee", "of two dollars."],
@@ -269,7 +269,7 @@ export const bankingTrack: Track = {
             {
               en: "I'd like to change dollars into dong.",
               vi: "Tôi muốn đổi đô la sang tiền đồng.",
-              ipa: "/aɪd laɪk tə tʃeɪndʒ ˈdɒlərz ˈɪntə dɒŋ/",
+              ipa: "/aɪd laɪk tə tʃeɪndʒ ˈdɑːlərz ˈɪntə dɔːŋ/",
               pronunciationTip: "Đổi từ tiền tệ A sang B dùng giới từ 'into': 'change/exchange dollars into dong'.",
               register: "polite",
               chunks: ["I'd like to", "change dollars", "into dong."],
@@ -449,8 +449,8 @@ export const bankingTrack: Track = {
             {
               en: "My card was blocked.",
               vi: "Thẻ của tôi bị khóa.",
-              ipa: "/maɪ kɑːrd wəz blɒkt/",
-              pronunciationTip: "Đuôi '-ed' của 'blocked' đọc là /t/ (/blɒkt/); cấu trúc bị động quá khứ 'was blocked'.",
+              ipa: "/maɪ kɑːrd wəz blɑːkt/",
+              pronunciationTip: "Đuôi '-ed' của 'blocked' đọc là /t/ (/blɑːkt/); cấu trúc bị động quá khứ 'was blocked'.",
               register: "neutral",
               chunks: ["My card", "was", "blocked."],
               cloze: {
@@ -883,7 +883,7 @@ export const bankingTrack: Track = {
             {
               en: "Are you looking for short-term or long-term savings?",
               vi: "Quý khách đang tìm gói tiết kiệm ngắn hạn hay dài hạn ạ?",
-              ipa: "/ɑːr juː ˈlʊkɪŋ fər ˈʃɔːrt tɜːrm ɔːr ˈlɒŋ tɜːrm ˈseɪvɪŋz/",
+              ipa: "/ɑːr juː ˈlʊkɪŋ fər ˈʃɔːrt tɜːrm ɔːr ˈlɔːŋ tɜːrm ˈseɪvɪŋz/",
               pronunciationTip: "'savings' (tiền tiết kiệm) luôn có '-s' ở cuối (/ˈseɪvɪŋz/).",
               register: "formal",
               chunks: ["Are you looking for", "short-term", "or long-term savings?"],
@@ -896,8 +896,8 @@ export const bankingTrack: Track = {
             {
               en: "A fixed deposit offers a higher interest rate.",
               vi: "Tiền gửi có kỳ hạn mang lại lãi suất cao hơn.",
-              ipa: "/ə fɪkst dɪˈpɒzɪt ˈɒfərz ə ˈhaɪər ˈɪntrəst reɪt/",
-              pronunciationTip: "'deposit' nhấn âm 2: de-PO-zit (/dɪˈpɒzɪt/).",
+              ipa: "/ə fɪkst dɪˈpɑːzɪt ˈɔːfərz ə ˈhaɪər ˈɪntrəst reɪt/",
+              pronunciationTip: "'deposit' nhấn âm 2: de-PO-zit (/dɪˈpɑːzɪt/).",
               register: "formal",
               chunks: ["A fixed deposit", "offers", "a higher interest rate."],
               cloze: {
@@ -922,13 +922,13 @@ export const bankingTrack: Track = {
             {
               en: "The minimum deposit is ten million dong.",
               vi: "Số tiền gửi tối thiểu là mười triệu đồng.",
-              ipa: "/ðə ˈmɪnɪməm dɪˈpɒzɪt ɪz ten ˈmɪljən dɒŋ/",
+              ipa: "/ðə ˈmɪnɪməm dɪˈpɑːzɪt ɪz ten ˈmɪljən dɔːŋ/",
               pronunciationTip: "'minimum' nhấn âm 1: MI-ni-mum (/ˈmɪnɪməm/).",
               register: "formal",
               chunks: ["The minimum deposit", "is ten million", "dong."],
               cloze: {
                 target: "minimum",
-                distractors: ["smallest", "fewest", "bottom"],
+                distractors: ["least", "fewest", "bottom"],
                 explain: "'minimum deposit / balance' = mức tiền gửi / số dư tối thiểu.",
               },
             },

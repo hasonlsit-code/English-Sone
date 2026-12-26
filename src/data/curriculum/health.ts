@@ -108,14 +108,14 @@ export const healthTrack: Track = {
             {
               en: "The doctor will be with you in about ten minutes.",
               vi: "Bác sĩ sẽ khám cho bạn trong khoảng mười phút nữa.",
-              ipa: "/ðə ˈdɒktər wɪl biː wɪð juː ɪn əˈbaʊt ten ˈmɪnɪts/",
+              ipa: "/ðə ˈdɑːktər wɪl biː wɪð juː ɪn əˈbaʊt ten ˈmɪnɪts/",
               pronunciationTip:
                 "Đọc 'minutes' là /ˈmɪnɪts/ (không đọc là 'mai-nút') và bật rõ /s/ cuối.",
               register: "polite",
               chunks: ["The doctor will be with you", "in about", "ten minutes."],
               cloze: {
                 target: "be with you",
-                distractors: ["come to you", "meet with you", "stay for you"],
+                distractors: ["be for you", "be to you", "stay for you"],
                 explain:
                   "'The doctor will be with you shortly / in 10 minutes' là câu trấn an cực chuyên nghiệp.",
               },
@@ -142,8 +142,8 @@ export const healthTrack: Track = {
               ],
               [
                 "B",
-                "Good morning. Do you have an appointment under your full name? Could I see your ID and insurance card, please?",
-                "Chào buổi sáng. Bạn đặt lịch dưới tên đầy đủ nào ạ? Cho mình xem giấy tờ tùy thân và thẻ bảo hiểm nhé.",
+                "Good morning. Could I see your ID and insurance card, please?",
+                "Chào buổi sáng. Cho mình xem giấy tờ tùy thân và thẻ bảo hiểm nhé.",
               ],
               [
                 "A",
@@ -229,7 +229,7 @@ export const healthTrack: Track = {
             {
               en: "How long have you had these symptoms?",
               vi: "Bạn bị những triệu chứng này bao lâu rồi?",
-              ipa: "/haʊ lɒŋ hæv juː hæd ðiːz ˈsɪmptəmz/",
+              ipa: "/haʊ lɔːŋ hæv juː hæd ðiːz ˈsɪmptəmz/",
               pronunciationTip: "Đọc rõ âm /z/ ở 'these' và 'symptoms' (/ˈsɪmptəmz/).",
               register: "polite",
               chunks: ["How long", "have you had", "these symptoms?"],
@@ -254,7 +254,7 @@ export const healthTrack: Track = {
             {
               en: "On a scale of one to ten, how bad is the pain?",
               vi: "Trên thang điểm từ một đến mười, cơn đau nặng cỡ nào?",
-              ipa: "/ɒn ə skeɪl əv wʌn tə ten haʊ bæd ɪz ðə peɪn/",
+              ipa: "/ɑːn ə skeɪl əv wʌn tə ten haʊ bæd ɪz ðə peɪn/",
               pronunciationTip:
                 "Nhấn vào 'SCALE' và 'BAD'; giữ nhịp đều, rõ chữ để bệnh nhân dễ đánh giá.",
               register: "polite",
@@ -268,7 +268,7 @@ export const healthTrack: Track = {
             {
               en: "Is the pain sharp, dull, or throbbing?",
               vi: "Cơn đau nhói, âm ỉ hay giật từng cơn?",
-              ipa: "/ɪz ðə peɪn ʃɑːrp dʌl ɔːr ˈθrɒbɪŋ/",
+              ipa: "/ɪz ðə peɪn ʃɑːrp dʌl ɔːr ˈθrɑːbɪŋ/",
               pronunciationTip:
                 "Lên giọng nhẹ sau 'sharp ↗', 'dull ↗' và xuống giọng ở 'throbbing ↘'.",
               register: "neutral",
@@ -384,7 +384,7 @@ export const healthTrack: Track = {
               },
             ],
           },
-          tip: "Bộ 4 câu hỏi y khoa quốc tế (OPQRST rút gọn): How long → Where → Scale 1–10 → Better or worse giúp khai thác bệnh sử cực bài bản chỉ trong 1 phút.",
+          tip: "Bộ 4 câu hỏi y khoa quốc tế (OPQRST rút gọn): How long → Where → Scale 1–10 → Better or worse giúp hỏi bệnh đủ ý và đúng thứ tự.",
           aiMission: {
             scenario:
               "Sona là bệnh nhân bị đau đầu và sốt; bạn đóng vai bác sĩ khai thác đầy đủ triệu chứng.",
@@ -459,7 +459,7 @@ export const healthTrack: Track = {
             {
               en: "Do you have any chronic conditions like asthma or diabetes?",
               vi: "Bạn có bệnh nền mạn tính nào như hen suyễn hay tiểu đường không?",
-              ipa: "/duː juː hæv ˈeni ˈkrɒnɪk kənˈdɪʃənz laɪk ˈæzmə ɔːr ˌdaɪəˈbiːtiːz/",
+              ipa: "/duː juː hæv ˈeni ˈkrɑːnɪk kənˈdɪʃənz laɪk ˈæzmə ɔːr ˌdaɪəˈbiːtiːz/",
               pronunciationTip:
                 "Chữ 'th' trong 'asthma' câm → đọc /ˈæzmə/; 'diabetes' đọc /ˌdaɪəˈbiːtiːz/.",
               register: "formal",
@@ -473,7 +473,7 @@ export const healthTrack: Track = {
             {
               en: "Have you ever had surgery or been hospitalized?",
               vi: "Bạn đã từng phẫu thuật hoặc phải nhập viện bao giờ chưa?",
-              ipa: "/hæv juː ˈevər hæd ˈsɜːrdʒəri ɔːr biːn ˈhɒspɪtəlaɪzd/",
+              ipa: "/hæv juː ˈevər hæd ˈsɜːrdʒəri ɔːr biːn ˈhɑːspɪtəlaɪzd/",
               pronunciationTip:
                 "Nhấn âm 1 'SUR-gery' (/ˈsɜːrdʒəri/) và bật rõ /d/ cuối 'hospitalized'.",
               register: "polite",
@@ -755,7 +755,7 @@ export const healthTrack: Track = {
               },
             ],
           },
-          tip: "Tránh dùng từ 'pain' hay 'hurt' trước khi tiêm — cụm 'a quick pinch' giúp giảm cảm giác lo âu của bệnh nhân rõ rệt.",
+          tip: "Trước khi tiêm, 'You'll feel a quick pinch' là câu báo trước nhẹ nhàng và quen thuộc.",
           aiMission: {
             scenario:
               "Sona là bệnh nhân hơi sợ kim tiêm; bạn đóng vai điều dưỡng đo sinh hiệu và hướng dẫn lấy máu nhẹ nhàng.",
@@ -813,7 +813,7 @@ export const healthTrack: Track = {
             {
               en: "Be sure to finish the entire course of antibiotics.",
               vi: "Nhớ uống hết toàn bộ liệu trình kháng sinh nhé.",
-              ipa: "/biː ʃʊr tə ˈfɪnɪʃ ði ɪnˈtaɪər kɔːrs əv ˌæntibaɪˈɒtɪks/",
+              ipa: "/biː ʃʊr tə ˈfɪnɪʃ ði ɪnˈtaɪər kɔːrs əv ˌæntibaɪˈɑːtɪks/",
               pronunciationTip: "Đọc 'course' là /kɔːrs/ và nhấn 'OT' trong 'anti-bi-OT-ics'.",
               register: "polite",
               chunks: ["Be sure to finish", "the entire course", "of antibiotics."],
@@ -840,13 +840,13 @@ export const healthTrack: Track = {
             {
               en: "Avoid alcohol and heavy machinery while taking this.",
               vi: "Tránh uống rượu bia và vận hành máy móc nặng khi đang dùng thuốc này.",
-              ipa: "/əˈvɔɪd ˈælkəhɒl ænd ˈhevi məˈʃiːnəri waɪl ˈteɪkɪŋ ðɪs/",
+              ipa: "/əˈvɔɪd ˈælkəhɔːl ænd ˈhevi məˈʃiːnəri waɪl ˈteɪkɪŋ ðɪs/",
               pronunciationTip: "Nhấn âm 2 'a-VOID' và 'ma-CHI-nery' (/məˈʃiːnəri/).",
               register: "formal",
               chunks: ["Avoid alcohol", "and heavy machinery", "while taking this."],
               cloze: {
                 target: "Avoid",
-                distractors: ["Don't", "Stop to", "Skip"],
+                distractors: ["Don't", "Stop to", "Stay"],
                 explain:
                   "Sau 'Avoid' đi trực tiếp với danh từ hoặc V-ing ('Avoid alcohol / driving').",
               },
@@ -854,7 +854,7 @@ export const healthTrack: Track = {
             {
               en: "Store the syrup in a cool, dry place away from sunlight.",
               vi: "Bảo quản si-rô ở nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.",
-              ipa: "/stɔːr ðə ˈsɪrəp ɪn ə kuːl draɪ pleɪs əˈweɪ frɒm ˈsʌnlaɪt/",
+              ipa: "/stɔːr ðə ˈsɪrəp ɪn ə kuːl draɪ pleɪs əˈweɪ frʌm ˈsʌnlaɪt/",
               pronunciationTip: "Đọc 'syrup' là /ˈsɪrəp/ và bật rõ /s/ ở 'place'.",
               register: "polite",
               chunks: ["Store the syrup", "in a cool, dry place", "away from sunlight."],
@@ -903,7 +903,7 @@ export const healthTrack: Track = {
               [
                 "A",
                 "Good to know! Is there anything else I should avoid?",
-                "May quá! Còn gì khác tôi nên tránh không?",
+                "Cảm ơn, tôi biết rồi! Còn gì khác tôi nên tránh không?",
               ],
               [
                 "B",
@@ -965,7 +965,7 @@ export const healthTrack: Track = {
           goal: "Trấn an bệnh nhân trong tình huống khẩn, nêu dấu hiệu cảnh báo và hẹn tái khám rõ ràng.",
           level: "B1",
           minutes: 12,
-          grammarId: "conditional-2",
+          grammarId: "conditional-1",
           microGrammar: {
             title: "Dặn dấu hiệu cảnh báo an toàn bằng câu điều kiện 'If…'",
             rule: "Luôn kết thúc buổi khám bằng hướng dẫn 'Safety-netting' (dặn dấu hiệu quay lại ngay): 'If your symptoms get worse, seek medical attention immediately.'",
@@ -1021,8 +1021,8 @@ export const healthTrack: Track = {
             {
               en: "We'd like to schedule a follow-up visit in one week.",
               vi: "Chúng tôi muốn đặt lịch tái khám cho bạn sau một tuần.",
-              ipa: "/wiːd laɪk tə ˈskedʒuːl ə ˈfɒloʊ ʌp ˈvɪzɪt ɪn wʌn wiːk/",
-              pronunciationTip: "Nối 'follow_up' (/ˈfɒloʊ-ʌp/) và đọc rõ /t/ cuối 'visit'.",
+              ipa: "/wiːd laɪk tə ˈskedʒuːl ə ˈfɑːloʊ ʌp ˈvɪzɪt ɪn wʌn wiːk/",
+              pronunciationTip: "Nối 'follow_up' (/ˈfɑːloʊ-ʌp/) và đọc rõ /t/ cuối 'visit'.",
               register: "polite",
               chunks: ["We'd like to schedule", "a follow-up visit", "in one week."],
               cloze: {
@@ -1034,7 +1034,7 @@ export const healthTrack: Track = {
             {
               en: "Don't hesitate to call our hotline if anything feels off.",
               vi: "Đừng ngần ngại gọi đường dây nóng của chúng tôi nếu thấy bất cứ điều gì bất ổn.",
-              ipa: "/doʊnt ˈhezɪteɪt tə kɔːl ˈaʊər ˈhɒtlaɪn ɪf ˈeniθɪŋ fiːlz ɒf/",
+              ipa: "/doʊnt ˈhezɪteɪt tə kɔːl ˈaʊər ˈhɑːtlaɪn ɪf ˈeniθɪŋ fiːlz ɔːf/",
               pronunciationTip: "Nhấn âm 1 'HES-itate' (/ˈhezɪteɪt/) và đọc rõ /z/ cuối 'feels'.",
               register: "polite",
               chunks: ["Don't hesitate to call", "our hotline", "if anything feels off."],
@@ -1122,7 +1122,7 @@ export const healthTrack: Track = {
               },
             ],
           },
-          tip: "Chúc mừng hoàn thành lộ trình Y tế! Cụm 'stay well hydrated' và 'follow-up visit' dùng được cho hầu hết mọi ca tư vấn y khoa.",
+          tip: "Chúc mừng hoàn thành lộ trình Y tế! Cụm 'stay well hydrated' và 'follow-up visit' dùng được trong nhiều ca tư vấn.",
           aiMission: {
             scenario:
               "Sona là bệnh nhân vừa hạ sốt và chuẩn bị ra về; bạn là bác sĩ trấn an, dặn cách chăm sóc, dấu hiệu cảnh báo và hẹn tái khám.",

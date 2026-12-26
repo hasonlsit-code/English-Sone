@@ -8,7 +8,7 @@ import { LessonFlow } from "@/components/game/LessonFlow";
 import { useLearner } from "@/hooks/use-learner";
 import { grammarForBatch } from "@/lib/grammar";
 import { countMastered, dueWords, pickNextBatch } from "@/lib/srs";
-import { LEVELS, batchLabel, batchTitle, type Level, type Word } from "@/lib/vocab";
+import { LEVELS, LEVEL_INFO, batchLabel, batchTitle, type Level, type Word } from "@/lib/vocab";
 
 type LessonSearch = { batch?: string; level?: Level; src?: "due" };
 
@@ -16,16 +16,24 @@ export const Route = createFileRoute("/_authenticated/lesson")({
   validateSearch: (s: Record<string, unknown>): LessonSearch => {
     const out: LessonSearch = {};
     if (typeof s["batch"] === "string") out.batch = s["batch"];
-    if (typeof s["level"] === "string" && (LEVELS as string[]).includes(s["level"])) out.level = s["level"] as Level;
+    if (typeof s["level"] === "string" && (LEVELS as string[]).includes(s["level"]))
+      out.level = s["level"] as Level;
     if (s["src"] === "due") out.src = "due";
     return out;
   },
   head: () => ({
     meta: [
       { title: "Bài học tích hợp · Sonevo" },
-      { name: "description", content: "Học 10 từ qua 6 bước: thẻ ghi nhớ, trắc nghiệm, gõ từ, nối cặp, sắp xếp câu và ngữ pháp." },
+      {
+        name: "description",
+        content:
+          "Học 10 từ qua 6 bước: thẻ ghi nhớ, trắc nghiệm, gõ từ, nối cặp, sắp xếp câu và ngữ pháp.",
+      },
       { property: "og:title", content: "Bài học tích hợp · Sonevo" },
-      { property: "og:description", content: "Một luồng học liền mạch trên cùng một nhóm từ, kết thúc bằng bảng tổng kết." },
+      {
+        property: "og:description",
+        content: "Một luồng học liền mạch trên cùng một nhóm từ, kết thúc bằng bảng tổng kết.",
+      },
     ],
   }),
   component: LessonPage,
@@ -40,7 +48,11 @@ function LessonPage() {
 
   useEffect(() => {
     if (!L.vocab || L.loading || !search.level || search.batch) return;
-    const b = pickNextBatch(L.vocab.batches.filter((x) => x.lv === search.level), L.progress, L.today);
+    const b = pickNextBatch(
+      L.vocab.batches.filter((x) => x.lv === search.level),
+      L.progress,
+      L.today,
+    );
     if (b) void navigate({ to: "/lesson", search: { batch: b.id }, replace: true });
   }, [L.vocab, L.loading, search.level, search.batch, L.progress, L.today, navigate]);
 
@@ -50,7 +62,8 @@ function LessonPage() {
     }
   }, [search.src, L.vocab, L.loading, L.progress, L.today, dueSet]);
 
-  if (!L.vocab || L.loading) return <Loader2 className="mx-auto mt-10 size-8 animate-spin text-muted-foreground" />;
+  if (!L.vocab || L.loading)
+    return <Loader2 className="mx-auto mt-10 size-8 animate-spin text-muted-foreground" />;
   const vocab = L.vocab;
 
   if (search.src === "due") {
@@ -60,7 +73,9 @@ function LessonPage() {
         <div className="rounded-3xl border bg-card p-6 text-center shadow-card">
           <CalendarClock className="mx-auto size-10 text-accent-foreground" />
           <p className="mt-2 font-bold">Chưa đủ từ đến hạn ôn (cần ít nhất 4).</p>
-          <Button className="mt-4" onClick={() => void navigate({ to: "/lesson", search: {} })}>Học bài mới</Button>
+          <Button className="mt-4" onClick={() => void navigate({ to: "/lesson", search: {} })}>
+            Học bài mới
+          </Button>
         </div>
       );
     return (
@@ -90,7 +105,9 @@ function LessonPage() {
         pool={vocab.words.filter((w) => w.lv === batch.lv)}
         grammar={grammarForBatch(batch.lv, batch.n)}
         onRetry={() => setRun(run + 1)}
-        onNext={next ? () => void navigate({ to: "/lesson", search: { batch: next.id } }) : undefined}
+        onNext={
+          next ? () => void navigate({ to: "/lesson", search: { batch: next.id } }) : undefined
+        }
       />
     );
   }
@@ -103,19 +120,38 @@ function Picker() {
   const navigate = useNavigate();
   const [level, setLevel] = useState<Level>("A1");
   const [limit, setLimit] = useState(20);
-  const batches = useMemo(() => L.vocab?.batches.filter((b) => b.lv === level) ?? [], [L.vocab, level]);
+  const batches = useMemo(
+    () => L.vocab?.batches.filter((b) => b.lv === level) ?? [],
+    [L.vocab, level],
+  );
 
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-black">Bài học tích hợp</h1>
       {L.due >= 4 && (
-        <Button variant="accent" size="lg" className="w-full" onClick={() => void navigate({ to: "/lesson", search: { src: "due" } })}>
+        <Button
+          variant="accent"
+          size="lg"
+          className="w-full"
+          onClick={() => void navigate({ to: "/lesson", search: { src: "due" } })}
+        >
           <CalendarClock /> Ôn tập {L.due} từ đến hạn
         </Button>
       )}
-      <LevelGrid mastered={L.masteredByLevel} selected={level} onPick={(lv) => { setLevel(lv); setLimit(20); }} />
-      <Button size="lg" className="w-full" onClick={() => void navigate({ to: "/lesson", search: { level } })}>
-        Bắt đầu bài gợi ý {level}
+      <LevelGrid
+        mastered={L.masteredByLevel}
+        selected={level}
+        onPick={(lv) => {
+          setLevel(lv);
+          setLimit(20);
+        }}
+      />
+      <Button
+        size="lg"
+        className="w-full"
+        onClick={() => void navigate({ to: "/lesson", search: { level } })}
+      >
+        Bắt đầu bài gợi ý của {LEVEL_INFO[level].name}
       </Button>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {batches.slice(0, limit).map((b) => {
@@ -128,17 +164,25 @@ function Picker() {
               onClick={() => void navigate({ to: "/lesson", search: { batch: b.id } })}
               className="min-w-0 rounded-2xl border bg-card p-3 text-left shadow-card hover:border-primary/50"
             >
-              <p className="truncate font-bold">{batchTitle(b)}</p>
+              <p className="leading-snug font-bold">{batchTitle(b)}</p>
               <p className="truncate text-xs text-muted-foreground">
-                {b.w.slice(0, 4).map((id) => L.vocab?.byId.get(id)?.w).join(", ")}…
+                {b.w
+                  .slice(0, 4)
+                  .map((id) => L.vocab?.byId.get(id)?.w)
+                  .join(", ")}
+                …
               </p>
-              <p className="mt-1 text-xs font-semibold text-primary">Đã học {seen}/10 · Thuộc {m}/10</p>
+              <p className="mt-1 text-xs font-semibold text-primary">
+                Đã học {seen}/10 · Thuộc {m}/10
+              </p>
             </button>
           );
         })}
       </div>
       {limit < batches.length && (
-        <Button variant="outline" className="w-full" onClick={() => setLimit(limit + 20)}>Xem thêm bài</Button>
+        <Button variant="outline" className="w-full" onClick={() => setLimit(limit + 20)}>
+          Xem thêm bài
+        </Button>
       )}
     </div>
   );

@@ -204,7 +204,7 @@ export function buildSpeakingEvalPrompt(input: SpeakingEvalPromptInput): string 
     .filter(Boolean)
     .join("\n");
 
-  return `You are Sona, an encouraging, razor-sharp IELTS 8.5 English speaking & pronunciation coach for Vietnamese learners on Sonevo.
+  return `You are Sona, an encouraging, precise English speaking & pronunciation coach for Vietnamese learners on Sonevo.
 
 ${contextLines}
 

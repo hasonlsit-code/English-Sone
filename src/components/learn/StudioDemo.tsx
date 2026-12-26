@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { GUEST_TRIAL_SCENARIOS } from "@/lib/guest-trial";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { cn } from "@/lib/utils";
+import { trackVisitor } from "@/lib/visitors";
 
 type DemoTab = "ipa" | "vietlish" | "speak" | "sona";
 
@@ -20,7 +21,7 @@ const VIET_QUIZ = [
       { text: "Give me one iced latte, less sugar.", ok: false },
       { text: "Could I get an iced latte with less sugar, please?", ok: true },
     ],
-    why: "“Give me…” dịch thẳng từ tiếng Việt, nghe như ra lệnh với nhân viên. Dùng “Could I get…” hoặc “I’d like…” sẽ tự nhiên và lịch sự chuẩn bản xứ.",
+    why: "“Give me…” dịch thẳng từ tiếng Việt, nghe như ra lệnh với nhân viên. Dùng “Could I get…” hoặc “I’d like…” sẽ tự nhiên và lịch sự hơn.",
   },
   {
     vi: "Mình hoàn toàn đồng ý với ý kiến của bạn",
@@ -46,7 +47,7 @@ export function StudioDemo() {
   return (
     <section>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <h2 className="text-3xl leading-tight font-[950] sm:text-[42px]">Thử nói một câu xem</h2>
+        <h2 className="text-3xl leading-tight font-[950] sm:text-[42px]">Thử một câu với Sona</h2>
         <div
           className="grid w-full grid-cols-2 gap-1 rounded-2xl bg-primary-soft p-1 sm:flex sm:w-auto"
           role="group"
@@ -110,6 +111,7 @@ export function StudioDemo() {
                   size="lg"
                   onClick={() => {
                     setSlowPlayed(false);
+                    trackVisitor("demo", "ipa");
                     speak("Could I get an iced latte with less sugar, please?", 0.95);
                   }}
                 >
@@ -120,6 +122,7 @@ export function StudioDemo() {
                   variant="outline"
                   onClick={() => {
                     setSlowPlayed(true);
+                    trackVisitor("demo", "ipa");
                     speak("Could I get an iced latte with less sugar, please?", 0.6);
                   }}
                 >
@@ -189,6 +192,7 @@ export function StudioDemo() {
                     disabled={picked !== null}
                     onClick={() => {
                       setPicked(idx);
+                      trackVisitor("demo", "vietlish");
                       if (opt.ok) speak(opt.text, 0.95);
                     }}
                     className={cn(
@@ -237,7 +241,7 @@ export function StudioDemo() {
               </div>
               <Button variant="link" className="px-0 text-xs font-bold" asChild>
                 <Link to="/learn/$trackId" params={{ trackId: "pronunciation" }}>
-                  Lộ trình phát âm <ArrowRight className="size-3.5" />
+                  Khóa phát âm <ArrowRight className="size-3.5" />
                 </Link>
               </Button>
             </div>

@@ -1,13 +1,20 @@
-import { useLayoutEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, type MouseEvent } from "react";
 import { Link } from "@tanstack/react-router";
 
 import { HearButton } from "@/components/learn/HearButton";
-import { TRACKS, trackLessons } from "@/data/curriculum";
+import { getTrack, trackLessons } from "@/data/curriculum";
+import { FIELD_TRACK_IDS } from "@/lib/paths";
 import { cn } from "@/lib/utils";
+import { watchStory } from "@/lib/visitors";
 import { DAY, STORY, type StoryPlace } from "./story";
 import { runStory } from "./story-driver";
 
-const OPEN_TRACKS = TRACKS.filter((t) => t.status !== "soon");
+/** The night garden's windows, by way in and in learning order. */
+const WINDOWS = [
+  { title: "Mới bắt đầu", ids: ["core", "pronunciation"] },
+  { title: "Nói sâu hơn, luyện IELTS", ids: ["ielts"] },
+  { title: "Công việc và chuyến đi", ids: FIELD_TRACK_IDS },
+];
 const art = (path: string) => `/study/places/${path}.webp`;
 
 /**
@@ -21,6 +28,7 @@ export function StoryScroll() {
   const root = useRef<HTMLElement>(null);
   // Before paint: coming back from a course must land on the right place at once.
   useLayoutEffect(() => runStory(root.current!), []);
+  useEffect(() => watchStory(root.current!), []);
 
   return (
     <section ref={root} className="story" aria-labelledby="story-title">
@@ -39,7 +47,7 @@ export function StoryScroll() {
               người cậu gặp trên đường.
             </p>
             <a href="#noi-ve" onClick={jump}>
-              Chọn ngay trong 10 lộ trình
+              Xem ngay cả 10 khóa
             </a>
           </div>
         </div>
@@ -50,24 +58,38 @@ export function StoryScroll() {
       <div className="home" data-place="ve">
         <Stop id="ve" />
         <h3 tabIndex={-1}>Còn bạn, mai cần nói ở đâu?</h3>
-        <p>Mỗi ô cửa sáng đèn là một lộ trình. Chọn nơi bạn sắp phải mở lời.</p>
-        <ul className="windows">
-          {OPEN_TRACKS.map((track) => (
-            <li key={track.id}>
-              <Link to="/learn/$trackId" params={{ trackId: track.id }}>
-                <span className="pane">
-                  <img loading="lazy" src={art(`${track.id}/thumb`)} alt="" />
-                </span>
-                <b>{track.title}</b>
-                <small>
-                  {trackLessons(track).length} bài, {track.levels.replace(" → ", " đến ")}
-                </small>
-              </Link>
-            </li>
+        <p>
+          Mỗi ô cửa sáng đèn là một khóa. Đi từ trái sang, hoặc vào thẳng nơi bạn sắp phải mở lời.
+        </p>
+        <div className="ways">
+          {WINDOWS.map(({ title, ids }) => (
+            <div key={title} className="ways-in">
+              <h4>{title}</h4>
+              <ul className="windows">
+                {ids.map((id) => (
+                  <Window key={id} id={id} />
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
     </section>
+  );
+}
+
+function Window({ id }: { id: string }) {
+  const track = getTrack(id)!;
+  return (
+    <li>
+      <Link to="/learn/$trackId" params={{ trackId: id }}>
+        <span className="pane">
+          <img loading="lazy" src={art(`${id}/thumb`)} alt="" />
+        </span>
+        <b>{track.title}</b>
+        <small>{trackLessons(track).length} bài</small>
+      </Link>
+    </li>
   );
 }
 

@@ -1,17 +1,6 @@
 import { useEffect, useState, type ReactElement } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  Check,
-  Ear,
-  Eye,
-  Mic,
-  RotateCcw,
-  Sparkles,
-  Turtle,
-  Volume2,
-  X,
-} from "lucide-react";
+import { ArrowRight, Check, Ear, Eye, Mic, RotateCcw, Turtle, Volume2, X } from "lucide-react";
 
 import { relaxed, type SonaExpression } from "@/lib/sona-expression";
 import { SonaAvatar } from "@/components/chat/SonaAvatar";
@@ -23,12 +12,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { getLesson, getTrack, type Lesson } from "@/data/curriculum";
+import { getLesson, type Lesson } from "@/data/curriculum";
+import { useLearningPath } from "@/hooks/use-learning-path";
 import { pickGuestTrialForLesson } from "@/lib/guest-trial";
+import { getPath, lessonAfter } from "@/lib/paths";
 import { PASS_SPEAKING_SCORE, type SpeakingEvaluation } from "@/lib/speaking-eval";
 import { canSpeak, speak, stopSpeaking } from "@/lib/speech";
 import { trialQuestions } from "@/lib/study";
 import { cn } from "@/lib/utils";
+import { trackVisitor } from "@/lib/visitors";
 import { GuestSpeakingTrial } from "./GuestSpeakingTrial";
 
 export function TrialLesson({ lesson, children }: { lesson: Lesson; children: ReactElement }) {
@@ -43,7 +35,8 @@ export function TrialLesson({ lesson, children }: { lesson: Lesson; children: Re
   return (
     <Dialog
       onOpenChange={(open) => {
-        if (!open) stopSpeaking();
+        if (open) trackVisitor("trial_start", lesson.id);
+        else stopSpeaking();
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -53,7 +46,7 @@ export function TrialLesson({ lesson, children }: { lesson: Lesson; children: Re
           <div className="min-w-0">
             <DialogTitle className="truncate font-extrabold">{activeLesson.titleVi}</DialogTitle>
             <DialogDescription className="mt-0.5 text-xs">
-              Học thử miễn phí cùng Sona AI · {activeLesson.level} · Không cần tài khoản
+              Học thử miễn phí cùng Sona, không cần tài khoản
             </DialogDescription>
           </div>
         </div>
@@ -63,6 +56,7 @@ export function TrialLesson({ lesson, children }: { lesson: Lesson; children: Re
           onExpressionChange={setExpression}
           onSwitchLesson={(nextLesson) => {
             stopSpeaking();
+            trackVisitor("trial_start", nextLesson.id);
             setActiveLesson(nextLesson);
             setRunKey((k) => k + 1);
           }}
@@ -100,40 +94,37 @@ function TrialRound({
   const current = step === "quiz" ? questions[index] : undefined;
 
   useEffect(() => () => stopSpeaking(), [index, step]);
+  useEffect(() => {
+    if (step === "summary") trackVisitor("trial_done", lesson.id);
+  }, [step, lesson.id]);
 
   const totalSteps = questions.length + 1;
   const activeStepNum = step === "quiz" ? index : questions.length;
 
-  // Smart recommendation after trial based on listening + speaking performance
-  const lessonRef = getLesson(lesson.id);
-  const needsPronunciationBase =
+  // The order comes from the visitor's own path; a result here only changes the wording.
+  const needsRepeat =
     correctCount < questions.length ||
     (speakingEval !== null && speakingEval.overallScore < PASS_SPEAKING_SCORE);
-  const pronFirst = getTrack("pronunciation")?.units[0]?.lessons[0];
-  const recommendedLesson =
-    needsPronunciationBase && pronFirst && pronFirst.id !== lesson.id
-      ? pronFirst
-      : (lessonRef?.next ?? getTrack("core")?.units[0]?.lessons[1] ?? lesson);
-  const recommendedTrack = getLesson(recommendedLesson.id)?.track ?? lessonRef?.track;
+  const chosen = useLearningPath().position?.path;
+  const path = [chosen, getPath("start")].find((p) =>
+    p?.stages.some((s) => s.lessonIds.includes(lesson.id)),
+  );
+  const after = lessonAfter(lesson.id, path);
 
   if (step === "summary") {
     const speakScore = speakingEval?.overallScore ?? null;
-    const diagnosisText =
-      speakScore !== null && speakScore >= 80 && correctCount === questions.length
-        ? "Tai nghe và phát âm của bạn rất ổn! Bạn đã sẵn sàng đi tiếp bài hội thoại sâu hơn."
-        : needsPronunciationBase
-          ? "Bạn nên củng cố âm cuối & nối âm với lộ trình Gỡ gốc Phát âm để nghe–nói bật nhanh hơn."
-          : "Khởi đầu rất tốt! Hãy thử ngay bài tiếp theo hoặc tạo tài khoản để học trọn bài đầy đủ 5 chặng.";
+    const diagnosisText = needsRepeat
+      ? "Nghe lại câu mẫu một lần nữa rồi đi tiếp cũng được."
+      : speakScore !== null && speakScore >= 80
+        ? "Bạn nghe đúng và nói rõ. Đi tiếp bài sau được rồi."
+        : "Bạn nghe đúng hết. Đi tiếp bài sau được rồi.";
 
     return (
       <div className="space-y-4" role="status">
         <div className="bg-mesh relative overflow-hidden rounded-3xl p-5 text-center text-white">
           <div className="bg-dots absolute inset-0 opacity-30" aria-hidden />
           <div className="relative">
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold">
-              <Sparkles className="size-3.5 text-honey" /> Hoàn thành học thử!
-            </span>
-            <p className="mt-2.5 text-2xl font-black">
+            <p className="text-2xl font-black">
               Nghe hiểu {correctCount}/{questions.length}
               {speakScore !== null ? ` · Nói AI ${speakScore}/100` : ""}
             </p>
@@ -141,35 +132,23 @@ function TrialRound({
           </div>
         </div>
 
-        {/* Personalized Next Step Card */}
-        <div className="rounded-2xl border border-primary/25 bg-primary-soft/60 p-4">
-          <p className="text-xs font-extrabold text-primary">Đề xuất bước tiếp theo dành cho bạn</p>
-          <p className="mt-1 font-display text-base font-extrabold text-foreground">
-            {recommendedLesson.titleVi}
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {recommendedTrack?.title} · {recommendedLesson.level} · {recommendedLesson.goal}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {recommendedLesson.id !== lesson.id && (
-              <Button size="default" onClick={() => onSwitchLesson(recommendedLesson)}>
-                Học thử bài gợi ý <ArrowRight className="size-4" />
-              </Button>
-            )}
-            {recommendedTrack && (
-              <Button size="default" variant="outline" asChild>
-                <Link to="/learn/$trackId" params={{ trackId: recommendedTrack.id }}>
-                  Xem lộ trình {recommendedTrack.title}
-                </Link>
-              </Button>
-            )}
+        {after && (
+          <div className="rounded-2xl border border-primary/25 bg-primary-soft/60 p-4">
+            <p className="text-sm font-bold text-primary">Bài tiếp theo</p>
+            <p className="mt-1 text-lg leading-snug font-extrabold">{after.titleVi}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              {path ? path.title : getLesson(after.id)!.track.title} · {after.minutes} phút
+            </p>
+            <Button className="mt-3" onClick={() => onSwitchLesson(after)}>
+              Học thử bài này <ArrowRight className="size-4" />
+            </Button>
           </div>
-        </div>
+        )}
 
         <div className="grid gap-2">
-          <Button size="lg" variant="default" className="w-full" asChild>
-            <Link to="/auth" search={{ mode: "signup", redirect: `/talk/${recommendedLesson.id}` }}>
-              Tạo tài khoản miễn phí để học trọn bài &amp; lưu kết quả
+          <Button size="lg" className="h-auto min-h-11 w-full py-2 whitespace-normal" asChild>
+            <Link to="/auth" search={{ mode: "signup", redirect: `/talk/${lesson.id}` }}>
+              Tạo tài khoản để học trọn bài và lưu kết quả
             </Link>
           </Button>
           <Button variant="ghost" size="sm" onClick={onRestart}>

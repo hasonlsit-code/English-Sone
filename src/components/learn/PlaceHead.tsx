@@ -8,8 +8,8 @@ import { PLACE_LINES } from "./place-lines";
 
 interface Props {
   track: Track;
-  /** The link behind the main button, or nothing when the course is finished. */
-  action: ReactElement | null;
+  /** The link behind the main button. */
+  action: ReactElement;
 }
 
 /** The top of a course page: the place from the landing story, held still. Styles in place-head.css. */
@@ -55,7 +55,7 @@ export function PlaceHead({ track, action }: Props) {
             )}
           </div>
           <div className="do">
-            {action && <Slot className="cta brand-cta">{action}</Slot>}
+            <Slot className="cta brand-cta">{action}</Slot>
             <HearButton line={line.replaceAll("*", "")} />
           </div>
         </div>

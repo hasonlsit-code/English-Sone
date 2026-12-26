@@ -62,5 +62,5 @@ export const STORY: readonly StoryPlace[] = [
 export const DAY: readonly { id: string; label: string }[] = [
   { id: "vuon", label: "Khu vườn" },
   ...STORY.map(({ id, label }) => ({ id, label })),
-  { id: "ve", label: "10 lộ trình" },
+  { id: "ve", label: "10 khóa" },
 ];

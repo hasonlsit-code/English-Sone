@@ -8,7 +8,17 @@ import { SpeakButton } from "@/components/game/SpeakButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TRACKS, type Phrase } from "@/data/curriculum";
-import { LEVELS, POS_LABELS, batchTitle, foldText, vocabQuery, type Word } from "@/lib/vocab";
+import { LEVEL_WORDS } from "@/components/learn/course-order";
+import {
+  LEVELS,
+  LEVEL_INFO,
+  POS_LABELS,
+  batchTitle,
+  foldText,
+  vocabQuery,
+  type Level,
+  type Word,
+} from "@/lib/vocab";
 import { cn } from "@/lib/utils";
 
 type SourceTab = "all" | "core" | "domains";
@@ -56,7 +66,7 @@ export const Route = createFileRoute("/dictionary")({
       {
         name: "description",
         content:
-          "Tra cứu từ vựng tiếng Anh thông dụng và kho mẫu câu giao tiếp thực tế từ 10 lộ trình chuyên ngành — có phiên âm IPA, cảnh báo Vietlish và phát âm chuẩn.",
+          "Tra cứu từ vựng tiếng Anh thông dụng và kho mẫu câu giao tiếp thực tế từ 10 khóa học — có phiên âm IPA, cảnh báo Vietlish và phát âm chuẩn.",
       },
       { property: "og:title", content: "Từ điển Anh – Việt & Kho mẫu câu · Sonevo" },
       {
@@ -69,11 +79,18 @@ export const Route = createFileRoute("/dictionary")({
   component: Dictionary,
 });
 
+/** Words come in frequency groups, course phrases carry the level of their lesson. */
+function levelName(level: Level, source: SourceTab) {
+  if (source === "domains") return `mức ${level}: ${LEVEL_WORDS[level]}`;
+  const group = LEVEL_INFO[level].name;
+  return source === "core" ? group : `${group}, mẫu câu mức ${level}`;
+}
+
 function Dictionary() {
   const vocab = useQuery(vocabQuery);
   const [source, setSource] = useState<SourceTab>("all");
   const [q, setQ] = useState("");
-  const [level, setLevel] = useState("");
+  const [level, setLevel] = useState<Level | "">("");
   const [batch, setBatch] = useState("");
   const [trackId, setTrackId] = useState("");
   const [limit, setLimit] = useState(40);
@@ -122,7 +139,7 @@ function Dictionary() {
 
   const batchesByLevel = useMemo(() => {
     if (!vocab.data) return [];
-    const targets = level ? [level] : [...LEVELS];
+    const targets = level ? [level] : LEVELS;
     return targets.map((lv) => ({
       lv,
       items: vocab.data!.batches.filter((b) => b.lv === lv),
@@ -148,8 +165,8 @@ function Dictionary() {
           <h1 className="text-2xl font-black sm:text-3xl">Từ điển Anh – Việt</h1>
           <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
             Kho từ vựng cốt lõi kết hợp{" "}
-            <b className="text-foreground">{DOMAIN_PHRASES.length} mẫu câu thực tế</b> từ 10 lộ
-            trình chuyên ngành — đầy đủ IPA và phát âm chuẩn.
+            <b className="text-foreground">{DOMAIN_PHRASES.length} mẫu câu thực tế</b> từ 10 khóa
+            học — đầy đủ IPA và phát âm chuẩn.
           </p>
         </div>
         {hasFilter && (
@@ -228,26 +245,28 @@ function Dictionary() {
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <select
-              aria-label="Cấp độ"
+              aria-label={source === "domains" ? "Mức của mẫu câu" : "Nhóm từ"}
               value={level}
               onChange={(e) => {
-                setLevel(e.target.value);
+                setLevel(e.target.value as Level | "");
                 setBatch("");
                 setLimit(40);
               }}
               className="h-12 min-w-0 rounded-2xl border-2 bg-card px-3 text-sm font-semibold"
             >
-              <option value="">Tất cả cấp độ (A1–B2)</option>
+              <option value="">
+                {source === "domains" ? "Mọi mức" : "Cả bốn nhóm từ (theo mức hay gặp)"}
+              </option>
               {LEVELS.map((l) => (
                 <option key={l} value={l}>
-                  Cấp độ {l}
+                  {levelName(l, source)}
                 </option>
               ))}
             </select>
 
             {source === "domains" ? (
               <select
-                aria-label="Lọc theo lộ trình chuyên ngành"
+                aria-label="Lọc theo khóa học"
                 value={trackId}
                 onChange={(e) => {
                   setTrackId(e.target.value);
@@ -255,7 +274,7 @@ function Dictionary() {
                 }}
                 className="h-12 min-w-0 rounded-2xl border-2 bg-card px-3 text-sm font-semibold"
               >
-                <option value="">Tất cả 10 lộ trình</option>
+                <option value="">Tất cả 10 khóa</option>
                 {LIVE_TRACKS.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.title} ({t.levels})
@@ -281,10 +300,10 @@ function Dictionary() {
                 className="h-12 min-w-0 rounded-2xl border-2 bg-card px-3 text-sm font-semibold"
               >
                 <option value="">
-                  {level ? `Tất cả bài từ vựng ${level}` : "Tất cả bài từ vựng (A1–B2)"}
+                  {level ? `Tất cả bài của ${LEVEL_INFO[level].name}` : "Tất cả bài từ vựng"}
                 </option>
                 {batchesByLevel.map((grp) => (
-                  <optgroup key={grp.lv} label={`Cấp độ ${grp.lv}`}>
+                  <optgroup key={grp.lv} label={LEVEL_INFO[grp.lv].name}>
                     {grp.items.map((b) => (
                       <option key={b.id} value={b.id}>
                         {batchTitle(b)}
@@ -305,7 +324,7 @@ function Dictionary() {
           <p role="status" className="text-xs font-semibold text-muted-foreground">
             Tìm thấy <b className="text-foreground">{results.length.toLocaleString("vi-VN")}</b> kết
             quả
-            {level ? ` · cấp độ ${level}` : ""}
+            {level ? ` · ${levelName(level, source)}` : ""}
             {trackId ? ` · ${LIVE_TRACKS.find((t) => t.id === trackId)?.title ?? ""}` : ""}
             {q.trim() ? ` khớp với “${q.trim()}”` : ""}
           </p>
@@ -320,8 +339,8 @@ function Dictionary() {
               </h2>
               <p className="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">
                 Mục này chưa có trong kho từ điển hiện tại
-                {level ? ` ở cấp độ ${level}` : ""} hoặc có thể bị gõ nhầm chính tả. Bạn có thể hỏi
-                AI Sona giải thích ngay lập tức.
+                {level ? ` ở ${levelName(level, source)}` : ""} hoặc có thể bị gõ nhầm chính tả. Bạn
+                có thể hỏi AI Sona giải thích ngay lập tức.
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {(level || batch || trackId) && (
@@ -373,7 +392,8 @@ function Dictionary() {
                             </span>
                           )}{" "}
                           <span className="text-xs text-muted-foreground">
-                            ({POS_LABELS[item.word.p] ?? item.word.p}) · {item.word.lv}
+                            ({POS_LABELS[item.word.p] ?? item.word.p}) ·{" "}
+                            {LEVEL_INFO[item.word.lv].name}
                           </span>
                         </p>
                         <p className="break-words font-semibold text-primary">{item.word.vi}</p>

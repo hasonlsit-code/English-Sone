@@ -27,7 +27,14 @@ import { canListen, listenOnce } from "@/lib/listen";
 import { usePrefs } from "@/lib/preferences";
 import { chatMood, relaxed, sonaSpeechEvents } from "@/lib/sona-expression";
 import { canSpeak, speak, stopSpeaking } from "@/lib/speech";
-import { TUTOR_LIMITS, TUTOR_MODES, type TutorMessage, type TutorMode } from "@/lib/tutor";
+import {
+  BAND_NOTE,
+  TUTOR_LIMITS,
+  TUTOR_MODES,
+  mayNameBand,
+  type TutorMessage,
+  type TutorMode,
+} from "@/lib/tutor";
 import { cn } from "@/lib/utils";
 
 import { Markdown, speakableText } from "./Markdown";
@@ -418,6 +425,10 @@ export function ChatWidget() {
                 ))}
               </ul>
             </div>
+          )}
+
+          {user && (mode === "ielts" || (mode === "mission" && mayNameBand(mission?.scenario))) && (
+            <p className="border-b px-4 py-2 text-xs text-muted-foreground">{BAND_NOTE}</p>
           )}
 
           <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-background px-4 py-4">

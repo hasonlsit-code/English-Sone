@@ -16,6 +16,7 @@ import {
 
 import type { Track } from "@/data/curriculum";
 import { cn } from "@/lib/utils";
+import { LEVEL_WORDS } from "./course-order";
 
 const ICONS: Record<Track["icon"], LucideIcon> = {
   AudioWaveform,
@@ -213,6 +214,7 @@ export function Ring({
 export function LevelPill({ level, className }: { level: string; className?: string }) {
   return (
     <span
+      title={LEVEL_WORDS[level]}
       className={cn(
         "inline-flex items-center rounded-md border border-border bg-secondary px-2 py-0.5 text-xs font-bold text-foreground",
         className,

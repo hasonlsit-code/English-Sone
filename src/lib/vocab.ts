@@ -36,12 +36,18 @@ export interface Vocab {
   batchById: Map<string, Batch>;
 }
 
+/**
+ * The four word lists are ordered by how often a word appears on the web, not by difficulty, so
+ * they are shown as groups. The keys stay as they are: batches and saved links use them.
+ */
 export const LEVEL_INFO: Record<Level, { name: string; count: number; desc: string }> = {
-  A1: { name: "Khởi đầu", count: 500, desc: "500 từ cơ bản nhất" },
-  A2: { name: "Sơ cấp", count: 500, desc: "500 từ giao tiếp hằng ngày" },
-  B1: { name: "Trung cấp", count: 1000, desc: "1000 từ trung cấp" },
-  B2: { name: "Trung cao", count: 1000, desc: "1000 từ nâng cao" },
+  A1: { name: "Nhóm 1", count: 500, desc: "Hay gặp nhất" },
+  A2: { name: "Nhóm 2", count: 500, desc: "Rất hay gặp" },
+  B1: { name: "Nhóm 3", count: 1000, desc: "Hay gặp" },
+  B2: { name: "Nhóm 4", count: 1000, desc: "Thỉnh thoảng gặp" },
 };
+
+export const GROUP_NOTE = "Bốn nhóm xếp theo mức hay gặp trên web, không phải theo độ khó.";
 
 export const TOPIC_LABELS: Record<string, string> = {
   family: "Gia đình & con người",
@@ -84,7 +90,7 @@ export function batchTitle(b: Batch) {
 }
 
 export function batchLabel(b: Batch) {
-  return `${b.lv} · ${batchTitle(b)}`;
+  return `${LEVEL_INFO[b.lv].name} · ${batchTitle(b)}`;
 }
 
 let cache: Promise<Vocab> | null = null;

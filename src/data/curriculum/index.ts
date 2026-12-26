@@ -13,6 +13,7 @@ import { ieltsBridgeTrack } from "./ielts";
 import { pronunciationTrack } from "./pronunciation";
 import type { Lesson, Track, Unit } from "./types";
 
+export { ADDED_LESSONS } from "./added";
 export type * from "./types";
 
 /**

@@ -71,7 +71,7 @@ export const salesTrack: Track = {
             {
               en: "Who are you shopping for today?",
               vi: "Hôm nay bạn mua cho bản thân hay tặng ai ạ?",
-              ipa: "/huː ɑːr juː ˈʃɒpɪŋ fɔːr təˈdeɪ/",
+              ipa: "/huː ɑːr juː ˈʃɑːpɪŋ fɔːr təˈdeɪ/",
               pronunciationTip:
                 "Nhấn nhẹ vào 'WHO' và 'SHOP-ping' để thể hiện sự quan tâm tự nhiên.",
               register: "casual",
@@ -105,7 +105,7 @@ export const salesTrack: Track = {
             {
               en: "Let me show you a couple of great options.",
               vi: "Để mình giới thiệu cho bạn vài lựa chọn rất ổn nhé.",
-              ipa: "/let miː ʃoʊ juː ə ˈkʌpəl əv ɡreɪt ˈɒpʃənz/",
+              ipa: "/let miː ʃoʊ juː ə ˈkʌpəl əv ɡreɪt ˈɑːpʃənz/",
               pronunciationTip:
                 "Đọc mượt 'a couple of' (/ə ˈkʌpəl əv/) và bật rõ /z/ cuối 'options'.",
               register: "polite",
@@ -126,7 +126,7 @@ export const salesTrack: Track = {
               q: "Khách hàng đang muốn mua món đồ như thế nào?",
               options: [
                 "Một chiếc vali du lịch cỡ lớn không giới hạn giá",
-                "Một chiếc túi quà tặng bạn trong mức ngân sách dưới 80 đô",
+                "Một chiếc túi nhỏ tặng em gái, giá dưới 80 đô",
                 "Chỉ hỏi đường ra trạm xe buýt",
               ],
               answer: 1,
@@ -187,7 +187,7 @@ export const salesTrack: Track = {
                       "Hỏi thẳng 'How much money do you have' rất bất lịch sự; dùng 'budget in mind'.",
                   },
                   {
-                    text: "Would you like to pay by cash?",
+                    text: "Would you like to pay in cash?",
                     whyWrong: "Khách chưa chọn được sản phẩm nào cả.",
                   },
                 ],
@@ -241,9 +241,9 @@ export const salesTrack: Track = {
             {
               en: "It's lightweight yet durable, so it's ideal for daily use.",
               vi: "Nó vừa nhẹ vừa bền nên cực kỳ lý tưởng để dùng hằng ngày.",
-              ipa: "/ɪts ˈlaɪtweɪt jet ˈdjʊrəbəl soʊ ɪts aɪˈdiːəl fɔːr ˈdeɪli juːs/",
+              ipa: "/ɪts ˈlaɪtweɪt jet ˈdʊrəbəl soʊ ɪts aɪˈdiːəl fɔːr ˈdeɪli juːs/",
               pronunciationTip:
-                "Âm 'gh' trong 'lightweight' câm; nhấn âm 1 'DU-rable' (/ˈdjʊrəbəl/).",
+                "Âm 'gh' trong 'lightweight' câm; nhấn âm 1 'DU-rable' (/ˈdʊrəbəl/).",
               register: "polite",
               chunks: ["It's lightweight yet durable,", "so it's ideal", "for daily use."],
               cloze: {
@@ -259,7 +259,7 @@ export const salesTrack: Track = {
             {
               en: "Compared to the standard model, the Pro version lasts twice as long.",
               vi: "So với bản tiêu chuẩn, bản Pro dùng bền lâu gấp đôi.",
-              ipa: "/kəmˈperd tə ðə ˈstændərd ˈmɒdəl ðə proʊ ˈvɜːrʒən læsts twaɪs æz lɒŋ/",
+              ipa: "/kəmˈperd tə ðə ˈstændərd ˈmɑːdəl ðə proʊ ˈvɜːrʒən læsts twaɪs æz lɔːŋ/",
               pronunciationTip: "Đọc rõ /s/ cuối 'lasts' (/læsts/) và nhấn vào 'TWICE'.",
               register: "polite",
               chunks: [
@@ -269,7 +269,7 @@ export const salesTrack: Track = {
               ],
               cloze: {
                 target: "twice as long",
-                distractors: ["two times longer", "double long", "twice longer than"],
+                distractors: ["two times long", "double long", "twice longer than"],
                 explain:
                   "Cấu trúc so sánh gấp đôi chuẩn ngữ pháp: 'twice as + tính/trạng từ + as' (hoặc 'twice as long').",
               },
@@ -277,9 +277,9 @@ export const salesTrack: Track = {
             {
               en: "It also comes with a two-year warranty.",
               vi: "Sản phẩm còn đi kèm chế độ bảo hành hai năm nữa.",
-              ipa: "/ɪt ˈɔːlsoʊ kʌmz wɪð ə tuː jɪr ˈwɒrənti/",
+              ipa: "/ɪt ˈɔːlsoʊ kʌmz wɪð ə tuː jɪr ˈwɔːrənti/",
               pronunciationTip:
-                "Nhấn âm 1 'WAR-ranty' (/ˈwɒrənti/) và nhớ 'two-year' không thêm -s khi làm tính từ ghép.",
+                "Nhấn âm 1 'WAR-ranty' (/ˈwɔːrənti/) và nhớ 'two-year' không thêm -s khi làm tính từ ghép.",
               register: "polite",
               chunks: ["It also comes with", "a two-year", "warranty."],
               cloze: {
@@ -427,14 +427,14 @@ export const salesTrack: Track = {
             {
               en: "Good news: we're running a 15% discount this week.",
               vi: "Tin vui là tuần này bên mình đang có ưu đãi giảm 15%.",
-              ipa: "/ɡʊd njuːz wɪr ˈrʌnɪŋ ə ˌfɪfˈtiːn pərˈsent ˈdɪskaʊnt ðɪs wiːk/",
+              ipa: "/ɡʊd nuːz wɪr ˈrʌnɪŋ ə ˌfɪfˈtiːn pərˈsent ˈdɪskaʊnt ðɪs wiːk/",
               pronunciationTip:
                 "Danh từ 'DIS-count' nhấn âm 1 (/ˈdɪskaʊnt/); đọc rõ 'fifteen' nhấn âm 2 tránh nhầm 'fifty'.",
               register: "neutral",
               chunks: ["Good news:", "we're running a 15% discount", "this week."],
               cloze: {
                 target: "running",
-                distractors: ["playing", "doing", "making"],
+                distractors: ["playing", "opening", "going"],
                 explain:
                   "Chạy chương trình khuyến mãi dùng collocation chuẩn 'run a discount / promotion'.",
               },
@@ -446,7 +446,7 @@ export const salesTrack: Track = {
             {
               en: "In the long run, it saves you money on replacements.",
               vi: "Tính về lâu dài thì nó giúp bạn tiết kiệm chi phí thay mới.",
-              ipa: "/ɪn ðə lɒŋ rʌn ɪt seɪvz juː ˈmʌni ɒn rɪˈpleɪsmənts/",
+              ipa: "/ɪn ðə lɔːŋ rʌn ɪt seɪvz juː ˈmʌni ɑːn rɪˈpleɪsmənts/",
               pronunciationTip: "Đọc rõ /z/ cuối 'saves' và /s/ cuối 'replacements'.",
               register: "polite",
               chunks: ["In the long run,", "it saves you money", "on replacements."],
@@ -474,7 +474,7 @@ export const salesTrack: Track = {
             {
               en: "We accept card, cash, and contactless payments.",
               vi: "Bên mình nhận thanh toán thẻ, tiền mặt và chạm không tiếp xúc.",
-              ipa: "/wiː əkˈsept kɑːrd kæʃ ænd ˈkɒntæktləs ˈpeɪmənts/",
+              ipa: "/wiː əkˈsept kɑːrd kæʃ ænd ˈkɑːntæktləs ˈpeɪmənts/",
               pronunciationTip: "Bật rõ /t/ cuối 'accept' và âm /ʃ/ cuối 'cash'.",
               register: "polite",
               chunks: ["We accept", "card, cash,", "and contactless payments."],
@@ -602,14 +602,14 @@ export const salesTrack: Track = {
             {
               en: "I'm truly sorry for the inconvenience this has caused.",
               vi: "Tôi thành thật xin lỗi vì sự bất tiện mà việc này đã gây ra.",
-              ipa: "/aɪm ˈtruːli ˈsɒri fɔːr ði ˌɪnkənˈviːniəns ðɪs hæz kɔːzd/",
+              ipa: "/aɪm ˈtruːli ˈsɑːri fɔːr ði ˌɪnkənˈviːniəns ðɪs hæz kɔːzd/",
               pronunciationTip: "Nhấn 'VE' trong 'in-con-VE-nience' và bật rõ /d/ cuối 'caused'.",
               register: "formal",
               chunks: ["I'm truly sorry", "for the inconvenience", "this has caused."],
               cloze: {
                 target: "inconvenience",
                 distractors: ["trouble thing", "uncomfortable", "bad luck"],
-                explain: "'sorry for the inconvenience' là câu xin lỗi chuẩn mực nhất trong CSKH.",
+                explain: "'sorry for the inconvenience' là câu xin lỗi rất quen thuộc trong CSKH.",
               },
             },
             {
@@ -640,7 +640,7 @@ export const salesTrack: Track = {
               chunks: ["Let me look into this", "right away", "and get it sorted."],
               cloze: {
                 target: "look into",
-                distractors: ["look at", "see inside", "find over"],
+                distractors: ["look on", "see inside", "find over"],
                 explain: "'look into something' = kiểm tra, điều tra kỹ vấn đề để xử lý.",
               },
             },
@@ -660,7 +660,7 @@ export const salesTrack: Track = {
             {
               en: "I'll personally follow up until this is resolved.",
               vi: "Tôi sẽ trực tiếp theo sát cho đến khi vấn đề này được giải quyết xong.",
-              ipa: "/aɪl ˈpɜːrsənəli ˈfɒloʊ ʌp ʌnˈtɪl ðɪs ɪz rɪˈzɒlvd/",
+              ipa: "/aɪl ˈpɜːrsənəli ˈfɑːloʊ ʌp ʌnˈtɪl ðɪs ɪz rɪˈzɑːlvd/",
               pronunciationTip: "Nhấn 'PER-sonally' và đọc rõ âm cuối /vd/ ở 'resolved'.",
               register: "formal",
               chunks: ["I'll personally follow up", "until this is", "resolved."],
@@ -743,7 +743,7 @@ export const salesTrack: Track = {
               },
             ],
           },
-          tip: "Tránh tuyệt đối câu 'Calm down' trong mọi tình huống CSKH tiếng Anh — thay bằng 'I completely understand why you're frustrated' hiệu quả gấp 10 lần.",
+          tip: "Đừng nói 'Calm down' với khách đang bực, vì nghe như ra lệnh. Hãy ghi nhận cảm xúc trước: 'I completely understand why you're frustrated.'",
           aiMission: {
             scenario:
               "Sona là khách hàng đang rất bực vì nhận nhầm sản phẩm; bạn là CSKH lắng nghe, hạ nhiệt và xử lý.",
@@ -776,7 +776,7 @@ export const salesTrack: Track = {
             {
               en: "Do you happen to have the receipt or order confirmation?",
               vi: "Bạn có giữ hóa đơn hoặc email xác nhận đơn hàng không ạ?",
-              ipa: "/duː juː ˈhæpən tə hæv ðə rɪˈsiːt ɔːr ˈɔːrdər ˌkɒnfərˈmeɪʃən/",
+              ipa: "/duː juː ˈhæpən tə hæv ðə rɪˈsiːt ɔːr ˈɔːrdər ˌkɑːnfərˈmeɪʃən/",
               pronunciationTip:
                 "Chữ 'p' trong 'receipt' CÂM hoàn toàn → đọc /rɪˈsiːt/ (không đọc 'ri-síp').",
               register: "polite",
@@ -839,8 +839,8 @@ export const salesTrack: Track = {
             {
               en: "We'll also cover the return shipping cost for you.",
               vi: "Bên mình cũng sẽ chịu toàn bộ phí gửi trả hàng cho bạn nhé.",
-              ipa: "/wiːl ˈɔːlsoʊ ˈkʌvər ðə rɪˈtɜːrn ˈʃɪpɪŋ kɒst fɔːr juː/",
-              pronunciationTip: "Đọc rõ /s/ và /t/ cuối 'cost' (/kɒst/).",
+              ipa: "/wiːl ˈɔːlsoʊ ˈkʌvər ðə rɪˈtɜːrn ˈʃɪpɪŋ kɔːst fɔːr juː/",
+              pronunciationTip: "Đọc rõ /s/ và /t/ cuối 'cost' (/kɔːst/).",
               register: "polite",
               chunks: ["We'll also cover", "the return shipping cost", "for you."],
               cloze: {
@@ -973,7 +973,7 @@ export const salesTrack: Track = {
             },
             {
               en: "As a gesture of goodwill, here's a 10% voucher for your next order.",
-              vi: "Thay lời tri ân, bên mình gửi tặng bạn mã giảm 10% cho đơn hàng tiếp theo.",
+              vi: "Để tỏ thiện chí, bên mình gửi tặng bạn mã giảm 10% cho đơn hàng tiếp theo.",
               ipa: "/æz ə ˈdʒestʃər əv ˌɡʊdˈwɪl hɪrz ə ten pərˈsent ˈvaʊtʃər fɔːr jʊr nekst ˈɔːrdər/",
               pronunciationTip: "Đọc 'gesture' là /ˈdʒestʃər/ và nhấn 'VOU-cher' (/ˈvaʊtʃər/).",
               register: "formal",
@@ -982,7 +982,7 @@ export const salesTrack: Track = {
                 target: "goodwill",
                 distractors: ["good-heart", "nice-mind", "kind-gift"],
                 explain:
-                  "'As a gesture of goodwill' = như một thiện chí/lời tri ân — cụm đỉnh cao giữ chân khách.",
+                  "'As a gesture of goodwill' = như một cử chỉ thiện chí, thường nói sau khi xin lỗi khách.",
               },
             },
             {
@@ -1018,7 +1018,7 @@ export const salesTrack: Track = {
               vi: "Chúng tôi rất trân trọng sự kiên nhẫn của bạn và mong sớm được phục vụ bạn lần tới.",
               ipa: "/wiː ˈtruːli əˈpriːʃieɪt jʊr ˈpeɪʃəns ænd lʊk ˈfɔːrwərd tə ˈsɜːrvɪŋ juː əˈɡen/",
               pronunciationTip:
-                "Sau 'look forward to' LUÔN là V-ing ('serving', không dùng 'serve')!",
+                "Sau 'look forward to' là V-ing ('serving') hoặc danh từ ('your reply'), không dùng 'serve'.",
               register: "formal",
               chunks: [
                 "We truly appreciate your patience",
@@ -1109,7 +1109,7 @@ export const salesTrack: Track = {
               },
             ],
           },
-          tip: "Nhớ quy tắc bất di bất dịch trong CSKH & email: 'look forward to + V-ing' ('serving you', 'hearing from you').",
+          tip: "Trong CSKH và email: 'look forward to' + V-ing ('hearing from you') hoặc + danh từ ('your reply').",
           aiMission: {
             scenario:
               "Sona là khách hàng vừa được xử lý xong đơn hàng gặp sự cố; bạn khép lại cuộc gọi chuẩn 5 sao.",

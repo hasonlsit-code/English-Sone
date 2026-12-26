@@ -217,7 +217,7 @@ function ApplyLessonPage() {
     if (isGuest && scope !== "lesson") {
       openGate(
         scope === "track"
-          ? `Bộ ôn tập trọn lộ trình ${track.title} (${trackCount} mẫu câu)`
+          ? `Bộ ôn tập cả khóa ${track.title} (${trackCount} mẫu câu)`
           : `Bộ ôn tập trọn chủ đề ${unit.title} (${unitCount} mẫu câu)`,
         "Đăng ký tài khoản miễn phí để gộp ôn tập nhiều bài cùng lúc, lưu tiến độ SRS và phá kỷ lục thời gian.",
         `/apply/${lesson.id}?tab=${activeTab}&scope=${scope}`,
@@ -261,7 +261,7 @@ function ApplyLessonPage() {
               onClick={() =>
                 openGate(
                   `bài học giao tiếp "${lesson.titleVi}"`,
-                  "Tạo tài khoản miễn phí để học trọn 6 chặng hội thoại, luyện nói AI chấm 4 tiêu chí và lưu sao hoàn thành.",
+                  "Tạo tài khoản miễn phí để học trọn bài hội thoại, luyện nói AI chấm 4 tiêu chí và lưu sao hoàn thành.",
                   `/talk/${lesson.id}`,
                 )
               }
@@ -305,7 +305,7 @@ function ApplyLessonPage() {
             [
               { id: "lesson", label: `Bài này (${lessonCount})` },
               { id: "unit", label: `Cả chủ đề (${unitCount})` },
-              { id: "track", label: `Cả lộ trình (${trackCount})` },
+              { id: "track", label: `Cả khóa (${trackCount})` },
             ] as const
           ).map((sc) => {
             const locked = isGuest && sc.id !== "lesson";

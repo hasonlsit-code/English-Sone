@@ -105,7 +105,7 @@ function ReviewSession({
             Ôn nhanh 3 mẫu câu
           </Button>
           <Button variant="link" className="mt-5" asChild>
-            <Link to="/learn">Đến lộ trình</Link>
+            <Link to="/learn">Học bài mới</Link>
           </Button>
         </div>
       ) : done ? (

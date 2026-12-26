@@ -34,7 +34,7 @@ export const techTrack: Track = {
             {
               en: "Yesterday, I finished the login page.",
               vi: "Hôm qua tôi đã làm xong trang đăng nhập.",
-              ipa: "/ˈjestərdeɪ aɪ ˈfɪnɪʃt ðə ˈlɒɡɪn peɪdʒ/",
+              ipa: "/ˈjestərdeɪ aɪ ˈfɪnɪʃt ðə ˈlɔːɡɪn peɪdʒ/",
               pronunciationTip: "'finished' kết thúc bằng /t/ (/ˈfɪnɪʃt/), KHÔNG đọc thành 'fi-ni-sịt'!",
               register: "neutral",
               chunks: ["Yesterday,", "I finished", "the login page."],
@@ -55,7 +55,7 @@ export const techTrack: Track = {
             {
               en: "Today, I'm going to work on the payment feature.",
               vi: "Hôm nay tôi sẽ làm tính năng thanh toán.",
-              ipa: "/təˈdeɪ aɪm ˈɡoʊɪŋ tə wɜːrk ɒn ðə ˈpeɪmənt ˈfiːtʃər/",
+              ipa: "/təˈdeɪ aɪm ˈɡoʊɪŋ tə wɜːrk ɑːn ðə ˈpeɪmənt ˈfiːtʃər/",
               pronunciationTip: "Cụm chuẩn IT: 'work ON a feature/ticket/task' (giới từ 'on', không dùng 'work the feature').",
               register: "neutral",
               chunks: ["Today,", "I'm going to work on", "the payment feature."],
@@ -65,14 +65,14 @@ export const techTrack: Track = {
                 explain: "Làm một task/tính năng luôn dùng 'work on + danh từ'.",
               },
               vietlish: {
-                wrong: "Today, I will make the payment feature.",
-                why: "Trong team Agile/IT quốc tế, dùng 'I'm going to work on…' tự nhiên hơn nhiều so với 'make a feature'.",
+                wrong: "Today, I going to work the payment feature.",
+                why: "Thiếu 'am' trước 'going to' và thiếu 'on' sau 'work': 'I'm going to work on…'.",
               },
             },
             {
               en: "I'm blocked by the API issue.",
               vi: "Tôi đang bị chặn bởi lỗi API.",
-              ipa: "/aɪm blɒkt baɪ ði ˌeɪpiːˈaɪ ˈɪʃuː/",
+              ipa: "/aɪm blɑːkt baɪ ði ˌeɪpiːˈaɪ ˈɪʃuː/",
               pronunciationTip: "'issue' đọc là /ˈɪʃuː/ (nhấn âm 1, âm /ʃ/), không đọc là 'ít-su'!",
               register: "neutral",
               note: "“blocked” = không thể tiếp tục vì phụ thuộc việc khác.",
@@ -123,7 +123,7 @@ export const techTrack: Track = {
               },
               vietlish: {
                 wrong: "Let's discuss about it after the meeting.",
-                why: "Lỗi kinh điển số 1 của dân văn phòng Việt: 'talk ABOUT it' nhưng 'discuss it' (không có 'about')!",
+                why: "Lỗi rất hay gặp: 'talk ABOUT it' nhưng 'discuss it' (không có 'about')!",
               },
             },
           ],
@@ -228,13 +228,13 @@ export const techTrack: Track = {
             {
               en: "I found a bug on the checkout page.",
               vi: "Tôi phát hiện một lỗi ở trang thanh toán.",
-              ipa: "/aɪ faʊnd ə bʌɡ ɒn ðə ˈtʃekaʊt peɪdʒ/",
+              ipa: "/aɪ faʊnd ə bʌɡ ɑːn ðə ˈtʃekaʊt peɪdʒ/",
               pronunciationTip: "Trên một trang web/màn hình luôn dùng giới từ 'on': 'on the checkout page'.",
               register: "neutral",
               chunks: ["I found a bug", "on", "the checkout page."],
               cloze: {
                 target: "on",
-                distractors: ["in", "at", "into"],
+                distractors: ["to", "onto", "into"],
                 explain: "Trang web / màn hình dùng giới từ 'on' ('on the checkout page', 'on mobile').",
               },
             },
@@ -253,7 +253,7 @@ export const techTrack: Track = {
             },
             {
               en: "The app crashes when I click this button.",
-              vi: "Ứng dụng bị treo khi tôi bấm nút này.",
+              vi: "Ứng dụng bị sập khi tôi bấm nút này.",
               ipa: "/ði æp ˈkræʃɪz wen aɪ klɪk ðɪs ˈbʌtn/",
               pronunciationTip: "'crashes' thêm '-es' đọc thành 2 âm /ˈkræ-ʃɪz/! Đừng rụng đuôi -es sau 'The app'.",
               register: "neutral",
@@ -271,7 +271,7 @@ export const techTrack: Track = {
             {
               en: "It works fine on Chrome but not on Safari.",
               vi: "Nó chạy tốt trên Chrome nhưng không chạy trên Safari.",
-              ipa: "/ɪt wɜːrks faɪn ɒn kroʊm bʌt nɒt ɒn səˈfɑːri/",
+              ipa: "/ɪt wɜːrks faɪn ɑːn kroʊm bʌt nɑːt ɑːn səˈfɑːri/",
               pronunciationTip: "Trình duyệt và hệ điều hành dùng giới từ 'on' ('on Chrome', 'on iOS').",
               register: "neutral",
               chunks: ["It works fine", "on Chrome", "but not on Safari."],
@@ -327,7 +327,7 @@ export const techTrack: Track = {
               [
                 "A",
                 "The app crashes when I click the Pay button.",
-                "Ứng dụng bị treo khi tôi bấm nút Thanh toán.",
+                "Ứng dụng bị sập khi tôi bấm nút Thanh toán.",
               ],
               ["B", "Which browser are you using?", "Bạn đang dùng trình duyệt nào?"],
               [
@@ -396,7 +396,7 @@ export const techTrack: Track = {
             {
               en: "Let me walk you through the new features.",
               vi: "Để tôi giới thiệu lần lượt các tính năng mới.",
-              ipa: "/ˈlemi wɔːk juː θruː ðə njuː ˈfiːtʃərz/",
+              ipa: "/ˈlemi wɔːk juː θruː ðə nuː ˈfiːtʃərz/",
               pronunciationTip: "'walk someone through' = dẫn dắt từng bước (rất tự nhiên khi demo/thuyết trình).",
               register: "polite",
               chunks: ["Let me", "walk you through", "the new features."],
@@ -409,7 +409,7 @@ export const techTrack: Track = {
             {
               en: "As you can see on the screen…",
               vi: "Như anh chị thấy trên màn hình…",
-              ipa: "/æz juː kæn siː ɒn ðə skriːn/",
+              ipa: "/æz juː kæn siː ɑːn ðə skriːn/",
               pronunciationTip: "Cụm chuyển cảnh mượt mà khi chia sẻ màn hình qua Zoom/Teams.",
               register: "polite",
               chunks: ["As you can see", "on", "the screen…"],
@@ -422,7 +422,7 @@ export const techTrack: Track = {
             {
               en: "This feature allows users to pay online.",
               vi: "Tính năng này cho phép người dùng thanh toán trực tuyến.",
-              ipa: "/ðɪs ˈfiːtʃər əˈlaʊz ˈjuːzərz tə peɪ ˌɒnˈlaɪn/",
+              ipa: "/ðɪs ˈfiːtʃər əˈlaʊz ˈjuːzərz tə peɪ ˌɑːnˈlaɪn/",
               pronunciationTip: "Cấu trúc 'allow + người + to V'; bật âm /z/ ở 'allows' và 'users'.",
               register: "formal",
               chunks: ["This feature", "allows users", "to pay online."],
@@ -471,7 +471,7 @@ export const techTrack: Track = {
               chunks: ["We'll take note", "and update it", "in the next sprint."],
               cloze: {
                 target: "take note",
-                distractors: ["make note of it", "write down to", "do a note"],
+                distractors: ["make a notice", "write down to", "do a note"],
                 explain: "'take note' / 'make a note of that' = ghi nhận ý kiến.",
               },
             },
@@ -614,7 +614,7 @@ export const techTrack: Track = {
               chunks: ["We should leave", "some buffer", "for testing."],
               cloze: {
                 target: "buffer",
-                distractors: ["free space", "spare hour", "backup time of"],
+                distractors: ["bumper", "spare hour", "backup time of"],
                 explain: "'leave some buffer' = chừa thời gian dự phòng trong lịch trình.",
               },
             },
@@ -634,8 +634,8 @@ export const techTrack: Track = {
             {
               en: "Which item has the highest priority?",
               vi: "Hạng mục nào có độ ưu tiên cao nhất?",
-              ipa: "/wɪtʃ ˈaɪtəm hæz ðə ˈhaɪɪst praɪˈɒrəti/",
-              pronunciationTip: "'priority' nhấn âm 2: pri-O-ri-ty (/praɪˈɒrəti/).",
+              ipa: "/wɪtʃ ˈaɪtəm hæz ðə ˈhaɪɪst praɪˈɔːrəti/",
+              pronunciationTip: "'priority' nhấn âm 2: pri-O-ri-ty (/praɪˈɔːrəti/).",
               register: "neutral",
               chunks: ["Which item", "has", "the highest priority?"],
               cloze: {
@@ -734,7 +734,7 @@ export const techTrack: Track = {
               chunks: ["Overall,", "the implementation", "looks very clean."],
               cloze: {
                 target: "implementation",
-                distractors: ["implement", "coding", "doing work"],
+                distractors: ["implement", "implementing", "doing work"],
                 explain: "'the implementation' = phần hiện thực hóa mã nguồn.",
               },
             },
@@ -767,7 +767,7 @@ export const techTrack: Track = {
             {
               en: "What do you think about extracting this into a helper?",
               vi: "Bạn thấy sao nếu tách đoạn này ra thành một hàm phụ trợ?",
-              ipa: "/ˈwɒdəjə θɪŋk əˈbaʊt ɪkˈstræktɪŋ ðɪs ˈɪntə ə ˈhelpər/",
+              ipa: "/ˈwʌdəjə θɪŋk əˈbaʊt ɪkˈstræktɪŋ ðɪs ˈɪntə ə ˈhelpər/",
               pronunciationTip: "Sau giới từ 'about' luôn dùng V-ing ('about extracting').",
               register: "polite",
               chunks: ["What do you think about", "extracting this", "into a helper?"],
@@ -874,7 +874,7 @@ export const techTrack: Track = {
             {
               en: "I was responsible for building the payment service.",
               vi: "Tôi chịu trách nhiệm xây dựng dịch vụ thanh toán.",
-              ipa: "/aɪ wəz rɪˈspɒnsəbl fər ˈbɪldɪŋ ðə ˈpeɪmənt ˈsɜːrvɪs/",
+              ipa: "/aɪ wəz rɪˈspɑːnsəbl fər ˈbɪldɪŋ ðə ˈpeɪmənt ˈsɜːrvɪs/",
               pronunciationTip: "'be responsible FOR + V-ing' (giới từ 'for' + V-ing!).",
               register: "formal",
               chunks: ["I was responsible for", "building", "the payment service."],
@@ -904,7 +904,7 @@ export const techTrack: Track = {
             {
               en: "The main trade-off is higher memory usage.",
               vi: "Sự đánh đổi chính là mức tiêu thụ bộ nhớ cao hơn.",
-              ipa: "/ðə meɪn ˈtreɪd ɒf ɪz ˈhaɪər ˈmeməri ˈjuːsɪdʒ/",
+              ipa: "/ðə meɪn ˈtreɪd ɔːf ɪz ˈhaɪər ˈmeməri ˈjuːsɪdʒ/",
               pronunciationTip: "'trade-off' (sự đánh đổi) — từ khóa giúp bạn ghi điểm cực cao ở vòng System Design!",
               register: "formal",
               chunks: ["The main trade-off", "is", "higher memory usage."],

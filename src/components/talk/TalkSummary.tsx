@@ -28,6 +28,7 @@ import { SonaAvatar } from "@/components/chat/SonaAvatar";
 import { Button } from "@/components/ui/button";
 import type { Lesson, Track } from "@/data/curriculum";
 import { PASS_PCT, starsFor } from "@/lib/curriculum";
+import { useNextLesson } from "@/hooks/use-learning-path";
 import type { SessionResult } from "@/lib/progress";
 import type { RushTopic } from "@/lib/sona-rush";
 import { VERDICT_META, type DialogueSpeakingReport } from "@/lib/speaking-eval";
@@ -43,7 +44,6 @@ interface Props {
   error: string | null;
   onSaveRetry: () => void;
   speakingReport?: DialogueSpeakingReport | null | undefined;
-  next?: Lesson | undefined;
   onRetry: () => void;
 }
 
@@ -57,12 +57,12 @@ export function TalkSummary({
   error,
   onSaveRetry,
   speakingReport,
-  next,
   onRetry,
 }: Props) {
   const pct = total ? Math.round((correct / total) * 100) : 0;
   const stars = starsFor(pct);
   const passed = pct >= PASS_PCT;
+  const next = useNextLesson(lesson.id, correct, total);
   const headline =
     pct >= 90
       ? "Xuất sắc!"
@@ -363,13 +363,19 @@ export function TalkSummary({
               Bài tiếp: {next.titleVi} <ArrowRight />
             </Link>
           </Button>
+        ) : passed ? (
+          <Button size="xl" asChild className="sm:col-span-2">
+            <Link to="/learn">
+              Bạn đã học hết lộ trình. Chọn hướng đi tiếp <ArrowRight />
+            </Link>
+          </Button>
         ) : null}
         <Button size="lg" variant={passed ? "outline" : "default"} onClick={onRetry}>
           <RotateCcw /> Làm lại
         </Button>
         <Button size="lg" variant="outline" asChild>
           <Link to="/learn/$trackId" params={{ trackId: track.id }}>
-            <Map /> Về lộ trình
+            <Map /> Về khóa học
           </Link>
         </Button>
       </div>

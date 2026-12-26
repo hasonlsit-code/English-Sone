@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +14,7 @@ import type {
   AdminUsersResponse,
   PlatformFilter,
 } from "./admin-metrics";
+import type { AdminVisitorsResponse } from "./visitor-report";
 
 export class AdminApiError extends Error {
   status: number;
@@ -57,6 +58,18 @@ export function useAdminMe() {
     enabled: !loading && Boolean(user),
     staleTime: 60_000,
     retry: false,
+  });
+}
+
+export function useAdminVisitors(range: AdminRange) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["admin", "visitors", range],
+    queryFn: () => adminFetch<AdminVisitorsResponse>(`/api/admin/visitors?range=${range}`),
+    enabled: Boolean(user),
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
+    retry: (count, error) => count < 2 && !(error instanceof AdminApiError && error.setupIssue),
   });
 }
 

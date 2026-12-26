@@ -12,7 +12,7 @@ import { Summary } from "@/components/game/Summary";
 import { useLearner } from "@/hooks/use-learner";
 import { useRecordSession, type RecordInput } from "@/lib/progress";
 import { aggregateAnswers, dueWords, isMastered, type Answer } from "@/lib/srs";
-import { LEVELS, batchLabel, sample, type Level, type Word } from "@/lib/vocab";
+import { LEVELS, LEVEL_INFO, batchLabel, sample, type Level, type Word } from "@/lib/vocab";
 import { LeaveGuard } from "@/components/app/LeaveGuard";
 
 const MODES: Record<string, string> = {
@@ -57,11 +57,18 @@ function PracticeMode() {
     let label = src;
     if (src === "due") w = dueWords(v.words, L.progress, L.today, 10);
     else if ((LEVELS as string[]).includes(src)) {
+      label = LEVEL_INFO[src as Level].name;
       const lw = v.words.filter((x) => x.lv === (src as Level));
       const due = dueWords(lw, L.progress, L.today, 10);
       const fresh = lw.filter((x) => !L.progress[x.id]).slice(0, 30);
       const learning = lw.filter((x) => L.progress[x.id] && !isMastered(L.progress[x.id]));
-      w = [...due, ...sample([...learning, ...fresh].filter((x) => !due.includes(x)), 10 - due.length)];
+      w = [
+        ...due,
+        ...sample(
+          [...learning, ...fresh].filter((x) => !due.includes(x)),
+          10 - due.length,
+        ),
+      ];
     } else {
       const b = v.batchById.get(src);
       w = b ? b.w.map((id) => v.byId.get(id)).filter((x): x is Word => !!x) : [];
@@ -72,18 +79,27 @@ function PracticeMode() {
   }, [L.vocab, L.loading, L.progress, L.today, src, words, run]);
   const lastLabel = useRef(src);
 
-  if (!L.vocab || !words) return <Loader2 className="mx-auto mt-10 size-8 animate-spin text-muted-foreground" />;
+  if (!L.vocab || !words)
+    return <Loader2 className="mx-auto mt-10 size-8 animate-spin text-muted-foreground" />;
   if (words.length < 4)
     return (
       <div className="rounded-3xl border bg-card p-6 text-center shadow-card">
         <p className="font-bold">Chưa đủ từ để luyện (cần ít nhất 4).</p>
-        <Button asChild className="mt-4"><Link to="/practice">Chọn nguồn khác</Link></Button>
+        <Button asChild className="mt-4">
+          <Link to="/practice">Chọn nguồn khác</Link>
+        </Button>
       </div>
     );
 
   const finish = (a: Answer[]) => {
     const agg = aggregateAnswers(a);
-    const input: RecordInput = { mode, label: lastLabel.current, correct: agg.correct, total: agg.total, words: agg.words };
+    const input: RecordInput = {
+      mode,
+      label: lastLabel.current,
+      correct: agg.correct,
+      total: agg.total,
+      words: agg.words,
+    };
     lastInput.current = input;
     record.mutate(input);
     setDone(a);
@@ -100,10 +116,21 @@ function PracticeMode() {
         result={record.data}
         saving={record.isPending}
         error={record.error ? record.error.message : null}
-        wordResults={words.filter((w) => per.has(w.id)).map((w) => ({ word: w, correct: per.get(w.id) ?? false }))}
+        wordResults={words
+          .filter((w) => per.has(w.id))
+          .map((w) => ({ word: w, correct: per.get(w.id) ?? false }))}
         nextLabel="Luyện tiếp"
-        onNext={() => { setDone(null); setWords(null); record.reset(); setRun(run + 1); }}
-        onRetry={() => { setDone(null); record.reset(); setRun(run + 1); }}
+        onNext={() => {
+          setDone(null);
+          setWords(null);
+          record.reset();
+          setRun(run + 1);
+        }}
+        onRetry={() => {
+          setDone(null);
+          record.reset();
+          setRun(run + 1);
+        }}
         onSaveRetry={() => lastInput.current && record.mutate(lastInput.current)}
       />
     );
@@ -113,7 +140,10 @@ function PracticeMode() {
   const key = `${run}`;
   return (
     <div>
-      <LeaveGuard when description="Bạn đang luyện dở. Nếu thoát bây giờ, kết quả lượt luyện này sẽ không được lưu." />
+      <LeaveGuard
+        when
+        description="Bạn đang luyện dở. Nếu thoát bây giờ, kết quả lượt luyện này sẽ không được lưu."
+      />
       {mode === "flashcards" && <Flashcards key={key} words={words} onDone={finish} />}
       {mode === "quiz" && <ChoiceQuiz key={key} words={words} pool={pool} speed onDone={finish} />}
       {mode === "typing" && <TypingGame key={key} words={words} onDone={finish} />}

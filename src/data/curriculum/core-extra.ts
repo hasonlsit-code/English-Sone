@@ -46,7 +46,7 @@ export const coreExtraUnits: Unit[] = [
           {
             en: "How long have you felt like this?",
             vi: "Bạn thấy như vậy bao lâu rồi?",
-            ipa: "/haʊ lɒŋ hæv jə felt laɪk ðɪs/",
+            ipa: "/haʊ lɔːŋ hæv jə felt laɪk ðɪs/",
             pronunciationTip: "Hỏi tình trạng kéo dài từ quá khứ đến hiện tại dùng Hiện tại hoàn thành ('have you felt').",
             register: "polite",
             chunks: ["How long", "have you felt", "like this?"],
@@ -102,8 +102,8 @@ export const coreExtraUnits: Unit[] = [
           {
             en: "Get plenty of rest and drink lots of water.",
             vi: "Hãy nghỉ ngơi thật nhiều và uống nhiều nước nhé.",
-            ipa: "/ɡet ˈplenti əv rest ənd drɪŋk lɒts əv ˈwɔːtər/",
-            pronunciationTip: "'plenty of' = thật nhiều, dồi dào (tự nhiên hơn 'very much').",
+            ipa: "/ɡet ˈplenti əv rest ənd drɪŋk lɑːts əv ˈwɔːtər/",
+            pronunciationTip: "'plenty of' = thật nhiều, dồi dào (dùng được với cả danh từ đếm được và không đếm được).",
             register: "polite",
             chunks: ["Get plenty of rest", "and drink", "lots of water."],
             cloze: {
@@ -176,8 +176,8 @@ export const coreExtraUnits: Unit[] = [
         minutes: 10,
         grammarId: "countable-uncountable",
         microGrammar: {
-          title: "“furniture” (nội thất) & “rent” (tiền thuê) đều KHÔNG đếm được",
-          rule: "Không nói 'many furnitures' hay 'a furnisheds apartment'. Nói 'fully furnished' (đầy đủ nội thất) và 'utilities included' (đã gồm điện nước).",
+          title: "“furniture” (nội thất) là danh từ không đếm được",
+          rule: "Không nói 'many furnitures', hãy nói 'some furniture'. Khi hỏi thuê nhà, nhớ thêm 'fully furnished' (đầy đủ nội thất) và 'utilities included' (đã gồm điện nước).",
           example: "Is the apartment furnished, and are utilities included in the rent?",
         },
         phrases: [
@@ -210,7 +210,7 @@ export const coreExtraUnits: Unit[] = [
           {
             en: "How much is the security deposit?",
             vi: "Tiền đặt cọc là bao nhiêu?",
-            ipa: "/haʊ mʌtʃ ɪz ðə sɪˈkjʊrəti dɪˈpɒzɪt/",
+            ipa: "/haʊ mʌtʃ ɪz ðə sɪˈkjʊrəti dɪˈpɑːzɪt/",
             pronunciationTip: "'security deposit' = tiền cọc thuê nhà (được hoàn lại khi kết thúc hợp đồng).",
             register: "polite",
             chunks: ["How much is", "the security", "deposit?"],
@@ -306,7 +306,7 @@ export const coreExtraUnits: Unit[] = [
             },
           ],
         },
-        tip: "Khi chốt khung giờ thuận tiện với ai đó, dùng '[Thời gian] works best for me' tự nhiên gấp 10 lần 'I am convenient at…' (sai ngữ pháp!).",
+        tip: "Khi chốt khung giờ thuận tiện với ai đó, dùng '[Thời gian] works best for me' thay cho 'I am convenient at…' ('convenient' tả thời gian hoặc địa điểm, không tả người).",
       },
       {
         id: "core-u7-l3",
@@ -352,13 +352,13 @@ export const coreExtraUnits: Unit[] = [
           {
             en: "I'd like to request two days off next month.",
             vi: "Tôi muốn xin nghỉ phép hai ngày vào tháng tới.",
-            ipa: "/aɪd laɪk tə rɪˈkwest tuː deɪz ɒf nekst mʌnth/",
+            ipa: "/aɪd laɪk tə rɪˈkwest tuː deɪz ɔːf nekst mʌnth/",
             pronunciationTip: "'two days off' (nghỉ 2 ngày), 'a day off' (nghỉ 1 ngày).",
             register: "formal",
             chunks: ["I'd like to request", "two days off", "next month."],
             cloze: {
               target: "days off",
-              distractors: ["off days of", "rest days", "free days out"],
+              distractors: ["off days of", "day offs", "free days out"],
               explain: "Ngày nghỉ phép chuẩn công sở là 'day off / days off'.",
             },
             vietlish: {
@@ -382,7 +382,7 @@ export const coreExtraUnits: Unit[] = [
           {
             en: "I'll catch up on everything once I'm back.",
             vi: "Khi quay lại tôi sẽ nhanh chóng cập nhật lại toàn bộ công việc.",
-            ipa: "/aɪl kætʃ ʌp ɒn ˈevriθɪŋ wʌns aɪm bæk/",
+            ipa: "/aɪl kætʃ ʌp ɑːn ˈevriθɪŋ wʌns aɪm bæk/",
             pronunciationTip: "'catch up ON + công việc/email' (khác với 'catch up WITH + bạn bè'!).",
             register: "polite",
             chunks: ["I'll catch up on", "everything", "once I'm back."],
@@ -445,8 +445,8 @@ export const coreExtraUnits: Unit[] = [
               lineIndex: 4,
               distractors: [
                 {
-                  text: "I'll catch up with my emails tomorrow.",
-                  whyWrong: "Với công việc/email dùng giới từ 'on': 'catch up on everything / emails'.",
+                  text: "I'll catch up my emails tomorrow.",
+                  whyWrong: "Thiếu giới từ 'on': 'catch up on my emails / on everything'.",
                 },
                 {
                   text: "I'd like to request two days off next month.",
@@ -475,8 +475,8 @@ export const coreExtraUnits: Unit[] = [
         minutes: 10,
         grammarId: "past-simple",
         microGrammar: {
-          title: "Kể chuyện sinh động với “have a blast” & thì Quá khứ đơn",
-          rule: "Đừng chỉ dùng mỗi 'very good / very fun'! Thêm 1–2 tính từ sinh động như 'unforgettable' (khó quên), 'breath-taking' (đẹp ngỡ ngàng) hoặc 'totally worth it' (hoàn toàn xứng đáng).",
+          title: "Kể chuyện sinh động với “have an amazing time” & thì Quá khứ đơn",
+          rule: "Đừng chỉ dùng mỗi 'very good / very fun'! Thêm 1–2 tính từ sinh động như 'unforgettable' (khó quên), 'breathtaking' (đẹp ngỡ ngàng) hoặc 'totally worth it' (hoàn toàn xứng đáng).",
           example: "Last summer we went to Hoi An and had an amazing time. It was totally worth it!",
         },
         phrases: [
@@ -511,11 +511,11 @@ export const coreExtraUnits: Unit[] = [
             cloze: {
               target: "had an amazing time",
               distractors: ["were very fun", "played very happy", "did great time"],
-              explain: "Diễn tả 'đã đi chơi rất vui' dùng 'had a great/amazing time' (KHÔNG nói 'I was very fun' = Tôi là người rất hài hước!).",
+              explain: "Diễn tả 'đã đi chơi rất vui' dùng 'had a great/amazing time' (KHÔNG nói 'I was very fun' = Tôi là người rất thú vị!).",
             },
             vietlish: {
               wrong: "We were very fun in Hoi An.",
-              why: "'We were fun' nghĩa là 'Chúng tôi hài hước', không phải 'Chúng tôi đi chơi vui'! Hãy nói 'We had a lot of fun' hoặc 'We had an amazing time'.",
+              why: "'We were fun' nghĩa là 'Chúng tôi là những người thú vị', không phải 'Chúng tôi đi chơi vui'! Hãy nói 'We had a lot of fun' hoặc 'We had an amazing time'.",
             },
           },
           {
@@ -527,14 +527,14 @@ export const coreExtraUnits: Unit[] = [
             chunks: ["The best part", "was", "the local street food."],
             cloze: {
               target: "The best part",
-              distractors: ["Most good thing", "Best of part", "The better part"],
+              distractors: ["Most good thing", "Best of part", "The most best part"],
               explain: "So sánh nhất luôn có 'The': 'The best part was…'.",
             },
           },
           {
             en: "Even though it rained on the first day, we still enjoyed it.",
             vi: "Dù ngày đầu tiên trời mưa, tụi mình vẫn rất thích.",
-            ipa: "/ˈiːvn ðoʊ ɪt reɪnd ɒn ðə fɜːrst deɪ wiː stɪl ɪnˈdʒɔɪd ɪt/",
+            ipa: "/ˈiːvn ðoʊ ɪt reɪnd ɑːn ðə fɜːrst deɪ wiː stɪl ɪnˈdʒɔɪd ɪt/",
             pronunciationTip: "NHỚ: Đã có 'Even though / Although' thì TUYỆT ĐỐI KHÔNG thêm 'but' ở giữa câu!",
             register: "neutral",
             chunks: ["Even though it rained", "on the first day,", "we still enjoyed it."],
@@ -634,7 +634,7 @@ export const coreExtraUnits: Unit[] = [
         grammarId: "linking-contrast",
         microGrammar: {
           title: "Nói quan điểm tự nhiên thay vì lặp mãi “I think…”",
-          rule: "Luân phiên dùng: 'Personally, I think…', 'From my experience…', 'The main reason is that…' giúp bạn bước thẳng sang phong thái B1 tự tin.",
+          rule: "Luân phiên dùng: 'Personally, I think…', 'In my experience…', 'The main reason is that…' giúp bạn bước thẳng sang phong thái B1 tự tin.",
           example: "Personally, I prefer studying online because it saves commuting time.",
         },
         phrases: [
@@ -662,7 +662,7 @@ export const coreExtraUnits: Unit[] = [
           {
             en: "The main reason is that it saves a lot of time.",
             vi: "Lý do chính là nó tiết kiệm rất nhiều thời gian.",
-            ipa: "/ðə meɪn ˈriːzn ɪz ðæt ɪt seɪvz ə lɒt əv taɪm/",
+            ipa: "/ðə meɪn ˈriːzn ɪz ðæt ɪt seɪvz ə lɑːt əv taɪm/",
             pronunciationTip: "Cấu trúc giải thích lý do cực mượt mà cho cả đời sống lẫn IELTS Speaking Part 1.",
             register: "neutral",
             chunks: ["The main reason", "is that", "it saves a lot of time."],
@@ -673,12 +673,12 @@ export const coreExtraUnits: Unit[] = [
             },
           },
           {
-            en: "From my experience, practicing daily works best.",
+            en: "In my experience, practicing daily works best.",
             vi: "Theo kinh nghiệm của mình, luyện tập mỗi ngày là hiệu quả nhất.",
-            ipa: "/frəm maɪ ɪkˈspɪriəns ˈpræktɪsɪŋ ˈdeɪli wɜːrks best/",
+            ipa: "/ɪn maɪ ɪkˈspɪriəns ˈpræktɪsɪŋ ˈdeɪli wɜːrks best/",
             pronunciationTip: "'practicing daily' làm chủ ngữ số ít nên động từ 'works' thêm '-s'!",
             register: "neutral",
-            chunks: ["From my experience,", "practicing daily", "works best."],
+            chunks: ["In my experience,", "practicing daily", "works best."],
             cloze: {
               target: "works best",
               distractors: ["work good", "is work best", "does best"],
@@ -688,7 +688,7 @@ export const coreExtraUnits: Unit[] = [
           {
             en: "That makes a lot of sense.",
             vi: "Nghe rất có lý đấy.",
-            ipa: "/ðæt meɪks ə lɒt əv sens/",
+            ipa: "/ðæt meɪks ə lɑːt əv sens/",
             pronunciationTip: "Cụm phản hồi cực tự nhiên khi bạn thấy ý kiến của người kia hợp lý (thay cho 'You are right' mãi).",
             register: "neutral",
             chunks: ["That makes", "a lot of", "sense."],
@@ -701,7 +701,7 @@ export const coreExtraUnits: Unit[] = [
           {
             en: "I'm not a big fan of crowded places.",
             vi: "Mình không thích những chỗ đông đúc cho lắm.",
-            ipa: "/aɪm nɒt ə bɪɡ fæn əv ˈkraʊdɪd ˈpleɪsɪz/",
+            ipa: "/aɪm nɑːt ə bɪɡ fæn əv ˈkraʊdɪd ˈpleɪsɪz/",
             pronunciationTip: "Cách nói 'không thích' mềm mại, lịch sự hơn nhiều so với 'I hate…'!",
             register: "casual",
             chunks: ["I'm not", "a big fan of", "crowded places."],
@@ -714,7 +714,7 @@ export const coreExtraUnits: Unit[] = [
           {
             en: "What's your take on this?",
             vi: "Góc nhìn của bạn về chuyện này thế nào?",
-            ipa: "/wʌts jʊr teɪk ɒn ðɪs/",
+            ipa: "/wʌts jʊr teɪk ɑːn ðɪs/",
             pronunciationTip: "Cách hỏi lại ý kiến người khác tự nhiên và hiện đại hơn hẳn 'What is your opinion?'.",
             register: "casual",
             chunks: ["What's", "your take", "on this?"],
@@ -742,7 +742,7 @@ export const coreExtraUnits: Unit[] = [
             ["A", "Do you prefer learning English online or in a classroom?", "Bạn thích học tiếng Anh online hay ở lớp hơn?"],
             ["B", "Personally, I prefer learning online. The main reason is that it saves a lot of time.", "Cá nhân mình thích học online hơn. Lý do chính là tiết kiệm được rất nhiều thời gian."],
             ["A", "That makes a lot of sense, especially with busy traffic.", "Nghe rất có lý, nhất là khi giao thông đông đúc."],
-            ["B", "Exactly! From my experience, practicing daily for fifteen minutes works best. What's your take on this?", "Chuẩn luôn! Theo kinh nghiệm của mình, luyện mỗi ngày 15 phút là hiệu quả nhất. Bạn nghĩ sao?"],
+            ["B", "Exactly! In my experience, practicing daily for fifteen minutes works best. What's your take on this?", "Chuẩn luôn! Theo kinh nghiệm của mình, luyện mỗi ngày 15 phút là hiệu quả nhất. Bạn nghĩ sao?"],
             ["A", "I agree! Plus, I'm not a big fan of commuting after a long day at work.", "Mình đồng ý! Với lại mình cũng chẳng thích chạy xe ngoài đường sau một ngày làm việc dài."],
             ["B", "True! Speaking of which, let's practice together for ten minutes tomorrow.", "Đúng thế! Nhân tiện, mai mình cùng luyện nói với nhau mười phút nhé."],
           ],
@@ -809,7 +809,7 @@ export const coreExtraUnits: Unit[] = [
             en: "Can we take a rain check?",
             vi: "Mình hẹn sang dịp khác được không?",
             ipa: "/kæn wiː teɪk ə reɪn tʃek/",
-            pronunciationTip: "'take a rain check' = hoãn lời mời sang lần sau (thành ngữ siêu tự nhiên với bạn bè/đồng nghiệp!).",
+            pronunciationTip: "'take a rain check' = hoãn lời mời sang lần sau (thành ngữ thân mật, chủ yếu trong tiếng Anh Mỹ).",
             register: "casual",
             chunks: ["Can we", "take", "a rain check?"],
             cloze: {
@@ -925,7 +925,7 @@ export const coreExtraUnits: Unit[] = [
             },
           ],
         },
-        tip: "Hoàn thành Unit 8 là bạn đã vững toàn bộ khung giao tiếp A1 → A2+! Bước tiếp theo tuyệt vời nhất là chuyển sang lộ trình Chuyên ngành hoặc Cầu nối B1+ & IELTS Speaking.",
+        tip: "Hoàn thành Unit 8 nghĩa là bạn đã đi hết các tình huống A1 → A2+ của lộ trình này. Bài nào còn dưới 60% thì ôn lại trước, rồi chọn lộ trình nghề nghiệp, du lịch hoặc IELTS Speaking.",
         aiMission: {
           scenario: "Sona là người bạn rủ bạn đi ăn tối thứ Sáu, nhưng bạn đột xuất có việc bận cần từ chối khéo và hẹn lại lịch mới.",
           checklist: [

@@ -1,5 +1,6 @@
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import type { PathId } from "./paths";
 import type { PetConfig } from "./pet";
 
 /**
@@ -13,11 +14,19 @@ export interface LearnerPrefs {
   onboarded?: boolean | undefined;
   goal?: GoalId | undefined;
   level?: SelfLevel | undefined;
-  /** Track currently followed on the home screen. */
+  /** Path being followed; see `@/lib/paths`. */
+  path?: PathId | undefined;
+  /** Stage the learner started from. Earlier ones are treated as known. */
+  startStage?: string | undefined;
+  /** Lesson an older account was in the middle of when it was given a path. */
+  startLesson?: string | undefined;
+  /** Work or travel course the learner came for. */
+  workTrack?: string | undefined;
+  /** Course holding the next lesson. Kept up to date for the phone app. */
   track?: string | undefined;
   /** Daily XP goal. */
   dailyXp?: number | undefined;
-  /** Optional 0–6 diagnostic placement score. */
+  /** Right answers in the placement questions, when they were taken. */
   placementScore?: number | undefined;
   /** Learner's personalized 3D companion pet. */
   pet?: PetConfig | undefined;

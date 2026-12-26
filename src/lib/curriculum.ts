@@ -1,4 +1,5 @@
 import {
+  ADDED_LESSONS,
   allLessons,
   getLesson,
   trackLessons,
@@ -62,6 +63,22 @@ export function lessonState(lessonId: string, scores: ScoreMap) {
   return { pct, stars: starsFor(pct), done: pct >= PASS_PCT, attempted: !!s };
 }
 
+/**
+ * A lesson added later does not count, and is never "next", for someone who already passed a
+ * later lesson of the same course, until they open it themselves. The exception is a newcomer:
+ * whoever opened the first added lesson is on the new path, so lessons that path teaches earlier
+ * do not push an added one aside.
+ */
+export function isSetAside(lessonId: string, scores: ScoreMap) {
+  const taughtBefore = ADDED_LESSONS[lessonId];
+  const ref = taughtBefore && getLesson(lessonId);
+  if (!ref || lessonState(lessonId, scores).attempted) return false;
+  const newcomer = lessonState("core-u0-l1", scores).attempted;
+  return trackLessons(ref.track)
+    .slice(ref.index + 1)
+    .some((l) => lessonState(l.id, scores).done && !(newcomer && taughtBefore.includes(l.id)));
+}
+
 export interface TrackProgress {
   total: number;
   done: number;
@@ -72,7 +89,7 @@ export interface TrackProgress {
 }
 
 export function trackProgress(track: Track, scores: ScoreMap): TrackProgress {
-  const lessons = trackLessons(track);
+  const lessons = trackLessons(track).filter((l) => !isSetAside(l.id, scores));
   let done = 0;
   let stars = 0;
   let next: Lesson | undefined;

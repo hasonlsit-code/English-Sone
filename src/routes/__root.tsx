@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/hooks/use-auth";
 import { useActivityTracker } from "@/hooks/use-activity-tracker";
+import { useVisitorTracking } from "@/hooks/use-visitor-tracking";
 import { AppShell } from "@/components/app/AppShell";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { VoiceCallModal } from "@/components/chat/VoiceCallModal";
@@ -154,6 +155,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function ActivityTracker() {
   useActivityTracker();
+  useVisitorTracking();
   return null;
 }
 

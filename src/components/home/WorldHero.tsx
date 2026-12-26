@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
 
+import { StartFinderDialog } from "@/components/learn/StartFinderDialog";
 import { TrialLesson } from "@/components/learn/TrialLesson";
 import { CrewCanvas } from "@/components/three/WorldCanvas";
 import { Button } from "@/components/ui/button";
@@ -34,23 +34,22 @@ export function WorldHero({ lesson }: { lesson: Lesson }) {
             Mỗi ngày 10 phút nghe, nói và để Sona sửa đúng những lỗi người Việt hay mắc.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <TrialLesson lesson={lesson}>
+            <StartFinderDialog>
               <Button size="xl" className="brand-cta h-14 px-7 text-lg">
-                <Play className="size-5 fill-current" /> Học thử ngay
+                Tìm điểm bắt đầu
+              </Button>
+            </StartFinderDialog>
+            <TrialLesson lesson={lesson}>
+              <Button
+                size="xl"
+                className="h-14 bg-white px-6 text-base text-ink shadow-card hover:bg-[#fff0e2]"
+              >
+                <Play className="size-5 fill-current" /> Học thử một câu
               </Button>
             </TrialLesson>
-            <Button
-              size="xl"
-              asChild
-              className="h-14 bg-white px-6 text-base text-ink shadow-card hover:bg-[#fff0e2]"
-            >
-              <Link to="/auth" search={{ mode: "signup" }}>
-                Đăng ký miễn phí
-              </Link>
-            </Button>
           </div>
           <p className="mt-4 text-[15px] font-semibold text-(--world-body)">
-            Học thử không cần tài khoản.
+            Mất khoảng 3 phút, không cần tài khoản.
           </p>
         </div>
         <div className="world-hero-stage">
